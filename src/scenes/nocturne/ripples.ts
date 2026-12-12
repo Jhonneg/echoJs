@@ -37,7 +37,7 @@ export function rippleRing(age: number, strength: number) {
   return { radius: RIPPLE.maxRadius * (1 - (1 - t) * (1 - t)), amplitude: Math.min(1, strength) * (1 - t) * (1 - t) }
 }
 
-// `hitAt` / `peak`: the magenta response's last accepted bass hit (emittedAt) and its peak.
+// `hitAt` / `peak`: the magenta response's last accepted bass hit (startedAt) and its peak.
 // `gain`: Reactivity. With `enabled` false (Manual, reduced motion, Reactivity 0) every ring clears.
 export function updateRipples(state: RippleState, hitAt: number, peak: number, gain: number, nowSeconds: number, enabled: boolean) {
   if (!enabled) {

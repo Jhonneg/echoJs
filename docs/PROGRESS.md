@@ -1,5 +1,30 @@
 # ECHO — current checkpoint
 
+## Nocturne existing mesh detail — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-12
+
+- Owner requested more 3D detail on existing elements. Changed `ArchitectureDetails.tsx` and `NocturneScene.tsx`, added `industrialGeometry.ts` and `nocturneGeometry.test.ts`. Refined sign cases, vent louvers, shutters and jambs, junction boxes, pipes, rails and support beams. Repeated shapes are instanced. Emissive surfaces, composition and music controls are unchanged.
+- Linux Playwright Chromium on software WebGL. Compare [previous Manual](evidence/nocturne/crossing-depth/after-manual.png) and [updated Manual](evidence/nocturne/mesh-detail/manual.png) at 1152×720. Also checked [idle](evidence/nocturne/mesh-detail/idle.png), [portrait](evidence/nocturne/mesh-detail/portrait.png) and [Low with generated 125 BPM audio](evidence/nocturne/mesh-detail/audio.png). Panels and upper windows lit and returned to zero. One early scene-switch frame was blank. Both repeats after settling matched the initial Low frame byte for byte.
+- PASS for 71 test files, typecheck, lint, production build, whitespace and documentation links. Existing chunk-size and Three.Clock warnings remain. Next is owner review of metal highlights at normal playback brightness. Native GPU performance and real-song appearance remain unverified. No commit or push.
+
+## Nocturne response timing — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-12
+
+- Owner approved tightening Nocturne timing while preserving panel brightness. Counted the detector observation time toward visual attacks, shortened bass smoothing, removed the 100 ms panel delay and aligned the sweep steps with the bridge. Changed Nocturne `timing.ts`, `magenta.ts`, `spatial.ts`, `bridge.ts`, `violet.ts`, `visualState.ts`, `ripples.ts` and added `tests/nocturneTiming.test.ts`. No change to analysis, other scenes, brightness targets, Manual or reduced-motion settings.
+- PASS for 70 test files, typecheck, lint, build, doc links and whitespace. Generated 105 ms spectral bursts at 90, 125 and 155 BPM through the real analysis code at 30, 60 and 120 Hz. Across 72 hits, the main sign peaked within one frame of confirmation. At 125 BPM and 60 Hz, the sign peaked 50 ms after the first input frame (previously 83–100 ms), and the first secondary accent peaked at 50 ms (previously 183 ms). These timings exclude audio capture and display latency.
+- Linux headless Chromium, software WebGL Low, generated 125 BPM audio file at 480×280. Observed illuminated panels, ordered upper window sequences and return to zero. Existing chunk-size and Three.Clock warnings remain. Next is owner review with live tab playback. Native timing and real-song feel remain unverified. No commit or push.
+
+## Nocturne panel visibility — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-12
+
+- Restored cyan window sustain, brightened recessed magenta panels and raised the main sign sustain in `visualState.ts`. Preserved the light buffer across repeated layout effects in `ArchitectureDetails.tsx`. Updated Nocturne balance and visual state tests.
+- PASS for 69 test files, lint, typecheck, build, doc links and whitespace. Linux Chromium development build, Low 840×400 with generated bass and chords showed illuminated magenta panels on both sides, cyan windows, pavement reflections and all three upper rows sequencing. The fresh browser session did not reproduce the complete blackout before the fix. The cause in the recorded session remains unconfirmed.
+- Next is owner confirmation during tab playback. No commit or push.
+
+## Nocturne music contrast — IMPLEMENTED / CHECKS PASS, OWNER REVIEW PENDING — 2026-12-12
+
+- Followed up on the Nocturne recording review. Adjusted bass sustain and decay, treble sensitivity and local spill, window pulse contrast and depth lighting in `magenta.ts`, `bridge.ts`, `violet.ts`, `flicker.ts`, `spatial.ts` and `visualState.ts`. Updated the response matrix and Balance, Bridge, Magenta, Violet and VisualState tests. Shared analysis and geometry are unchanged.
+- Compared the previous and current visual state at 60 Hz with synthetic features. With bass, sub and both mids at 0.35, held magenta fell from 0.667 to 0.347. Five frames after a 0.35 low hit, it reached 0.708 and fell to 0.412 after another 250 ms. Raising low mids to 0.45 and firing a 0.12 mid hit increased the active pane's lead over its neighbor from 0.090 to 0.200. These are normalized lighting values, not pixel measurements.
+- PASS for all 69 test files, typecheck, lint, build, doc links and whitespace. Linux headless Chromium with software WebGL, Low at 640×400, generated chord playback showed four ordered cycles across the upper panes and a return to dark. Generated 5.7 kHz bursts lit bridge sections and violet strips. Standard reduced-motion idle and Manual screenshots at 1152×720 matched the previous build byte for byte. Existing bundle size and Three.Clock warnings remain.
+- Next is owner review with a permitted song, especially rain glints and wet pavement during busy passages. Native GPU performance and real-song feel remain unverified. No commit or push.
+
 ## Nocturne crossing depth and musical windows — IMPLEMENTED / CHECKS PASS, OWNER REVIEW PENDING — 2026-12-12
 
 - Owner requested the same open-ended improvement pass for Nocturne. Brought overhead cables into frame, added a second crossing and three midrange-reactive window grids above the gate, added blue haze driven by the existing depth light, and reduced gate washout. Changed `ArchitectureDetails.tsx`, `Atmosphere.tsx`, `LightingDriver.tsx`, `effects.ts`, `spatial.ts`, `nocturneEffects.test.ts` and `nocturneSpatial.test.ts`. Rationale in `DECISIONS.md`. No changes to shared analysis, camera or other scenes in this pass.

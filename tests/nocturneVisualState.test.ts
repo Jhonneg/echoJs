@@ -40,7 +40,7 @@ test('one borrowed read per update and stable scene output/history storage',()=>
 
 test('each named output and physical reflection source can be exercised without WebGL',()=>{
   const f=fixture();f.input.energy.low=.2;f.input.energy.six.bass=.2;f.input.energy.mid=.3;f.input.energy.six.lowMids=.3;f.input.energy.high=.1;f.input.energy.six.presence=.1;f.input.energy.six.air=.1;f.input.energy.six.highMids=.4;f.advance(5)
-  const expected={magentaMain:.2285714286,magentaSecondary:.0822857143,bridge:0,cyanWindows:.1697142857,cyanDetails:.24,violet:.0457142857,violetSecondary:.0457142857,cyanPanel:.52}
+  const expected={magentaMain:.1828571429,magentaSecondary:.0822857143,bridge:0,cyanWindows:.1697142857,cyanDetails:.24,violet:.0761904762,violetSecondary:.0761904762,cyanPanel:.52}
   const emitters:{channel:NocturneVisualChannel,material:{emissiveIntensity:number}}[]=[],lights:{channel:NocturneVisualChannel,light:{intensity:number},full:number}[]=[]
   for(const name of NOCTURNE_VISUAL_CHANNELS){
     assert.ok(Math.abs(f.state.channels[name].level-calibrateNocturneLevel(expected[name]))<.001,name)
@@ -117,7 +117,7 @@ test('violet high events reach only the alternating bank and its point light',()
  applyNocturneVisualState(targets,f.state)
  assert.ok(f.state.channels.violet.accent>.2);assert.equal(f.state.channels.violetSecondary.accent,0)
  for(const {channel,material}of targets.emitters)assert.equal(material.emissiveIntensity,f.state.channels[channel].level*1.3)
- for(const {channel,light}of targets.lights)assert.equal(light.intensity,f.state.channels[channel].level*12)
+ for(const {channel,light}of targets.lights)assert.equal(light.intensity,f.state.channels[channel].level*1.8*12)
  assert.ok(targets.lights[0].light.intensity>targets.lights[1].light.intensity)
  f.advance(.5);f.event('high',.3);f.step();f.step()
  assert.equal(f.state.channels.violet.accent,0);assert.ok(f.state.channels.violetSecondary.accent>.2)
@@ -127,7 +127,7 @@ test('violet high events reach only the alternating bank and its point light',()
 
 test('approved Audio spill lift is bounded, independent and absent from Manual/zero',()=>{
  const f=fixture();f.input.energy.six.bass=f.input.energy.six.lowMids=f.input.energy.six.highMids=.4;f.advance(3)
- const expected:Partial<Record<NocturneVisualChannel,number>>={magentaMain:1.5,cyanWindows:2,cyanDetails:2}
+ const expected:Partial<Record<NocturneVisualChannel,number>>={magentaMain:1.5,cyanWindows:2,cyanDetails:2,violet:1.8,violetSecondary:1.8,bridge:2}
  for(const name of NOCTURNE_VISUAL_CHANNELS)assert.equal(f.state.spill[name],Math.min(1,f.state.channels[name].level*(expected[name]??1)))
  const panel=f.state.channels.cyanPanel.level;assert.equal(f.state.spill.cyanPanel,panel)
  f.event('low',1);f.step();f.step();assert.equal(f.state.spill.magentaMain,1);assert.ok(f.state.channels.magentaMain.level<1)
@@ -174,4 +174,52 @@ test('R3 contour adapter lights only selected structural instances from real bri
  for(const [i,want] of [[1,.016],[2,.064],[3,.096]])assert.ok(Math.abs(attribute.array[i]-want)<1e-7)
  state.bridge.levels.fill(0);applyNocturneVisualState({emitters:[emitter],lights:[]} as unknown as NocturneVisualTargets,state)
  assert.ok(attribute.array.every(v=>v===0))
+})
+
+test('dense chords leave room for the window chase and bass impacts recover between beats', () => {
+  const f = fixture()
+  Object.assign(f.input.energy.six, { bass: .35, subBass: .35, lowMids: .35, highMids: .35 })
+  f.advance(4)
+  const held = f.state.channels.magentaMain.level
+  assert.ok(held > .56 && held < .58)
+  assert.ok(f.state.instances.magentaSecondary.every(level => level > .65))
+  assert.ok(f.state.instances.cyanWindows.every(level => level > .6))
+  f.input.energy.six.lowMids = .45
+  f.step()
+  f.event('mid', .12)
+  f.event('low', .35)
+  f.advance(5 / 60)
+  const panes = f.state.instances.cyanWindows
+  assert.ok(panes[0] - panes[1] > .075 && panes[0] <= .7)
+  assert.ok(f.state.channels.magentaMain.level > held + .25)
+  f.advance(.25)
+  assert.ok(f.state.channels.magentaMain.level < held + .08)
+})
+
+test('soft treble lights the bridge and nearby rain sources without triggering flicker', () => {
+  const f = fixture()
+  f.event('high', .03)
+  f.advance(4 / 60)
+  assert.ok(f.state.bridge.levels[0] > .12)
+  assert.ok(f.state.spill.violet > .1)
+  assert.equal(f.state.spill.violetSecondary, 0)
+  assert.equal(f.state.flicker.factor, 1)
+  f.step({ reduced: true })
+  assert.equal(f.state.spill.violet, 0)
+  assert.equal(f.state.spill.bridge, 0)
+})
+
+test('alley haze builds with activity at constant intensity and fades after a breakdown', () => {
+  const f = fixture()
+  f.input.context.intensity = .5
+  f.advance(12)
+  const sparse = f.state.environment.depthLight
+  f.input.context.activity = 1
+  f.step()
+  assert.ok(f.state.environment.depthLight - sparse < .005)
+  f.advance(12)
+  assert.ok(f.state.environment.depthLight > sparse * 1.9)
+  f.input.context.intensity = 0
+  f.advance(12)
+  assert.ok(f.state.environment.depthLight < .05)
 })

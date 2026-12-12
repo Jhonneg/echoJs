@@ -43,11 +43,6 @@ function Architecture() {
     </group>)}
     <group position={[0, layout.clearance, layout.bridgeZ]}>
       <Block position={[0, 0.22, 0]} size={[layout.width + 0.4, 0.44, 2.1]} color="#26313a" />
-      {[-0.96, 0.96].map(z => <group key={z}>
-        {[0.65, 1.05, 1.5].map(y => <Block key={y} position={[0, y, z]} size={[6.2, 0.065, 0.065]} color="#3a4750" />)}
-        {[-3, -2, -1, 0, 1, 2, 3].map(x => <Block key={x} position={[x, 0.97, z]} size={[0.075, 1.12, 0.075]} color="#35414b" />)}
-      </group>)}
-      {[-0.7, 0, 0.7].map(z => <Block key={z} position={[0, -0.12, z]} size={[6.1, 0.3, 0.12]} color="#1b252d" />)}
     </group>
     <Block position={[0, 9, -layout.depth]} size={[15, 18, 1]} color="#141e27" />
     {[-1.3, 1.3].map(x => <Block key={x} position={[x, 2, -layout.depth + 0.8]} size={[0.18, 4, 0.3]} color="#283640" />)}

@@ -27,7 +27,7 @@ test('NT18: in Audio the cyan windows glow brighter, capped below clipping, whil
   assert.ok(base > 0.1, `window body ${base}`)
   const level = calibrateNocturneLevel(base)
   for (const value of state.instances.cyanWindows) {
-    assert.ok(Math.abs(value - Math.max(level, Math.min(CYAN_WINDOW_EMISSION_CAP, level * CYAN_WINDOW_EMISSION_GAIN))) < 1e-9, `${value}`)
+    assert.ok(Math.abs(value - Math.min(.62, level * CYAN_WINDOW_EMISSION_GAIN)) < 1e-9, `${value}`)
     assert.ok(value > level, 'boosted')
   }
   // The cap keeps the untonemapped pane (emissive intensity 1.3, blue 1) below clipping.

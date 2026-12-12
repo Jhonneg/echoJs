@@ -1,5 +1,8 @@
 import { clampSignal } from '../../audio/signal.ts'
 import { musicFeaturesFresh, type MusicFeaturesV1, type OnsetEvent } from '../../audio/musicFeatures.ts'
+import { attackStart, FIXTURE_STEP_SECONDS } from './timing.ts'
+
+const ATTACK_SECONDS = .025
 
 export const SPATIAL_COUNTS = { magentaSecondary: 5, cyanWindows: 5, cyanDetails: 6 } as const
 // The last three steps of the side-window sequence climb the service shaft above the gate.
@@ -11,10 +14,11 @@ export const GATE_WINDOWS = [
 export type SpatialChannel = keyof typeof SPATIAL_COUNTS
 export const SPATIAL_CHANNELS = Object.keys(SPATIAL_COUNTS) as SpatialChannel[]
 type History = { count: number, cursor: number, times: Float64Array, rises: Float32Array }
+// Preserve the per-role retrigger limits independently of sweep speed.
 const settings = {
-  magentaSecondary: { step: .18, tail: .3, peak: .16 },
-  cyanWindows: { step: .14, tail: .28, peak: .2 },
-  cyanDetails: { step: .12, tail: .24, peak: .14 },
+  magentaSecondary: { cooldown: 1.24, tail: .3, peak: .16 },
+  cyanWindows: { cooldown: .96, tail: .28, peak: .2 },
+  cyanDetails: { cooldown: 1.06, tail: .24, peak: .14 },
 } as const
 export function createSpatialResponse() {
   return { session: -1, sequence: 0, groups: {
@@ -35,7 +39,7 @@ function riseAt(history: History, event: OnsetEvent) {
 }
 export function spatialPulse(age: number, tail: number) {
   if (!Number.isFinite(age) || age <= 0 || age >= tail) return 0
-  if (age < .025) { const t = age / .025; return t * t * (3 - 2 * t) }
+  if (age < ATTACK_SECONDS) { const t = age / ATTACK_SECONDS; return t * t * (3 - 2 * t) }
   if (age < .07) return 1
   const t = (age - .07) / (tail - .07)
   return (1 - t) * (1 - t)
@@ -68,17 +72,17 @@ export function updateSpatialResponse(state: SpatialResponse, view: MusicFeature
       // High-mid detail echoes begin beyond the approved left panel (z=-7.3),
       // while low-mid attacks start at the nearest architectural panel.
       group.first = name === 'cyanDetails' && highRise >= .02 && lowRise < .02 ? 1 : 0
-      group.startedAt = now + (isBass ? .1 : name === 'cyanDetails' ? .1 : 0)
-      group.nextAt = group.startedAt + (group.accents.length - 1) * config.step + config.tail + .12
-      group.peak = config.peak * clampSignal(event.strength / .15) * (isBass ? 1 : clampSignal(rise / .1))
+      group.startedAt = attackStart(event, ATTACK_SECONDS)
+      group.nextAt = now + config.cooldown
+      group.peak = config.peak * clampSignal(event.strength / .15) * (isBass ? 1 : clampSignal(rise / (name === 'cyanWindows' ? .055 : .1)))
     }
   }
   state.sequence = Math.max(state.sequence, view.sequence)
   for (const name of SPATIAL_CHANNELS) {
     const group = state.groups[name], config = settings[name]
     for (let i = 0; i < group.accents.length; i++) {
-      group.accents[i] = i < group.first ? 0 : group.peak * clampSignal(gain) * spatialPulse(now - group.startedAt - (i - group.first) * config.step, config.tail)
+      group.accents[i] = i < group.first ? 0 : group.peak * clampSignal(gain) * spatialPulse(now - group.startedAt - (i - group.first) * FIXTURE_STEP_SECONDS, config.tail)
     }
-    if (now - group.startedAt >= (group.accents.length - 1) * config.step + config.tail) group.peak = 0
+    if (now - group.startedAt >= (group.accents.length - 1) * FIXTURE_STEP_SECONDS + config.tail) group.peak = 0
   }
 }

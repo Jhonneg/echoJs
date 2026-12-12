@@ -7,7 +7,7 @@ type Emitter=NocturneVisualTargets['emitters'][number]
 type Light=NocturneVisualTargets['lights'][number]
 type Fixture=ReturnType<typeof fixture>
 const manual={magenta:.2,cyan:.3,cyanPanel:.4,violet:.5}
-const AUDIO_POINT_GAIN:Partial<Record<NocturneVisualChannel,number>>={magentaMain:1.5,cyanWindows:2,cyanDetails:2}
+const AUDIO_POINT_GAIN:Partial<Record<NocturneVisualChannel,number>>={magentaMain:1.5,cyanWindows:2,cyanDetails:2,violet:1.8,violetSecondary:1.8,bridge:2}
 function fixture(hz:number,rows?:object[]|null){
  const store=createMusicFeatureStore(),state=createNocturneVisualState()
  let time=1,sequence=0,reads=0

@@ -84,6 +84,6 @@ test('a weak overlapping attack preserves the old tail through its short rise',(
  const f=fixture();f.event(.3);f.advance(.1)
  const previous=f.state.mainAccent
  f.event(.02);f.step()
- assert.ok(f.state.mainAccent>=previous*Math.exp(-(1/60)/.2)-1e-12)
+ assert.ok(f.state.mainAccent>=previous*Math.exp(-(1/60)/.13)-1e-12)
  f.advance(2);assert.equal(f.state.mainAccent,0)
 })

@@ -765,3 +765,19 @@ The owner left the choice of Bloom improvement open. The broad snow bands obscur
 ## 2026-12-12 — Nocturne crossing depth and musical windows
 
 The reference shows a second vertical run of windows beyond the bridge. Three gridded windows above the gate now share the final three steps of the existing cyan midrange sequence, so Manual, silence and reduced motion use the same controls as the side windows. Cool backlight follows the existing slow depth light. The gate keeps its emission and timing, while thicker bars, less bloom and a softer rise in the stacked haze keep the opening readable at full light. The first draft’s overly bright blue pavement reflection prompted the switch to attenuating the new haze in linear light.
+
+## 2026-12-12 — Nocturne music contrast
+
+Reserve brightness for impacts by scaling the main magenta sustain independently of its accent and capping steady cyan panes at 0.50 within the existing 0.70 peak. Keep the bridge and violet cooldowns and the original flicker trigger strength. Feed stronger local light to the existing rain and metal shading, and let the actual fixtures drive pavement reflections. Mix slowly smoothed activity with intensity for alley depth so dense sections can brighten without a full-scene flash. Manual controls bypass the new audio balance.
+
+## 2026-12-12 — Restore Nocturne panel visibility
+
+The owner reported missing panels after the contrast pass. Restore the full steady window range (about 0.61), brighten the recessed magenta faces independently of their surroundings and retain the faster impact decay. Reuse existing instance light buffers when the layout effect runs again because the lighting driver holds references to them.
+
+## 2026-12-12 — Nocturne attack alignment
+
+A confirmed onset already carries both observation and publication timestamps. Count the elapsed observation time toward the visual attack up to its peak, so delayed confirmation cannot consume the whole flash. Respond immediately to bass energy while waiting for confirmation. Remove the extra wait on recessed panels and use the existing bridge step of 120 ms for simultaneous sweeps. Keep the previous retrigger limits and use only actual detected events to start a sweep. No tempo prediction or shared audio changes.
+
+## 2026-12-12 — Nocturne existing mesh refinement
+
+The owner clarified that detail belongs on the existing elements. Retain the alley layout and separate the shaped metal cases from their current emissive faces. Share one mesh per repeated profile and batch the pipe fittings and bridge rails with their parent elements. Near vents and shutters use folded cross sections. Distant blades and slats retain the simpler geometry. No changes to the light envelopes, camera or audio pipeline.

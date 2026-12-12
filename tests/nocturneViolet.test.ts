@@ -13,9 +13,9 @@ function fixture(){
 test('presence/air glow is proportional and restrained, holds without accents, settles in silence',()=>{
  const f=fixture(),accents=f.state.accents,levels=f.state.levels
  f.view.energy.six.presence=.1;f.advance(2);const quiet=f.state.body
- assert.ok(Math.abs(quiet-.032)<1e-8);assert.deepEqual([...f.state.levels],[quiet,quiet])
+ assert.ok(Math.abs(quiet-.16*.07/.21)<1e-8);assert.deepEqual([...f.state.levels],[quiet,quiet])
  f.view.energy.six.presence=.3;f.advance(2);assert.ok(Math.abs(f.state.body-3*quiet)<1e-8)
- f.view.energy.six.presence=0;f.view.energy.six.air=.1;f.advance(2);assert.ok(Math.abs(f.state.body-.16*.03/.35)<1e-6)
+ f.view.energy.six.presence=0;f.view.energy.six.air=.1;f.advance(2);assert.ok(Math.abs(f.state.body-.16*.03/.21)<1e-6)
  assert.deepEqual([...accents],[0,0]);assert.equal(levels,f.state.levels)
  f.view.energy.six.air=0;f.advance(.1);assert.ok(f.state.body>0);f.advance(2);assert.equal(f.state.body,0)
 })
@@ -47,7 +47,7 @@ test('dense high events have one bounded accent, no restart/stack or queued late
 test('bass/low-mid/high-mid energy, overall intensity and non-high/invalid events do not create violet',()=>{
  const f=fixture();for(const band of ['subBass','bass','lowMids','highMids'] as const)f.view.energy.six[band]=1
  f.view.context={intensity:1};f.advance(2);assert.equal(f.state.body,0)
- for(const [band,strength,extra] of [['low',1,{}],['mid',1,{}],['high',.039,{}],['high',NaN,{}],['high',1,{session:2}],['high',1,{emittedAtSeconds:99}],['high',1,{emittedAtSeconds:0}]] as const as ['low'|'mid'|'high',number,object][]){
+ for(const [band,strength,extra] of [['low',1,{}],['mid',1,{}],['high',.019,{}],['high',NaN,{}],['high',1,{session:2}],['high',1,{emittedAtSeconds:99}],['high',1,{emittedAtSeconds:0}]] as const as ['low'|'mid'|'high',number,object][]){
   f.event(strength,band,extra);f.step();assert.equal(f.state.peak,0)
  }
 })

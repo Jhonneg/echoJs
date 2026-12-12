@@ -40,7 +40,7 @@ test('dense events neither restart nor stack, dropped events are not queued',()=
  dense.advance(2);assert.equal(dense.state.level,0)
 })
 test('mid/low/subthreshold/malformed/wrong session/stale/future events are ignored',()=>{
- for(const [band,strength,extra] of [['mid',1,{}],['high',1,{}],['high',.039,{}],['high',NaN,{}],['high',1,{session:9}],['high',1,{emittedAtSeconds:0}],['high',1,{emittedAtSeconds:100}]] as const as [string,number,object][]){
+ for(const [band,strength,extra] of [['mid',1,{}],['high',1,{}],['high',.019,{}],['high',NaN,{}],['high',1,{session:9}],['high',1,{emittedAtSeconds:0}],['high',1,{emittedAtSeconds:100}]] as const as [string,number,object][]){
   const f=fixture();f.event(strength,band,extra);f.advance(1);assert.equal(f.state.peak,0)
  }
 })
@@ -53,7 +53,7 @@ test('Manual/zero/reduced/stale/inactive reset and consume without replay; sessi
  f.view.session++;f.event(1);f.advance(1);assert.equal(f.state.level,0)
  f.event(1);f.advance(.1);assert.ok(f.state.level>0)
 })
-test('segment materials receive individual values; shared spill receives their mean; Manual is uniform',()=>{
+test('segment materials receive individual values; shared spill follows twice their mean; Manual is uniform',()=>{
  const state=createNocturneVisualState(),f=fixture(),manual={magenta:.4,cyan:0,cyanPanel:0,violet:0}
  f.view.energy={low:0,mid:0,high:0,overall:0,six:emptySixBands()};f.view.context={intensity:0}
  const reader={read:()=>f.view}
@@ -64,7 +64,7 @@ test('segment materials receive individual values; shared spill receives their m
  f.advance(.15);updateNocturneVisualState(state,reader,'audio',manual,1,false,1/60,f.view.updatedAtSeconds)
  applyNocturneVisualState({emitters,lights} as unknown as NocturneVisualTargets,state)
  emitters.forEach((e,i)=>assert.equal(e.material.emissiveIntensity,state.bridge.levels[i]*1.3))
- assert.ok(Math.abs(lights[0].light.intensity-state.bridge.levels.reduce((a,b)=>a+b,0)/6*40)<1e-12)
+ assert.ok(Math.abs(lights[0].light.intensity-state.bridge.levels.reduce((a,b)=>a+b,0)/6*2*40)<1e-12)
  updateNocturneVisualState(state,reader,'manual',manual,1,false,1/60,f.view.updatedAtSeconds)
  applyNocturneVisualState({emitters,lights} as unknown as NocturneVisualTargets,state)
  assert.ok(emitters.every(e=>e.material.emissiveIntensity===.4*1.3));assert.equal(lights[0].light.intensity,16)

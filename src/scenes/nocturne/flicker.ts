@@ -6,9 +6,8 @@
 
 export const FLICKER = {
   cooldown: 10, // seconds from one stutter's start to the next
-  // The violet accent's peak (0–0.32) must be at least a quarter strength. The generated test
-  // song's clear hi-hats peak at 0.04–0.12, so half strength never fired; the cooldown keeps it rare.
-  minPeak: 0.08,
+  // Preserve the original onset strength threshold (.0875) with the brighter violet response.
+  minPeak: 0.14,
   // Each dip: start (seconds into the stutter) and depth (fraction of brightness removed).
   dips: [{ at: 0, depth: 0.8 }, { at: 0.13, depth: 0.5 }, { at: 0.26, depth: 0.75 }] as const,
   dipLength: 0.09, // seconds; each dip eases down and back up

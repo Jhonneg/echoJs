@@ -59,11 +59,10 @@ export function calibrateNocturneLevel(level: number) {
   return 2 * x / (1 + x)
 }
 
-const audioSpillGains: Partial<Record<NocturneVisualChannel, number>> = { magentaMain: 1.5, cyanWindows: 2, cyanDetails: 2 }
+const audioSpillGains: Partial<Record<NocturneVisualChannel, number>> = { magentaMain: 1.5, cyanWindows: 2, cyanDetails: 2, violet: 1.8, violetSecondary: 1.8, bridge: 2 }
 // NT18 (owner-approved change to the NT13 balance): in Audio the cyan window grids glow brighter,
 // capped just below where the untonemapped cyan clips (1.3 x level x blue > 1), so near panes keep
-// their shading and grid. A level already above the cap is left as it was. Only their own emission
-// rises: their spill, timing and response are unchanged.
+// their shading and grid. Spill follows the unboosted level.
 export const CYAN_WINDOW_EMISSION_GAIN = 2
 export const CYAN_WINDOW_EMISSION_CAP = .7
 // NT18: the gate keeps a faint, constant glow in every mode, so the resting view has a lit
@@ -89,14 +88,16 @@ export function updateNocturneVisualState(state: NocturneVisualState, reader: Mu
     mode !== 'manual' && !reducedMotion && clampSignal(reactivity) > 0)
   updateMagentaResponse(state.magenta, view, deltaSeconds, nowSeconds, reactivity, reducedMotion, mode === 'manual')
   const main = state.channels.magentaMain, secondary = state.channels.magentaSecondary
-  main.sustainTarget = state.magenta.mainTarget
+  // Leave headroom for impacts even when the bass bed reaches its ceiling.
+  const sustainGain = .8
+  main.sustainTarget = sustainGain * state.magenta.mainTarget
   main.accent = state.magenta.mainAccent
-  main.level = mode === 'manual' ? clampSignal(manual.magenta) : clampSignal(state.magenta.mainBody + main.accent)
+  main.level = mode === 'manual' ? clampSignal(manual.magenta) : clampSignal(sustainGain * state.magenta.mainBody + main.accent)
   secondary.sustainTarget = state.magenta.secondaryTarget
   secondary.accent = 0
   secondary.level = mode === 'manual' ? clampSignal(manual.magenta) : state.magenta.secondaryBody
   // NT20: the magenta response's accepted bass hits also start puddle ripples.
-  updateRipples(state.ripples, state.magenta.emittedAt, state.magenta.peak, reactivity, nowSeconds,
+  updateRipples(state.ripples, state.magenta.startedAt, state.magenta.peak, reactivity, nowSeconds,
     mode !== 'manual' && !reducedMotion && clampSignal(reactivity) > 0)
   updateMidrangeResponse(state.midrange, view, deltaSeconds, nowSeconds, reactivity, reducedMotion, mode === 'manual')
   const windows = state.channels.cyanWindows, details = state.channels.cyanDetails
@@ -117,13 +118,20 @@ export function updateNocturneVisualState(state: NocturneVisualState, reader: Mu
   panel.accent = state.panel.accent
   panel.level = mode === 'manual' ? clampSignal(manual.cyanPanel) : state.panel.level
   updateSpatialResponse(state.spatial, view, state.midrange, state.panel, nowSeconds, reactivity, reducedMotion, mode === 'manual')
+  // Keep a visible step between steady panes and the moving highlight on dense chords.
+  const windowBase = Math.min(.62, CYAN_WINDOW_EMISSION_GAIN * calibrateNocturneLevel(state.midrange.windowBody))
   for (const name of SPATIAL_CHANNELS) {
     const output = state.channels[name], values = state.instances[name], accents = state.spatial.groups[name].accents
     const body = name === 'magentaSecondary' ? state.magenta.secondaryBody : name === 'cyanWindows' ? state.midrange.windowBody : state.midrange.detailBody
     let total = 0, accentTotal = 0
     for (let i = 0; i < SPATIAL_COUNTS[name]; i++) {
       const level = mode === 'manual' ? output.level : calibrateNocturneLevel(body + accents[i])
-      values[i] = mode !== 'manual' && name === 'cyanWindows' ? Math.max(level, Math.min(CYAN_WINDOW_EMISSION_CAP, level * CYAN_WINDOW_EMISSION_GAIN)) : level
+      // Lift the recessed panel faces without increasing spill or changing Manual.
+      values[i] = level
+      if (mode !== 'manual') {
+        if (name === 'magentaSecondary') values[i] = Math.min(.8, 1.8 * level)
+        if (name === 'cyanWindows') values[i] = Math.min(CYAN_WINDOW_EMISSION_CAP, windowBase + 4 * accents[i])
+      }
       total += level; accentTotal += accents[i]
     }
     if (mode !== 'manual') output.level = total / values.length
@@ -151,7 +159,8 @@ export function updateNocturneVisualState(state: NocturneVisualState, reader: Mu
   atmosphere.violet = Math.max(GATE_FLOOR * .16, manualMode ? state.broad.violet * .16 : level * (.16 + .04 * tint))
   atmosphere.fogNear = 17
   atmosphere.fogFar = 74 - 8 * density
-  state.environment.depthLight = manualMode ? .65 * Math.max(clampSignal(manual.magenta), clampSignal(manual.cyan), clampSignal(manual.violet)) : level
+  state.environment.depthLight = manualMode ? .65 * Math.max(clampSignal(manual.magenta), clampSignal(manual.cyan), clampSignal(manual.violet))
+    : Math.min(.65, .8 * level + .52 * density)
   return state
 }
 
