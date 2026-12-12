@@ -1,5 +1,17 @@
 # ECHO — current checkpoint
 
+## Nocturne crossing depth and musical windows — IMPLEMENTED / CHECKS PASS, OWNER REVIEW PENDING — 2026-12-12
+
+- Owner requested the same open-ended improvement pass for Nocturne. Brought overhead cables into frame, added a second crossing and three midrange-reactive window grids above the gate, added blue haze driven by the existing depth light, and reduced gate washout. Changed `ArchitectureDetails.tsx`, `Atmosphere.tsx`, `LightingDriver.tsx`, `effects.ts`, `spatial.ts`, `nocturneEffects.test.ts` and `nocturneSpatial.test.ts`. Rationale in `DECISIONS.md`. No changes to shared analysis, camera or other scenes in this pass.
+- [Captures, measurements and limitations](evidence/nocturne/crossing-depth/README.md). PASS for 69 test files, lint, typecheck, build, whitespace, Playwright Standard/Low, portrait, reduced motion, Manual and generated audio. Confirmed the upper cyan panels remain visible. An early switch screenshot was blank during startup. Both repeat switches matched the initial render after settling.
+- Next is owner review of the gate and window response with a permitted song. No blocking failures. Native GPU timing and real-song feel remain unverified. No commit or push.
+
+## Bloom mountain relief and treble light — IMPLEMENTED / CHECKS PASS, OWNER REVIEW PENDING — 2026-12-12
+
+- Owner authorized a Bloom improvement with the choice of focus left open. Reshaped five ranges, corrected summit projection, separated the valley layers and added patchy snow, low mist and treble-lit ledges. Files changed in `src/scenes/bloom/` are `composition.ts`, `ranges.ts` and `BloomScene.tsx`. Two new tests in `tests/bloomRanges.test.ts`. Rationale in `DECISIONS.md`. Shared analysis, camera, monolith, bass flash and river timing are unchanged.
+- [Evidence and limitations](evidence/bloom/alpine-ranges/README.md). PASS for 69 test files, lint, typecheck, build, whitespace, Playwright Standard/Low, wide, portrait, reduced-motion stills and generated local audio. The initial outline test and a new valley spacing check caught issues fixed before the final run. A wide screenshot timed out and passed on retry. Software rendering limited audio timing accuracy. No blocking failures remain.
+- Next is owner review with a permitted song on native hardware. Real music, native performance and visual acceptance remain pending. No commit or push.
+
 ## Lavender Peaks bigger, centred sun — IMPLEMENTED / CHECKS PASS; OWNER REVIEW PENDING — 2026-11-28
 
 - Owner request, 2× chosen. The sun moves from (1.6, 1.9) to the horizontal centre (0, 1.9) and doubles in size (disc, haze, corona radius and strand displacement); the cast light reaches 1.4× wider. One `SUN` definition in `corona.ts` replaces the centre repeated in 7 places. Files: `corona.ts`, `illumination.ts`, `atmosphere.ts`, `LavenderPeaksScene.tsx`, `lavenderCorona.test.ts`, `lavenderLight.test.ts`, `verify-lavender-corona-noise.ts` and `assess-lavender-corona-noise.ts` (now read the new geometry), new `scripts/capture-lavender-sun.ts`.

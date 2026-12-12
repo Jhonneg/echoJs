@@ -1,16 +1,15 @@
 // BR2: real 3D mountain ranges. Each range is a height-map band that rises from below the
-// water to its crest at the layer's distance. Every point stays below the camera's line of
-// sight to its column's crest, so the silhouette seen from the camera is the approved BR1
-// outline (plus fine crest detail); ridges and gullies only add relief beneath it.
+// water to its crest at the layer's distance. Slopes curve toward the valley but stay
+// below the elevation angle of their own summit.
 // Pure maths (no three.js) so it can be tested; the shader strings live here too.
 import type { GraphicsQuality } from '../../engine/quality'
-import { CAMERA_HEIGHT, CAMERA_Z, heightForScreen, rangeTop, xForScreen, type RangeLayer } from './composition.ts'
+import { CAMERA_HEIGHT, CAMERA_Z, HORIZON_FRACTION, heightForScreen, rangeTop, xForScreen, type RangeLayer } from './composition.ts'
 import { riverGlsl } from './rivers.ts'
 
 export const RANGE_REACH = 1.7 // |u| covered, beyond the 16:9 frame for ultra-wide screens
 
 // Cells across × down the slope, far to near. Low halves each axis.
-const CELLS: readonly (readonly [number, number])[] = [[300, 40], [360, 56], [400, 64], [400, 72], [400, 80]]
+const CELLS: readonly (readonly [number, number])[] = [[512, 32], [768, 50], [640, 46], [512, 42], [384, 32]]
 export const rangeCells = (index: number, quality: GraphicsQuality): [number, number] => {
   const [nx, nt] = CELLS[index]
   return quality === 'low' ? [nx >> 1, nt >> 1] : [nx, nt]
@@ -37,9 +36,9 @@ export function ridged(x: number, y: number, octaves = 4) {
   return sum / norm
 }
 
-// Crest top for column u: the BR1 profile, made craggier with fine ridged detail.
+// Crest top for column u: the authored profile, made craggier with fine ridged detail.
 export function crestFraction(layer: RangeLayer, u: number) {
-  return rangeTop(layer, u) - layer.jag * 1.4 * (ridged(u * 38 + layer.seed * 7.3, layer.seed, 3) - 0.35)
+  return rangeTop(layer, u) - layer.jag * smoothstep(0.04, 0.48, Math.abs(u)) * (ridged(u * 48 + layer.seed * 7.3, layer.seed, 3) - 0.35)
 }
 
 const smoothstep = (a: number, b: number, x: number) => {
@@ -58,9 +57,9 @@ export interface RangeMesh {
 // Column u of a range: crest height, line-of-sight slope to it, world x and face steepness.
 export function rangeColumn(layer: RangeLayer, u: number) {
   const d = layer.distance
-  const crest = heightForScreen(Math.min(crestFraction(layer, u), 0.661), d)
+  const crest = heightForScreen(Math.min(crestFraction(layer, u), HORIZON_FRACTION), d)
   return {
-    crest, sight: (crest - CAMERA_HEIGHT) / d, x: xForScreen((u + 1) / 2, d),
+    crest, sight: (crest - CAMERA_HEIGHT) / d, x: xForScreen((u + 1) / 2, d, crest),
     steep: 0.75 + 0.5 * ridged(u * 3 + layer.seed, 11.3, 2), // some faces drop faster
   }
 }
@@ -68,15 +67,19 @@ export function rangeColumn(layer: RangeLayer, u: number) {
 // Surface point at column u and down-slope position t (0 = crest, 1 = front edge under water).
 export function rangePoint(layer: RangeLayer, column: ReturnType<typeof rangeColumn>, u: number, t: number) {
   const distance = layer.distance * (1 - layer.band * t)
-  // Ridges run down the slope: fine across x, stretched along t.
-  const ridge = ridged(u * 26 + layer.seed * 3.1, t * 2.4 + layer.seed, 4)
-  const fall = Math.min(1, Math.pow(t, 0.85) * column.steep)
-  // Sideways ruggedness turns faces steep (rock) instead of uniformly upward (snow).
-  const rugged = ridged(u * 64 + layer.seed * 5.7, t * 5 + layer.seed * 2.3, 3)
-  const g = (1 - fall * (1 - 0.6 * ridge)) * (1 - 0.22 * Math.sqrt(t) * (1 - rugged)) // ≤ 1, = 1 at the crest
+  // Bend the slopes toward the valley. Leave the outer edges fixed so the
+  // foothills still reach the sides on wide screens.
+  const warp = noise(u * 9 + layer.seed, t * 3) - 0.5
+  const across = u + warp * 0.045
+  const ridge = ridged(across * 17 + layer.seed * 3.1, t * 2.7 + layer.seed, 3)
+  const gullies = ridged(across * 61 + layer.seed * 5.7, t * 5 + layer.seed * 2.3, 3)
+  const fall = Math.pow(t, 0.82) * column.steep
+  const relief = 0.38 * (ridge - 0.42) + 0.14 * (gullies - 0.4)
+  const g = Math.max(0, Math.min(1, 1 - fall + Math.sqrt(t) * relief))
   const sink = smoothstep(0.72, 1, t) // the front edge runs under the water
   const y = (CAMERA_HEIGHT + distance * column.sight * g) * (1 - sink) - 1.5 * sink
-  return { x: column.x, y, z: CAMERA_Z - distance }
+  const sweep = 0.37 * t * (1 - smoothstep(0.86, RANGE_REACH, Math.abs(u)))
+  return { x: column.x * (distance / layer.distance) * (1 - sweep), y, z: CAMERA_Z - distance }
 }
 
 export function buildRange(layer: RangeLayer, cells: [number, number]): RangeMesh {
@@ -126,7 +129,7 @@ export const LAND_FLASH = { lift: 0.9, tint: 0.25 }
 // upper right with a lavender sky/ground fill; haze grows with distance and near the water.
 export const rangeFragmentShader = /* glsl */`
 uniform vec3 uRockDark, uRockLit, uSnow, uHaze, uSkyFill, uGroundFill, uKeyColor, uKeyDir;
-uniform float uSnowLine, uHazeNear, uHazeFar, uHazeMax, uMistHeight;
+uniform float uSnowLine, uHazeNear, uHazeFar, uHazeMax, uMistHeight, uSparkle;
 uniform vec3 uAuroraLeft, uAuroraRight;
 uniform float uAuroraGain;
 uniform float uLightLift; // BR8: the scene's light lifts gently as music builds
@@ -148,31 +151,43 @@ float fbm(vec2 p) {
 }
 void main() {
   vec3 n = normalize(vNormal);
-  float scale = 0.6 / max(1.0, length(vWorld - cameraPosition) * 0.02);
-  float detail = fbm(vec2(vWorld.x, vWorld.y * 1.6 + vWorld.z * 0.3) * scale);
-  float level = n.y + (detail - 0.5) * 0.35;
-  float high = vRise + (detail - 0.5) * 0.22;
-  // Snow clings to high ground; steep faces keep less, but crests still catch it.
-  float snow = smoothstep(uSnowLine - 0.06, uSnowLine + 0.06, high) * smoothstep(0.62, 0.84, level + smoothstep(0.93, 1.0, vRise) * 0.25);
+  // Anchor the grain to the terrain, with long diagonal fractures and finer exposed ledges.
+  float dist = ${CAMERA_Z.toFixed(3)} - vWorld.z;
+  vec2 slope = vWorld.xy / dist;
+  vec2 bank = slope * vec2(12.0, 62.0);
+  float cloud = 0.65 * noise(bank) + 0.35 * noise(bank * 2.4);
+  float altitude = smoothstep(0.08, 0.23, slope.y);
+  float tilt = 0.48 * smoothstep(0.0, 0.24, abs(slope.x));
+  vec2 strata = vec2(slope.x, slope.y - abs(slope.x) * tilt);
+  float detail = fbm(strata * vec2(92.0, 245.0) + 2.2 * cloud + uSnowLine * 130.0);
+  float ledge = smoothstep(0.37, 0.67, detail);
+  // Low foothills stay bare, even where they are locally flat. High rock holds
+  // broken patches of snow in gullies and on upward-facing shelves.
+  float snow = smoothstep(uSnowLine - 0.08, uSnowLine + 0.04, vRise + (detail - 0.5) * 0.4)
+    * smoothstep(0.50, 0.93, n.y + (detail - 0.5) * 1.65) * altitude;
   float key = max(dot(n, normalize(uKeyDir)), 0.0);
   vec3 fill = mix(uGroundFill, uSkyFill, n.y * 0.5 + 0.5);
-  vec3 rock = mix(uRockDark, uRockLit, smoothstep(0.25, 0.75, detail));
-  vec3 color = mix(rock, uSnow, snow) * (fill + key * uKeyColor);
-  float dist = length(vWorld - cameraPosition);
-  // Haze stops short of the sky colour so the farthest ranges stay readable as pale shapes.
+  vec3 rock = mix(uRockDark, uRockLit, ledge);
+  vec3 color = mix(rock, uSnow, snow) * (fill + key * key * uKeyColor * 0.72);
+  // Soften the foothills and shadowed gullies beneath the exposed rock.
+  float exposed = smoothstep(0.28, 0.96, vRise) * (0.28 + 0.72 * altitude);
+  color = mix(uRockDark, color, exposed);
+  // Pool mist at a common elevation within each range, breaking it into banks.
+  // The last foothills stay dark near the lake and fade gently into the central valley.
   float haze = smoothstep(uHazeNear, uHazeFar, dist) * (uHazeMax + ${NIGHT_LAND.fogHaze.toFixed(2)} * uFog);
-  // Nearer ranges hide the lower slopes of those behind, so only the top of each range
-  // shows. Mist starts just below the crests (uMistHeight = rise where it is full), so peaks
-  // rise out of luminous mist and each range separates from the one behind it.
-  float mist = 1.0 - smoothstep(uMistHeight, uMistHeight + 0.28, vRise + (detail - 0.5) * 0.12);
+  float height = slope.y / uMistHeight + (cloud - 0.5) * 0.92;
+  float mist = 1.0 - smoothstep(0.45, 1.72, height);
   vec3 hazed = mix(color, uHaze, haze);
-  vec3 lit = mix(hazed, uHaze * 1.12, mist * mist * (0.75 + ${NIGHT_LAND.fogMist.toFixed(2)} * uFog));
+  vec3 lit = mix(hazed, uHaze, mist * (0.23 + haze * 0.45 + ${NIGHT_LAND.fogMist.toFixed(2)} * uFog));
   lit = mix(lit, lit * vec3(0.3, 0.27, 0.52), uMood * ${NIGHT_LAND.amount.toFixed(2)});
   // Aurora light (BR3): green from the left curtains, pink from the right, by screen side.
   // Snow and mist catch it most; bare rock only a little.
-  float fx = 0.5 + 0.5 * vWorld.x / (max(1.0, ${CAMERA_Z.toFixed(3)} - vWorld.z) * cos(PITCH) * TAN_HALF_FOV * REF_ASPECT);
+  float fx = 0.5 + 0.5 * slope.x / (cos(PITCH) * TAN_HALF_FOV * REF_ASPECT);
   vec3 aurora = mix(uAuroraLeft, uAuroraRight, smoothstep(0.3, 0.72, fx));
-  lit += aurora * (0.025 + 0.14 * snow + 0.1 * mist) * uAuroraGain;
+  lit += aurora * (0.015 + 0.045 * snow + 0.023 * mist) * uAuroraGain;
+  // The same slow treble envelope that lights the crystals picks out icy facets.
+  float frost = altitude * smoothstep(0.65, 0.98, vRise) * ledge * (0.25 + 0.75 * key);
+  lit += aurora * frost * uSparkle * 0.8;
   // Bass flash: every surface (rock, snow, mist) brightens and takes the aurora's tint; faces
   // turned to the sky catch a little more, so it reads as light from above.
   lit += (lit * ${LAND_FLASH.lift.toFixed(2)} + aurora * ${LAND_FLASH.tint.toFixed(2)}) * uAuroraFlash * (0.75 + 0.25 * max(n.y, 0.0));

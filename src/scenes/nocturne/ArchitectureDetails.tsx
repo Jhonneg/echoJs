@@ -1,10 +1,11 @@
 import { BRIDGE_SEGMENTS } from './bridge'
+import { GATE_WINDOWS } from './spatial'
 import { NOCTURNE_LIGHT_COLORS } from './lighting'
 import { useLayoutEffect, useRef } from 'react'
 import { CatmullRomCurve3, DynamicDrawUsage, InstancedBufferAttribute, InstancedMesh, Object3D, Vector3, type WebGLProgramParametersWithUniforms } from 'three'
 
 type Triple = [number, number, number]
-type Part = { position: Triple, size: Triple, rotation?: Triple }
+type Part = { position: Triple, size: Triple, rotation?: Triple, windowStep?: number }
 type BridgeFinish = `bridge${number}`
 const bridgeFinishes = Array.from({ length: BRIDGE_SEGMENTS }, (_, i) => `bridge${i}` as BridgeFinish)
 type Finish = BridgeFinish | 'steel' | 'frame' | 'recess' | 'cyan' | 'cyanDetails' | 'cyanPanel' | 'magenta' | 'magentaSecondary' | 'violet' | 'violetSecondary' | 'violetFlicker' | 'asphalt'
@@ -187,7 +188,19 @@ for (const x of [-1.5, 1.5]) {
 // NT17: a thin tube along the bridge's front edge, in the same six sections.
 for (let j = 0; j < BRIDGE_SEGMENTS; j++) box(bridgeFinishes[j], [-3 + (j + .5) * 1, 4.47, -6.92], [.96, .04, .04])
 // Slender metal gate bars retain the distant focal opening.
-for (let i = 0; i < 10; i++) box('steel', [-1.02 + i * 0.226, 1.9, -51.25], [0.035, 3.65, 0.055])
+for (let i = 0; i < 10; i++) box('steel', [-1.02 + i * 0.226, 1.9, -51.25], [0.075, 3.65, 0.055])
+
+// A narrow service shaft set into the end wall. Its panes share the existing cyan batch.
+const shaftX = 1.05
+box('frame', [shaftX, 10.9, -51.26], [2.32, 12.6, 0.55])
+for (const side of [-1, 1]) box('steel', [shaftX + side * 1.11, 10.9, -50.9], [0.13, 12.6, 0.24])
+for (const { height, step } of GATE_WINDOWS) {
+  box('recess', [shaftX, height, -50.94], [1.85, 2.05, 0.12])
+  for (const y of [-1.06, 1.06]) box('steel', [shaftX, height + y, -50.81], [2, 0.12, 0.32])
+  for (const dx of [-0.56, 0, 0.56]) for (const dy of [-0.62, 0, 0.62]) {
+    parts.cyan.push({ position: [shaftX + dx, height + dy, -50.84], size: [0.43, 0.5, 0.06], windowStep: step })
+  }
+}
 
 // Preserve each authored instance/matrix and material; vary emission with one float.
 function spatialFixtureShader(shader: WebGLProgramParametersWithUniforms) {
@@ -209,7 +222,7 @@ function Boxes({ finish }: { finish: Finish }) {
       const indices = Uint8Array.from(items, part => finish === 'steel'
         ? part.position[1] === 4.39 && part.position[2] === -8 && part.size[0] === .09
           ? Math.round((part.position[0] + 2.8) / .7 * 5 / 8) : 255
-        : finish === 'cyan' ? Math.round(((part.position[0] < 0 ? .1 : -5.9) - part.position[2]) / 10)
+        : finish === 'cyan' ? part.windowStep ?? Math.round(((part.position[0] < 0 ? .1 : -5.9) - part.position[2]) / 10)
           : depths.indexOf(part.position[2]))
       mesh.current.userData.nocturneSpatialIndices = indices
       mesh.current.geometry.setAttribute('nocturneLevel', new InstancedBufferAttribute(new Float32Array(items.length), 1).setUsage(DynamicDrawUsage))
@@ -235,12 +248,20 @@ function Boxes({ finish }: { finish: Finish }) {
       emissiveIntensity={0} toneMapped={!group} />
   </instancedMesh>
 }
-const cables = [0, 1, 2].map(i => new CatmullRomCurve3([
-  new Vector3(-2.9, 10 + i * 0.3, -5 - i * 0.2),
-  new Vector3(-1, 8.6 + i * 0.3, -6),
-  new Vector3(1, 8.4 + i * 0.3, -6.8),
-  new Vector3(2.9, 9.6 + i * 0.3, -8),
-]))
+// Unequal slack separates the lines against the sky. A second crossing sits beyond the bridge.
+const cables = [
+  { left: 8.15, low: 6.48, right: 8.65, z: -6.15, radius: 0.031 },
+  { left: 8.48, low: 6.62, right: 8.50, z: -6.25, radius: 0.018 },
+  { left: 8.24, low: 6.93, right: 8.34, z: -6.08, radius: 0.022 },
+  { left: 5.68, low: 4.42, right: 5.22, z: -21, radius: 0.032 },
+].map(({ left, low, right, z, radius }) => {
+  for (const side of [-1, 1]) wall(side, 'steel', 0.1, side < 0 ? left : right, z - side * 0.6, [0.24, 0.14, 0.2])
+  const curve = new CatmullRomCurve3([
+    new Vector3(-2.9, left, z + 0.6), new Vector3(-1.5, low + (left - low) * 0.25, z + 0.3),
+    new Vector3(0, low, z), new Vector3(1.5, low + (right - low) * 0.25, z - 0.3), new Vector3(2.9, right, z - 0.6),
+  ])
+  return { curve, radius }
+})
 export function ArchitectureDetails() {
   return <group name="nocturne-static-details">
     {(Object.keys(finishes) as Finish[]).map(finish => <Boxes key={finish} finish={finish} />)}
@@ -256,8 +277,8 @@ export function ArchitectureDetails() {
         </mesh>)}
       </group>)}
     </group>)}
-    {cables.map((curve, index) => <mesh key={index}>
-      <tubeGeometry args={[curve, 20, 0.028, 5, false]} />
+    {cables.map(({ curve, radius }, index) => <mesh key={index}>
+      <tubeGeometry args={[curve, 20, radius, 5, false]} />
       <meshStandardMaterial color="#0b1015" roughness={0.9} />
     </mesh>)}
   </group>

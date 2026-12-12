@@ -141,14 +141,14 @@ function useRangeMaterial(quality: GraphicsQuality, snowLine: number, mistHeight
     vertexShader: rangeVertexShader, fragmentShader: rangeFragmentShader,
     defines: { ...SKY_DEFINES, OCTAVES: quality === 'low' ? 3 : 5, RIVER_COUNT: quality === 'low' ? RIVERS.filter(r => r.lowQuality).length : RIVERS.length },
     uniforms: {
-      uRockDark: { value: new Color('#33283c') }, uRockLit: { value: new Color('#685571') },
-      uSnow: { value: new Color('#f4f0fa') }, uHaze: { value: new Color('#a897c0') },
-      uSkyFill: { value: new Color('#857c9f') }, uGroundFill: { value: new Color('#3d3450') },
-      uKeyColor: { value: new Color('#ece2f2') }, uKeyDir: { value: new Vector3(0.6, 0.5, 0.62) },
-      uSnowLine: { value: snowLine }, uHazeNear: { value: 20 }, uHazeFar: { value: 220 }, uHazeMax: { value: 0.5 }, uMistHeight: { value: mistHeight },
+      uRockDark: { value: new Color('#353052') }, uRockLit: { value: new Color('#605376') },
+      uSnow: { value: new Color('#aca5ce') }, uHaze: { value: new Color('#af93c3') },
+      uSkyFill: { value: new Color('#9992be') }, uGroundFill: { value: new Color('#524972') },
+      uKeyColor: { value: new Color('#ffb8c9') }, uKeyDir: { value: new Vector3(0.95, 0.4, -0.12) },
+      uSnowLine: { value: snowLine }, uHazeNear: { value: 45 }, uHazeFar: { value: 230 }, uHazeMax: { value: 0.5 }, uMistHeight: { value: mistHeight },
       ...AURORA_LIGHT,
       uAuroraGain: aurora.uAuroraGain, uLightLift: MUSIC.uLightLift, uMood: MUSIC.uMood, uFog: MUSIC.uFog,
-      uAuroraFlash: MUSIC.uAuroraFlash,
+      uAuroraFlash: MUSIC.uAuroraFlash, uSparkle: MUSIC.uSparkle,
       ...riverUniforms(),
     },
   }), [quality, snowLine, mistHeight, aurora])
@@ -158,7 +158,7 @@ function useRangeMaterial(quality: GraphicsQuality, snowLine: number, mistHeight
 
 function Range({ index, quality, aurora }: { index: number, quality: GraphicsQuality, aurora: AuroraUniforms }) {
   const layer = RANGES[index]
-  const material = useRangeMaterial(quality, layer.snow, 0.56, aurora)
+  const material = useRangeMaterial(quality, layer.snow, layer.mistHeight, aurora)
   const geometry = useMemo(() => {
     const mesh = buildRange(layer, rangeCells(index, quality))
     const g = new BufferGeometry()

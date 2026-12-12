@@ -2,6 +2,12 @@ import { clampSignal } from '../../audio/signal.ts'
 import { musicFeaturesFresh, type MusicFeaturesV1, type OnsetEvent } from '../../audio/musicFeatures.ts'
 
 export const SPATIAL_COUNTS = { magentaSecondary: 5, cyanWindows: 5, cyanDetails: 6 } as const
+// The last three steps of the side-window sequence climb the service shaft above the gate.
+export const GATE_WINDOWS = [
+  { height: 6.45, step: 2 },
+  { height: 8.85, step: 3 },
+  { height: 11.25, step: 4 },
+] as const
 export type SpatialChannel = keyof typeof SPATIAL_COUNTS
 export const SPATIAL_CHANNELS = Object.keys(SPATIAL_COUNTS) as SpatialChannel[]
 type History = { count: number, cursor: number, times: Float64Array, rises: Float32Array }

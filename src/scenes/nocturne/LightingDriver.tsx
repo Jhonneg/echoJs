@@ -9,11 +9,12 @@ import {
   applyNocturneVisualState, createNocturneVisualState, updateNocturneVisualState,
   type NocturneVisualChannel, type NocturneVisualTargets,
 } from './visualState'
-import { GLOW_IDLE, glowActivity, hazeLevels, sceneLightLevel } from './effects'
+import { GLOW_IDLE, gateHazeGain, glowActivity, hazeLevels, sceneLightLevel } from './effects'
 import { rippleField } from './ripples'
 
 type FixtureHaze = { material: ShaderMaterial, color: Color }
 type LightingTargets = NocturneVisualTargets & { gate: MeshStandardMaterial, haze: ShaderMaterial, fog: Fog, depth: PointLight,
+  alley: ShaderMaterial,
   fixtureHaze: Record<'magenta' | 'cyan' | 'bridge', FixtureHaze>, hazeMeshes: Object3D[] }
 const emitterChannels = [
   ['magenta', 'magentaMain'], ['magentaSecondary', 'magentaSecondary'], ['cyan', 'cyanWindows'], ['cyanDetails', 'cyanDetails'], ['cyanPanel', 'cyanPanel'], ['violet', 'violet'], ['violetSecondary', 'violetSecondary'],
@@ -61,6 +62,7 @@ export function LightingDriver({ musicFeatures, mode, manual, reactivity, reduce
       ],
       lights,
       depth: scene.getObjectByName('nocturne-depth-spill') as PointLight,
+      alley: (scene.getObjectByName('nocturne-haze-alley') as Mesh).material as ShaderMaterial,
       gate: (scene.getObjectByName('nocturne-gate-light') as Mesh).material as MeshStandardMaterial,
       haze: (scene.getObjectByName('nocturne-gate-haze') as Mesh).material as ShaderMaterial,
       fog: scene.fog as Fog,
@@ -85,8 +87,9 @@ export function LightingDriver({ musicFeatures, mode, manual, reactivity, reduce
     glow.add(scratch.copy(palette.cyan).multiplyScalar(state.atmosphere.cyan))
     glow.add(scratch.copy(palette.violet).multiplyScalar(state.atmosphere.violet))
     bound.gate.emissive.copy(glow)
-    bound.haze.uniforms.glow.value.copy(glow)
+    bound.haze.uniforms.glow.value.copy(glow).multiplyScalar(gateHazeGain(glow))
     bound.depth.intensity = 18 * state.environment.depthLight
+    bound.alley.uniforms.depthLight.value = state.environment.depthLight
     bound.fog.near = state.atmosphere.fogNear
     bound.fog.far = state.atmosphere.fogFar
     bound.fog.color.copy(glow).multiplyScalar(0.018).add(palette.baseline)

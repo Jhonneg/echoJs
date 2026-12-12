@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { CAMERA_HEIGHT, CAMERA_Z, HORIZON_FRACTION, RANGES, projectToScreen, rangeTop } from '../src/scenes/bloom/composition.ts'
-import { buildRange, crestFraction, rangeCells } from '../src/scenes/bloom/ranges.ts'
+import { RANGE_REACH, buildRange, crestFraction, rangeCells } from '../src/scenes/bloom/ranges.ts'
 import type { GraphicsQuality } from '../src/engine/quality.ts'
 
 const meshes = (quality: GraphicsQuality) => RANGES.map((layer, i) => buildRange(layer, rangeCells(i, quality)))
@@ -27,7 +27,29 @@ test('BR2: no point rises above the line of sight to its crest, so the silhouett
   }
 })
 
-test('BR2: seen from the camera, each crest follows the approved BR1 outline', () => {
+test('Swept slopes keep ordered columns and each summit projects to its authored horizontal position', () => {
+  for (const quality of ['low', 'standard'] as const) for (const m of meshes(quality)) {
+    for (let i = 0; i < m.columns; i++) {
+      const k = i * m.rows * 3
+      const p = projectToScreen(m.positions[k], m.positions[k + 1], m.positions[k + 2], 16 / 9)
+      const u = RANGE_REACH * (2 * i / (m.columns - 1) - 1)
+      assert.ok(Math.abs(p.x * 2 - 1 - u) < 1e-6)
+      if (i === 0) continue
+      for (let j = k; j < k + m.rows * 3; j += 3) {
+        assert.ok(m.positions[j] > m.positions[j - m.rows * 3], 'terrain must not fold back over itself')
+      }
+    }
+  }
+})
+
+test('The valley leaves a visible gap between successive ridges on both sides of the monolith', () => {
+  for (const u of [-0.16, -0.12, 0.12, 0.16]) {
+    const tops = RANGES.map(layer => crestFraction(layer, u))
+    for (let i = 1; i < tops.length; i++) assert.ok(tops[i] - tops[i - 1] > 0.015)
+  }
+})
+
+test('BR2: seen from the camera, each crest follows the authored outline', () => {
   for (const [index, m] of meshes('standard').entries()) {
     let worst = 0
     for (let i = 0; i < m.columns; i += 4) {

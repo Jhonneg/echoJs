@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createMusicFeatureStore} from '../src/audio/musicFeatures.ts'
 import {emptySixBands} from '../src/audio/signal.ts'
+import { GATE_WINDOWS } from '../src/scenes/nocturne/spatial.ts'
 import {createNocturneVisualState,updateNocturneVisualState,applyNocturneVisualState,type NocturneVisualTargets} from '../src/scenes/nocturne/visualState.ts'
 
 type StepOptions={manual?:boolean,gain?:number,reduced?:boolean,stale?:boolean}
@@ -26,6 +27,47 @@ for(const [role,band,energy] of [['magentaSecondary','low','bass'],['cyanWindows
   }
  })
 }
+test('Gate windows carry a mid hit upward, with a steady level in Manual and reduced motion', () => {
+  const f = fixture()
+  const indices = Uint8Array.from(GATE_WINDOWS, window => window.step)
+  const attribute = { array: new Float32Array(indices.length), needsUpdate: false }
+  const targets: NocturneVisualTargets = {
+    emitters: [{ channel: 'cyanWindows', material: { emissiveIntensity: 0 },
+      instances: { channel: 'cyanWindows', indices, attribute } }],
+    lights: [],
+  }
+  f.input.energy.six.lowMids = 0.16
+  f.advance(0.06)
+  f.event('mid')
+  const litHeights = new Set<number>()
+  for (let i = 0; i < 120; i++) {
+    f.step()
+    applyNocturneVisualState(targets, f.state)
+    const levels = attribute.array
+    assert.ok(levels.every(v => v >= 0 && v <= 1))
+    if (Math.max(...levels) - Math.min(...levels) > 0.05) {
+      litHeights.add(GATE_WINDOWS[levels.indexOf(Math.max(...levels))].height)
+    }
+  }
+  assert.equal(litHeights.size, GATE_WINDOWS.length)
+  assert.deepEqual([...litHeights], [...litHeights].sort((a, b) => a - b))
+  f.input.energy.six.lowMids = 0.32
+  f.advance(0.06)
+  f.event('mid')
+  f.advance(0.35)
+  applyNocturneVisualState(targets, f.state)
+  assert.ok(attribute.array[0] > attribute.array[1], 'the lower bank has started a new accent')
+  f.step({ reduced: true })
+  applyNocturneVisualState(targets, f.state)
+  assert.ok(attribute.array.every(value => value > 0 && value === attribute.array[0]))
+  f.step({ manual: true })
+  applyNocturneVisualState(targets, f.state)
+  assert.ok(attribute.array.every(value => Math.abs(value - manual.cyan) < 1e-6))
+  f.step({ gain: 0 })
+  applyNocturneVisualState(targets, f.state)
+  assert.ok(attribute.array.every(value => value === 0))
+})
+
 test('high-mid echo starts downstream, low-mid attacks do not accent approved panel, held energy has no fake sequence',()=>{
  const f=fixture();f.input.energy.six.highMids=.2;f.advance(.06);f.event('mid');f.advance(.18)
  assert.equal(f.state.spatial.groups.cyanDetails.first,1);assert.equal(f.state.spatial.groups.cyanDetails.accents[0],0)

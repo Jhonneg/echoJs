@@ -757,3 +757,11 @@ Owner request: the whole landscape should light up on bass hits, not only snow a
 ## 2026-11-28 — Lavender sun centred and doubled
 
 Owner request ("make the sun bigger and centralize it"), 2× chosen. The sun's centre was repeated in 7 shader and script places; it now comes from one `SUN` definition in `corona.ts`. Size scales the disc, haze and corona radius and, in the shader, every strand displacement, so the corona's movement keeps its proportions (the music-driven terms are fixed shader coefficients, so scaling only the settings' amplitudes halved the relative movement). Line widths stay the same so the strands stay crisp. The cast light reaches only 1.4× wider, to keep the ridges from washing out. The corona check's assessor now reads the sun geometry from the scene instead of hard-coded pixels.
+
+## 2026-12-12 — Bloom mountain relief and treble light
+
+The owner left the choice of Bloom improvement open. The broad snow bands obscured the slopes and the ranges crowded together beneath the monolith. Redistributing the mesh samples across the skyline gave the summits more definition within the existing triangle budgets. Each range now has its own mist elevation so the valleys can fill while the summits stay clear. The mountains share the crystals’ smoothed treble response. This lets high frequencies pick out exposed ledges without another onset detector or moving the terrain. The existing bass flash and river timing stay intact.
+
+## 2026-12-12 — Nocturne crossing depth and musical windows
+
+The reference shows a second vertical run of windows beyond the bridge. Three gridded windows above the gate now share the final three steps of the existing cyan midrange sequence, so Manual, silence and reduced motion use the same controls as the side windows. Cool backlight follows the existing slow depth light. The gate keeps its emission and timing, while thicker bars, less bloom and a softer rise in the stacked haze keep the opening readable at full light. The first draft’s overly bright blue pavement reflection prompted the switch to attenuating the new haze in linear light.

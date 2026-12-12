@@ -4,7 +4,7 @@ import { createMusicFeatureStore } from '../src/audio/musicFeatures.ts'
 import { emptySixBands } from '../src/audio/signal.ts'
 import { GATE_FLOOR, createNocturneVisualState, updateNocturneVisualState } from '../src/scenes/nocturne/visualState.ts'
 import {
-  GLOW, GLOW_BLUR_WEIGHTS, GLOW_IDLE, GLOW_SOURCE_GAIN, GLOW_THRESHOLD, HAZE, STREAK, hazeLevels, isGlowSource, sceneLightLevel, streakGlsl, streakWeights,
+  GLOW, GLOW_BLUR_WEIGHTS, GLOW_IDLE, GLOW_SOURCE_GAIN, GLOW_THRESHOLD, HAZE, STREAK, gateHazeGain, hazeLevels, isGlowSource, sceneLightLevel, streakGlsl, streakWeights,
 } from '../src/scenes/nocturne/effects.ts'
 
 // Silent or loud audio through the real Nocturne visual state.
@@ -44,6 +44,18 @@ test('NT16: with music the glow runs and each haze follows its own fixture', () 
   // Levels are clamped to 0–1 and bad values count as off.
   const odd = createNocturneVisualState(); odd.channels.magentaMain.level = 4; odd.channels.cyanPanel.level = Number.NaN
   assert.equal(hazeLevels(odd).magenta, 1); assert.equal(hazeLevels(odd).cyan, 0)
+})
+
+test('Gate haze leaves the idle floor intact and keeps rising without washing out the bars', () => {
+  assert.equal(gateHazeGain({ r: 0.03, g: 0.06, b: GATE_FLOOR }), 1)
+  let previous = 0
+  for (let i = 1; i <= 150; i++) {
+    const peak = i / 100
+    const gain = gateHazeGain({ r: 0.3 * peak, g: 0.85 * peak, b: peak })
+    assert.equal(gain, gateHazeGain({ r: peak, g: 0, b: 0 }))
+    assert.ok(peak * gain > previous && peak * gain < 1 / 6)
+    previous = peak * gain
+  }
 })
 
 test('NT16 glow: only light sources glow, close to each light, and cheaper on Low', () => {

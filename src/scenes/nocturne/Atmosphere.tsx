@@ -40,8 +40,26 @@ const beamFragment = `uniform vec3 glow;
   }`
 const hazeProps = { blending: AdditiveBlending, transparent: true, depthWrite: false } as const
 
+// Backlight the gap between buildings. Fade out at the pavement so the gate keeps
+// its own pool of light. The bridge, cables and nearby walls occlude this layer.
+const alleyFragment = `uniform vec3 glow;
+  uniform float depthLight;
+  varying vec2 vUv;
+  void main() {
+    float x = (vUv.x - 0.5) * 2.0;
+    float height = smoothstep(0.04, 0.25, vUv.y) * (1.0 - smoothstep(0.45, 1.0, vUv.y));
+    float haze = height * exp(-x * x * 3.8);
+    // Attenuate in linear light before display conversion. Otherwise the wet
+    // pavement treats even dim ambient haze as a bright neon reflection.
+    float light = 0.19 + 0.35 * depthLight;
+    gl_FragColor = vec4(glow * light * light, haze);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`
+
 export function Atmosphere() {
   const fog = useMemo(() => new Color('#05070b'), [])
+  const alley = useMemo(() => ({ glow: { value: new Color('#127bd6') }, depthLight: { value: 0 } }), [])
   const uniforms = useMemo(() => ({ glow: { value: new Color(0, 0, 0) } }), [])
   // Extra gate layers and the floor beam share the gate's colour (set by LightingDriver).
   const layers = useMemo(() => HAZE.gateLayers.slice(1).map(layer => ({ glow: uniforms.glow, strength: { value: layer.strength } })), [uniforms])
@@ -57,6 +75,10 @@ export function Atmosphere() {
     <group name="nocturne-atmosphere">
     {/* Slow, local depth illumination; no shadows or fixture-onset coupling. */}
     <pointLight name="nocturne-depth-spill" position={[0, 2.8, -42]} color="#6e879c" intensity={0} distance={22} decay={2} />
+    <mesh name="nocturne-haze-alley" position={[0, 6.5, -14]}>
+      <planeGeometry args={[10, 13]} />
+      <shaderMaterial uniforms={alley} vertexShader={haloVertex} fragmentShader={alleyFragment} {...hazeProps} />
+    </mesh>
     <mesh name="nocturne-gate-light" position={[0, 1.9, -51.4]}>
       <boxGeometry args={[2.3, 3.8, 0.18]} />
       <meshStandardMaterial color="#060a0e" emissive="#000000" emissiveIntensity={1.4} roughness={0.9} metalness={0} toneMapped={false} />

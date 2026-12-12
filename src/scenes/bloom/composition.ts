@@ -24,9 +24,10 @@ export function heightForScreen(frac: number, distance: number) {
 }
 
 // World x at `distance` for a horizontal screen fraction of the 16:9 reference frame.
-// Other aspects show more or less width around the same centre.
-export function xForScreen(frac: number, distance: number) {
-  return fracToNdcX(frac) * distance * Math.cos(CAMERA_PITCH) * Math.tan(HALF_FOV) * REFERENCE_ASPECT
+// With the camera pitched up, a high summit has more projected depth than the horizon.
+export function xForScreen(frac: number, distance: number, height = CAMERA_HEIGHT) {
+  const depth = distance * Math.cos(CAMERA_PITCH) + (height - CAMERA_HEIGHT) * Math.sin(CAMERA_PITCH)
+  return fracToNdcX(frac) * depth * Math.tan(HALF_FOV) * REFERENCE_ASPECT
 }
 
 // Project a world point to screen fractions for a given aspect (used by tests and evidence).
@@ -100,6 +101,7 @@ export interface RangeLayer {
   distance: number
   band: number // depth of the 3D band in front of the crest, as a fraction of distance
   snow: number // snow line, as a fraction of the crest height (>1: no snow)
+  mistHeight: number // centre of the mist bank as a fraction of viewing distance
   valley: number // top fraction at the centre
   edge: number // top fraction towards the sides
   peaks: readonly (readonly [u: number, rise: number, width: number])[] // extra height, as screen fraction
@@ -107,11 +109,16 @@ export interface RangeLayer {
   seed: number
 }
 export const RANGES: readonly RangeLayer[] = [
-  { distance: 190, band: 0.3, snow: 0.78, valley: 0.565, edge: 0.44, peaks: [[-0.35, 0.05, 0.12], [0.42, 0.06, 0.14]], jag: 0.008, seed: 1 },
-  { distance: 125, band: 0.32, snow: 0.82, valley: 0.6, edge: 0.34, peaks: [[-0.64, 0.17, 0.16], [-0.42, 0.08, 0.1], [0.68, 0.1, 0.14], [0.88, 0.11, 0.1]], jag: 0.016, seed: 2 },
-  { distance: 85, band: 0.36, snow: 0.87, valley: 0.62, edge: 0.42, peaks: [[-0.78, 0.06, 0.12], [0.6, 0.07, 0.12]], jag: 0.014, seed: 3 },
-  { distance: 52, band: 0.4, snow: 0.94, valley: 0.645, edge: 0.5, peaks: [[-0.9, 0.05, 0.14], [0.82, 0.05, 0.14]], jag: 0.01, seed: 4 },
-  { distance: 33, band: 0.42, snow: 1.5, valley: 0.66, edge: 0.58, peaks: [], jag: 0.006, seed: 5 },
+  // Stagger the summits so each ridge has a stretch of open sky or lighter rock behind it.
+  { distance: 190, band: 0.3, snow: 0.78, mistHeight: 0.17, valley: 0.47, edge: 0.32, jag: 0.009, seed: 1,
+    peaks: [[-0.51, 0.105, 0.24], [-0.28, 0.06, 0.15], [-0.12, 0.028, 0.1], [0.21, 0.032, 0.075], [0.36, 0.07, 0.105], [0.87, 0.04, 0.09]] },
+  { distance: 125, band: 0.32, snow: 0.82, mistHeight: 0.145, valley: 0.53, edge: 0.32, jag: 0.014, seed: 2,
+    peaks: [[-0.86, 0.108, 0.105], [-0.665, 0.17, 0.103], [-0.47, 0.066, 0.125], [-0.18, 0.035, 0.11], [0.14, 0.036, 0.087], [0.3, 0.055, 0.095], [0.47, 0.045, 0.13], [0.66, 0.065, 0.09]] },
+  { distance: 85, band: 0.36, snow: 0.87, mistHeight: 0.114, valley: 0.565, edge: 0.415, jag: 0.014, seed: 3,
+    peaks: [[-0.805, 0.085, 0.1], [-0.6, 0.07, 0.17], [-0.425, 0.165, 0.11], [-0.26, 0.07, 0.12], [0.14, 0.007, 0.075], [0.46, 0.095, 0.155], [0.74, 0.075, 0.125]] },
+  { distance: 52, band: 0.4, snow: 0.94, mistHeight: 0.07, valley: 0.615, edge: 0.49, jag: 0.01, seed: 4,
+    peaks: [[-0.72, 0.034, 0.16], [-0.49, 0.045, 0.13], [-0.23, 0.036, 0.13], [0.27, 0.042, 0.075], [0.52, 0.105, 0.115], [0.98, 0.055, 0.14]] },
+  { distance: 33, band: 0.42, snow: 1.5, mistHeight: 0.022, valley: 0.66, edge: 0.58, peaks: [[-0.68, 0.02, 0.18], [0.82, 0.025, 0.09]], jag: 0.006, seed: 5 },
 ]
 
 const smoothstep = (a: number, b: number, x: number) => {
@@ -124,9 +131,9 @@ const jagged = (u: number, seed: number) =>
 
 // Top of a range at u (-1 left edge … 1 right edge of the 16:9 frame; wider aspects use |u| > 1).
 export function rangeTop(layer: RangeLayer, u: number) {
-  let top = layer.valley - (layer.valley - layer.edge) * smoothstep(0.12, 0.8, Math.abs(u))
+  let top = layer.valley - (layer.valley - layer.edge) * smoothstep(0, 0.86, Math.abs(u))
   for (const [center, rise, width] of layer.peaks) top -= rise * Math.exp(-(((u - center) / width) ** 2))
-  top -= layer.jag * jagged(u, layer.seed)
+  top -= layer.jag * jagged(u, layer.seed) * (0.4 + 0.6 * smoothstep(0.02, 0.47, Math.abs(u)))
   return Math.min(top, HORIZON_FRACTION)
 }
 
@@ -135,7 +142,8 @@ export function rangeOutline(layer: RangeLayer, samples = 160, reach = 1.7): [nu
   const points: [number, number][] = []
   for (let i = 0; i <= samples; i++) {
     const u = -reach + (2 * reach * i) / samples
-    points.push([xForScreen((u + 1) / 2, layer.distance), heightForScreen(rangeTop(layer, u), layer.distance)])
+    const height = heightForScreen(rangeTop(layer, u), layer.distance)
+    points.push([xForScreen((u + 1) / 2, layer.distance, height), height])
   }
   return points
 }
