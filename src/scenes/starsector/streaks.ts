@@ -1,7 +1,7 @@
 import type { Structure } from '../../audio/music/structure.ts'
 
-const BASE_TRAILS = 600
-const EXTRA_TRAILS = 1000
+const BASE_TRAILS = 400
+const EXTRA_TRAILS = 660
 export const MAX_TRAILS = (BASE_TRAILS + EXTRA_TRAILS) * 3
 
 export function createTrails() {

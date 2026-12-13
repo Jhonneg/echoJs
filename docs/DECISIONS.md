@@ -847,3 +847,7 @@ Remove kick-driven celestial scaling and circular ripples together. Keep the sof
 ## 2026-12-13 — Starsector trail surge
 
 Scale star speed, length and count continuously with section strength, builds and drops. The owner selected a 60% FIELD threshold with release below 50%. Ease toward three times the current count at full reactivity. Integrate travel separately to preserve the existing jump and route timing. Use one fixed buffer with up to 4,800 quads on Standard and 2,400 on Low. Soften trails near the flight axis and during warp.
+
+## 2026-12-13 — Reduce trail density
+
+Lower Standard base and variable counts to 400 and 660. Low keeps half the Standard count. Preserve speed, length and the 60% surge with release below 50%.

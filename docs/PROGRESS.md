@@ -1,5 +1,10 @@
 # ECHO — current checkpoint
 
+## Starsector reduced trail density — IMPLEMENTED — 2026-12-13
+
+- Reduced counts by about one third in `streaks.ts` and updated `tests/starsector.test.ts`. Peak capacity is 3,180 on [Standard](evidence/starsector/trails/fewer-peak.png) and 1,590 on [Low](evidence/starsector/trails/fewer-low.png). Playwright Chromium software WebGL at 1152×720 with held peak inputs.
+- PASS for 73 test files, typecheck, lint, build and whitespace. A minute of synthetic structure inputs at 30, 60 and 120 Hz produced identical offsets to 400876d on every frame. Next is owner review with real music. Native performance unverified. No push.
+
 ## Starsector structure-driven star trails — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
 
 - Updated Starsector `streaks.ts`, `flight.ts`, `StarsectorScene.tsx`, Options help in `AudioControls.tsx` and `tests/starsector.test.ts`. FIELD now controls a separate trail surge at 60% with release below 50%. No changes to the shared analyzer, debris, route or jump timing.
