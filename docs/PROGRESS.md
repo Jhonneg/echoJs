@@ -1,5 +1,11 @@
 # ECHO — current checkpoint
 
+## Starsector structure-driven star trails — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
+
+- Updated Starsector `streaks.ts`, `flight.ts`, `StarsectorScene.tsx`, Options help in `AudioControls.tsx` and `tests/starsector.test.ts`. FIELD now controls a separate trail surge at 60% with release below 50%. No changes to the shared analyzer, debris, route or jump timing.
+- PASS for 73 test files including 25 Starsector cases, typecheck, lint, build and whitespace. Controller checks cover 30, 60 and 120 Hz. Playwright Chromium, software WebGL at 1152×720 with synthetic settled trail states and a fixed camera and trail phase. Compare [59%](evidence/starsector/trails/field-before.png), [60%](evidence/starsector/trails/field-surge.png), [peak](evidence/starsector/trails/field-peak.png) and [Low peak](evidence/starsector/trails/field-low.png). Also checked hold, release and tunnel composition. Existing bundle-size and Three.Clock warnings remain.
+- Next is owner review of surge frequency and visibility with real music. Native GPU performance remains unverified. No push.
+
 ## Starsector celestial pulse rollback — IMPLEMENTED — 2026-12-13
 
 - Removed bass-driven scaling and expanding rings from Starsector `space.ts`, `abyss.ts` and `glacialis.ts`. Removed ripple history from `flight.ts` and `StarsectorScene.tsx`. Updated Options help and `tests/starsector.test.ts`. Retained steady flight and the softer lighting.

@@ -843,3 +843,7 @@ The owner selected a stable viewpoint. Keep manual mouse look and let musical ac
 ## 2026-12-13 — Celestial pulse rollback
 
 Remove kick-driven celestial scaling and circular ripples together. Keep the softer lighting levels, instrument response and tunnel wake while the owner considers a new bass treatment.
+
+## 2026-12-13 — Starsector trail surge
+
+Scale star speed, length and count continuously with section strength, builds and drops. The owner selected a 60% FIELD threshold with release below 50%. Ease toward three times the current count at full reactivity. Integrate travel separately to preserve the existing jump and route timing. Use one fixed buffer with up to 4,800 quads on Standard and 2,400 on Low. Soften trails near the flight axis and during warp.

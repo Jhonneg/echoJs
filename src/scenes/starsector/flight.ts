@@ -1,5 +1,6 @@
 import { musicFeaturesFresh, type MusicFeaturesV1 } from '../../audio/musicFeatures.ts'
 import { createStructure, resetStructure, updateStructure } from '../../audio/music/structure.ts'
+import { createTrails, updateTrails } from './streaks.ts'
 
 type Phase = 'cruise' | 'charge' | 'ignition' | 'tunnel' | 'exit' | 'recovery'
 export const ROUTE = ['Aurelia', 'Vesper', 'Glacialis', 'The Abyss'] as const
@@ -52,6 +53,7 @@ export function createFlight() {
     sequence: 0,
     detector: createDetector(),
     structure: createStructure(),
+    trails: createTrails(),
     launch: 0, // warp when ignition began
     launchCharge: 0, // charge when ignition began
     region: 0,
@@ -341,6 +343,7 @@ export function updateFlight(
     dt,
     now
   )
+  updateTrails(s.trails, s.structure, dt, reduced || newSource ? 0 : gain)
   const dropped = s.structure.drops > drops
   const demand = clamp(0.42 * s.intensity + 0.35 * s.rhythm + 0.54 * s.bassPulse + 0.24 * s.meters[3])
   s.thrust = approach(s.thrust, demand, dt, reduced ? 1 : demand > s.thrust ? 0.055 : 0.21)

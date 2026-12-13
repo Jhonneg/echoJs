@@ -5,7 +5,7 @@ import { createMusicFeatureStore, type MusicFeaturesV1 } from '../src/audio/musi
 import { createFlight, FLIGHT, routeProgress, updateFlight } from '../src/scenes/starsector/flight.ts'
 import { airframe } from '../src/scenes/starsector/cockpit.ts'
 import { asteroidField, ROCK_COUNT, ROCK_VERTICES } from '../src/scenes/starsector/asteroids.ts'
-import { flightDust } from '../src/scenes/starsector/streaks.ts'
+import { createTrails, flightDust, MAX_TRAILS, trailCount, updateTrails } from '../src/scenes/starsector/streaks.ts'
 import { iceField, ICE_COUNT, VERTICES_PER_SHARD } from '../src/scenes/starsector/glacialis.ts'
 import { createResonance, recordResonance, RESONANCE } from '../src/scenes/starsector/resonance.ts'
 
@@ -598,4 +598,43 @@ test('strong sections sustain forward speed on quarter notes without qualifying 
     assert.equal(s.phase, 'cruise')
     assert.equal(s.region, 0)
   }
+})
+
+test('FIELD raises speed and count, surges at 60% and holds until below 50%', () => {
+  for (const hz of [30, 60, 120]) {
+    const trails = createTrails()
+    const structure = createFlight().structure
+    const hold = (section: number) => {
+      structure.section = section
+      for (let frame = 0; frame < 5 * hz; frame++) updateTrails(trails, structure, 1 / hz, 1)
+      const before = trails.offset
+      updateTrails(trails, structure, 1 / hz, 1)
+      return { speed: ((trails.offset - before + 1) % 1) * hz, count: trailCount(trails, false) }
+    }
+    const intro = hold(0.1)
+    const rising = hold(0.59)
+    assert.ok(rising.speed > intro.speed && rising.count > intro.count)
+    assert.equal(trails.surging, false)
+    const surge = hold(0.6)
+    assert.equal(surge.count, 3600)
+    assert.ok(surge.speed > rising.speed * 2)
+    assert.equal(hold(0.5).count, 3300)
+    assert.ok(hold(0.49).count < 1100)
+    assert.equal(hold(1).count, MAX_TRAILS)
+    assert.equal(trailCount(trails, true), MAX_TRAILS / 2)
+    const offset = trails.offset
+    updateTrails(trails, structure, 1 / hz, 0)
+    assert.equal(trails.offset, offset)
+    assert.equal(trails.surging, false)
+    assert.equal(trailCount(trails, false), 600)
+  }
+  assert.equal(flightDust().length, MAX_TRAILS * 18)
+})
+
+test('build and drop can increase trail flow without triggering the FIELD surge', () => {
+  const s = createFlight()
+  s.structure.build = s.structure.drop = 1
+  updateTrails(s.trails, s.structure, 0.1, 1)
+  assert.ok(s.trails.offset > 0 && s.trails.level > 0)
+  assert.equal(s.trails.surging, false)
 })

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useSyncExternalStore, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { AdditiveBlending, DoubleSide, Vector2, type ShaderMaterial } from 'three'
+import { AdditiveBlending, DoubleSide, Vector2, type BufferGeometry, type ShaderMaterial } from 'three'
 import type { MusicFeatureReader } from '../../audio/musicFeatures'
 import type { GraphicsQuality } from '../../engine/quality'
 import { LandscapeCanvas } from '../../engine/LandscapeCanvas'
@@ -9,7 +9,7 @@ import { asteroidField, LOW_ROCK_COUNT, ROCK_COUNT, ROCK_VERTICES, rockVertex, r
 import { airframe, hullFragment, hullVertex } from './cockpit'
 import { iceField, iceFragment, iceVertex, VERTICES_PER_SHARD, ICE_COUNT } from './glacialis'
 import { screenVertex, spaceFragment } from './space'
-import { dustFragment, dustVertex, flightDust } from './streaks'
+import { dustFragment, dustVertex, flightDust, trailCount } from './streaks'
 import { projectHud } from './hud'
 import { createResonance, recordResonance } from './resonance'
 import './starsector.css'
@@ -37,6 +37,9 @@ function uniforms() {
     aspect: { value: 1 },
     clockTime: { value: 0 },
     travel: { value: 0 },
+    trailOffset: { value: 0 },
+    trailLevel: { value: 0 },
+    trailSurge: { value: 0 },
     run: { value: 0 },
     rush: { value: 0 },
     passage: { value: 0 },
@@ -116,6 +119,7 @@ function Interceptor({ hud, musicFeatures, quality, reactivity, pointer, reduced
   const iceMaterial = useRef<ShaderMaterial>(null)
   const skyMaterial = useRef<ShaderMaterial>(null)
   const hullMaterial = useRef<ShaderMaterial>(null)
+  const dustGeometry = useRef<BufferGeometry>(null)
   const dustMaterial = useRef<ShaderMaterial>(null)
   useFrame(({ size, camera, gl }, delta) => {
     updateFlight(flight, musicFeatures.read(), performance.now() / 1000, delta, reactivity, reduced, pointer.current)
@@ -126,6 +130,13 @@ function Interceptor({ hud, musicFeatures, quality, reactivity, pointer, reduced
     for (const ref of [skyMaterial, hullMaterial, dustMaterial, iceMaterial, rockMaterial]) {
       if (ref.current)
         applyFlight(ref.current.uniforms as ReturnType<typeof uniforms>, flight, size.width / size.height)
+    }
+    dustGeometry.current?.setDrawRange(0, 6 * trailCount(flight.trails, quality === 'low'))
+    if (dustMaterial.current) {
+      const u = dustMaterial.current.uniforms
+      u.trailOffset.value = flight.trails.offset
+      u.trailLevel.value = flight.trails.level
+      u.trailSurge.value = flight.trails.surge
     }
     if (skyMaterial.current) skyMaterial.current.uniforms.resolution.value = gl.domElement.height
     recordResonance(resonance, flight, delta)
@@ -144,7 +155,7 @@ function Interceptor({ hud, musicFeatures, quality, reactivity, pointer, reduced
         />
       </mesh>
       <mesh frustumCulled={false}>
-        <bufferGeometry drawRange={{ start: 0, count: quality === 'low' ? 3300 : dust.length / 3 }}>
+        <bufferGeometry ref={dustGeometry}>
           <bufferAttribute attach="attributes-position" args={[dust, 3]} />
         </bufferGeometry>
         <shaderMaterial
