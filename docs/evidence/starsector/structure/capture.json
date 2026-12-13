@@ -26,7 +26,7 @@
       "region": 0,
       "build": 0,
       "drops": 0,
-      "section": 0,
+      "section": 0.002,
       "t": 0.105
     },
     {
@@ -36,7 +36,7 @@
       "region": 0,
       "build": 0,
       "drops": 0,
-      "section": 0,
+      "section": 0.001,
       "t": 0.206
     },
     {
@@ -46,7 +46,7 @@
       "region": 0,
       "build": 0,
       "drops": 0,
-      "section": 0,
+      "section": 0.002,
       "t": 0.307
     },
     {
@@ -56,7 +56,7 @@
       "region": 0,
       "build": 0,
       "drops": 0,
-      "section": 0,
+      "section": 0.002,
       "t": 0.408
     },
     {
@@ -66,7 +66,7 @@
       "region": 0,
       "build": 0,
       "drops": 0,
-      "section": 0,
+      "section": 0.002,
       "t": 0.509
     },
     {
@@ -76,7 +76,7 @@
       "region": 0,
       "build": 0,
       "drops": 0,
-      "section": 0,
+      "section": 0.002,
       "t": 0.61
     },
     {
@@ -86,7 +86,7 @@
       "region": 0,
       "build": 0,
       "drops": 0,
-      "section": 0,
+      "section": 0.002,
       "t": 0.711
     },
     {
@@ -96,7 +96,7 @@
       "region": 0,
       "build": 0,
       "drops": 0,
-      "section": 0,
+      "section": 0.002,
       "t": 0.812
     },
     {
@@ -106,7 +106,7 @@
       "region": 0,
       "build": 0,
       "drops": 0,
-      "section": 0,
+      "section": 0.002,
       "t": 0.913
     },
     {
@@ -116,27 +116,27 @@
       "region": 0,
       "build": 0,
       "drops": 0,
-      "section": 0.001,
-      "t": 1.014
-    },
-    {
-      "phase": "cruise",
-      "charge": 0,
-      "warp": 0,
-      "region": 0,
-      "build": 0,
-      "drops": 0,
-      "section": 0.001,
-      "t": 1.115
-    },
-    {
-      "phase": "cruise",
-      "charge": 0,
-      "warp": 0,
-      "region": 0,
-      "build": 0,
-      "drops": 0,
       "section": 0.002,
+      "t": 1.013
+    },
+    {
+      "phase": "cruise",
+      "charge": 0,
+      "warp": 0,
+      "region": 0,
+      "build": 0,
+      "drops": 0,
+      "section": 0.003,
+      "t": 1.114
+    },
+    {
+      "phase": "cruise",
+      "charge": 0,
+      "warp": 0,
+      "region": 0,
+      "build": 0,
+      "drops": 0,
+      "section": 0.003,
       "t": 1.216
     },
     {
@@ -146,7 +146,7 @@
       "region": 0,
       "build": 0,
       "drops": 0,
-      "section": 0.002,
+      "section": 0.003,
       "t": 1.317
     },
     {
@@ -156,7 +156,7 @@
       "region": 0,
       "build": 0,
       "drops": 0,
-      "section": 0.002,
+      "section": 0.003,
       "t": 1.418
     },
     {
@@ -166,7 +166,7 @@
       "region": 0,
       "build": 0,
       "drops": 0,
-      "section": 0.002,
+      "section": 0.003,
       "t": 1.519
     },
     {
@@ -176,7 +176,7 @@
       "region": 0,
       "build": 0,
       "drops": 0,
-      "section": 0.002,
+      "section": 0.003,
       "t": 1.62
     },
     {
@@ -186,78 +186,8 @@
       "region": 0,
       "build": 0,
       "drops": 0,
-      "section": 0.002,
-      "t": 1.721
-    },
-    {
-      "phase": "cruise",
-      "charge": 0,
-      "warp": 0,
-      "region": 0,
-      "build": 0,
-      "drops": 0,
-      "section": 0.002,
-      "t": 1.822
-    },
-    {
-      "phase": "cruise",
-      "charge": 0,
-      "warp": 0,
-      "region": 0,
-      "build": 0,
-      "drops": 0,
-      "section": 0.003,
-      "t": 1.923
-    },
-    {
-      "phase": "cruise",
-      "charge": 0,
-      "warp": 0,
-      "region": 0,
-      "build": 0,
-      "drops": 0,
-      "section": 0.003,
-      "t": 2.024
-    },
-    {
-      "phase": "cruise",
-      "charge": 0,
-      "warp": 0,
-      "region": 0,
-      "build": 0,
-      "drops": 0,
-      "section": 0.003,
-      "t": 2.125
-    },
-    {
-      "phase": "cruise",
-      "charge": 0,
-      "warp": 0,
-      "region": 0,
-      "build": 0,
-      "drops": 0,
-      "section": 0.003,
-      "t": 2.226
-    },
-    {
-      "phase": "cruise",
-      "charge": 0,
-      "warp": 0,
-      "region": 0,
-      "build": 0,
-      "drops": 0,
-      "section": 0.003,
-      "t": 2.327
-    },
-    {
-      "phase": "cruise",
-      "charge": 0,
-      "warp": 0,
-      "region": 0,
-      "build": 0,
-      "drops": 0,
-      "section": 0.003,
-      "t": 2.428
+      "section": 0.004,
+      "t": 1.72
     },
     {
       "phase": "cruise",
@@ -267,7 +197,7 @@
       "build": 0,
       "drops": 0,
       "section": 0.004,
-      "t": 2.529
+      "t": 1.821
     },
     {
       "phase": "cruise",
@@ -277,7 +207,7 @@
       "build": 0,
       "drops": 0,
       "section": 0.004,
-      "t": 2.63
+      "t": 1.922
     },
     {
       "phase": "cruise",
@@ -287,7 +217,7 @@
       "build": 0,
       "drops": 0,
       "section": 0.004,
-      "t": 2.731
+      "t": 2.023
     },
     {
       "phase": "cruise",
@@ -297,7 +227,7 @@
       "build": 0,
       "drops": 0,
       "section": 0.004,
-      "t": 2.832
+      "t": 2.124
     },
     {
       "phase": "cruise",
@@ -307,7 +237,7 @@
       "build": 0,
       "drops": 0,
       "section": 0.004,
-      "t": 2.932
+      "t": 2.224
     },
     {
       "phase": "cruise",
@@ -317,6 +247,76 @@
       "build": 0,
       "drops": 0,
       "section": 0.005,
+      "t": 2.325
+    },
+    {
+      "phase": "cruise",
+      "charge": 0,
+      "warp": 0,
+      "region": 0,
+      "build": 0,
+      "drops": 0,
+      "section": 0.005,
+      "t": 2.426
+    },
+    {
+      "phase": "cruise",
+      "charge": 0,
+      "warp": 0,
+      "region": 0,
+      "build": 0,
+      "drops": 0,
+      "section": 0.005,
+      "t": 2.527
+    },
+    {
+      "phase": "cruise",
+      "charge": 0,
+      "warp": 0,
+      "region": 0,
+      "build": 0,
+      "drops": 0,
+      "section": 0.005,
+      "t": 2.628
+    },
+    {
+      "phase": "cruise",
+      "charge": 0,
+      "warp": 0,
+      "region": 0,
+      "build": 0,
+      "drops": 0,
+      "section": 0.005,
+      "t": 2.729
+    },
+    {
+      "phase": "cruise",
+      "charge": 0,
+      "warp": 0,
+      "region": 0,
+      "build": 0,
+      "drops": 0,
+      "section": 0.006,
+      "t": 2.83
+    },
+    {
+      "phase": "cruise",
+      "charge": 0,
+      "warp": 0,
+      "region": 0,
+      "build": 0,
+      "drops": 0,
+      "section": 0.006,
+      "t": 2.931
+    },
+    {
+      "phase": "cruise",
+      "charge": 0,
+      "warp": 0,
+      "region": 0,
+      "build": 0,
+      "drops": 0,
+      "section": 0.006,
       "t": 3.033
     },
     {
@@ -326,28 +326,8 @@
       "region": 0,
       "build": 0,
       "drops": 0,
-      "section": 0.005,
-      "t": 3.135
-    },
-    {
-      "phase": "cruise",
-      "charge": 0,
-      "warp": 0,
-      "region": 0,
-      "build": 0,
-      "drops": 0,
-      "section": 0.005,
-      "t": 3.236
-    },
-    {
-      "phase": "cruise",
-      "charge": 0,
-      "warp": 0,
-      "region": 0,
-      "build": 0,
-      "drops": 0,
-      "section": 0.005,
-      "t": 3.337
+      "section": 0.006,
+      "t": 3.133
     },
     {
       "phase": "cruise",
@@ -357,47 +337,7 @@
       "build": 0,
       "drops": 0,
       "section": 0.006,
-      "t": 3.438
-    },
-    {
-      "phase": "cruise",
-      "charge": 0,
-      "warp": 0,
-      "region": 0,
-      "build": 0,
-      "drops": 0,
-      "section": 0.006,
-      "t": 3.539
-    },
-    {
-      "phase": "cruise",
-      "charge": 0,
-      "warp": 0,
-      "region": 0,
-      "build": 0,
-      "drops": 0,
-      "section": 0.006,
-      "t": 3.64
-    },
-    {
-      "phase": "cruise",
-      "charge": 0,
-      "warp": 0,
-      "region": 0,
-      "build": 0,
-      "drops": 0,
-      "section": 0.006,
-      "t": 3.74
-    },
-    {
-      "phase": "cruise",
-      "charge": 0,
-      "warp": 0,
-      "region": 0,
-      "build": 0,
-      "drops": 0,
-      "section": 0.006,
-      "t": 3.842
+      "t": 3.234
     },
     {
       "phase": "cruise",
@@ -407,7 +347,7 @@
       "build": 0,
       "drops": 0,
       "section": 0.007,
-      "t": 3.942
+      "t": 3.335
     },
     {
       "phase": "cruise",
@@ -417,7 +357,7 @@
       "build": 0,
       "drops": 0,
       "section": 0.007,
-      "t": 4.043
+      "t": 3.436
     },
     {
       "phase": "cruise",
@@ -427,7 +367,17 @@
       "build": 0,
       "drops": 0,
       "section": 0.007,
-      "t": 4.144
+      "t": 3.537
+    },
+    {
+      "phase": "cruise",
+      "charge": 0,
+      "warp": 0,
+      "region": 0,
+      "build": 0,
+      "drops": 0,
+      "section": 0.007,
+      "t": 3.638
     },
     {
       "phase": "cruise",
@@ -437,7 +387,7 @@
       "build": 0,
       "drops": 0,
       "section": 0.008,
-      "t": 4.245
+      "t": 3.739
     },
     {
       "phase": "cruise",
@@ -447,7 +397,7 @@
       "build": 0,
       "drops": 0,
       "section": 0.008,
-      "t": 4.346
+      "t": 3.84
     },
     {
       "phase": "cruise",
@@ -457,7 +407,7 @@
       "build": 0,
       "drops": 0,
       "section": 0.008,
-      "t": 4.447
+      "t": 3.941
     },
     {
       "phase": "cruise",
@@ -467,7 +417,7 @@
       "build": 0,
       "drops": 0,
       "section": 0.008,
-      "t": 4.548
+      "t": 4.042
     },
     {
       "phase": "cruise",
@@ -477,7 +427,7 @@
       "build": 0,
       "drops": 0,
       "section": 0.009,
-      "t": 4.649
+      "t": 4.143
     },
     {
       "phase": "cruise",
@@ -487,7 +437,7 @@
       "build": 0,
       "drops": 0,
       "section": 0.009,
-      "t": 4.75
+      "t": 4.243
     },
     {
       "phase": "cruise",
@@ -497,7 +447,7 @@
       "build": 0,
       "drops": 0,
       "section": 0.009,
-      "t": 4.851
+      "t": 4.344
     },
     {
       "phase": "cruise",
@@ -507,7 +457,7 @@
       "build": 0,
       "drops": 0,
       "section": 0.009,
-      "t": 4.952
+      "t": 4.445
     },
     {
       "phase": "cruise",
@@ -517,7 +467,7 @@
       "build": 0,
       "drops": 0,
       "section": 0.01,
-      "t": 5.053
+      "t": 4.546
     },
     {
       "phase": "cruise",
@@ -527,7 +477,7 @@
       "build": 0,
       "drops": 0,
       "section": 0.01,
-      "t": 5.154
+      "t": 4.647
     },
     {
       "phase": "cruise",
@@ -537,7 +487,7 @@
       "build": 0,
       "drops": 0,
       "section": 0.01,
-      "t": 5.255
+      "t": 4.748
     },
     {
       "phase": "cruise",
@@ -547,7 +497,7 @@
       "build": 0,
       "drops": 0,
       "section": 0.011,
-      "t": 5.356
+      "t": 4.849
     },
     {
       "phase": "cruise",
@@ -557,7 +507,7 @@
       "build": 0,
       "drops": 0,
       "section": 0.011,
-      "t": 5.457
+      "t": 4.95
     },
     {
       "phase": "cruise",
@@ -567,1067 +517,1167 @@
       "build": 0,
       "drops": 0,
       "section": 0.011,
-      "t": 5.558
+      "t": 5.051
     },
     {
       "phase": "cruise",
       "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.001,
+      "build": 0,
+      "drops": 0,
+      "section": 0.011,
+      "t": 5.152
+    },
+    {
+      "phase": "cruise",
+      "charge": 0,
+      "warp": 0,
+      "region": 0,
+      "build": 0,
       "drops": 0,
       "section": 0.012,
-      "t": 5.659
+      "t": 5.252
     },
     {
       "phase": "cruise",
       "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.001,
+      "build": 0,
       "drops": 0,
       "section": 0.012,
-      "t": 5.76
+      "t": 5.353
     },
     {
       "phase": "cruise",
       "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.001,
+      "build": 0,
       "drops": 0,
       "section": 0.012,
-      "t": 5.861
+      "t": 5.454
     },
     {
       "phase": "cruise",
       "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.001,
+      "build": 0,
       "drops": 0,
       "section": 0.013,
-      "t": 5.962
+      "t": 5.555
     },
     {
       "phase": "cruise",
       "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.001,
+      "build": 0,
       "drops": 0,
       "section": 0.013,
-      "t": 6.063
+      "t": 5.656
     },
     {
       "phase": "cruise",
       "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.001,
+      "build": 0,
       "drops": 0,
       "section": 0.013,
-      "t": 6.164
+      "t": 5.756
     },
     {
       "phase": "cruise",
-      "charge": 0.001,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.001,
+      "build": 0,
+      "drops": 0,
+      "section": 0.013,
+      "t": 5.857
+    },
+    {
+      "phase": "cruise",
+      "charge": 0,
+      "warp": 0,
+      "region": 0,
+      "build": 0,
       "drops": 0,
       "section": 0.014,
-      "t": 6.265
+      "t": 5.958
     },
     {
       "phase": "cruise",
-      "charge": 0.001,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.001,
+      "build": 0,
       "drops": 0,
       "section": 0.014,
-      "t": 6.365
+      "t": 6.059
     },
     {
       "phase": "cruise",
-      "charge": 0.001,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.001,
+      "build": 0,
       "drops": 0,
       "section": 0.014,
-      "t": 6.466
+      "t": 6.16
     },
     {
       "phase": "cruise",
-      "charge": 0.001,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.001,
+      "build": 0,
       "drops": 0,
       "section": 0.015,
-      "t": 6.568
+      "t": 6.261
     },
     {
       "phase": "cruise",
-      "charge": 0.001,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.001,
+      "build": 0,
       "drops": 0,
       "section": 0.015,
-      "t": 6.669
+      "t": 6.362
     },
     {
       "phase": "cruise",
-      "charge": 0.001,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.001,
+      "build": 0,
       "drops": 0,
       "section": 0.015,
-      "t": 6.77
+      "t": 6.463
     },
     {
       "phase": "cruise",
-      "charge": 0.001,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.001,
+      "build": 0,
       "drops": 0,
       "section": 0.016,
-      "t": 6.871
+      "t": 6.564
     },
     {
       "phase": "cruise",
-      "charge": 0.001,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.001,
+      "build": 0,
       "drops": 0,
       "section": 0.016,
-      "t": 6.972
+      "t": 6.666
     },
     {
       "phase": "cruise",
-      "charge": 0.001,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.001,
+      "build": 0,
       "drops": 0,
       "section": 0.017,
-      "t": 7.073
+      "t": 6.767
     },
     {
       "phase": "cruise",
-      "charge": 0.001,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.002,
+      "build": 0,
       "drops": 0,
       "section": 0.017,
-      "t": 7.174
+      "t": 6.868
     },
     {
       "phase": "cruise",
-      "charge": 0.001,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.002,
+      "build": 0,
       "drops": 0,
       "section": 0.017,
-      "t": 7.274
+      "t": 6.968
     },
     {
       "phase": "cruise",
-      "charge": 0.001,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.002,
+      "build": 0,
       "drops": 0,
       "section": 0.018,
-      "t": 7.375
+      "t": 7.069
     },
     {
       "phase": "cruise",
-      "charge": 0.001,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.002,
+      "build": 0,
       "drops": 0,
       "section": 0.018,
-      "t": 7.476
+      "t": 7.17
     },
     {
       "phase": "cruise",
-      "charge": 0.001,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.002,
+      "build": 0,
       "drops": 0,
       "section": 0.018,
-      "t": 7.577
+      "t": 7.271
     },
     {
       "phase": "cruise",
-      "charge": 0.001,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.002,
+      "build": 0,
       "drops": 0,
       "section": 0.019,
-      "t": 7.678
+      "t": 7.372
     },
     {
       "phase": "cruise",
-      "charge": 0.001,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.002,
+      "build": 0,
       "drops": 0,
       "section": 0.019,
-      "t": 7.779
+      "t": 7.473
     },
     {
       "phase": "cruise",
-      "charge": 0.001,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.002,
+      "build": 0,
+      "drops": 0,
+      "section": 0.019,
+      "t": 7.574
+    },
+    {
+      "phase": "cruise",
+      "charge": 0,
+      "warp": 0,
+      "region": 0,
+      "build": 0,
       "drops": 0,
       "section": 0.02,
-      "t": 7.88
+      "t": 7.675
     },
     {
       "phase": "cruise",
-      "charge": 0.001,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.002,
+      "build": 0,
       "drops": 0,
       "section": 0.02,
-      "t": 7.981
+      "t": 7.776
     },
     {
       "phase": "cruise",
-      "charge": 0.002,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.002,
-      "drops": 0,
-      "section": 0.02,
-      "t": 8.082
-    },
-    {
-      "phase": "cruise",
-      "charge": 0.002,
-      "warp": 0,
-      "region": 0,
-      "build": 0.002,
+      "build": 0,
       "drops": 0,
       "section": 0.021,
-      "t": 8.183
+      "t": 7.877
     },
     {
       "phase": "cruise",
-      "charge": 0.002,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.002,
+      "build": 0,
       "drops": 0,
       "section": 0.021,
-      "t": 8.285
+      "t": 7.978
     },
     {
       "phase": "cruise",
-      "charge": 0.002,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.002,
+      "build": 0,
+      "drops": 0,
+      "section": 0.021,
+      "t": 8.079
+    },
+    {
+      "phase": "cruise",
+      "charge": 0,
+      "warp": 0,
+      "region": 0,
+      "build": 0,
       "drops": 0,
       "section": 0.022,
-      "t": 8.386
+      "t": 8.18
     },
     {
       "phase": "cruise",
-      "charge": 0.002,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.002,
+      "build": 0,
       "drops": 0,
       "section": 0.022,
-      "t": 8.487
+      "t": 8.281
     },
     {
       "phase": "cruise",
-      "charge": 0.002,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.003,
+      "build": 0,
       "drops": 0,
       "section": 0.023,
-      "t": 8.588
+      "t": 8.383
     },
     {
       "phase": "cruise",
-      "charge": 0.002,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.003,
+      "build": 0,
       "drops": 0,
       "section": 0.023,
-      "t": 8.689
+      "t": 8.484
     },
     {
       "phase": "cruise",
-      "charge": 0.002,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.003,
+      "build": 0,
       "drops": 0,
       "section": 0.023,
-      "t": 8.79
+      "t": 8.585
     },
     {
       "phase": "cruise",
-      "charge": 0.002,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.003,
+      "build": 0,
       "drops": 0,
       "section": 0.024,
-      "t": 8.891
+      "t": 8.686
     },
     {
       "phase": "cruise",
-      "charge": 0.002,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.003,
+      "build": 0,
       "drops": 0,
       "section": 0.024,
-      "t": 8.991
+      "t": 8.787
     },
     {
       "phase": "cruise",
-      "charge": 0.002,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.003,
+      "build": 0,
       "drops": 0,
       "section": 0.025,
-      "t": 9.092
+      "t": 8.888
     },
     {
       "phase": "cruise",
-      "charge": 0.002,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.003,
+      "build": 0,
       "drops": 0,
       "section": 0.025,
-      "t": 9.193
+      "t": 8.989
     },
     {
       "phase": "cruise",
-      "charge": 0.002,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.003,
+      "build": 0,
       "drops": 0,
       "section": 0.026,
-      "t": 9.294
+      "t": 9.089
     },
     {
       "phase": "cruise",
-      "charge": 0.002,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.003,
+      "build": 0,
       "drops": 0,
       "section": 0.026,
-      "t": 9.395
+      "t": 9.19
     },
     {
       "phase": "cruise",
-      "charge": 0.002,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.003,
+      "build": 0,
+      "drops": 0,
+      "section": 0.026,
+      "t": 9.292
+    },
+    {
+      "phase": "cruise",
+      "charge": 0,
+      "warp": 0,
+      "region": 0,
+      "build": 0,
       "drops": 0,
       "section": 0.027,
-      "t": 9.496
+      "t": 9.393
     },
     {
       "phase": "cruise",
-      "charge": 0.002,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.003,
+      "build": 0,
       "drops": 0,
       "section": 0.027,
-      "t": 9.597
+      "t": 9.494
     },
     {
       "phase": "cruise",
-      "charge": 0.002,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.003,
-      "drops": 0,
-      "section": 0.027,
-      "t": 9.698
-    },
-    {
-      "phase": "cruise",
-      "charge": 0.003,
-      "warp": 0,
-      "region": 0,
-      "build": 0.003,
+      "build": 0,
       "drops": 0,
       "section": 0.028,
-      "t": 9.8
+      "t": 9.594
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.003,
+      "build": 0,
       "drops": 0,
       "section": 0.028,
-      "t": 9.902
+      "t": 9.695
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.003,
+      "build": 0,
       "drops": 0,
       "section": 0.029,
-      "t": 10.003
+      "t": 9.796
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.004,
+      "build": 0,
       "drops": 0,
       "section": 0.029,
-      "t": 10.104
+      "t": 9.896
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.004,
+      "build": 0,
+      "drops": 0,
+      "section": 0.029,
+      "t": 9.997
+    },
+    {
+      "phase": "cruise",
+      "charge": 0,
+      "warp": 0,
+      "region": 0,
+      "build": 0,
       "drops": 0,
       "section": 0.03,
-      "t": 10.205
+      "t": 10.099
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.004,
+      "build": 0,
       "drops": 0,
       "section": 0.03,
-      "t": 10.306
+      "t": 10.2
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.004,
+      "build": 0,
       "drops": 0,
       "section": 0.031,
-      "t": 10.407
+      "t": 10.301
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.004,
+      "build": 0,
       "drops": 0,
       "section": 0.031,
-      "t": 10.507
+      "t": 10.402
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.004,
+      "build": 0,
       "drops": 0,
       "section": 0.032,
-      "t": 10.608
+      "t": 10.502
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.004,
+      "build": 0,
       "drops": 0,
       "section": 0.032,
-      "t": 10.709
+      "t": 10.603
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.004,
+      "build": 0,
       "drops": 0,
       "section": 0.033,
-      "t": 10.81
+      "t": 10.704
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.004,
+      "build": 0,
       "drops": 0,
       "section": 0.033,
-      "t": 10.911
+      "t": 10.805
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.004,
+      "build": 0,
       "drops": 0,
       "section": 0.034,
-      "t": 11.012
+      "t": 10.906
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.004,
+      "build": 0,
       "drops": 0,
       "section": 0.034,
-      "t": 11.113
+      "t": 11.007
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.004,
+      "build": 0,
       "drops": 0,
       "section": 0.035,
-      "t": 11.214
+      "t": 11.108
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.004,
+      "build": 0,
       "drops": 0,
       "section": 0.035,
-      "t": 11.315
+      "t": 11.208
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.004,
+      "build": 0,
       "drops": 0,
       "section": 0.036,
-      "t": 11.417
+      "t": 11.309
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.004,
+      "build": 0,
+      "drops": 0,
+      "section": 0.036,
+      "t": 11.41
+    },
+    {
+      "phase": "cruise",
+      "charge": 0,
+      "warp": 0,
+      "region": 0,
+      "build": 0,
       "drops": 0,
       "section": 0.037,
-      "t": 11.518
+      "t": 11.511
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.004,
+      "build": 0,
       "drops": 0,
       "section": 0.037,
-      "t": 11.619
+      "t": 11.612
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.004,
+      "build": 0,
       "drops": 0,
       "section": 0.038,
-      "t": 11.72
+      "t": 11.713
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.004,
+      "build": 0,
       "drops": 0,
       "section": 0.038,
-      "t": 11.821
+      "t": 11.814
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.004,
+      "build": 0,
       "drops": 0,
       "section": 0.039,
-      "t": 11.922
+      "t": 11.915
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.004,
+      "build": 0,
       "drops": 0,
       "section": 0.039,
-      "t": 12.023
+      "t": 12.016
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.004,
+      "build": 0,
       "drops": 0,
       "section": 0.04,
-      "t": 12.124
+      "t": 12.117
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.004,
+      "build": 0,
       "drops": 0,
       "section": 0.04,
-      "t": 12.225
+      "t": 12.218
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.004,
+      "build": 0,
       "drops": 0,
       "section": 0.041,
-      "t": 12.326
+      "t": 12.319
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.004,
+      "build": 0,
       "drops": 0,
       "section": 0.041,
-      "t": 12.426
+      "t": 12.42
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.004,
+      "build": 0,
       "drops": 0,
       "section": 0.042,
-      "t": 12.527
+      "t": 12.521
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.004,
+      "build": 0,
       "drops": 0,
       "section": 0.042,
-      "t": 12.628
+      "t": 12.622
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.004,
+      "build": 0,
       "drops": 0,
       "section": 0.043,
-      "t": 12.729
+      "t": 12.722
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.004,
+      "build": 0,
       "drops": 0,
       "section": 0.044,
-      "t": 12.83
+      "t": 12.823
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.004,
+      "build": 0,
       "drops": 0,
       "section": 0.044,
-      "t": 12.931
+      "t": 12.924
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.004,
+      "build": 0,
       "drops": 0,
       "section": 0.045,
-      "t": 13.032
+      "t": 13.025
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.004,
+      "build": 0,
       "drops": 0,
       "section": 0.045,
-      "t": 13.135
+      "t": 13.126
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.004,
+      "build": 0,
       "drops": 0,
       "section": 0.046,
-      "t": 13.236
+      "t": 13.227
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.004,
+      "build": 0,
       "drops": 0,
       "section": 0.046,
-      "t": 13.337
+      "t": 13.328
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.003,
+      "build": 0,
       "drops": 0,
       "section": 0.047,
-      "t": 13.438
+      "t": 13.429
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.003,
+      "build": 0,
+      "drops": 0,
+      "section": 0.047,
+      "t": 13.53
+    },
+    {
+      "phase": "cruise",
+      "charge": 0,
+      "warp": 0,
+      "region": 0,
+      "build": 0,
       "drops": 0,
       "section": 0.048,
-      "t": 13.539
+      "t": 13.631
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.003,
-      "drops": 0,
-      "section": 0.048,
-      "t": 13.64
-    },
-    {
-      "phase": "cruise",
-      "charge": 0.003,
-      "warp": 0,
-      "region": 0,
-      "build": 0.003,
+      "build": 0,
       "drops": 0,
       "section": 0.049,
-      "t": 13.741
+      "t": 13.732
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.003,
+      "build": 0,
       "drops": 0,
       "section": 0.049,
-      "t": 13.842
+      "t": 13.833
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.003,
+      "build": 0,
       "drops": 0,
       "section": 0.05,
-      "t": 13.943
+      "t": 13.934
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.003,
+      "build": 0,
+      "drops": 0,
+      "section": 0.05,
+      "t": 14.035
+    },
+    {
+      "phase": "cruise",
+      "charge": 0,
+      "warp": 0,
+      "region": 0,
+      "build": 0,
       "drops": 0,
       "section": 0.051,
-      "t": 14.044
+      "t": 14.136
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.003,
+      "build": 0,
       "drops": 0,
       "section": 0.051,
-      "t": 14.145
+      "t": 14.237
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.003,
+      "build": 0,
       "drops": 0,
       "section": 0.052,
-      "t": 14.246
+      "t": 14.337
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.003,
-      "drops": 0,
-      "section": 0.052,
-      "t": 14.347
-    },
-    {
-      "phase": "cruise",
-      "charge": 0.003,
-      "warp": 0,
-      "region": 0,
-      "build": 0.003,
+      "build": 0,
       "drops": 0,
       "section": 0.053,
-      "t": 14.449
+      "t": 14.438
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.003,
+      "build": 0,
+      "drops": 0,
+      "section": 0.053,
+      "t": 14.539
+    },
+    {
+      "phase": "cruise",
+      "charge": 0,
+      "warp": 0,
+      "region": 0,
+      "build": 0,
       "drops": 0,
       "section": 0.054,
-      "t": 14.55
+      "t": 14.64
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.003,
-      "drops": 0,
-      "section": 0.054,
-      "t": 14.651
-    },
-    {
-      "phase": "cruise",
-      "charge": 0.003,
-      "warp": 0,
-      "region": 0,
-      "build": 0.003,
+      "build": 0,
       "drops": 0,
       "section": 0.055,
-      "t": 14.752
+      "t": 14.741
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.003,
+      "build": 0,
+      "drops": 0,
+      "section": 0.055,
+      "t": 14.842
+    },
+    {
+      "phase": "cruise",
+      "charge": 0,
+      "warp": 0,
+      "region": 0,
+      "build": 0,
       "drops": 0,
       "section": 0.056,
-      "t": 14.853
+      "t": 14.943
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.003,
+      "build": 0,
       "drops": 0,
       "section": 0.056,
-      "t": 14.954
+      "t": 15.044
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
       "warp": 0,
       "region": 0,
-      "build": 0.003,
+      "build": 0,
       "drops": 0,
       "section": 0.057,
-      "t": 15.055
+      "t": 15.145
     },
     {
       "phase": "cruise",
-      "charge": 0.003,
+      "charge": 0,
+      "warp": 0,
+      "region": 0,
+      "build": 0,
+      "drops": 0,
+      "section": 0.058,
+      "t": 15.246
+    },
+    {
+      "phase": "cruise",
+      "charge": 0,
+      "warp": 0,
+      "region": 0,
+      "build": 0.001,
+      "drops": 0,
+      "section": 0.059,
+      "t": 15.346
+    },
+    {
+      "phase": "cruise",
+      "charge": 0,
+      "warp": 0,
+      "region": 0,
+      "build": 0.001,
+      "drops": 0,
+      "section": 0.059,
+      "t": 15.447
+    },
+    {
+      "phase": "cruise",
+      "charge": 0,
+      "warp": 0,
+      "region": 0,
+      "build": 0.001,
+      "drops": 0,
+      "section": 0.06,
+      "t": 15.549
+    },
+    {
+      "phase": "cruise",
+      "charge": 0,
+      "warp": 0,
+      "region": 0,
+      "build": 0.001,
+      "drops": 0,
+      "section": 0.061,
+      "t": 15.65
+    },
+    {
+      "phase": "cruise",
+      "charge": 0.001,
+      "warp": 0,
+      "region": 0,
+      "build": 0.001,
+      "drops": 0,
+      "section": 0.062,
+      "t": 15.751
+    },
+    {
+      "phase": "cruise",
+      "charge": 0.001,
+      "warp": 0,
+      "region": 0,
+      "build": 0.002,
+      "drops": 0,
+      "section": 0.062,
+      "t": 15.851
+    },
+    {
+      "phase": "cruise",
+      "charge": 0.001,
+      "warp": 0,
+      "region": 0,
+      "build": 0.002,
+      "drops": 0,
+      "section": 0.063,
+      "t": 15.952
+    },
+    {
+      "phase": "cruise",
+      "charge": 0.001,
+      "warp": 0,
+      "region": 0,
+      "build": 0.002,
+      "drops": 0,
+      "section": 0.064,
+      "t": 16.053
+    },
+    {
+      "phase": "cruise",
+      "charge": 0.001,
       "warp": 0,
       "region": 0,
       "build": 0.003,
       "drops": 0,
-      "section": 0.058,
-      "t": 15.156
-    },
-    {
-      "phase": "cruise",
-      "charge": 0.003,
-      "warp": 0,
-      "region": 0,
-      "build": 0.004,
-      "drops": 0,
-      "section": 0.058,
-      "t": 15.257
-    },
-    {
-      "phase": "cruise",
-      "charge": 0.003,
-      "warp": 0,
-      "region": 0,
-      "build": 0.004,
-      "drops": 0,
-      "section": 0.059,
-      "t": 15.358
-    },
-    {
-      "phase": "cruise",
-      "charge": 0.003,
-      "warp": 0,
-      "region": 0,
-      "build": 0.004,
-      "drops": 0,
-      "section": 0.06,
-      "t": 15.458
-    },
-    {
-      "phase": "cruise",
-      "charge": 0.003,
-      "warp": 0,
-      "region": 0,
-      "build": 0.004,
-      "drops": 0,
-      "section": 0.061,
-      "t": 15.558
-    },
-    {
-      "phase": "cruise",
-      "charge": 0.003,
-      "warp": 0,
-      "region": 0,
-      "build": 0.004,
-      "drops": 0,
-      "section": 0.061,
-      "t": 15.659
-    },
-    {
-      "phase": "cruise",
-      "charge": 0.003,
-      "warp": 0,
-      "region": 0,
-      "build": 0.004,
-      "drops": 0,
-      "section": 0.062,
-      "t": 15.76
-    },
-    {
-      "phase": "cruise",
-      "charge": 0.003,
-      "warp": 0,
-      "region": 0,
-      "build": 0.005,
-      "drops": 0,
-      "section": 0.063,
-      "t": 15.86
-    },
-    {
-      "phase": "cruise",
-      "charge": 0.003,
-      "warp": 0,
-      "region": 0,
-      "build": 0.005,
-      "drops": 0,
-      "section": 0.064,
-      "t": 15.961
-    },
-    {
-      "phase": "cruise",
-      "charge": 0.004,
-      "warp": 0,
-      "region": 0,
-      "build": 0.005,
-      "drops": 0,
       "section": 0.065,
-      "t": 16.062
+      "t": 16.154
     },
     {
       "phase": "cruise",
-      "charge": 0.004,
+      "charge": 0.002,
       "warp": 0,
       "region": 0,
-      "build": 0.006,
-      "drops": 0,
-      "section": 0.065,
-      "t": 16.163
-    },
-    {
-      "phase": "cruise",
-      "charge": 0.004,
-      "warp": 0,
-      "region": 0,
-      "build": 0.006,
+      "build": 0.003,
       "drops": 0,
       "section": 0.066,
-      "t": 16.264
+      "t": 16.255
+    },
+    {
+      "phase": "cruise",
+      "charge": 0.002,
+      "warp": 0,
+      "region": 0,
+      "build": 0.004,
+      "drops": 0,
+      "section": 0.066,
+      "t": 16.356
+    },
+    {
+      "phase": "cruise",
+      "charge": 0.002,
+      "warp": 0,
+      "region": 0,
+      "build": 0.004,
+      "drops": 0,
+      "section": 0.067,
+      "t": 16.457
+    },
+    {
+      "phase": "cruise",
+      "charge": 0.003,
+      "warp": 0,
+      "region": 0,
+      "build": 0.005,
+      "drops": 0,
+      "section": 0.068,
+      "t": 16.558
+    },
+    {
+      "phase": "cruise",
+      "charge": 0.003,
+      "warp": 0,
+      "region": 0,
+      "build": 0.006,
+      "drops": 0,
+      "section": 0.069,
+      "t": 16.659
+    },
+    {
+      "phase": "cruise",
+      "charge": 0.003,
+      "warp": 0,
+      "region": 0,
+      "build": 0.006,
+      "drops": 0,
+      "section": 0.07,
+      "t": 16.76
     },
     {
       "phase": "cruise",
@@ -1636,28 +1686,18 @@
       "region": 0,
       "build": 0.007,
       "drops": 0,
-      "section": 0.067,
-      "t": 16.365
+      "section": 0.071,
+      "t": 16.86
     },
     {
       "phase": "cruise",
-      "charge": 0.005,
-      "warp": 0,
-      "region": 0,
-      "build": 0.007,
-      "drops": 0,
-      "section": 0.068,
-      "t": 16.466
-    },
-    {
-      "phase": "cruise",
-      "charge": 0.005,
+      "charge": 0.004,
       "warp": 0,
       "region": 0,
       "build": 0.008,
       "drops": 0,
-      "section": 0.069,
-      "t": 16.568
+      "section": 0.072,
+      "t": 16.961
     },
     {
       "phase": "cruise",
@@ -1666,18 +1706,8 @@
       "region": 0,
       "build": 0.009,
       "drops": 0,
-      "section": 0.07,
-      "t": 16.669
-    },
-    {
-      "phase": "cruise",
-      "charge": 0.006,
-      "warp": 0,
-      "region": 0,
-      "build": 0.009,
-      "drops": 0,
-      "section": 0.071,
-      "t": 16.77
+      "section": 0.073,
+      "t": 17.062
     },
     {
       "phase": "cruise",
@@ -1686,48 +1716,38 @@
       "region": 0,
       "build": 0.01,
       "drops": 0,
-      "section": 0.072,
-      "t": 16.871
+      "section": 0.074,
+      "t": 17.163
     },
     {
       "phase": "cruise",
-      "charge": 0.007,
+      "charge": 0.006,
       "warp": 0,
       "region": 0,
       "build": 0.011,
       "drops": 0,
-      "section": 0.073,
-      "t": 16.971
+      "section": 0.075,
+      "t": 17.264
     },
     {
       "phase": "cruise",
       "charge": 0.007,
       "warp": 0,
       "region": 0,
-      "build": 0.012,
+      "build": 0.013,
       "drops": 0,
-      "section": 0.074,
-      "t": 17.073
+      "section": 0.076,
+      "t": 17.365
     },
     {
       "phase": "cruise",
       "charge": 0.008,
       "warp": 0,
       "region": 0,
-      "build": 0.013,
-      "drops": 0,
-      "section": 0.075,
-      "t": 17.173
-    },
-    {
-      "phase": "cruise",
-      "charge": 0.009,
-      "warp": 0,
-      "region": 0,
       "build": 0.014,
       "drops": 0,
-      "section": 0.076,
-      "t": 17.274
+      "section": 0.077,
+      "t": 17.466
     },
     {
       "phase": "cruise",
@@ -1736,8 +1756,8 @@
       "region": 0,
       "build": 0.015,
       "drops": 0,
-      "section": 0.077,
-      "t": 17.375
+      "section": 0.079,
+      "t": 17.567
     },
     {
       "phase": "cruise",
@@ -1746,8 +1766,8 @@
       "region": 0,
       "build": 0.016,
       "drops": 0,
-      "section": 0.078,
-      "t": 17.476
+      "section": 0.08,
+      "t": 17.668
     },
     {
       "phase": "cruise",
@@ -1756,8 +1776,8 @@
       "region": 0,
       "build": 0.018,
       "drops": 0,
-      "section": 0.079,
-      "t": 17.577
+      "section": 0.081,
+      "t": 17.769
     },
     {
       "phase": "cruise",
@@ -1766,88 +1786,78 @@
       "region": 0,
       "build": 0.019,
       "drops": 0,
-      "section": 0.081,
-      "t": 17.678
+      "section": 0.082,
+      "t": 17.87
     },
     {
       "phase": "cruise",
       "charge": 0.013,
       "warp": 0,
       "region": 0,
-      "build": 0.02,
+      "build": 0.021,
       "drops": 0,
-      "section": 0.082,
-      "t": 17.779
+      "section": 0.083,
+      "t": 17.971
     },
     {
       "phase": "cruise",
       "charge": 0.014,
       "warp": 0,
       "region": 0,
-      "build": 0.022,
+      "build": 0.023,
       "drops": 0,
-      "section": 0.083,
-      "t": 17.88
+      "section": 0.084,
+      "t": 18.072
     },
     {
       "phase": "cruise",
       "charge": 0.015,
       "warp": 0.001,
       "region": 0,
-      "build": 0.023,
+      "build": 0.024,
       "drops": 0,
-      "section": 0.084,
-      "t": 17.981
+      "section": 0.086,
+      "t": 18.173
     },
     {
       "phase": "cruise",
       "charge": 0.016,
       "warp": 0.001,
       "region": 0,
-      "build": 0.025,
+      "build": 0.026,
       "drops": 0,
-      "section": 0.085,
-      "t": 18.082
+      "section": 0.087,
+      "t": 18.274
     },
     {
       "phase": "cruise",
       "charge": 0.017,
-      "warp": 0.001,
+      "warp": 0.002,
       "region": 0,
-      "build": 0.027,
+      "build": 0.028,
       "drops": 0,
-      "section": 0.087,
-      "t": 18.184
+      "section": 0.088,
+      "t": 18.375
     },
     {
       "phase": "cruise",
-      "charge": 0.018,
+      "charge": 0.019,
       "warp": 0.002,
       "region": 0,
-      "build": 0.029,
+      "build": 0.03,
       "drops": 0,
-      "section": 0.088,
-      "t": 18.285
+      "section": 0.09,
+      "t": 18.476
     },
     {
       "phase": "cruise",
       "charge": 0.02,
       "warp": 0.002,
       "region": 0,
-      "build": 0.031,
-      "drops": 0,
-      "section": 0.09,
-      "t": 18.386
-    },
-    {
-      "phase": "cruise",
-      "charge": 0.021,
-      "warp": 0.002,
-      "region": 0,
-      "build": 0.033,
+      "build": 0.032,
       "drops": 0,
       "section": 0.091,
-      "t": 18.487
+      "t": 18.577
     },
     {
       "phase": "cruise",
@@ -1857,37 +1867,37 @@
       "build": 0.035,
       "drops": 0,
       "section": 0.092,
-      "t": 18.588
+      "t": 18.678
     },
     {
       "phase": "cruise",
-      "charge": 0.024,
+      "charge": 0.023,
       "warp": 0.003,
       "region": 0,
       "build": 0.037,
       "drops": 0,
       "section": 0.094,
-      "t": 18.69
+      "t": 18.779
     },
     {
       "phase": "cruise",
-      "charge": 0.026,
+      "charge": 0.025,
       "warp": 0.003,
       "region": 0,
       "build": 0.039,
       "drops": 0,
       "section": 0.095,
-      "t": 18.791
+      "t": 18.88
     },
     {
       "phase": "cruise",
       "charge": 0.027,
       "warp": 0.004,
       "region": 0,
-      "build": 0.041,
+      "build": 0.042,
       "drops": 0,
       "section": 0.097,
-      "t": 18.892
+      "t": 18.982
     },
     {
       "phase": "cruise",
@@ -1896,338 +1906,328 @@
       "region": 0,
       "build": 0.044,
       "drops": 0,
-      "section": 0.098,
-      "t": 18.993
+      "section": 0.099,
+      "t": 19.083
     },
     {
       "phase": "cruise",
       "charge": 0.031,
       "warp": 0.004,
       "region": 0,
-      "build": 0.046,
+      "build": 0.047,
       "drops": 0,
       "section": 0.1,
-      "t": 19.093
+      "t": 19.184
     },
     {
       "phase": "cruise",
-      "charge": 0.032,
+      "charge": 0.033,
       "warp": 0.005,
       "region": 0,
-      "build": 0.049,
+      "build": 0.05,
       "drops": 0,
-      "section": 0.101,
-      "t": 19.194
+      "section": 0.102,
+      "t": 19.285
     },
     {
       "phase": "cruise",
-      "charge": 0.034,
+      "charge": 0.035,
       "warp": 0.005,
       "region": 0,
-      "build": 0.051,
+      "build": 0.053,
       "drops": 0,
       "section": 0.103,
-      "t": 19.295
+      "t": 19.386
     },
     {
       "phase": "cruise",
-      "charge": 0.036,
+      "charge": 0.037,
       "warp": 0.006,
       "region": 0,
-      "build": 0.054,
+      "build": 0.055,
       "drops": 0,
       "section": 0.105,
-      "t": 19.396
+      "t": 19.487
     },
     {
       "phase": "cruise",
-      "charge": 0.038,
+      "charge": 0.039,
       "warp": 0.006,
       "region": 0,
-      "build": 0.057,
+      "build": 0.058,
       "drops": 0,
-      "section": 0.106,
-      "t": 19.497
+      "section": 0.107,
+      "t": 19.587
     },
     {
       "phase": "cruise",
-      "charge": 0.04,
+      "charge": 0.041,
       "warp": 0.007,
       "region": 0,
-      "build": 0.06,
+      "build": 0.061,
       "drops": 0,
-      "section": 0.108,
-      "t": 19.598
+      "section": 0.109,
+      "t": 19.688
     },
     {
       "phase": "cruise",
-      "charge": 0.043,
+      "charge": 0.044,
       "warp": 0.007,
       "region": 0,
-      "build": 0.063,
+      "build": 0.065,
       "drops": 0,
       "section": 0.11,
-      "t": 19.699
+      "t": 19.789
     },
     {
       "phase": "cruise",
-      "charge": 0.045,
+      "charge": 0.046,
       "warp": 0.008,
       "region": 0,
-      "build": 0.067,
+      "build": 0.068,
       "drops": 0,
       "section": 0.112,
-      "t": 19.801
+      "t": 19.89
     },
     {
       "phase": "cruise",
       "charge": 0.048,
-      "warp": 0.008,
-      "region": 0,
-      "build": 0.07,
-      "drops": 0,
-      "section": 0.114,
-      "t": 19.902
-    },
-    {
-      "phase": "cruise",
-      "charge": 0.05,
       "warp": 0.009,
       "region": 0,
-      "build": 0.073,
+      "build": 0.071,
+      "drops": 0,
+      "section": 0.114,
+      "t": 19.991
+    },
+    {
+      "phase": "cruise",
+      "charge": 0.051,
+      "warp": 0.009,
+      "region": 0,
+      "build": 0.075,
       "drops": 0,
       "section": 0.116,
-      "t": 20.003
+      "t": 20.092
     },
     {
       "phase": "cruise",
-      "charge": 0.053,
+      "charge": 0.054,
       "warp": 0.01,
       "region": 0,
-      "build": 0.076,
+      "build": 0.078,
       "drops": 0,
-      "section": 0.117,
-      "t": 20.104
+      "section": 0.118,
+      "t": 20.193
     },
     {
       "phase": "cruise",
-      "charge": 0.055,
-      "warp": 0.01,
-      "region": 0,
-      "build": 0.08,
-      "drops": 0,
-      "section": 0.119,
-      "t": 20.205
-    },
-    {
-      "phase": "cruise",
-      "charge": 0.058,
+      "charge": 0.056,
       "warp": 0.011,
       "region": 0,
-      "build": 0.083,
+      "build": 0.082,
       "drops": 0,
-      "section": 0.121,
-      "t": 20.306
+      "section": 0.12,
+      "t": 20.294
     },
     {
       "phase": "cruise",
-      "charge": 0.061,
+      "charge": 0.059,
       "warp": 0.012,
       "region": 0,
-      "build": 0.087,
+      "build": 0.085,
       "drops": 0,
-      "section": 0.123,
-      "t": 20.407
+      "section": 0.122,
+      "t": 20.395
     },
     {
       "phase": "cruise",
-      "charge": 0.063,
+      "charge": 0.062,
+      "warp": 0.012,
+      "region": 0,
+      "build": 0.089,
+      "drops": 0,
+      "section": 0.124,
+      "t": 20.496
+    },
+    {
+      "phase": "cruise",
+      "charge": 0.065,
       "warp": 0.013,
       "region": 0,
-      "build": 0.091,
+      "build": 0.093,
       "drops": 0,
-      "section": 0.125,
-      "t": 20.508
+      "section": 0.126,
+      "t": 20.597
     },
     {
       "phase": "cruise",
-      "charge": 0.066,
+      "charge": 0.068,
       "warp": 0.014,
       "region": 0,
-      "build": 0.094,
+      "build": 0.097,
       "drops": 0,
       "section": 0.128,
-      "t": 20.609
+      "t": 20.699
     },
     {
       "phase": "cruise",
-      "charge": 0.069,
+      "charge": 0.071,
       "warp": 0.015,
       "region": 0,
-      "build": 0.098,
+      "build": 0.101,
       "drops": 0,
       "section": 0.13,
-      "t": 20.71
+      "t": 20.799
     },
     {
       "phase": "cruise",
-      "charge": 0.072,
+      "charge": 0.074,
       "warp": 0.016,
       "region": 0,
-      "build": 0.102,
+      "build": 0.105,
       "drops": 0,
-      "section": 0.132,
-      "t": 20.811
+      "section": 0.133,
+      "t": 20.9
     },
     {
       "phase": "cruise",
-      "charge": 0.075,
+      "charge": 0.077,
       "warp": 0.017,
-      "region": 0,
-      "build": 0.106,
-      "drops": 0,
-      "section": 0.134,
-      "t": 20.912
-    },
-    {
-      "phase": "cruise",
-      "charge": 0.078,
-      "warp": 0.018,
       "region": 0,
       "build": 0.11,
       "drops": 0,
-      "section": 0.136,
-      "t": 21.013
+      "section": 0.135,
+      "t": 21.001
     },
     {
       "phase": "cruise",
-      "charge": 0.082,
+      "charge": 0.081,
+      "warp": 0.018,
+      "region": 0,
+      "build": 0.114,
+      "drops": 0,
+      "section": 0.137,
+      "t": 21.102
+    },
+    {
+      "phase": "cruise",
+      "charge": 0.084,
       "warp": 0.019,
       "region": 0,
-      "build": 0.115,
+      "build": 0.118,
       "drops": 0,
-      "section": 0.139,
-      "t": 21.114
+      "section": 0.14,
+      "t": 21.203
     },
     {
       "phase": "cruise",
-      "charge": 0.085,
-      "warp": 0.02,
-      "region": 0,
-      "build": 0.119,
-      "drops": 0,
-      "section": 0.141,
-      "t": 21.215
-    },
-    {
-      "phase": "cruise",
-      "charge": 0.088,
+      "charge": 0.087,
       "warp": 0.021,
       "region": 0,
       "build": 0.123,
       "drops": 0,
-      "section": 0.144,
-      "t": 21.317
+      "section": 0.142,
+      "t": 21.304
     },
     {
       "phase": "cruise",
-      "charge": 0.092,
+      "charge": 0.091,
       "warp": 0.022,
       "region": 0,
-      "build": 0.129,
+      "build": 0.127,
       "drops": 0,
-      "section": 0.147,
-      "t": 21.418
+      "section": 0.144,
+      "t": 21.405
     },
     {
       "phase": "cruise",
-      "charge": 0.096,
+      "charge": 0.094,
       "warp": 0.023,
       "region": 0,
-      "build": 0.133,
+      "build": 0.132,
+      "drops": 0,
+      "section": 0.147,
+      "t": 21.506
+    },
+    {
+      "phase": "cruise",
+      "charge": 0.098,
+      "warp": 0.024,
+      "region": 0,
+      "build": 0.136,
       "drops": 0,
       "section": 0.149,
-      "t": 21.519
+      "t": 21.607
     },
     {
       "phase": "cruise",
-      "charge": 0.099,
-      "warp": 0.025,
-      "region": 0,
-      "build": 0.138,
-      "drops": 0,
-      "section": 0.152,
-      "t": 21.62
-    },
-    {
-      "phase": "cruise",
-      "charge": 0.103,
+      "charge": 0.102,
       "warp": 0.026,
       "region": 0,
-      "build": 0.142,
+      "build": 0.141,
       "drops": 0,
-      "section": 0.154,
-      "t": 21.721
+      "section": 0.152,
+      "t": 21.708
     },
     {
       "phase": "cruise",
-      "charge": 0.107,
+      "charge": 0.105,
+      "warp": 0.027,
+      "region": 0,
+      "build": 0.146,
+      "drops": 0,
+      "section": 0.155,
+      "t": 21.809
+    },
+    {
+      "phase": "cruise",
+      "charge": 0.109,
       "warp": 0.028,
       "region": 0,
-      "build": 0.147,
+      "build": 0.151,
       "drops": 0,
       "section": 0.157,
-      "t": 21.822
+      "t": 21.91
     },
     {
       "phase": "cruise",
-      "charge": 0.11,
-      "warp": 0.029,
-      "region": 0,
-      "build": 0.152,
-      "drops": 0,
-      "section": 0.16,
-      "t": 21.923
-    },
-    {
-      "phase": "cruise",
-      "charge": 0.114,
+      "charge": 0.113,
       "warp": 0.03,
       "region": 0,
-      "build": 0.157,
+      "build": 0.156,
       "drops": 0,
-      "section": 0.162,
-      "t": 22.024
+      "section": 0.16,
+      "t": 22.011
     },
     {
       "phase": "cruise",
-      "charge": 0.118,
-      "warp": 0.032,
+      "charge": 0.117,
+      "warp": 0.031,
       "region": 0,
-      "build": 0.162,
+      "build": 0.161,
       "drops": 0,
-      "section": 0.166,
-      "t": 22.125
+      "section": 0.163,
+      "t": 22.112
     },
     {
       "phase": "cruise",
-      "charge": 0.122,
-      "warp": 0.034,
+      "charge": 0.121,
+      "warp": 0.033,
       "region": 0,
-      "build": 0.168,
+      "build": 0.167,
       "drops": 0,
-      "section": 0.169,
-      "t": 22.226
+      "section": 0.167,
+      "t": 22.213
     },
     {
       "phase": "cruise",
-      "charge": 0.127,
+      "charge": 0.125,
       "warp": 0.035,
       "region": 0,
-      "build": 0.175,
+      "build": 0.173,
       "drops": 0,
-      "section": 0.173,
-      "t": 22.327
+      "section": 0.17,
+      "t": 22.314
     },
     {
       "phase": "cruise",
@@ -2236,8 +2236,8 @@
       "region": 0,
       "build": 0.182,
       "drops": 0,
-      "section": 0.177,
-      "t": 22.428
+      "section": 0.175,
+      "t": 22.415
     },
     {
       "phase": "cruise",
@@ -2246,8 +2246,8 @@
       "region": 0,
       "build": 0.189,
       "drops": 0,
-      "section": 0.181,
-      "t": 22.529
+      "section": 0.179,
+      "t": 22.516
     },
     {
       "phase": "cruise",
@@ -2256,8 +2256,8 @@
       "region": 0,
       "build": 0.198,
       "drops": 0,
-      "section": 0.185,
-      "t": 22.63
+      "section": 0.183,
+      "t": 22.617
     },
     {
       "phase": "cruise",
@@ -2266,18 +2266,18 @@
       "region": 0,
       "build": 0.206,
       "drops": 0,
-      "section": 0.189,
-      "t": 22.731
+      "section": 0.187,
+      "t": 22.718
     },
     {
       "phase": "cruise",
       "charge": 0.153,
       "warp": 0.045,
       "region": 0,
-      "build": 0.214,
+      "build": 0.215,
       "drops": 0,
-      "section": 0.193,
-      "t": 22.832
+      "section": 0.191,
+      "t": 22.819
     },
     {
       "phase": "cruise",
@@ -2286,148 +2286,148 @@
       "region": 0,
       "build": 0.224,
       "drops": 0,
-      "section": 0.198,
-      "t": 22.933
+      "section": 0.196,
+      "t": 22.92
     },
     {
       "phase": "cruise",
-      "charge": 0.167,
-      "warp": 0.051,
+      "charge": 0.165,
+      "warp": 0.05,
       "region": 0,
-      "build": 0.235,
+      "build": 0.233,
       "drops": 0,
-      "section": 0.203,
-      "t": 23.034
+      "section": 0.2,
+      "t": 23.021
     },
     {
       "phase": "cruise",
-      "charge": 0.173,
-      "warp": 0.054,
+      "charge": 0.172,
+      "warp": 0.053,
       "region": 0,
-      "build": 0.244,
+      "build": 0.243,
       "drops": 0,
-      "section": 0.208,
-      "t": 23.136
+      "section": 0.205,
+      "t": 23.122
     },
     {
       "phase": "cruise",
-      "charge": 0.18,
-      "warp": 0.057,
+      "charge": 0.179,
+      "warp": 0.056,
       "region": 0,
-      "build": 0.254,
+      "build": 0.253,
       "drops": 0,
-      "section": 0.212,
-      "t": 23.237
+      "section": 0.209,
+      "t": 23.223
     },
     {
       "phase": "cruise",
-      "charge": 0.188,
+      "charge": 0.187,
       "warp": 0.06,
       "region": 0,
-      "build": 0.264,
+      "build": 0.263,
       "drops": 0,
-      "section": 0.217,
-      "t": 23.338
+      "section": 0.214,
+      "t": 23.324
     },
     {
       "phase": "cruise",
-      "charge": 0.195,
-      "warp": 0.064,
+      "charge": 0.194,
+      "warp": 0.063,
       "region": 0,
-      "build": 0.274,
+      "build": 0.273,
       "drops": 0,
-      "section": 0.222,
-      "t": 23.439
+      "section": 0.219,
+      "t": 23.424
     },
     {
       "phase": "cruise",
-      "charge": 0.203,
+      "charge": 0.202,
       "warp": 0.067,
       "region": 0,
-      "build": 0.284,
+      "build": 0.283,
       "drops": 0,
-      "section": 0.226,
-      "t": 23.539
+      "section": 0.224,
+      "t": 23.525
     },
     {
       "phase": "cruise",
-      "charge": 0.211,
+      "charge": 0.21,
       "warp": 0.071,
       "region": 0,
       "build": 0.294,
       "drops": 0,
-      "section": 0.231,
-      "t": 23.641
+      "section": 0.229,
+      "t": 23.626
     },
     {
       "phase": "cruise",
-      "charge": 0.219,
-      "warp": 0.075,
+      "charge": 0.218,
+      "warp": 0.074,
       "region": 0,
       "build": 0.304,
       "drops": 0,
-      "section": 0.236,
-      "t": 23.742
+      "section": 0.233,
+      "t": 23.727
     },
     {
       "phase": "cruise",
-      "charge": 0.227,
+      "charge": 0.226,
       "warp": 0.079,
       "region": 0,
-      "build": 0.315,
+      "build": 0.314,
       "drops": 0,
-      "section": 0.241,
-      "t": 23.843
+      "section": 0.238,
+      "t": 23.828
     },
     {
       "phase": "cruise",
       "charge": 0.235,
       "warp": 0.083,
       "region": 0,
-      "build": 0.326,
+      "build": 0.325,
       "drops": 0,
-      "section": 0.246,
-      "t": 23.944
+      "section": 0.243,
+      "t": 23.929
     },
     {
       "phase": "cruise",
-      "charge": 0.244,
-      "warp": 0.088,
+      "charge": 0.243,
+      "warp": 0.087,
       "region": 0,
       "build": 0.336,
       "drops": 0,
-      "section": 0.252,
-      "t": 24.045
+      "section": 0.249,
+      "t": 24.03
     },
     {
       "phase": "cruise",
-      "charge": 0.252,
-      "warp": 0.092,
+      "charge": 0.253,
+      "warp": 0.093,
       "region": 0,
-      "build": 0.347,
+      "build": 0.348,
       "drops": 0,
-      "section": 0.257,
-      "t": 24.146
+      "section": 0.255,
+      "t": 24.132
     },
     {
       "phase": "cruise",
-      "charge": 0.261,
+      "charge": 0.262,
       "warp": 0.097,
       "region": 0,
-      "build": 0.358,
+      "build": 0.359,
       "drops": 0,
-      "section": 0.262,
-      "t": 24.247
+      "section": 0.26,
+      "t": 24.232
     },
     {
       "phase": "cruise",
-      "charge": 0.27,
+      "charge": 0.271,
       "warp": 0.102,
       "region": 0,
-      "build": 0.368,
+      "build": 0.369,
       "drops": 0,
-      "section": 0.267,
-      "t": 24.348
+      "section": 0.265,
+      "t": 24.334
     },
     {
       "phase": "cruise",
@@ -2436,788 +2436,788 @@
       "region": 0,
       "build": 0.38,
       "drops": 0,
-      "section": 0.273,
-      "t": 24.449
+      "section": 0.271,
+      "t": 24.434
     },
     {
       "phase": "cruise",
-      "charge": 0.289,
-      "warp": 0.113,
+      "charge": 0.288,
+      "warp": 0.112,
       "region": 0,
-      "build": 0.392,
+      "build": 0.391,
       "drops": 0,
-      "section": 0.28,
-      "t": 24.551
+      "section": 0.276,
+      "t": 24.535
     },
     {
       "phase": "cruise",
-      "charge": 0.298,
-      "warp": 0.118,
+      "charge": 0.297,
+      "warp": 0.117,
       "region": 0,
-      "build": 0.403,
+      "build": 0.402,
       "drops": 0,
-      "section": 0.285,
-      "t": 24.652
+      "section": 0.282,
+      "t": 24.636
     },
     {
       "phase": "cruise",
-      "charge": 0.307,
+      "charge": 0.306,
       "warp": 0.123,
       "region": 0,
-      "build": 0.414,
+      "build": 0.412,
       "drops": 0,
-      "section": 0.291,
-      "t": 24.753
+      "section": 0.287,
+      "t": 24.737
     },
     {
       "phase": "cruise",
-      "charge": 0.316,
-      "warp": 0.129,
+      "charge": 0.315,
+      "warp": 0.128,
       "region": 0,
-      "build": 0.424,
+      "build": 0.423,
       "drops": 0,
-      "section": 0.296,
-      "t": 24.854
+      "section": 0.293,
+      "t": 24.838
     },
     {
       "phase": "cruise",
-      "charge": 0.325,
+      "charge": 0.324,
       "warp": 0.134,
       "region": 0,
-      "build": 0.435,
+      "build": 0.434,
       "drops": 0,
-      "section": 0.302,
-      "t": 24.955
+      "section": 0.299,
+      "t": 24.939
     },
     {
       "phase": "cruise",
-      "charge": 0.334,
-      "warp": 0.14,
+      "charge": 0.333,
+      "warp": 0.139,
       "region": 0,
-      "build": 0.446,
+      "build": 0.444,
       "drops": 0,
-      "section": 0.308,
-      "t": 25.056
+      "section": 0.305,
+      "t": 25.04
     },
     {
       "phase": "charge",
-      "charge": 0.346,
-      "warp": 0.163,
+      "charge": 0.344,
+      "warp": 0.129,
       "region": 0,
-      "build": 0.456,
+      "build": 0.455,
       "drops": 0,
-      "section": 0.314,
-      "t": 25.157
+      "section": 0.31,
+      "t": 25.141
     },
     {
       "phase": "charge",
-      "charge": 0.365,
-      "warp": 0.176,
+      "charge": 0.362,
+      "warp": 0.11,
       "region": 0,
-      "build": 0.467,
+      "build": 0.465,
       "drops": 0,
-      "section": 0.32,
-      "t": 25.258
+      "section": 0.316,
+      "t": 25.242
     },
     {
       "phase": "charge",
-      "charge": 0.384,
-      "warp": 0.188,
+      "charge": 0.381,
+      "warp": 0.098,
       "region": 0,
-      "build": 0.477,
+      "build": 0.476,
       "drops": 0,
-      "section": 0.326,
-      "t": 25.359
+      "section": 0.322,
+      "t": 25.343
     },
     {
       "phase": "charge",
-      "charge": 0.403,
-      "warp": 0.202,
+      "charge": 0.4,
+      "warp": 0.091,
       "region": 0,
-      "build": 0.487,
+      "build": 0.486,
       "drops": 0,
-      "section": 0.332,
-      "t": 25.46
+      "section": 0.328,
+      "t": 25.444
     },
     {
       "phase": "charge",
-      "charge": 0.422,
-      "warp": 0.215,
+      "charge": 0.419,
+      "warp": 0.088,
       "region": 0,
-      "build": 0.497,
+      "build": 0.496,
       "drops": 0,
-      "section": 0.338,
-      "t": 25.561
+      "section": 0.334,
+      "t": 25.545
     },
     {
       "phase": "charge",
-      "charge": 0.44,
-      "warp": 0.228,
+      "charge": 0.437,
+      "warp": 0.087,
       "region": 0,
-      "build": 0.507,
+      "build": 0.506,
       "drops": 0,
-      "section": 0.344,
-      "t": 25.662
+      "section": 0.34,
+      "t": 25.646
     },
     {
       "phase": "charge",
-      "charge": 0.459,
-      "warp": 0.242,
+      "charge": 0.456,
+      "warp": 0.089,
       "region": 0,
-      "build": 0.517,
+      "build": 0.516,
       "drops": 0,
-      "section": 0.35,
-      "t": 25.763
+      "section": 0.346,
+      "t": 25.747
     },
     {
       "phase": "charge",
       "charge": 0.478,
-      "warp": 0.256,
+      "warp": 0.092,
       "region": 0,
       "build": 0.527,
       "drops": 0,
-      "section": 0.356,
-      "t": 25.864
+      "section": 0.353,
+      "t": 25.848
     },
     {
       "phase": "charge",
       "charge": 0.497,
-      "warp": 0.271,
+      "warp": 0.095,
       "region": 0,
       "build": 0.537,
       "drops": 0,
-      "section": 0.362,
-      "t": 25.965
+      "section": 0.359,
+      "t": 25.949
     },
     {
       "phase": "charge",
       "charge": 0.516,
-      "warp": 0.285,
+      "warp": 0.099,
       "region": 0,
-      "build": 0.546,
+      "build": 0.547,
       "drops": 0,
-      "section": 0.369,
-      "t": 26.066
+      "section": 0.366,
+      "t": 26.05
     },
     {
       "phase": "charge",
-      "charge": 0.539,
-      "warp": 0.303,
+      "charge": 0.536,
+      "warp": 0.104,
       "region": 0,
-      "build": 0.558,
+      "build": 0.556,
       "drops": 0,
-      "section": 0.376,
-      "t": 26.167
+      "section": 0.372,
+      "t": 26.152
     },
     {
       "phase": "charge",
-      "charge": 0.558,
-      "warp": 0.318,
+      "charge": 0.555,
+      "warp": 0.109,
       "region": 0,
-      "build": 0.567,
+      "build": 0.565,
       "drops": 0,
-      "section": 0.382,
-      "t": 26.268
+      "section": 0.378,
+      "t": 26.253
     },
     {
       "phase": "charge",
-      "charge": 0.577,
-      "warp": 0.333,
+      "charge": 0.574,
+      "warp": 0.114,
       "region": 0,
-      "build": 0.576,
+      "build": 0.575,
       "drops": 0,
-      "section": 0.389,
-      "t": 26.369
+      "section": 0.384,
+      "t": 26.354
     },
     {
       "phase": "charge",
-      "charge": 0.596,
-      "warp": 0.349,
+      "charge": 0.593,
+      "warp": 0.12,
       "region": 0,
-      "build": 0.586,
+      "build": 0.584,
       "drops": 0,
-      "section": 0.395,
-      "t": 26.47
+      "section": 0.391,
+      "t": 26.454
     },
     {
       "phase": "charge",
-      "charge": 0.615,
-      "warp": 0.365,
+      "charge": 0.612,
+      "warp": 0.125,
       "region": 0,
-      "build": 0.595,
+      "build": 0.593,
       "drops": 0,
-      "section": 0.402,
-      "t": 26.571
+      "section": 0.397,
+      "t": 26.555
     },
     {
       "phase": "charge",
-      "charge": 0.635,
-      "warp": 0.381,
+      "charge": 0.632,
+      "warp": 0.131,
       "region": 0,
-      "build": 0.604,
+      "build": 0.602,
       "drops": 0,
-      "section": 0.408,
-      "t": 26.672
+      "section": 0.404,
+      "t": 26.656
     },
     {
       "phase": "charge",
-      "charge": 0.654,
-      "warp": 0.397,
+      "charge": 0.651,
+      "warp": 0.137,
       "region": 0,
-      "build": 0.613,
+      "build": 0.611,
       "drops": 0,
-      "section": 0.414,
-      "t": 26.773
+      "section": 0.41,
+      "t": 26.757
     },
     {
       "phase": "charge",
-      "charge": 0.673,
-      "warp": 0.414,
+      "charge": 0.67,
+      "warp": 0.143,
       "region": 0,
-      "build": 0.621,
+      "build": 0.619,
       "drops": 0,
-      "section": 0.421,
-      "t": 26.874
+      "section": 0.417,
+      "t": 26.858
     },
     {
       "phase": "charge",
-      "charge": 0.693,
-      "warp": 0.431,
+      "charge": 0.69,
+      "warp": 0.149,
       "region": 0,
-      "build": 0.63,
+      "build": 0.628,
       "drops": 0,
-      "section": 0.428,
-      "t": 26.975
+      "section": 0.424,
+      "t": 26.959
     },
     {
       "phase": "charge",
-      "charge": 0.712,
-      "warp": 0.448,
+      "charge": 0.709,
+      "warp": 0.156,
       "region": 0,
-      "build": 0.639,
+      "build": 0.637,
       "drops": 0,
-      "section": 0.435,
-      "t": 27.076
+      "section": 0.431,
+      "t": 27.06
     },
     {
       "phase": "charge",
-      "charge": 0.732,
-      "warp": 0.465,
+      "charge": 0.729,
+      "warp": 0.162,
       "region": 0,
-      "build": 0.647,
+      "build": 0.646,
       "drops": 0,
-      "section": 0.441,
-      "t": 27.176
+      "section": 0.438,
+      "t": 27.161
     },
     {
       "phase": "charge",
-      "charge": 0.751,
-      "warp": 0.482,
+      "charge": 0.748,
+      "warp": 0.169,
       "region": 0,
-      "build": 0.655,
+      "build": 0.654,
       "drops": 0,
-      "section": 0.448,
-      "t": 27.277
+      "section": 0.444,
+      "t": 27.262
     },
     {
       "phase": "charge",
-      "charge": 0.77,
-      "warp": 0.5,
+      "charge": 0.768,
+      "warp": 0.175,
       "region": 0,
-      "build": 0.664,
+      "build": 0.663,
       "drops": 0,
-      "section": 0.455,
-      "t": 27.378
+      "section": 0.451,
+      "t": 27.363
     },
     {
       "phase": "charge",
-      "charge": 0.79,
-      "warp": 0.518,
+      "charge": 0.791,
+      "warp": 0.183,
       "region": 0,
       "build": 0.672,
       "drops": 0,
-      "section": 0.462,
-      "t": 27.479
+      "section": 0.46,
+      "t": 27.465
     },
     {
       "phase": "charge",
-      "charge": 0.809,
-      "warp": 0.536,
+      "charge": 0.81,
+      "warp": 0.19,
       "region": 0,
-      "build": 0.68,
+      "build": 0.681,
       "drops": 0,
-      "section": 0.469,
-      "t": 27.58
+      "section": 0.467,
+      "t": 27.566
     },
     {
       "phase": "charge",
-      "charge": 0.829,
-      "warp": 0.554,
+      "charge": 0.83,
+      "warp": 0.197,
       "region": 0,
-      "build": 0.688,
+      "build": 0.689,
       "drops": 0,
-      "section": 0.476,
-      "t": 27.681
+      "section": 0.473,
+      "t": 27.667
     },
     {
       "phase": "charge",
       "charge": 0.849,
-      "warp": 0.572,
+      "warp": 0.204,
       "region": 0,
-      "build": 0.696,
+      "build": 0.697,
       "drops": 0,
-      "section": 0.483,
-      "t": 27.782
+      "section": 0.48,
+      "t": 27.768
     },
     {
       "phase": "charge",
-      "charge": 0.872,
-      "warp": 0.594,
+      "charge": 0.869,
+      "warp": 0.211,
       "region": 0,
       "build": 0.705,
       "drops": 0,
-      "section": 0.491,
-      "t": 27.884
+      "section": 0.487,
+      "t": 27.869
     },
     {
       "phase": "charge",
-      "charge": 0.891,
-      "warp": 0.613,
+      "charge": 0.889,
+      "warp": 0.218,
       "region": 0,
       "build": 0.713,
       "drops": 0,
-      "section": 0.498,
-      "t": 27.985
+      "section": 0.495,
+      "t": 27.97
     },
     {
       "phase": "charge",
       "charge": 0.9,
-      "warp": 0.621,
+      "warp": 0.225,
       "region": 0,
       "build": 0.721,
       "drops": 0,
-      "section": 0.505,
-      "t": 28.086
+      "section": 0.501,
+      "t": 28.071
     },
     {
       "phase": "charge",
       "charge": 0.9,
-      "warp": 0.621,
+      "warp": 0.23,
       "region": 0,
       "build": 0.728,
       "drops": 0,
-      "section": 0.513,
-      "t": 28.187
+      "section": 0.508,
+      "t": 28.172
     },
     {
       "phase": "charge",
       "charge": 0.9,
-      "warp": 0.621,
+      "warp": 0.233,
       "region": 0,
       "build": 0.735,
       "drops": 0,
-      "section": 0.519,
-      "t": 28.288
+      "section": 0.515,
+      "t": 28.273
     },
     {
       "phase": "charge",
       "charge": 0.9,
-      "warp": 0.621,
+      "warp": 0.236,
       "region": 0,
       "build": 0.743,
       "drops": 0,
-      "section": 0.527,
-      "t": 28.389
+      "section": 0.523,
+      "t": 28.374
     },
     {
       "phase": "charge",
       "charge": 0.9,
-      "warp": 0.621,
+      "warp": 0.238,
       "region": 0,
-      "build": 0.751,
+      "build": 0.75,
       "drops": 0,
-      "section": 0.534,
-      "t": 28.49
+      "section": 0.53,
+      "t": 28.475
     },
     {
       "phase": "charge",
       "charge": 0.9,
-      "warp": 0.621,
+      "warp": 0.239,
       "region": 0,
       "build": 0.758,
       "drops": 0,
-      "section": 0.541,
-      "t": 28.591
+      "section": 0.537,
+      "t": 28.575
     },
     {
       "phase": "charge",
       "charge": 0.9,
-      "warp": 0.621,
+      "warp": 0.24,
       "region": 0,
       "build": 0.765,
       "drops": 0,
-      "section": 0.548,
-      "t": 28.692
+      "section": 0.544,
+      "t": 28.676
     },
     {
       "phase": "charge",
       "charge": 0.9,
-      "warp": 0.621,
+      "warp": 0.24,
       "region": 0,
       "build": 0.772,
       "drops": 0,
-      "section": 0.555,
-      "t": 28.792
+      "section": 0.551,
+      "t": 28.777
     },
     {
       "phase": "charge",
       "charge": 0.9,
-      "warp": 0.621,
+      "warp": 0.241,
       "region": 0,
       "build": 0.779,
       "drops": 0,
-      "section": 0.563,
-      "t": 28.893
+      "section": 0.559,
+      "t": 28.878
     },
     {
       "phase": "charge",
       "charge": 0.9,
-      "warp": 0.621,
+      "warp": 0.241,
       "region": 0,
       "build": 0.786,
       "drops": 0,
-      "section": 0.57,
-      "t": 28.994
+      "section": 0.566,
+      "t": 28.979
     },
     {
       "phase": "charge",
       "charge": 0.9,
-      "warp": 0.621,
+      "warp": 0.241,
       "region": 0,
       "build": 0.793,
       "drops": 0,
-      "section": 0.577,
-      "t": 29.095
+      "section": 0.574,
+      "t": 29.08
     },
     {
       "phase": "charge",
       "charge": 0.9,
-      "warp": 0.621,
-      "region": 0,
-      "build": 0.8,
-      "drops": 0,
-      "section": 0.584,
-      "t": 29.196
-    },
-    {
-      "phase": "charge",
-      "charge": 0.9,
-      "warp": 0.621,
-      "region": 0,
-      "build": 0.806,
-      "drops": 0,
-      "section": 0.591,
-      "t": 29.297
-    },
-    {
-      "phase": "charge",
-      "charge": 0.9,
-      "warp": 0.621,
-      "region": 0,
-      "build": 0.812,
-      "drops": 0,
-      "section": 0.599,
-      "t": 29.398
-    },
-    {
-      "phase": "charge",
-      "charge": 0.9,
-      "warp": 0.621,
-      "region": 0,
-      "build": 0.819,
-      "drops": 0,
-      "section": 0.606,
-      "t": 29.499
-    },
-    {
-      "phase": "charge",
-      "charge": 0.9,
-      "warp": 0.621,
-      "region": 0,
-      "build": 0.827,
-      "drops": 0,
-      "section": 0.615,
-      "t": 29.601
-    },
-    {
-      "phase": "charge",
-      "charge": 0.9,
-      "warp": 0.621,
-      "region": 0,
-      "build": 0.855,
-      "drops": 0,
-      "section": 0.648,
-      "t": 30.057
-    },
-    {
-      "phase": "ignition",
-      "charge": 0.9,
-      "warp": 0.622,
+      "warp": 0.241,
       "region": 0,
       "build": 0.801,
-      "drops": 1,
-      "section": 0.674,
-      "t": 30.158
+      "drops": 0,
+      "section": 0.582,
+      "t": 29.182
+    },
+    {
+      "phase": "charge",
+      "charge": 0.9,
+      "warp": 0.241,
+      "region": 0,
+      "build": 0.808,
+      "drops": 0,
+      "section": 0.589,
+      "t": 29.284
+    },
+    {
+      "phase": "charge",
+      "charge": 0.9,
+      "warp": 0.241,
+      "region": 0,
+      "build": 0.815,
+      "drops": 0,
+      "section": 0.596,
+      "t": 29.384
+    },
+    {
+      "phase": "charge",
+      "charge": 0.9,
+      "warp": 0.241,
+      "region": 0,
+      "build": 0.822,
+      "drops": 0,
+      "section": 0.604,
+      "t": 29.485
+    },
+    {
+      "phase": "charge",
+      "charge": 0.9,
+      "warp": 0.242,
+      "region": 0,
+      "build": 0.828,
+      "drops": 0,
+      "section": 0.611,
+      "t": 29.586
+    },
+    {
+      "phase": "charge",
+      "charge": 0.9,
+      "warp": 0.242,
+      "region": 0,
+      "build": 0.856,
+      "drops": 0,
+      "section": 0.645,
+      "t": 30.038
     },
     {
       "phase": "ignition",
-      "charge": 0.902,
-      "warp": 0.631,
+      "charge": 0.901,
+      "warp": 0.245,
       "region": 0,
-      "build": 0.725,
+      "build": 0.789,
       "drops": 1,
-      "section": 0.717,
-      "t": 30.259
+      "section": 0.677,
+      "t": 30.139
+    },
+    {
+      "phase": "ignition",
+      "charge": 0.903,
+      "warp": 0.265,
+      "region": 0,
+      "build": 0.714,
+      "drops": 1,
+      "section": 0.72,
+      "t": 30.24
     },
     {
       "phase": "ignition",
       "charge": 0.907,
-      "warp": 0.646,
+      "warp": 0.298,
       "region": 0,
-      "build": 0.656,
+      "build": 0.646,
       "drops": 1,
-      "section": 0.753,
-      "t": 30.36
+      "section": 0.755,
+      "t": 30.341
     },
     {
       "phase": "ignition",
-      "charge": 0.912,
+      "charge": 0.913,
+      "warp": 0.343,
+      "region": 0,
+      "build": 0.584,
+      "drops": 1,
+      "section": 0.777,
+      "t": 30.442
+    },
+    {
+      "phase": "ignition",
+      "charge": 0.921,
+      "warp": 0.398,
+      "region": 0,
+      "build": 0.529,
+      "drops": 1,
+      "section": 0.788,
+      "t": 30.542
+    },
+    {
+      "phase": "ignition",
+      "charge": 0.929,
+      "warp": 0.46,
+      "region": 0,
+      "build": 0.478,
+      "drops": 1,
+      "section": 0.813,
+      "t": 30.643
+    },
+    {
+      "phase": "ignition",
+      "charge": 0.938,
+      "warp": 0.527,
+      "region": 0,
+      "build": 0.433,
+      "drops": 1,
+      "section": 0.841,
+      "t": 30.744
+    },
+    {
+      "phase": "ignition",
+      "charge": 0.947,
+      "warp": 0.597,
+      "region": 0,
+      "build": 0.392,
+      "drops": 1,
+      "section": 0.863,
+      "t": 30.845
+    },
+    {
+      "phase": "ignition",
+      "charge": 0.956,
       "warp": 0.668,
       "region": 0,
-      "build": 0.594,
-      "drops": 1,
-      "section": 0.778,
-      "t": 30.461
-    },
-    {
-      "phase": "ignition",
-      "charge": 0.919,
-      "warp": 0.694,
-      "region": 0,
-      "build": 0.537,
-      "drops": 1,
-      "section": 0.792,
-      "t": 30.562
-    },
-    {
-      "phase": "ignition",
-      "charge": 0.927,
-      "warp": 0.725,
-      "region": 0,
-      "build": 0.486,
-      "drops": 1,
-      "section": 0.82,
-      "t": 30.663
-    },
-    {
-      "phase": "ignition",
-      "charge": 0.936,
-      "warp": 0.758,
-      "region": 0,
-      "build": 0.44,
-      "drops": 1,
-      "section": 0.851,
-      "t": 30.764
-    },
-    {
-      "phase": "ignition",
-      "charge": 0.945,
-      "warp": 0.793,
-      "region": 0,
-      "build": 0.398,
+      "build": 0.354,
       "drops": 1,
       "section": 0.875,
-      "t": 30.865
+      "t": 30.946
     },
     {
       "phase": "ignition",
-      "charge": 0.955,
-      "warp": 0.828,
+      "charge": 0.967,
+      "warp": 0.749,
       "region": 0,
-      "build": 0.36,
+      "build": 0.315,
       "drops": 1,
-      "section": 0.89,
-      "t": 30.965
+      "section": 0.882,
+      "t": 31.048
     },
     {
       "phase": "ignition",
-      "charge": 0.965,
-      "warp": 0.869,
+      "charge": 0.975,
+      "warp": 0.814,
       "region": 0,
-      "build": 0.32,
+      "build": 0.285,
       "drops": 1,
-      "section": 0.897,
-      "t": 31.067
+      "section": 0.899,
+      "t": 31.149
     },
     {
       "phase": "ignition",
-      "charge": 0.974,
-      "warp": 0.902,
+      "charge": 0.983,
+      "warp": 0.872,
       "region": 0,
-      "build": 0.29,
+      "build": 0.258,
       "drops": 1,
-      "section": 0.912,
-      "t": 31.168
+      "section": 0.916,
+      "t": 31.25
     },
     {
       "phase": "ignition",
-      "charge": 0.982,
-      "warp": 0.932,
+      "charge": 0.99,
+      "warp": 0.923,
       "region": 0,
-      "build": 0.262,
+      "build": 0.234,
       "drops": 1,
-      "section": 0.928,
-      "t": 31.269
+      "section": 0.93,
+      "t": 31.351
     },
     {
       "phase": "ignition",
-      "charge": 0.989,
-      "warp": 0.958,
+      "charge": 0.995,
+      "warp": 0.962,
       "region": 0,
-      "build": 0.237,
+      "build": 0.211,
       "drops": 1,
-      "section": 0.94,
-      "t": 31.37
-    },
-    {
-      "phase": "ignition",
-      "charge": 0.994,
-      "warp": 0.978,
-      "region": 0,
-      "build": 0.215,
-      "drops": 1,
-      "section": 0.945,
-      "t": 31.471
+      "section": 0.937,
+      "t": 31.452
     },
     {
       "phase": "ignition",
       "charge": 0.998,
-      "warp": 0.993,
+      "warp": 0.988,
       "region": 0,
-      "build": 0.194,
+      "build": 0.191,
       "drops": 1,
-      "section": 0.946,
-      "t": 31.572
+      "section": 0.94,
+      "t": 31.553
     },
     {
       "phase": "tunnel",
       "charge": 1,
       "warp": 1,
       "region": 0,
-      "build": 0.126,
+      "build": 0.122,
       "drops": 1,
       "section": 0.976,
-      "t": 32.007
+      "t": 32
     },
     {
       "phase": "tunnel",
       "charge": 1,
       "warp": 1,
       "region": 0,
-      "build": 0.114,
+      "build": 0.11,
       "drops": 1,
-      "section": 0.977,
-      "t": 32.108
+      "section": 0.978,
+      "t": 32.1
     },
     {
       "phase": "tunnel",
       "charge": 1,
       "warp": 1,
       "region": 0,
-      "build": 0.103,
+      "build": 0.1,
       "drops": 1,
-      "section": 0.983,
-      "t": 32.209
+      "section": 0.984,
+      "t": 32.201
     },
     {
       "phase": "tunnel",
       "charge": 1,
       "warp": 1,
       "region": 0,
-      "build": 0.093,
+      "build": 0.09,
       "drops": 1,
       "section": 0.989,
-      "t": 32.31
+      "t": 32.302
     },
     {
       "phase": "tunnel",
       "charge": 1,
       "warp": 1,
       "region": 0,
-      "build": 0.084,
+      "build": 0.082,
+      "drops": 1,
+      "section": 0.991,
+      "t": 32.403
+    },
+    {
+      "phase": "tunnel",
+      "charge": 1,
+      "warp": 1,
+      "region": 0,
+      "build": 0.074,
+      "drops": 1,
+      "section": 0.99,
+      "t": 32.504
+    },
+    {
+      "phase": "tunnel",
+      "charge": 1,
+      "warp": 1,
+      "region": 0,
+      "build": 0.067,
       "drops": 1,
       "section": 0.992,
-      "t": 32.41
+      "t": 32.605
     },
     {
       "phase": "tunnel",
       "charge": 1,
       "warp": 1,
       "region": 0,
-      "build": 0.076,
+      "build": 0.061,
       "drops": 1,
-      "section": 0.993,
-      "t": 32.511
+      "section": 0.996,
+      "t": 32.706
     },
     {
       "phase": "tunnel",
       "charge": 1,
       "warp": 1,
       "region": 0,
-      "build": 0.069,
+      "build": 0.055,
       "drops": 1,
-      "section": 0.994,
-      "t": 32.612
+      "section": 0.998,
+      "t": 32.807
     },
     {
       "phase": "tunnel",
       "charge": 1,
       "warp": 1,
       "region": 0,
-      "build": 0.063,
-      "drops": 1,
-      "section": 0.997,
-      "t": 32.713
-    },
-    {
-      "phase": "tunnel",
-      "charge": 1,
-      "warp": 1,
-      "region": 0,
-      "build": 0.057,
+      "build": 0.05,
       "drops": 1,
       "section": 0.999,
-      "t": 32.814
+      "t": 32.907
     },
     {
       "phase": "tunnel",
       "charge": 1,
       "warp": 1,
       "region": 0,
-      "build": 0.051,
+      "build": 0.045,
       "drops": 1,
-      "section": 1,
-      "t": 32.915
-    },
-    {
-      "phase": "tunnel",
-      "charge": 1,
-      "warp": 1,
-      "region": 0,
-      "build": 0.046,
-      "drops": 1,
-      "section": 1,
-      "t": 33.017
+      "section": 0.999,
+      "t": 33.008
     },
     {
       "phase": "tunnel",
@@ -3226,8 +3226,8 @@
       "region": 0,
       "build": 0.041,
       "drops": 1,
-      "section": 1,
-      "t": 33.118
+      "section": 0.999,
+      "t": 33.109
     },
     {
       "phase": "tunnel",
@@ -3237,57 +3237,57 @@
       "build": 0.037,
       "drops": 1,
       "section": 1,
-      "t": 33.219
+      "t": 33.21
     },
     {
       "phase": "tunnel",
       "charge": 1,
       "warp": 1,
       "region": 0,
-      "build": 0.034,
+      "build": 0.033,
       "drops": 1,
       "section": 1,
-      "t": 33.32
+      "t": 33.311
     },
     {
       "phase": "tunnel",
       "charge": 1,
       "warp": 1,
       "region": 0,
-      "build": 0.031,
+      "build": 0.03,
       "drops": 1,
       "section": 1,
-      "t": 33.421
+      "t": 33.412
     },
     {
       "phase": "tunnel",
       "charge": 1,
       "warp": 1,
       "region": 0,
-      "build": 0.028,
+      "build": 0.027,
       "drops": 1,
       "section": 1,
-      "t": 33.522
+      "t": 33.513
     },
     {
       "phase": "tunnel",
       "charge": 1,
       "warp": 1,
       "region": 0,
-      "build": 0.025,
+      "build": 0.024,
       "drops": 1,
       "section": 1,
-      "t": 33.623
+      "t": 33.614
     },
     {
       "phase": "tunnel",
       "charge": 1,
       "warp": 1,
       "region": 0,
-      "build": 0.023,
+      "build": 0.022,
       "drops": 1,
       "section": 1,
-      "t": 33.723
+      "t": 33.715
     },
     {
       "phase": "tunnel",
@@ -3297,27 +3297,27 @@
       "build": 0.02,
       "drops": 1,
       "section": 1,
-      "t": 33.824
+      "t": 33.816
     },
     {
       "phase": "tunnel",
       "charge": 1,
       "warp": 1,
       "region": 0,
-      "build": 0.019,
+      "build": 0.018,
       "drops": 1,
       "section": 1,
-      "t": 33.925
+      "t": 33.917
     },
     {
       "phase": "tunnel",
       "charge": 1,
       "warp": 1,
       "region": 0,
-      "build": 0.017,
+      "build": 0.016,
       "drops": 1,
       "section": 1,
-      "t": 34.026
+      "t": 34.018
     },
     {
       "phase": "tunnel",
@@ -3374,7 +3374,7 @@
       "charge": 1,
       "warp": 1,
       "region": 0,
-      "build": 0.007,
+      "build": 0.006,
       "drops": 1,
       "section": 1,
       "t": 34.964
@@ -3397,7 +3397,7 @@
       "build": 0.005,
       "drops": 1,
       "section": 1,
-      "t": 35.165
+      "t": 35.166
     },
     {
       "phase": "tunnel",
@@ -3434,7 +3434,7 @@
       "charge": 1,
       "warp": 1,
       "region": 0,
-      "build": 0.004,
+      "build": 0.003,
       "drops": 1,
       "section": 1,
       "t": 35.57
@@ -3451,8 +3451,8 @@
     },
     {
       "phase": "exit",
-      "charge": 0.999,
-      "warp": 0.999,
+      "charge": 0.997,
+      "warp": 0.997,
       "region": 1,
       "build": 0.003,
       "drops": 1,
@@ -3461,8 +3461,8 @@
     },
     {
       "phase": "exit",
-      "charge": 0.987,
-      "warp": 0.987,
+      "charge": 0.98,
+      "warp": 0.98,
       "region": 1,
       "build": 0.003,
       "drops": 1,
@@ -3471,18 +3471,18 @@
     },
     {
       "phase": "exit",
-      "charge": 0.962,
-      "warp": 0.962,
+      "charge": 0.951,
+      "warp": 0.951,
       "region": 1,
       "build": 0.002,
       "drops": 1,
       "section": 1,
-      "t": 35.974
+      "t": 35.973
     },
     {
       "phase": "exit",
-      "charge": 0.926,
-      "warp": 0.926,
+      "charge": 0.912,
+      "warp": 0.912,
       "region": 1,
       "build": 0.002,
       "drops": 1,
@@ -3491,170 +3491,170 @@
     },
     {
       "phase": "exit",
-      "charge": 0.88,
-      "warp": 0.88,
+      "charge": 0.862,
+      "warp": 0.862,
       "region": 1,
-      "build": 0.004,
+      "build": 0.005,
       "drops": 1,
       "section": 1,
       "t": 36.175
     },
     {
       "phase": "exit",
-      "charge": 0.825,
-      "warp": 0.825,
+      "charge": 0.805,
+      "warp": 0.805,
       "region": 1,
-      "build": 0.008,
+      "build": 0.009,
       "drops": 1,
       "section": 1,
       "t": 36.276
     },
     {
       "phase": "exit",
-      "charge": 0.763,
-      "warp": 0.763,
+      "charge": 0.741,
+      "warp": 0.741,
       "region": 1,
-      "build": 0.011,
+      "build": 0.012,
       "drops": 1,
       "section": 1,
       "t": 36.377
     },
     {
       "phase": "exit",
-      "charge": 0.695,
-      "warp": 0.695,
+      "charge": 0.672,
+      "warp": 0.672,
       "region": 1,
-      "build": 0.013,
+      "build": 0.014,
       "drops": 1,
       "section": 1,
-      "t": 36.478
+      "t": 36.479
     },
     {
       "phase": "exit",
-      "charge": 0.624,
-      "warp": 0.624,
+      "charge": 0.599,
+      "warp": 0.599,
       "region": 1,
-      "build": 0.015,
+      "build": 0.016,
       "drops": 1,
       "section": 1,
-      "t": 36.579
+      "t": 36.58
     },
     {
       "phase": "exit",
-      "charge": 0.55,
-      "warp": 0.55,
+      "charge": 0.512,
+      "warp": 0.512,
       "region": 1,
-      "build": 0.018,
+      "build": 0.02,
       "drops": 1,
       "section": 1,
-      "t": 36.68
+      "t": 36.681
     },
     {
       "phase": "exit",
-      "charge": 0.475,
-      "warp": 0.475,
+      "charge": 0.438,
+      "warp": 0.438,
       "region": 1,
-      "build": 0.021,
+      "build": 0.022,
       "drops": 1,
       "section": 1,
-      "t": 36.781
+      "t": 36.782
     },
     {
       "phase": "exit",
-      "charge": 0.401,
-      "warp": 0.401,
+      "charge": 0.364,
+      "warp": 0.364,
       "region": 1,
-      "build": 0.023,
+      "build": 0.025,
       "drops": 1,
       "section": 1,
-      "t": 36.882
+      "t": 36.883
     },
     {
       "phase": "exit",
-      "charge": 0.316,
-      "warp": 0.316,
-      "region": 1,
-      "build": 0.026,
-      "drops": 1,
-      "section": 1,
-      "t": 36.983
-    },
-    {
-      "phase": "exit",
-      "charge": 0.248,
-      "warp": 0.248,
+      "charge": 0.293,
+      "warp": 0.293,
       "region": 1,
       "build": 0.027,
       "drops": 1,
       "section": 1,
-      "t": 37.084
+      "t": 36.984
     },
     {
       "phase": "exit",
-      "charge": 0.185,
-      "warp": 0.185,
+      "charge": 0.227,
+      "warp": 0.227,
       "region": 1,
       "build": 0.028,
       "drops": 1,
       "section": 1,
-      "t": 37.185
+      "t": 37.085
     },
     {
       "phase": "exit",
-      "charge": 0.129,
-      "warp": 0.129,
-      "region": 1,
-      "build": 0.029,
-      "drops": 1,
-      "section": 1,
-      "t": 37.286
-    },
-    {
-      "phase": "exit",
-      "charge": 0.081,
-      "warp": 0.081,
+      "charge": 0.166,
+      "warp": 0.166,
       "region": 1,
       "build": 0.03,
       "drops": 1,
       "section": 1,
-      "t": 37.387
+      "t": 37.186
     },
     {
       "phase": "exit",
-      "charge": 0.043,
-      "warp": 0.043,
-      "region": 1,
-      "build": 0.03,
-      "drops": 1,
-      "section": 1,
-      "t": 37.488
-    },
-    {
-      "phase": "exit",
-      "charge": 0.016,
-      "warp": 0.016,
+      "charge": 0.112,
+      "warp": 0.112,
       "region": 1,
       "build": 0.031,
       "drops": 1,
       "section": 1,
-      "t": 37.589
+      "t": 37.287
     },
     {
       "phase": "exit",
-      "charge": 0.002,
-      "warp": 0.002,
+      "charge": 0.067,
+      "warp": 0.067,
       "region": 1,
       "build": 0.032,
       "drops": 1,
       "section": 1,
-      "t": 37.69
+      "t": 37.388
+    },
+    {
+      "phase": "exit",
+      "charge": 0.033,
+      "warp": 0.033,
+      "region": 1,
+      "build": 0.032,
+      "drops": 1,
+      "section": 1,
+      "t": 37.489
+    },
+    {
+      "phase": "exit",
+      "charge": 0.01,
+      "warp": 0.01,
+      "region": 1,
+      "build": 0.033,
+      "drops": 1,
+      "section": 1,
+      "t": 37.59
+    },
+    {
+      "phase": "exit",
+      "charge": 0,
+      "warp": 0,
+      "region": 1,
+      "build": 0.034,
+      "drops": 1,
+      "section": 1,
+      "t": 37.691
     },
     {
       "phase": "recovery",
       "charge": 0,
       "warp": 0,
       "region": 1,
-      "build": 0.034,
+      "build": 0.035,
       "drops": 1,
       "section": 1,
       "t": 37.791
@@ -3664,7 +3664,7 @@
       "charge": 0,
       "warp": 0,
       "region": 1,
-      "build": 0.035,
+      "build": 0.036,
       "drops": 1,
       "section": 1,
       "t": 37.892
@@ -3717,7 +3717,7 @@
       "build": 0.037,
       "drops": 1,
       "section": 1,
-      "t": 38.397
+      "t": 38.398
     },
     {
       "phase": "recovery",
@@ -3727,7 +3727,57 @@
       "build": 0.037,
       "drops": 1,
       "section": 1,
-      "t": 38.498
+      "t": 38.499
+    },
+    {
+      "phase": "recovery",
+      "charge": 0,
+      "warp": 0,
+      "region": 1,
+      "build": 0.037,
+      "drops": 1,
+      "section": 1,
+      "t": 38.6
+    },
+    {
+      "phase": "recovery",
+      "charge": 0,
+      "warp": 0,
+      "region": 1,
+      "build": 0.037,
+      "drops": 1,
+      "section": 1,
+      "t": 38.701
+    },
+    {
+      "phase": "recovery",
+      "charge": 0,
+      "warp": 0,
+      "region": 1,
+      "build": 0.038,
+      "drops": 1,
+      "section": 1,
+      "t": 38.802
+    },
+    {
+      "phase": "recovery",
+      "charge": 0,
+      "warp": 0,
+      "region": 1,
+      "build": 0.038,
+      "drops": 1,
+      "section": 1,
+      "t": 38.903
+    },
+    {
+      "phase": "recovery",
+      "charge": 0,
+      "warp": 0,
+      "region": 1,
+      "build": 0.038,
+      "drops": 1,
+      "section": 1,
+      "t": 39.004
     },
     {
       "phase": "recovery",
@@ -3735,56 +3785,6 @@
       "warp": 0,
       "region": 1,
       "build": 0.036,
-      "drops": 1,
-      "section": 1,
-      "t": 38.598
-    },
-    {
-      "phase": "recovery",
-      "charge": 0,
-      "warp": 0,
-      "region": 1,
-      "build": 0.036,
-      "drops": 1,
-      "section": 1,
-      "t": 38.7
-    },
-    {
-      "phase": "recovery",
-      "charge": 0,
-      "warp": 0,
-      "region": 1,
-      "build": 0.036,
-      "drops": 1,
-      "section": 1,
-      "t": 38.801
-    },
-    {
-      "phase": "recovery",
-      "charge": 0,
-      "warp": 0,
-      "region": 1,
-      "build": 0.036,
-      "drops": 1,
-      "section": 1,
-      "t": 38.902
-    },
-    {
-      "phase": "recovery",
-      "charge": 0,
-      "warp": 0,
-      "region": 1,
-      "build": 0.035,
-      "drops": 1,
-      "section": 1,
-      "t": 39.003
-    },
-    {
-      "phase": "recovery",
-      "charge": 0,
-      "warp": 0,
-      "region": 1,
-      "build": 0.033,
       "drops": 1,
       "section": 1,
       "t": 39.104
@@ -3794,7 +3794,7 @@
       "charge": 0,
       "warp": 0,
       "region": 1,
-      "build": 0.031,
+      "build": 0.035,
       "drops": 1,
       "section": 1,
       "t": 39.205
@@ -3804,7 +3804,7 @@
       "charge": 0,
       "warp": 0,
       "region": 1,
-      "build": 0.03,
+      "build": 0.033,
       "drops": 1,
       "section": 1,
       "t": 39.306
@@ -3814,7 +3814,7 @@
       "charge": 0,
       "warp": 0,
       "region": 1,
-      "build": 0.029,
+      "build": 0.032,
       "drops": 1,
       "section": 1,
       "t": 39.407
@@ -3824,7 +3824,7 @@
       "charge": 0,
       "warp": 0,
       "region": 1,
-      "build": 0.028,
+      "build": 0.03,
       "drops": 1,
       "section": 1,
       "t": 39.508
@@ -3834,7 +3834,7 @@
       "charge": 0,
       "warp": 0,
       "region": 1,
-      "build": 0.026,
+      "build": 0.029,
       "drops": 1,
       "section": 1,
       "t": 39.609
@@ -3844,7 +3844,7 @@
       "charge": 0,
       "warp": 0,
       "region": 1,
-      "build": 0.026,
+      "build": 0.029,
       "drops": 1,
       "section": 1,
       "t": 39.71
@@ -3854,7 +3854,7 @@
       "charge": 0,
       "warp": 0,
       "region": 1,
-      "build": 0.026,
+      "build": 0.029,
       "drops": 1,
       "section": 1,
       "t": 39.811
@@ -3864,7 +3864,7 @@
       "charge": 0,
       "warp": 0,
       "region": 1,
-      "build": 0.026,
+      "build": 0.029,
       "drops": 1,
       "section": 1,
       "t": 39.912
@@ -3874,10 +3874,90 @@
       "charge": 0,
       "warp": 0,
       "region": 1,
-      "build": 0.026,
+      "build": 0.029,
       "drops": 1,
       "section": 1,
-      "t": 40.014
+      "t": 40.013
+    },
+    {
+      "phase": "recovery",
+      "charge": 0,
+      "warp": 0,
+      "region": 1,
+      "build": 0.024,
+      "drops": 1,
+      "section": 1,
+      "t": 40.477
+    },
+    {
+      "phase": "recovery",
+      "charge": 0,
+      "warp": 0,
+      "region": 1,
+      "build": 0.022,
+      "drops": 1,
+      "section": 1,
+      "t": 40.578
+    },
+    {
+      "phase": "recovery",
+      "charge": 0,
+      "warp": 0,
+      "region": 1,
+      "build": 0.023,
+      "drops": 1,
+      "section": 1,
+      "t": 40.679
+    },
+    {
+      "phase": "recovery",
+      "charge": 0,
+      "warp": 0,
+      "region": 1,
+      "build": 0.023,
+      "drops": 1,
+      "section": 1,
+      "t": 40.781
+    },
+    {
+      "phase": "recovery",
+      "charge": 0,
+      "warp": 0,
+      "region": 1,
+      "build": 0.024,
+      "drops": 1,
+      "section": 1,
+      "t": 40.882
+    },
+    {
+      "phase": "recovery",
+      "charge": 0,
+      "warp": 0,
+      "region": 1,
+      "build": 0.024,
+      "drops": 1,
+      "section": 1,
+      "t": 40.983
+    },
+    {
+      "phase": "recovery",
+      "charge": 0,
+      "warp": 0,
+      "region": 1,
+      "build": 0.023,
+      "drops": 1,
+      "section": 1,
+      "t": 41.084
+    },
+    {
+      "phase": "recovery",
+      "charge": 0,
+      "warp": 0,
+      "region": 1,
+      "build": 0.022,
+      "drops": 1,
+      "section": 1,
+      "t": 41.184
     },
     {
       "phase": "recovery",
@@ -3887,7 +3967,17 @@
       "build": 0.021,
       "drops": 1,
       "section": 1,
-      "t": 40.464
+      "t": 41.285
+    },
+    {
+      "phase": "recovery",
+      "charge": 0,
+      "warp": 0,
+      "region": 1,
+      "build": 0.021,
+      "drops": 1,
+      "section": 1,
+      "t": 41.386
     },
     {
       "phase": "recovery",
@@ -3897,7 +3987,7 @@
       "build": 0.02,
       "drops": 1,
       "section": 1,
-      "t": 40.565
+      "t": 41.487
     },
     {
       "phase": "recovery",
@@ -3907,7 +3997,7 @@
       "build": 0.019,
       "drops": 1,
       "section": 1,
-      "t": 40.667
+      "t": 41.588
     },
     {
       "phase": "recovery",
@@ -3917,7 +4007,7 @@
       "build": 0.019,
       "drops": 1,
       "section": 1,
-      "t": 40.768
+      "t": 41.689
     },
     {
       "phase": "recovery",
@@ -3927,7 +4017,7 @@
       "build": 0.02,
       "drops": 1,
       "section": 1,
-      "t": 40.868
+      "t": 41.79
     },
     {
       "phase": "recovery",
@@ -3937,7 +4027,27 @@
       "build": 0.02,
       "drops": 1,
       "section": 1,
-      "t": 40.97
+      "t": 41.891
+    },
+    {
+      "phase": "recovery",
+      "charge": 0,
+      "warp": 0,
+      "region": 1,
+      "build": 0.021,
+      "drops": 1,
+      "section": 1,
+      "t": 41.992
+    },
+    {
+      "phase": "recovery",
+      "charge": 0,
+      "warp": 0,
+      "region": 1,
+      "build": 0.02,
+      "drops": 1,
+      "section": 1,
+      "t": 42.092
     },
     {
       "phase": "recovery",
@@ -3947,7 +4057,7 @@
       "build": 0.019,
       "drops": 1,
       "section": 1,
-      "t": 41.071
+      "t": 42.193
     },
     {
       "phase": "recovery",
@@ -3957,167 +4067,7 @@
       "build": 0.018,
       "drops": 1,
       "section": 1,
-      "t": 41.172
-    },
-    {
-      "phase": "recovery",
-      "charge": 0,
-      "warp": 0,
-      "region": 1,
-      "build": 0.017,
-      "drops": 1,
-      "section": 1,
-      "t": 41.272
-    },
-    {
-      "phase": "recovery",
-      "charge": 0,
-      "warp": 0,
-      "region": 1,
-      "build": 0.017,
-      "drops": 1,
-      "section": 1,
-      "t": 41.373
-    },
-    {
-      "phase": "recovery",
-      "charge": 0,
-      "warp": 0,
-      "region": 1,
-      "build": 0.017,
-      "drops": 1,
-      "section": 1,
-      "t": 41.474
-    },
-    {
-      "phase": "recovery",
-      "charge": 0,
-      "warp": 0,
-      "region": 1,
-      "build": 0.016,
-      "drops": 1,
-      "section": 1,
-      "t": 41.575
-    },
-    {
-      "phase": "recovery",
-      "charge": 0,
-      "warp": 0,
-      "region": 1,
-      "build": 0.016,
-      "drops": 1,
-      "section": 1,
-      "t": 41.676
-    },
-    {
-      "phase": "recovery",
-      "charge": 0,
-      "warp": 0,
-      "region": 1,
-      "build": 0.016,
-      "drops": 1,
-      "section": 1,
-      "t": 41.777
-    },
-    {
-      "phase": "recovery",
-      "charge": 0,
-      "warp": 0,
-      "region": 1,
-      "build": 0.017,
-      "drops": 1,
-      "section": 1,
-      "t": 41.878
-    },
-    {
-      "phase": "recovery",
-      "charge": 0,
-      "warp": 0,
-      "region": 1,
-      "build": 0.017,
-      "drops": 1,
-      "section": 1,
-      "t": 41.979
-    },
-    {
-      "phase": "recovery",
-      "charge": 0,
-      "warp": 0,
-      "region": 1,
-      "build": 0.017,
-      "drops": 1,
-      "section": 1,
-      "t": 42.08
-    },
-    {
-      "phase": "recovery",
-      "charge": 0,
-      "warp": 0,
-      "region": 1,
-      "build": 0.017,
-      "drops": 1,
-      "section": 1,
-      "t": 42.181
-    },
-    {
-      "phase": "recovery",
-      "charge": 0,
-      "warp": 0,
-      "region": 1,
-      "build": 0.017,
-      "drops": 1,
-      "section": 1,
-      "t": 42.282
-    },
-    {
-      "phase": "recovery",
-      "charge": 0,
-      "warp": 0,
-      "region": 1,
-      "build": 0.016,
-      "drops": 1,
-      "section": 1,
-      "t": 42.383
-    },
-    {
-      "phase": "recovery",
-      "charge": 0,
-      "warp": 0,
-      "region": 1,
-      "build": 0.016,
-      "drops": 1,
-      "section": 1,
-      "t": 42.484
-    },
-    {
-      "phase": "recovery",
-      "charge": 0,
-      "warp": 0,
-      "region": 1,
-      "build": 0.016,
-      "drops": 1,
-      "section": 1,
-      "t": 42.585
-    },
-    {
-      "phase": "recovery",
-      "charge": 0,
-      "warp": 0,
-      "region": 1,
-      "build": 0.016,
-      "drops": 1,
-      "section": 1,
-      "t": 42.686
-    },
-    {
-      "phase": "recovery",
-      "charge": 0,
-      "warp": 0,
-      "region": 1,
-      "build": 0.017,
-      "drops": 1,
-      "section": 1,
-      "t": 42.787
+      "t": 42.294
     },
     {
       "phase": "recovery",
@@ -4127,27 +4077,7 @@
       "build": 0.018,
       "drops": 1,
       "section": 1,
-      "t": 42.888
-    },
-    {
-      "phase": "recovery",
-      "charge": 0,
-      "warp": 0,
-      "region": 1,
-      "build": 0.018,
-      "drops": 1,
-      "section": 1,
-      "t": 42.989
-    },
-    {
-      "phase": "recovery",
-      "charge": 0,
-      "warp": 0,
-      "region": 1,
-      "build": 0.018,
-      "drops": 1,
-      "section": 1,
-      "t": 43.09
+      "t": 42.395
     },
     {
       "phase": "recovery",
@@ -4157,7 +4087,7 @@
       "build": 0.017,
       "drops": 1,
       "section": 1,
-      "t": 43.191
+      "t": 42.496
     },
     {
       "phase": "recovery",
@@ -4167,7 +4097,97 @@
       "build": 0.016,
       "drops": 1,
       "section": 1,
-      "t": 43.292
+      "t": 42.597
+    },
+    {
+      "phase": "recovery",
+      "charge": 0,
+      "warp": 0,
+      "region": 1,
+      "build": 0.017,
+      "drops": 1,
+      "section": 1,
+      "t": 42.698
+    },
+    {
+      "phase": "recovery",
+      "charge": 0,
+      "warp": 0,
+      "region": 1,
+      "build": 0.017,
+      "drops": 1,
+      "section": 1,
+      "t": 42.799
+    },
+    {
+      "phase": "recovery",
+      "charge": 0,
+      "warp": 0,
+      "region": 1,
+      "build": 0.018,
+      "drops": 1,
+      "section": 1,
+      "t": 42.9
+    },
+    {
+      "phase": "recovery",
+      "charge": 0,
+      "warp": 0,
+      "region": 1,
+      "build": 0.018,
+      "drops": 1,
+      "section": 1,
+      "t": 43.001
+    },
+    {
+      "phase": "recovery",
+      "charge": 0,
+      "warp": 0,
+      "region": 1,
+      "build": 0.018,
+      "drops": 1,
+      "section": 1,
+      "t": 43.102
+    },
+    {
+      "phase": "recovery",
+      "charge": 0,
+      "warp": 0,
+      "region": 1,
+      "build": 0.018,
+      "drops": 1,
+      "section": 1,
+      "t": 43.203
+    },
+    {
+      "phase": "recovery",
+      "charge": 0,
+      "warp": 0,
+      "region": 1,
+      "build": 0.017,
+      "drops": 1,
+      "section": 1,
+      "t": 43.303
+    },
+    {
+      "phase": "recovery",
+      "charge": 0,
+      "warp": 0,
+      "region": 1,
+      "build": 0.017,
+      "drops": 1,
+      "section": 1,
+      "t": 43.404
+    },
+    {
+      "phase": "recovery",
+      "charge": 0,
+      "warp": 0,
+      "region": 1,
+      "build": 0.016,
+      "drops": 1,
+      "section": 1,
+      "t": 43.505
     },
     {
       "phase": "recovery",
@@ -4177,57 +4197,7 @@
       "build": 0.015,
       "drops": 1,
       "section": 1,
-      "t": 43.393
-    },
-    {
-      "phase": "recovery",
-      "charge": 0,
-      "warp": 0,
-      "region": 1,
-      "build": 0.014,
-      "drops": 1,
-      "section": 1,
-      "t": 43.494
-    },
-    {
-      "phase": "recovery",
-      "charge": 0,
-      "warp": 0,
-      "region": 1,
-      "build": 0.013,
-      "drops": 1,
-      "section": 1,
-      "t": 43.595
-    },
-    {
-      "phase": "recovery",
-      "charge": 0,
-      "warp": 0,
-      "region": 1,
-      "build": 0.013,
-      "drops": 1,
-      "section": 1,
-      "t": 43.696
-    },
-    {
-      "phase": "recovery",
-      "charge": 0,
-      "warp": 0,
-      "region": 1,
-      "build": 0.014,
-      "drops": 1,
-      "section": 1,
-      "t": 43.797
-    },
-    {
-      "phase": "recovery",
-      "charge": 0,
-      "warp": 0,
-      "region": 1,
-      "build": 0.014,
-      "drops": 1,
-      "section": 1,
-      "t": 43.898
+      "t": 43.606
     },
     {
       "phase": "recovery",
@@ -4237,17 +4207,37 @@
       "build": 0.015,
       "drops": 1,
       "section": 1,
-      "t": 43.999
+      "t": 43.707
     },
     {
       "phase": "recovery",
       "charge": 0,
       "warp": 0,
       "region": 1,
-      "build": 0.015,
+      "build": 0.016,
       "drops": 1,
       "section": 1,
-      "t": 44.1
+      "t": 43.808
+    },
+    {
+      "phase": "recovery",
+      "charge": 0,
+      "warp": 0,
+      "region": 1,
+      "build": 0.016,
+      "drops": 1,
+      "section": 1,
+      "t": 43.909
+    },
+    {
+      "phase": "recovery",
+      "charge": 0,
+      "warp": 0,
+      "region": 1,
+      "build": 0.016,
+      "drops": 1,
+      "section": 1,
+      "t": 44.01
     },
     {
       "phase": "recovery",
@@ -4257,27 +4247,7 @@
       "build": 0.014,
       "drops": 1,
       "section": 1,
-      "t": 44.201
-    },
-    {
-      "phase": "recovery",
-      "charge": 0,
-      "warp": 0,
-      "region": 1,
-      "build": 0.014,
-      "drops": 1,
-      "section": 1,
-      "t": 44.302
-    },
-    {
-      "phase": "recovery",
-      "charge": 0,
-      "warp": 0,
-      "region": 1,
-      "build": 0.014,
-      "drops": 1,
-      "section": 1,
-      "t": 44.403
+      "t": 44.111
     },
     {
       "phase": "recovery",
@@ -4287,64 +4257,94 @@
       "build": 0.013,
       "drops": 1,
       "section": 1,
-      "t": 44.504
+      "t": 44.212
     },
     {
       "phase": "recovery",
       "charge": 0,
       "warp": 0,
       "region": 1,
-      "build": 0.013,
+      "build": 0.012,
       "drops": 1,
       "section": 1,
-      "t": 44.604
+      "t": 44.313
     },
     {
       "phase": "recovery",
       "charge": 0,
       "warp": 0,
       "region": 1,
-      "build": 0.013,
+      "build": 0.011,
       "drops": 1,
       "section": 1,
-      "t": 44.705
+      "t": 44.414
     },
     {
       "phase": "recovery",
       "charge": 0,
       "warp": 0,
       "region": 1,
-      "build": 0.014,
+      "build": 0.01,
       "drops": 1,
       "section": 1,
-      "t": 44.806
+      "t": 44.515
     },
     {
       "phase": "recovery",
       "charge": 0,
       "warp": 0,
       "region": 1,
-      "build": 0.014,
+      "build": 0.01,
       "drops": 1,
       "section": 1,
-      "t": 44.907
+      "t": 44.616
     },
     {
       "phase": "recovery",
       "charge": 0,
       "warp": 0,
       "region": 1,
-      "build": 0.014,
+      "build": 0.011,
       "drops": 1,
       "section": 1,
-      "t": 45.008
+      "t": 44.717
+    },
+    {
+      "phase": "recovery",
+      "charge": 0,
+      "warp": 0,
+      "region": 1,
+      "build": 0.011,
+      "drops": 1,
+      "section": 1,
+      "t": 44.818
+    },
+    {
+      "phase": "recovery",
+      "charge": 0,
+      "warp": 0,
+      "region": 1,
+      "build": 0.012,
+      "drops": 1,
+      "section": 1,
+      "t": 44.919
+    },
+    {
+      "phase": "recovery",
+      "charge": 0,
+      "warp": 0,
+      "region": 1,
+      "build": 0.011,
+      "drops": 1,
+      "section": 1,
+      "t": 45.02
     }
   ],
   "events": {
-    "charge": 25.157,
-    "drop": 30.158,
-    "ignition": 30.158,
-    "tunnel": 32.007,
+    "charge": 25.141,
+    "drop": 30.139,
+    "ignition": 30.139,
+    "tunnel": 32,
     "maxHeldCharge": 0.9,
     "finalRegion": 1
   },

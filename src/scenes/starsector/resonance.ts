@@ -93,16 +93,24 @@ export function drawResonance(
   for (let i = 0; i < n; i++) c.lineTo(px(i), py(r.field[at(i)]))
   c.lineTo(px(n - 1), py(0))
   c.closePath()
-  c.globalAlpha = 0.16
+  c.globalAlpha = 0.2
   c.fillStyle = cyan
   c.fill()
-  c.globalAlpha = 0.9
-  c.lineWidth = 1.4
+  // A thicker line over a dark outline keeps FIELD legible over the blue tunnel and bright nebulae.
   c.beginPath()
   for (let i = 0; i < n; i++) c.lineTo(px(i), py(r.field[at(i)]))
+  c.globalAlpha = 0.7
+  c.strokeStyle = '#06112a'
+  c.lineWidth = 4
+  c.stroke()
+  c.globalAlpha = 1
+  c.strokeStyle = cyan
+  c.lineWidth = 2.2
   c.stroke()
 
   // PRESSURE: gold line.
+  c.globalAlpha = 0.9
+  c.lineWidth = 1.4
   c.strokeStyle = gold
   c.beginPath()
   for (let i = 0; i < n; i++) c.lineTo(px(i), py(r.pressure[at(i)]))

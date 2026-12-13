@@ -23,6 +23,9 @@ export const FLIGHT = {
   buildCharge: 0.45,
   buildHold: 0.3,
   buildCap: 0.9,
+  // While a build holds the charge for its drop, the tunnel stays mostly closed (this much warp
+  // at full charge, against 0.72 for a groove charge) so the drop itself opens it.
+  buildWarp: 0.28,
 }
 const clamp = (x: number) => (Number.isFinite(x) ? Math.max(0, Math.min(1, x)) : 0)
 const knee = (x: number) => clamp(x) / (0.14 + clamp(x))
@@ -105,7 +108,7 @@ function enter(s: Flight, phase: Phase) {
 // Commit the jump. A drop can launch from cruise or part way through a charge, so ignition
 // grows the warp and the charge from their current values rather than snapping to full.
 function launch(s: Flight) {
-  s.launch = Math.max(s.warp, 0.72 * s.charge ** 1.4)
+  s.launch = s.warp
   s.launchCharge = s.charge
   enter(s, 'ignition')
 }
@@ -272,7 +275,8 @@ function advance(s: Flight, dt: number, audible: boolean, reduced: boolean, drop
     s.charge = approach(s.charge, target, dt, 0.48)
     s.warp = approach(s.warp, 0.72 * s.charge ** 1.4, dt, 0.28)
   } else if (s.phase === 'charge') {
-    s.warp = 0.72 * s.charge ** 1.4
+    const strength = s.structure.build >= FLIGHT.buildHold ? FLIGHT.buildWarp : 0.72
+    s.warp = approach(s.warp, strength * s.charge ** 1.4, dt, 0.28)
   } else if (s.phase === 'ignition') {
     const rise = ease(s.elapsed / FLIGHT.ignition)
     s.warp = s.launch + (1 - s.launch) * rise

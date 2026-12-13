@@ -499,6 +499,9 @@ test('a build charges the drive and holds it until the drop launches the jump', 
   assert.ok(tunnel && tunnel.t - ignition.t >= FLIGHT.ignition - 0.02, 'ignition runs its full length')
   const launch = rows.filter(r => r.t >= ignition.t - 0.1 && r.t <= tunnel.t)
   assert.ok(launch.slice(1).every((r, i) => Math.abs(r.charge - launch[i].charge) < 0.03), 'the charge climbs from the hold to full')
+  assert.ok(held.every(r => r.warp <= FLIGHT.buildWarp + 1e-9), `the tunnel stays mostly closed while the build holds (${Math.max(...held.map(r => r.warp))})`)
+  assert.ok(launch.slice(1).every((r, i) => Math.abs(r.warp - launch[i].warp) < 0.03), 'the drop opens the tunnel without a jump cut')
+  assert.equal(tunnel.warp, 1, 'fully open in the tunnel')
   assert.equal(rows.at(-1)!.region, 1, 'the jump arrives at Vesper')
 })
 

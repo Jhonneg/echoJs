@@ -1,5 +1,11 @@
 # ECHO — current checkpoint
 
+## Starsector drop opens the tunnel; bolder FIELD trace — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
+
+- Owner asked for another look at Starsector after the structure fixes and approved both proposals. Changed Starsector `flight.ts` (`FLIGHT.buildWarp`, build-held warp curve, ignition starts from the current warp) and `resonance.ts` (FIELD trace 2.2 px over a dark outline). Added three assertions to `tests/starsector.test.ts`; the hold assertion fails on the old code (warp 0.62) and passes now. Decision in `DECISIONS.md`. A groove charge, timings, the DRIVE readout, the route and the shared structure layer are unchanged. This revisits the owner-approved Starsector at the owner's request.
+- PASS for 74 test files (424 cases), typecheck, lint, production build and whitespace. [Browser check](evidence/starsector/structure/README.md) in headless Brave with the generated BR9 song: all five checks pass. Warp held at 0.24 (was 0.62) and the drop took it from 0.25 to 1 in 1.6 s. A before/after comparison shows Aurelia still in view during the held build, and the FIELD trace now stands out over the Vesper nebula.
+- Next is owner review with real songs: whether the build still feels charged enough, and whether the drop now lands. No push.
+
 ## Song structure opening-window fix — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
 
 - Owner approved fixing the false build at song start found by the Crimson browser check, after committing Crimson as 040a13b. In `src/audio/music/structure.ts`, every average follows the level with a 0.15 s time constant for the first second of audible music, so a mostly silent first analyser frame can no longer seed the section low. Thresholds unchanged. Added a regression case to `tests/bloomStructure.test.ts` with 1-, 3- and 6-frame partial openings; it failed before the fix (3-frame case) and passes after. Decision in `DECISIONS.md`.
