@@ -307,7 +307,9 @@ export function AudioControls(props: Props) {
                   <p className="source-help">
                     Travel stays steady, even in silence. Low hits pulse the
                     sun; low mids light the contours and high mids send brief
-                    streaks. Move the mouse to look around.
+                    streaks. A build-up brightens the crimson rims and thickens
+                    the haze, and the drop sends a great wave down the valley
+                    and flares the sun. Move the mouse to look around.
                   </p>
                 )}
                 {props.scene === "starsector" && (

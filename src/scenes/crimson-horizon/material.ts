@@ -1,4 +1,5 @@
 import { WAVE_FADE } from './valley.ts'
+import { SONG_SHAPE } from './songShape.ts'
 export const nightshade = `vec3 nightColor(vec3 ray) {
   float horizon = 1.0 - smoothstep(0.0, 0.65, ray.y);
   return mix(vec3(0.0052, 0.0044, 0.0144), vec3(0.016, 0.0103, 0.032), horizon);
@@ -38,6 +39,9 @@ export const terrainFragment = `#define BASE_SWELL 0.6
 #define FLOOR_LINE_PIXELS 1.5
 #define FLOOR_RIM_REST 0.3
 #define FLOOR_RIM_ACTIVE 0.15
+#define RIM_BUILD ${SONG_SHAPE.rimLift.toFixed(2)}
+#define FLOOR_RIM_BUILD ${SONG_SHAPE.floorRimLift.toFixed(2)}
+uniform float songRim;
 uniform float atmosphereDensity;
 uniform float atmosphereWarmth;
 uniform float presenceAccent;
@@ -167,7 +171,7 @@ void main() {
   float edgeOn = 1.0 - clamp(dot(normal, -ray), 0.0, 1.0);
   float sunward = smoothstep(-0.1, 0.5, dot(normal, normalize(sunPosition - vWorld)));
   float rimMask = smoothstep(0.15, 0.6, vFeatures.z) * (1.0 - smoothstep(100.0, 130.0, depth));
-  float rim = pow(max(edgeOn, 0.0), RIM_POWER) * sunward * rimMask * (RIM_REST + activity * RIM_ACTIVE);
+  float rim = pow(max(edgeOn, 0.0), RIM_POWER) * sunward * rimMask * (RIM_REST + activity * RIM_ACTIVE + songRim * RIM_BUILD);
   color += vec3(0.85, 0.02, 0.1) * rim;
   // Foreground pass (owner option b): a thin crimson line along each valley-floor fold crest
   // (where the fold value crosses 0), about 1.5 px wide and antialiased, at about half the mountain
@@ -175,7 +179,7 @@ void main() {
   float foldWidth = max(fwidth(vFold) * FLOOR_LINE_PIXELS, 0.00005);
   float foldCrest = 1.0 - smoothstep(foldWidth * 0.5, foldWidth, abs(vFold));
   float floorMaskRim = (1.0 - smoothstep(0.1, 0.4, vFeatures.z)) * (1.0 - smoothstep(35.0, 60.0, depth));
-  float floorRim = foldCrest * sunward * floorMaskRim * (FLOOR_RIM_REST + activity * FLOOR_RIM_ACTIVE);
+  float floorRim = foldCrest * sunward * floorMaskRim * (FLOOR_RIM_REST + activity * FLOOR_RIM_ACTIVE + songRim * FLOOR_RIM_BUILD);
   color += vec3(0.85, 0.02, 0.1) * floorRim;
   gl_FragColor = vec4(color, 1.0);
   #include <colorspace_fragment>

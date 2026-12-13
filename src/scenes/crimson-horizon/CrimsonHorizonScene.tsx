@@ -1,4 +1,4 @@
-import { createValley, updateValley, writeValleyUniforms, valleyOrigin } from './valley'
+import { createValley, launchValleyWave, updateValley, writeValleyUniforms, valleyOrigin } from './valley'
 import { Component, useEffect, useMemo, useRef, useState, useCallback, useSyncExternalStore, type ReactNode, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
 import type { MusicFeatureReader } from '../../audio/musicFeatures'
@@ -9,6 +9,7 @@ import { LandscapeCanvas } from '../../engine/LandscapeCanvas'
 import { BackSide, BufferAttribute, BufferGeometry, Mesh, ShaderMaterial, Vector3, type Scene, type Camera, type WebGLRenderer } from 'three'
 import { contourOrigin } from './contours'
 import { createJourney, updateJourney, type Journey } from './journey'
+import { SONG_SHAPE, createSongShape, updateSongShape } from './songShape'
 import { createTerrainStream, chunkIndexAt, localCameraZ, chunkRenderZ, type TerrainEntry, type TerrainSnapshot } from './terrainStream'
 import { terrainVertex, terrainFragment, nightshade } from './material'
 import { createViewMotion, updateViewMotion } from './cameraMotion'
@@ -90,7 +91,7 @@ function TerrainChunk({ entry, meshes, materials }: { entry: TerrainEntry, meshe
   }, [entry.data])
   useEffect(() => () => geometry.dispose(), [geometry])
   const uniforms = useMemo(() => ({ atmosphereDensity: { value: 0 }, atmosphereWarmth: { value: 0 }, presenceAccent: { value: 0 }, activity: { value: 0 }, contourLight: { value: 0 }, contourStreak: { value: 0 },
-    valleyWaves: { value: new Float32Array(16) }, valleyGlow: { value: 0 }, baseSwell: { value: 0 }, valleyOrigin: { value: valleyOrigin(entry.index) },
+    valleyWaves: { value: new Float32Array(16) }, valleyGlow: { value: 0 }, songRim: { value: 0 }, baseSwell: { value: 0 }, valleyOrigin: { value: valleyOrigin(entry.index) },
     contourProgress: { value: 0 }, contourOrigin: { value: contourOrigin(entry.index) },
     musicHaze: { value: 0 }, musicWeight: { value: 0 }, sunPosition: { value: new Vector3(0, 6, -64) } }), [entry.index])
   return <mesh name={`crimson-chunk-${entry.index}`} ref={mesh => {
@@ -143,13 +144,19 @@ function Composition({ quality, target, reducedMotion, signal, reactivity, attem
     }
   }, [attempt, report])
   const valley = useRef(createValley())
+  const song = useRef(createSongShape())
   useFrame(({ camera, scene, gl }, delta) => {
     const state = journey.current
     const limit = stream.current?.distanceLimit(state.distance) ?? state.distance
     const now = performance.now()
     if (pilot) updateMusicPilot(music.current, pilot.reader, pilot.profile, delta, now / 1000, reactivity, reducedMotion)
     if (pilot) updateValley(valley.current, pilot.reader, pilot.profile === 'candidate', state.distance, now / 1000, delta, reactivity, reducedMotion)
+    if (pilot) {
+      updateSongShape(song.current, pilot.reader.read(), delta, now / 1000, reactivity, reducedMotion, pilot.profile === 'candidate')
+      if (song.current.wave > 0) launchValleyWave(valley.current, state.distance, now / 1000, song.current.wave)
+    }
     const response = pilot ? music.current : undefined
+    const shape = song.current
     updateJourney(state, signal, reactivity, reducedMotion, delta, now, limit, response)
     stream.current?.requestWindow(chunkIndexAt(state.distance))
     const z = localCameraZ(state.distance)
@@ -161,8 +168,9 @@ function Composition({ quality, target, reducedMotion, signal, reactivity, attem
       writeValleyUniforms(valley.current, index, now / 1000, reactivity, material.uniforms.valleyWaves.value)
       material.uniforms.valleyGlow.value = valley.current.glow
       material.uniforms.baseSwell.value = valley.current.swell * Math.min(1, Math.max(0, reactivity))
-      material.uniforms.atmosphereDensity.value = (response?.atmosphere.density ?? 0) * (response?.weight ?? 0)
-      material.uniforms.atmosphereWarmth.value = (response?.atmosphere.warmth ?? 0) * (response?.weight ?? 0)
+      material.uniforms.atmosphereDensity.value = Math.min(1, (response?.atmosphere.density ?? 0) * (response?.weight ?? 0) + shape.haze)
+      material.uniforms.atmosphereWarmth.value = Math.min(1, (response?.atmosphere.warmth ?? 0) * (response?.weight ?? 0) + shape.warmth)
+      material.uniforms.songRim.value = shape.rim
       material.uniforms.presenceAccent.value = (response?.presence ?? 0)
       material.uniforms.activity.value = state.sun
       material.uniforms.musicWeight.value = response?.weight ?? 0
@@ -188,16 +196,17 @@ function Composition({ quality, target, reducedMotion, signal, reactivity, attem
     }
     const airAccent = (response?.air ?? 0) * (response?.weight ?? 0)
     if (skyMaterial.current) {
-      skyMaterial.current.uniforms.atmosphereDensity.value = (response?.atmosphere.density ?? 0) * (response?.weight ?? 0)
-      skyMaterial.current.uniforms.atmosphereWarmth.value = (response?.atmosphere.warmth ?? 0) * (response?.weight ?? 0)
+      skyMaterial.current.uniforms.atmosphereDensity.value = Math.min(1, (response?.atmosphere.density ?? 0) * (response?.weight ?? 0) + shape.haze)
+      skyMaterial.current.uniforms.atmosphereWarmth.value = Math.min(1, (response?.atmosphere.warmth ?? 0) * (response?.weight ?? 0) + shape.warmth)
       skyMaterial.current.uniforms.airAccent.value = airAccent
       skyMaterial.current.uniforms.detailDensity.value = quality === 'low' ? .0045 : .01
     }
     if (glowMaterial.current) {
       glowMaterial.current.uniforms.airAccent.value = airAccent
-      glowMaterial.current.uniforms.glowActivity.value = state.sun * (1 - (response?.weight ?? 0)) + (response?.glowActivity ?? 0) * (response?.weight ?? 0)
+      glowMaterial.current.uniforms.glowActivity.value = Math.min(SONG_SHAPE.glowCap,
+        state.sun * (1 - (response?.weight ?? 0)) + (response?.glowActivity ?? 0) * (response?.weight ?? 0) + shape.glow)
       glowMaterial.current.uniforms.pulse.value = state.sunPulse * (1 - (response?.weight ?? 0))
-      glowMaterial.current.uniforms.corona.value = (response?.low ?? 0) * (response?.weight ?? 0) * (1 - (candidateScale - 1))
+      glowMaterial.current.uniforms.corona.value = Math.max(shape.corona, (response?.low ?? 0) * (response?.weight ?? 0) * (1 - (candidateScale - 1)))
       // Halo plane is farther away than the sphere; align its ring in perspective.
       glowMaterial.current.uniforms.coronaRadius.value = 10.35 * candidateScale / (1 + state.sunPulse * .12)
     }

@@ -36,13 +36,8 @@ export function updateValley(state: Valley, reader: MusicFeatureReader, candidat
     if (event.sequence <= state.sequence) continue
     state.sequence = event.sequence
     const age = now - event.emittedAtSeconds
-    if (!reset && enabled && event.session === view.session && event.band === 'low' && age >= 0 && age <= .25) {
-      let slot = state.waves[0]
-      for (const wave of state.waves) if (wave.start < slot.start) slot = wave
-      slot.start = event.emittedAtSeconds; slot.origin = distance + VALLEY_ORIGIN_DISTANCE; slot.strength = crimsonLowAccentDrive(event.strength)
-      state.launched++
-      state.swell = Math.max(state.swell, slot.strength)
-    }
+    if (!reset && enabled && event.session === view.session && event.band === 'low' && age >= 0 && age <= .25)
+      launchValleyWave(state, distance, event.emittedAtSeconds, crimsonLowAccentDrive(event.strength))
   }
   state.sequence = Math.max(state.sequence, view.sequence)
   for (const wave of state.waves) if (now - wave.start >= VALLEY_LIFETIME) wave.start = -Infinity
@@ -50,6 +45,15 @@ export function updateValley(state: Valley, reader: MusicFeatureReader, candidat
   state.swell *= Math.exp(-Math.min(.05, Math.max(0, delta)) / SWELL_DECAY)
   if (state.swell < .001) state.swell = 0
   state.glow = !enabled ? 0 : state.glow + (target - state.glow) * (1 - Math.exp(-Math.min(.05, Math.max(0, delta)) / .45))
+}
+// Reuses the oldest slot. Bass hits launch at up to 1; a song's drop launches a larger wave
+// (songShape.ts), which is wider, trails longer and swells the sun's base no more than a hit.
+export function launchValleyWave(state: Valley, distance: number, start: number, strength: number) {
+  let slot = state.waves[0]
+  for (const wave of state.waves) if (wave.start < slot.start) slot = wave
+  slot.start = start; slot.origin = distance + VALLEY_ORIGIN_DISTANCE; slot.strength = strength
+  state.launched++
+  state.swell = Math.max(state.swell, Math.min(1, strength))
 }
 // Four vec4s, reused by each chunk: local head Z, amplitude, head width, trail length.
 export function writeValleyUniforms(state: Valley, index: number, now: number, gain: number, out: Float32Array) {
