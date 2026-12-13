@@ -316,7 +316,8 @@ export function AudioControls(props: Props) {
                   <p className="source-help">
                     Fast rhythms send debris and star trails rushing
                     past the cockpit between jumps. Trails speed up and multiply
-                    as FIELD rises, surging at 60% and easing below 50%.
+                    as FIELD rises, surging once it holds above 60% for two
+                    seconds and easing below 50%.
                     A build-up charges
                     the drive and the drop launches a short jump between
                     Aurelia, Vesper, Glacialis and The Abyss; sustained layers

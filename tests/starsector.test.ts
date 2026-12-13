@@ -5,7 +5,7 @@ import { createMusicFeatureStore, type MusicFeaturesV1 } from '../src/audio/musi
 import { createFlight, FLIGHT, routeProgress, updateFlight } from '../src/scenes/starsector/flight.ts'
 import { airframe, cockpitView } from '../src/scenes/starsector/cockpit.ts'
 import { asteroidField, ROCK_COUNT, ROCK_VERTICES } from '../src/scenes/starsector/asteroids.ts'
-import { createTrails, flightDust, MAX_TRAILS, trailCount, updateTrails } from '../src/scenes/starsector/streaks.ts'
+import { createTrails, flightDust, MAX_TRAILS, TRAIL_SURGE, trailCount, updateTrails } from '../src/scenes/starsector/streaks.ts'
 import { iceField, ICE_COUNT, VERTICES_PER_SHARD } from '../src/scenes/starsector/glacialis.ts'
 import { createResonance, recordResonance, RESONANCE } from '../src/scenes/starsector/resonance.ts'
 
@@ -662,6 +662,32 @@ test('FIELD raises speed and count, surges at 60% and holds until below 50%', ()
     assert.equal(trailCount(trails, false), 400)
   }
   assert.equal(flightDust().length, MAX_TRAILS * 18)
+})
+
+test('only a maintained FIELD peak fires the trail surge; brief spikes never do', () => {
+  for (const hz of [30, 60, 120]) {
+    const trails = createTrails()
+    const structure = createFlight().structure
+    const play = (seconds: number, section: (t: number) => number) => {
+      let surged = false
+      for (let frame = 0; frame < seconds * hz; frame++) {
+        structure.section = section(frame / hz)
+        updateTrails(trails, structure, 1 / hz, 1)
+        surged ||= trails.surging
+      }
+      return surged
+    }
+    // The owner's capture: FIELD jumping to full for under a second at a time, eight times.
+    assert.equal(play(10, t => (t % 1.2 < 0.9 ? 1 : 0.1)), false, `spikes never surge (${hz} Hz)`)
+    assert.equal(trails.surge, 0)
+    play(0.5, () => 0.1)
+    assert.equal(play(TRAIL_SURGE.hold - 0.1, () => 0.7), false, 'not before the hold')
+    assert.equal(play(0.2, () => 0.7), true, 'surges once held')
+    play(1, () => 0.55)
+    assert.equal(trails.surging, true, 'and holds above the release level')
+    play(0.1, () => 0.45)
+    assert.equal(trails.surging, false, 'releases below it')
+  }
 })
 
 test('build and drop can increase trail flow without triggering the FIELD surge', () => {

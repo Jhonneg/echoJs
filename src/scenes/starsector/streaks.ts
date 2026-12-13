@@ -4,8 +4,12 @@ const BASE_TRAILS = 400
 const EXTRA_TRAILS = 660
 export const MAX_TRAILS = (BASE_TRAILS + EXTRA_TRAILS) * 3
 
+// The surge needs FIELD held at or above `on` for `hold` seconds, so brief spikes (a chopped
+// intro restarting the structure, a single loud bar) never fire it; it releases below `off`.
+export const TRAIL_SURGE = { on: 0.6, off: 0.5, hold: 2 }
+
 export function createTrails() {
-  return { level: 0, surging: false, surge: 0, offset: 0 }
+  return { level: 0, surging: false, surge: 0, offset: 0, held: 0 }
 }
 type Trails = ReturnType<typeof createTrails>
 
@@ -14,11 +18,12 @@ type Trails = ReturnType<typeof createTrails>
 export function updateTrails(t: Trails, structure: Structure, dt: number, gain: number) {
   const { section, build, drop } = structure
   if (gain === 0) {
-    t.level = t.surge = 0
+    t.level = t.surge = t.held = 0
     t.surging = false
     return
   }
-  t.surging = t.surging ? section >= 0.5 : section >= 0.6
+  t.held = section >= TRAIL_SURGE.on ? t.held + dt : 0
+  t.surging = t.surging ? section >= TRAIL_SURGE.off : t.held >= TRAIL_SURGE.hold
   const target = Math.min(1, section + 0.35 * build + 0.2 * drop) * gain
   t.level += (target - t.level) * -Math.expm1(-dt / 0.35)
   t.surge += ((t.surging ? gain : 0) - t.surge) * -Math.expm1(-dt / (t.surging ? 0.24 : 0.65))

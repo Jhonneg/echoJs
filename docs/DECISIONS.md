@@ -875,3 +875,7 @@ Owner review of the structure run found the held charge already showing most of 
 ## 2026-12-13 — Nocturne's drop lives in the air
 
 The owner found that the drop lit the panels up completely at the peak of a song. A softer even lift (0.35 instead of 0.8 toward full) still felt out of place. The even lift was the problem: every fixture changed together, unrelated to the music. Offered a pattern-preserving lift, an atmosphere-only drop or no drop effect, the owner chose the atmosphere-only drop. The drop no longer touches any neon fixture, window, panel or bridge section. It adds up to 0.35 to the gate and street glow and 0.2 to the depth light, whose cap rises by the same amount. It also moves the fog's far plane out by up to 14 m, on its own envelope with a 0.5 s attack, so the fog clears past its resting distance instead of popping. Timing, the build response and Manual are unchanged.
+
+## 2026-12-13 — Starsector's trail surge needs a maintained FIELD peak
+
+The owner saw brief FIELD spikes fire the trail surge (the "dash") for moments at a time. The surge now starts only after FIELD has stayed at or above 60% for 2 s. It still releases below 50%, and the level and speed response to FIELD is unchanged. The spikes come from the shared structure layer: any silent gap, however brief, restarts it and re-seeds its averages from the next frame, so chopped or gated intros make FIELD jump. This was true before the opening-window fix, which makes the jumps slightly faster. That layer is unchanged here and is proposed as a separate fix.

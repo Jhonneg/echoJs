@@ -1,5 +1,11 @@
 # ECHO — current checkpoint
 
+## Starsector trail surge on maintained FIELD peaks — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
+
+- Owner reported brief FIELD spikes firing the trail surge (the "dash") and asked for it to trigger only on maintained peaks. Starsector `streaks.ts` adds `TRAIL_SURGE` (on 0.6, off 0.5, hold 2 s) and a held timer. Updated the Starsector help in `AudioControls.tsx` (that hunk only) and added a test to `tests/starsector.test.ts`. Decision in `DECISIONS.md`.
+- PASS for 74 test files (426 cases), typecheck and production build, with lint clean on the changed files. The new test replays the owner's pattern of sub-second spikes to full at 30, 60 and 120 Hz without a surge, then surges after a 2 s hold and releases below 50%. Full-project lint fails on a warning in `src/scenes/nocturne/NocturneScene.tsx:81`, part of separate uncommitted Nocturne work in the tree (district, crossing, street, express train) that this task did not touch. No browser check, because the build would include that work in progress.
+- Diagnosis of the spikes: any brief silent gap restarts the shared structure layer, which re-seeds from the next frame. A simulated chopped intro reproduces the jumps both before and after the opening-window fix. Proposed next: let gaps under ~1.5 s pause the structure instead of restarting it. No commit or push.
+
 ## Nocturne atmosphere-only drop — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
 
 - Owner found the panels lighting up completely at the peak of a song; a softer 35% even lift (not committed) still felt out of place, and the owner chose an atmosphere-only drop. Nocturne `songShape.ts` drops `surgeMix` and adds `surgeDepth`, `fogClear` and a fog-clear envelope. `visualState.ts` no longer lifts any fixture at a drop; the gate glow and depth light bloom and the fog clears instead. Updated the Nocturne help in `AudioControls.tsx`, `tests/nocturneSongShape.test.ts` and `scripts/verify-nocturne-structure.ts`. Decision in `DECISIONS.md`.
