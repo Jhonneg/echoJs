@@ -1,5 +1,12 @@
 # ECHO — current checkpoint
 
+## Nocturne 3.0 N3-04 — Living city — OWNER REVIEW PENDING — 2026-12-13
+
+- Owner approved N3-03 and requested N3-04. `Street` and `NeonAds` add an animated ORBIT projection on the shutter and a NOVA neon blade with intermittent dimming and sparks. `Skyline` and `CityLife` add a rooftop cooling fan and two air shuttle routes behind the towers. `cityMotion` uses the existing district clock. `NocturneScene` passes reduced motion through to suppress faults. Music analysis and train timing are unchanged.
+- Typecheck, lint, 76 test files, production build and whitespace passed. `tests/nocturneCityLife.test.ts` covers opposing routes, pauses, bounded dimming and reduced motion. Existing bundle size warning remains.
+- Playwright Chromium on Linux with SwiftShader and controls hidden. [Idle](evidence/nocturne/n3-04/idle.jpg) and [build](evidence/nocturne/n3-04/build.jpg) at Standard, [express and sparks](evidence/nocturne/n3-04/high.jpg) at High, all 1152×720. Build and crossing use held synthetic inputs and city times. Two frames of [Low portrait](evidence/nocturne/n3-04/portrait.jpg) at 390×844 with reduced motion were pixel identical a second apart. No page or shader errors. Existing Three.Clock and readback warnings remain.
+- Next is owner review of city activity. Native GPU performance and real-song timing remain manual checks. N3-05 musical choreography awaits approval.
+
 ## Nocturne 3.0 N3-03 — Rain and atmosphere — OWNER REVIEW PENDING — 2026-12-13
 
 - Owner approved the N3-02 skyline visually and selected atmosphere next. Preserved the city, camera, train schedule, audio analysis and musical mappings.

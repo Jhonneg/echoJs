@@ -3,6 +3,7 @@ import { AdditiveBlending, Color, InstancedMesh, Object3D } from 'three'
 import { useThree } from '@react-three/fiber'
 import { cityWidth, SKYLINE, SKYLINE_TOWERS, skylineWindows } from './skyline'
 import { Megastructures } from './Megastructures'
+import { CityLife } from './CityLife'
 import type { District } from './district'
 
 // Static skyline and cloud bank behind the three active industrial towers.
@@ -63,6 +64,7 @@ export function Skyline({ district }: { district: RefObject<District> }) {
     </mesh>
     <group scale={[width, 1, 1]}>
       <Megastructures district={district} />
+      <CityLife district={district} />
       {SKYLINE_TOWERS.map((tower, index) => <mesh key={index} name="nocturne-skyline-tower" position={[tower.x, tower.height / 2, tower.z]}>
         <boxGeometry args={[tower.width, tower.height, tower.depth]} />
         <meshBasicMaterial color={tower.z < -150 ? '#394575' : SKYLINE.towerColor} fog={false} />

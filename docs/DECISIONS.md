@@ -903,3 +903,7 @@ The first linked towers occupied the same depth range as the factories. Their la
 ## 2026-12-13 — Nocturne rain and atmosphere
 
 Keep the approved city framing. Light rain and steam with the nearby shop lights and the moving headlamp as well as the existing fixtures and gate. Redistribute the existing streaks toward the camera and shade their endpoints. Use the existing planar reflection for broken neon and small rain impacts. Keep the stronger bass rings distinct. Reuse the vent noise for a slower bank of mist behind the railway. Reduced motion freezes both vapour layers and hides falling rain and moving rain rings.
+
+## 2026-12-13 — Nocturne city activity
+
+Keep ambient motion on the district clock so the neighbourhood stays active during quiet music. Let the existing shop and bass levels modulate the two signs. Limit electrical faults to the red sign, with a short dip below normal brightness and a small shower of sparks. Freeze the projection, fan and air traffic with reduced motion and suppress faults entirely. Keep the aircraft behind the towers so the gaps frame their passes.

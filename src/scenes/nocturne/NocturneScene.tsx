@@ -105,7 +105,7 @@ export default function NocturneScene({ musicFeatures, quality, lighting, lighti
           <Architecture />
           <ArchitectureDetails />
         </group>
-        <Street district={district} />
+        <Street district={district} reducedMotion={reducedMotion} />
         <Crossing district={district} />
         <WetGround quality={quality} reducedMotion={reducedMotion} />
         <Rain quality={quality} reducedMotion={reducedMotion} />

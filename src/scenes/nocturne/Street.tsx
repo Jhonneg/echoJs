@@ -4,6 +4,9 @@ import { useFrame } from '@react-three/fiber'
 import type { Group, MeshStandardMaterial, PointLight } from 'three'
 import { Batch, type Parts } from './DistrictParts'
 import type { District } from './district'
+import { signPower, faultAge } from './cityMotion'
+import { SignSparks } from './CityLife'
+import { NeonAds } from './NeonAds'
 import { RIPPLE } from './ripples'
 
 const steel = '#374968',
@@ -76,7 +79,7 @@ lights.push(
 walls.push(
   { at: [4.64, 1.74, -0.12], size: [0.49, 3.32, 2.47], color: steel },
   { at: [4.37, 1.53, -0.12], size: [0.09, 2.83, 1.83], color: dark },
-  { at: [4.18, 3.21, -0.12], size: [0.76, 0.18, 2.59], color: black },
+  { at: [4.18, 3.21, 0.09], size: [0.76, 0.18, 2.17], color: black },
   { at: [3.98, 3.56, -2.04], size: [0.85, 4.92, 0.29], color: dark }
 )
 for (const z of [-1.08, 0.84]) {
@@ -90,11 +93,11 @@ for (let i = 0; i < 9; i++)
     rotation: [0, 0, 0.41],
   })
 lights.push(
-  { at: [4.04, 3.08, -0.12], size: [0.15, 0.077, 1.75], color: '#ffcb73' },
+  { at: [4.04, 3.08, 0.09], size: [0.15, 0.077, 1.75], color: '#ffcb73' },
 
   { at: [3.54, 3.56, -2.02], size: [0.032, 4.82, 0.13], color: rose }
 )
-for (let i = 0; i < 10; i++)
+for (const i of [0, 9])
   lights.push({
     at: [3.975, 1.72 + i * 0.4, -1.85],
     size: [0.54, 0.078, 0.023],
@@ -147,13 +150,13 @@ const spray: Parts = Array.from({ length: 48 }, (_, i) => {
   }
 })
 
-export function Street({ district }: { district: RefObject<District> }) {
+export function Street({ district, reducedMotion }: { district: RefObject<District>; reducedMotion: boolean }) {
   const sign = useRef<MeshStandardMaterial>(null)
   const store = useRef<PointLight>(null)
   const splash = useRef<Group>(null)
   useFrame(() => {
     const d = district.current
-    sign.current!.emissiveIntensity = 0.17 + 0.73 * d.sign
+    sign.current!.emissiveIntensity = (0.17 + 0.73 * d.sign) * signPower(faultAge(d.clock, reducedMotion))
     store.current!.intensity = 8 + 11 * d.shop
     const t = d.splashAge / 0.49
     const group = splash.current!
@@ -165,6 +168,8 @@ export function Street({ district }: { district: RefObject<District> }) {
   })
   return (
     <>
+      <NeonAds district={district} reduced={reducedMotion} />
+      <SignSparks district={district} reduced={reducedMotion} />
       <Batch parts={walls} />
       <Batch parts={lights} lit />
       <mesh name="district-blade" position={[3.98, 3.56, -1.877]}>
