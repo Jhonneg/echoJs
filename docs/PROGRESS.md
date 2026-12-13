@@ -1,5 +1,9 @@
 # ECHO — current checkpoint
 
+## Starsector — COMPLETE / OWNER APPROVED — 2026-12-13
+
+The owner approved Starsector in full, including the final asteroid entrances and environmental depth in `a2463c2`. Real-song responsiveness was approved and the owner reported satisfactory GPU performance on their machine. No further Starsector work is pending.
+
 ## Starsector asteroid entrances and depth — IMPLEMENTED — 2026-12-13
 
 - Owner approved real-song responsiveness and reported satisfactory GPU performance on their machine before this pass. No additional bass treatment requested. No new native GPU measurement.
