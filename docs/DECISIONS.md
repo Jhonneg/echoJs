@@ -879,3 +879,7 @@ The owner found that the drop lit the panels up completely at the peak of a song
 ## 2026-12-13 — Starsector's trail surge needs a maintained FIELD peak
 
 The owner saw brief FIELD spikes fire the trail surge (the "dash") for moments at a time. The surge now starts only after FIELD has stayed at or above 60% for 2 s. It still releases below 50%, and the level and speed response to FIELD is unchanged. The spikes come from the shared structure layer: any silent gap, however brief, restarts it and re-seeds its averages from the next frame, so chopped or gated intros make FIELD jump. This was true before the opening-window fix, which makes the jumps slightly faster. That layer is unchanged here and is proposed as a separate fix.
+
+## 2026-12-13 — Brief silence pauses the song structure
+
+Any silent frame used to restart the shared structure layer. In a chopped or gated intro the next frame, often part-silent, then re-seeded the averages, so FIELD jumped up to 0.58 in one frame, and the 8 s drop warm-up restarted. A drop right after a dramatic pause was never detected. Silence shorter than 1.5 s while music is live now pauses the structure. Averages, warm-up, section and build hold, and only the drop envelope keeps fading. Longer silence and input that is not live (paused, stale, Reactivity 0) still settle and restart as before. This applies to Bloom, Starsector, Nocturne and Crimson Horizon. It narrows the earlier known limitation to silences of 1.5 s or more.

@@ -78,6 +78,32 @@ test('BR9 structure: no drop in the first seconds, and at most one per cooldown'
   for (let i = 1; i < times.length; i++) assert.ok(times[i] - times[i - 1] >= STRUCTURE.dropCooldown - 1e-9)
 })
 
+test('BR9 structure: brief silent gaps pause the structure instead of restarting it', () => {
+  // A chopped intro: 0.6 s of sound, a 0.25 s silent gap, repeated. Like the real analyser, the
+  // first frames after each gap hold part silence, so the sound returns over three frames.
+  const chopped = (t: number): Levels => {
+    const phase = t % 0.85, share = phase > 0.6 ? 0 : Math.min(1, 0.1 + 0.3 * Math.floor(phase / DT))
+    return { bass: 0.3 * share, mids: 0.18 * share, highs: 0.09 * share }
+  }
+  const { st, rows } = run(20, chopped)
+  // From 2 s, after the opening second (when the averages catch up with the song on purpose).
+  const steps = rows.slice(1).map((r, i) => (r.t < 2 ? 0 : Math.abs(r.section - rows[i].section)))
+  assert.ok(Math.max(...steps) < 0.02, `FIELD moves smoothly through the gaps (largest step ${Math.max(...steps)})`)
+  assert.ok(st.since > 12, `the music never counts as restarted (${st.since})`)
+  assert.ok(rows.every(r => r.drops === 0 && r.build < 0.1), 'and the chopping is neither a build nor a drop')
+
+  // A build, a dramatic one-second pause, then the drop: still found, and it lands hard.
+  const paused = (t: number): Levels => t >= 29 && t < 30 ? { bass: 0, mids: 0, highs: 0 } : song(t)
+  const drop = run(36, paused).rows.find(r => r.drops === 1)
+  assert.ok(drop && drop.t >= 30 && drop.t < 31.5, `the drop after a pause is found (${drop?.t})`)
+  assert.ok(drop.drop > 0.65 + 0.6 * 0.3, 'and the build before the pause still counts')
+
+  // Silence longer than the hold is a real stop: the warm-up restarts as before.
+  const stop = (t: number): Levels => t >= 20 && t < 20 + STRUCTURE.gapHold + 0.5 ? { bass: 0, mids: 0, highs: 0 } : song(t)
+  const after = run(20 + STRUCTURE.gapHold + 0.6, stop).st
+  assert.ok(after.since < 0.2, `a long silence restarts the warm-up (${after.since})`)
+})
+
 test('BR9 structure: silence or a gap settles everything and restarts the warm-up', () => {
   const loud = run(50, song)
   const { st } = run(40, () => ({ live: false }), loud.st, 50)

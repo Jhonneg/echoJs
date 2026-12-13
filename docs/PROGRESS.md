@@ -1,5 +1,11 @@
 # ECHO — current checkpoint
 
+## Song structure: brief silence pauses instead of restarting — IMPLEMENTED / OWNER REVIEWED — 2026-12-13
+
+- Owner approved fixing the FIELD spikes found while reviewing the trail surge (committed as 59ffb46). `src/audio/music/structure.ts` adds `STRUCTURE.gapHold` (1.5 s) and a `gap` timer. While music is live, a shorter silence pauses the structure, and only the drop envelope keeps fading. Thresholds unchanged. Added a case to `tests/bloomStructure.test.ts` covering a chopped intro whose sound returns over three part-silent frames, a drop after a 1 s pause, and a long silence. With the pause disabled the case fails (FIELD jumps 0.58 in a frame, and a separate run misses the post-pause drop entirely). With it, FIELD moves under 0.02 per frame and the drop is found at 30.42 s. Made `scripts/verify-nocturne-structure.ts` use the furthest the fog reaches within 3 s of the drop, after a polling stall made its single 1 s sample miss the clearing. Decision in `DECISIONS.md`.
+- PASS for 74 test files (427 cases), typecheck, and lint on the changed files. Browser checks in headless Brave with the generated BR9 song all pass: Starsector 5/5, Nocturne 5/5, Crimson 7/7. They ran in a temporary worktree of HEAD plus this change, to keep separate uncommitted Nocturne/App/quality/Bloom work in the main tree out of the build. Committed evidence was not replaced because the song has no gaps and the values matched earlier runs. Full-project lint still fails on that separate work (`NocturneScene.tsx:81`).
+- Owner tested on their own machine and reported the brief FIELD peaks are gone and the song structure makes more sense. Not separately reported: a drop after a pause, or each scene's response. Silence of 1.5 s or more still restarts the warm-up. No push.
+
 ## Starsector trail surge on maintained FIELD peaks — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
 
 - Owner reported brief FIELD spikes firing the trail surge (the "dash") and asked for it to trigger only on maintained peaks. Starsector `streaks.ts` adds `TRAIL_SURGE` (on 0.6, off 0.5, hold 2 s) and a held timer. Updated the Starsector help in `AudioControls.tsx` (that hunk only) and added a test to `tests/starsector.test.ts`. Decision in `DECISIONS.md`.

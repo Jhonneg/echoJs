@@ -33,11 +33,16 @@ export const STRUCTURE = {
   // For this long after music starts, every average follows the level quickly, so a low first
   // frame can't seed them and make the opening read as a rise. Builds and drops are off then.
   openSeconds: 1, openTau: 0.15,
+  // Silence shorter than this (a chopped intro, a dramatic pause before a drop) pauses the
+  // structure: averages, warm-up and readings hold, and only the drop envelope keeps fading.
+  // Restarting on every gap re-seeded the averages from a part-silent frame and made FIELD jump.
+  gapHold: 1.5,
 }
 
 export function createStructure() {
   return {
-    since: 0, // seconds of live, audible music since the last reset or gap
+    since: 0, // seconds of live, audible music since the last reset or long gap
+    gap: 0, // seconds of the current brief silence while music is live
     energy: 0, short: 0, sectionAvg: 0, highShort: 0, highSection: 0, loud: STRUCTURE.loudSeed,
     bassFast: 0, bassRef: 0, bassPeak: STRUCTURE.bassSeed, energyFast: 0, energyRef: 0,
     section: 0, build: 0, drop: 0, lastDrop: -Infinity, drops: 0,
@@ -47,13 +52,21 @@ export type Structure = ReturnType<typeof createStructure>
 
 export function resetStructure(st: Structure) { Object.assign(st, createStructure()) }
 
-// bass, mids, highs: kneed levels 0–1. live: fresh audio with Reactivity above 0. Silence or a
-// gap feeds zeros, so everything settles back; `since` restarts so no drop fires on resume.
+// bass, mids, highs: kneed levels 0–1. live: fresh audio with Reactivity above 0. A brief silence
+// pauses everything (see gapHold). Longer silence, or input that is not live, feeds zeros, so
+// everything settles back; `since` restarts so no drop fires on resume.
 export function updateStructure(st: Structure, bass: number, mids: number, highs: number, live: boolean, dt: number, now: number) {
   const S = STRUCTURE
   const b = live ? clamp01(bass) : 0, m = live ? clamp01(mids) : 0, h = live ? clamp01(highs) : 0
   const level = 0.5 * b + 0.3 * m + 0.2 * h
   const audible = live && level > S.silence
+  if (live && !audible && st.since > 0 && st.gap + dt < S.gapHold) {
+    st.gap += dt
+    st.drop *= Math.exp(-dt / S.dropDecay)
+    if (st.drop < 1e-4) st.drop = 0
+    return
+  }
+  st.gap = 0
   // Music starting (or resuming after a gap): start the averages at the current level, so the
   // opening of a song doesn't read as a rise from silence.
   if (audible && st.since === 0) Object.assign(st, { energy: level, short: level, sectionAvg: level, highShort: h, highSection: h,

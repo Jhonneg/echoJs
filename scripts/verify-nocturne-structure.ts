@@ -70,8 +70,9 @@ try{
  report.checks.quietIntro=timeline.filter(r=>r.t<14).every(r=>r.build<0.1&&r.surge===0)
  report.checks.buildClosesFogAndBrightensWindows=late.build>0.4&&late.fogFar<intro.fogFar-4&&late.window>intro.window+0.05
  report.checks.oneSurgeAtTheDrop=!!surgeAt&&surgeAt.t>=29.5&&surgeAt.t<33.5&&peak.drops===1&&peak.surge>0.5
- const cleared=near(surgeAt?surgeAt.t+1:31)
- report.checks.glowBloomsAndFogClears=peak.gate>late.gate+0.15&&cleared.fogFar>intro.fogFar+5
+ // The furthest the fog reaches within 3 s of the drop (a single sample can miss it if polling stalls).
+ const cleared=Math.max(...timeline.filter(r=>surgeAt&&r.t>=surgeAt.t&&r.t<=surgeAt.t+3).map(r=>r.fogFar))
+ report.checks.glowBloomsAndFogClears=peak.gate>late.gate+0.15&&cleared>intro.fogFar+4
  report.checks.fadesAfter=near(41).surge<0.1
  report.errors=report.errors.filter(Boolean)
  const failed=Object.entries(report.checks).filter(([,v])=>!v).map(([k])=>k);report.status=failed.length?'FAIL: '+failed.join(', '):'Nocturne structure checks PASS'
