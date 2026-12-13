@@ -923,3 +923,7 @@ The owner chose section-scale movement for the megastructures. Separate scattere
 ## 2026-12-13 — Nocturne street placement
 
 Treat the raised pavement and railway deck as the two endpoints for a steep industrial service stair. Keep the NOVA blade overhead to clear the approach. Turn the vending cabinet into the shop return and use muted product lights so it reads as part of the storefront and leaves the curb clear.
+
+## 2026-12-13 — Redline first drive
+
+Keep the vehicle near the origin. Measure travel in metres and express the bending roadway and recycled scenery in a frame tangent to the road at the car. The 5 km route closes on full cycles of the bends, suspension and wheels. The preview uses repeated 500 m roadside scenery with instanced grass and batched infrastructure. Keep the paint in App state so it survives a landscape switch within the session. The owner chose a steady Golden Plains review before developing music-driven speed or adding other regions.

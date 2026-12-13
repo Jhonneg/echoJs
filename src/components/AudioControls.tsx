@@ -1,3 +1,4 @@
+import { paints } from "../scenes/redline/paint";
 import { NocturneLightingControls } from "./NocturneLightingControls";
 import type {
   NocturneLighting,
@@ -15,6 +16,8 @@ import { audioFeedback, type SwitchNotice } from "./audioFeedback";
 type Props = {
   bloomFloating: boolean;
   onBloomFloating(value: boolean): void;
+  paint: string;
+  onPaint: (paint: string) => void;
   nocturneLightingMode: NocturneLightingMode;
   onNocturneLightingMode(value: NocturneLightingMode): void;
   nocturneLighting: NocturneLighting;
@@ -193,6 +196,7 @@ export function AudioControls(props: Props) {
               <option value="lavender-peaks">Lavender Peaks</option>
               <option value="crimson-horizon">Crimson Horizon</option>
               <option value="starsector">Starsector</option>
+              <option value="redline">Redline</option>
             </select>
           </div>
           <div className="source-actions">
@@ -346,6 +350,24 @@ export function AudioControls(props: Props) {
                     lighting={props.nocturneLighting}
                     onChange={props.onNocturneLighting}
                   />
+                )}
+                {props.scene === "redline" && (
+                  <fieldset className="redline-paints">
+                    <legend>Body paint</legend>
+                    <div>
+                      {paints.map(([name, color]) => (
+                        <button type="button" key={color} title={name}
+                          aria-label={name} aria-pressed={color === props.paint}
+                          style={{ backgroundColor: color }}
+                          onClick={() => props.onPaint(color)} />
+                      ))}
+                    </div>
+                    <label>Custom color
+                      <input type="color" value={props.paint}
+                        onChange={event => props.onPaint(event.target.value)} />
+                    </label>
+                    <p className="source-help">Golden Plains preview · Steady cruise. Move the mouse to look around the car.</p>
+                  </fieldset>
                 )}
                 <div className="quality-control">
                   <label htmlFor="graphics-quality">Graphics quality</label>

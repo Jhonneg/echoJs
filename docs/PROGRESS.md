@@ -1,5 +1,12 @@
 # ECHO — current checkpoint
 
+## Redline RL01 — First Drive — OWNER REVIEW PENDING — 2026-12-13
+
+- Owner requested the sixth landscape with a first-drive review before extending the route. Added the lazy scene, selector, six factory paints and custom colour in App, scene registry and AudioControls. New redline scene modules implement an original 3D wedge, Golden Plains, procedural sunset, automatic drive and bounded mouse look. Preview cruises at 55 km/h regardless of audio. Reduced motion holds the scene still.
+- Typecheck, lint, all 77 test files, build and whitespace passed. Existing shared bundle warning remains. tests/redline.test.ts covers cadence, pose at the 5 km seam, framing and palette.
+- Playwright Chromium with SwiftShader. Standard 1152×720 [drive](evidence/redline/rl01/first.jpg), [mouse look](evidence/redline/rl01/side.jpg) and [paint controls](evidence/redline/rl01/options.jpg). Custom turquoise survived switching to Bloom and back. Low [portrait](evidence/redline/rl01/phone.jpg) at 390×844 and [ultrawide](evidence/redline/rl01/wide.jpg) at 1680×720. Two reduced-motion frames were pixel identical. Confirmed movement between normal frames and sampled six distances in a temporary browser probe including both ends of the loop. Final runs had no page or shader errors. Existing Three.Clock and readback warnings remain.
+- Native GPU performance and owner visual approval remain open. Stop here for car, camera and sunset review. RL02 driving dynamics needs separate approval. Later passes cover regions, highway detail, musical choreography, Full Throttle, polish and validation.
+
 ## Nocturne 3.0 — OWNER APPROVED — 2026-12-13
 
 - Owner signed off on the full redesign through `c0f6e05`, including the [street adjustments](evidence/nocturne/street/high.jpg), [Sleeping Giants](evidence/nocturne/sleeping-giants/sequence.jpg), musical response and performance on their side. This closes the design review and supersedes prior Nocturne 3.0 owner-review reminders.

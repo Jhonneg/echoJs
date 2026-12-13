@@ -1,0 +1,44 @@
+.redline-stage {
+  position: absolute;
+  inset: 0;
+  background: #341d43;
+}
+.redline-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse, transparent 57%, #16052c45 105%);
+}
+.redline-paints {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid #ffffff26;
+  border-radius: 0.6rem;
+  padding: 0.65rem;
+}
+.redline-paints div,
+.redline-paints label {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0.5rem 0;
+}
+.redline-paints div button {
+  min-width: 0;
+  width: 1.9rem;
+  height: 1.9rem;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid #ffffff60;
+  border-radius: 50%;
+}
+.redline-paints div button[aria-pressed='true'] {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+.redline-paints input {
+  width: 3.6rem;
+  cursor: pointer;
+}

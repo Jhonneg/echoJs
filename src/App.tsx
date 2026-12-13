@@ -1,3 +1,5 @@
+import type RedlineSceneType from './scenes/redline/RedlineScene'
+import { paints } from './scenes/redline/paint'
 import { NOCTURNE_ALL_ON, type NocturneLightingMode } from './scenes/nocturne/lighting'
 // Bloom is the first landscape, so it stays in the main bundle; the others load on demand.
 import BloomScene from './scenes/bloom/BloomScene'
@@ -21,6 +23,7 @@ type LoadedScenes = {
   nocturne?: typeof NocturneSceneType
   'lavender-peaks'?: typeof LavenderPeaksSceneType
   'crimson-horizon'?: typeof CrimsonHorizonSceneType
+  redline?: typeof RedlineSceneType
   starsector?: typeof StarsectorSceneType
 }
 type DeferredScene = Exclude<SceneId, 'bloom'>
@@ -28,6 +31,7 @@ const sceneLoaders: { [K in DeferredScene]: () => Promise<{ default: NonNullable
   nocturne: () => import('./scenes/nocturne/NocturneScene'),
   'lavender-peaks': () => import('./scenes/lavender-peaks/LavenderPeaksScene'),
   'crimson-horizon': () => import('./scenes/crimson-horizon/CrimsonHorizonScene'),
+  redline: () => import('./scenes/redline/RedlineScene'),
   starsector: () => import('./scenes/starsector/StarsectorScene'),
 }
 
@@ -42,6 +46,7 @@ export default function App() {
   const [selectedQuality, setQuality] = useState<GraphicsQuality>('standard')
   const [nocturneLightingMode, setNocturneLightingMode] = useState<NocturneLightingMode>('audio')
   const [nocturneLighting, setNocturneLighting] = useState(NOCTURNE_ALL_ON)
+  const [paint, setPaint] = useState<string>(paints[0][1])
   const [scene, setScene] = useState<SceneId>('bloom')
   const [loaded, setLoaded] = useState<LoadedScenes>({ bloom: BloomScene })
   // A landscape that is still loading or failed to load; the current one stays on screen.
@@ -127,7 +132,7 @@ export default function App() {
 
   // Preserve the selection across landscapes while High rolls out.
   const quality = selectedQuality === 'high' && scene !== 'nocturne' ? 'standard' : selectedQuality
-  const { nocturne: NocturneScene, 'lavender-peaks': LavenderPeaksScene, 'crimson-horizon': CrimsonHorizonScene, starsector: StarsectorScene } = loaded
+  const { nocturne: NocturneScene, 'lavender-peaks': LavenderPeaksScene, 'crimson-horizon': CrimsonHorizonScene, starsector: StarsectorScene, redline: RedlineScene } = loaded
 
   return (
     <>
@@ -138,6 +143,8 @@ export default function App() {
           ? <BloomScene playing={source === 'file' ? local.status === 'playing' : capture.status === 'connected' && bloomFloating} musicFeatures={analysis.musicFeatures!} onRenderTime={analysis.recordRenderTime} reactivity={reactivity} quality={quality} />
           : scene === 'lavender-peaks'
             ? LavenderPeaksScene && <LavenderPeaksScene quality={quality} musicFeatures={analysis.musicFeatures!} reactivity={reactivity} />
+            : scene === 'redline'
+              ? RedlineScene && <RedlineScene paint={paint} quality={quality} />
             : scene === 'starsector'
               ? StarsectorScene && <StarsectorScene musicFeatures={analysis.musicFeatures!} quality={quality} reactivity={reactivity} />
               : scene === 'nocturne'
@@ -149,7 +156,7 @@ export default function App() {
           onRetryLoad={() => { if (pending) requestScene(pending.id) }}
           onDismissLoad={() => { sceneToken.current++; setPending(null) }}
           onRestart={() => setAttempt((n) => n + 1)} />
-        <AudioControls bloomFloating={bloomFloating} onBloomFloating={setBloomFloating} source={source} capture={capture} local={local} analysis={analysis}
+        <AudioControls paint={paint} onPaint={setPaint} bloomFloating={bloomFloating} onBloomFloating={setBloomFloating} source={source} capture={capture} local={local} analysis={analysis}
           scene={scene} requestedScene={pending?.id ?? null} onScene={requestScene}
           nocturneLightingMode={nocturneLightingMode} onNocturneLightingMode={setNocturneLightingMode}
           nocturneLighting={nocturneLighting} onNocturneLighting={setNocturneLighting}
