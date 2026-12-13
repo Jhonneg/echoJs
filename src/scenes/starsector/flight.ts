@@ -75,8 +75,6 @@ export function createFlight() {
     meters: new Float32Array(6),
     bassPulse: 0,
     waveAge: 1,
-    // Multiple kicks can be in flight at once. Keep ages and strengths in pairs.
-    ripples: new Float32Array(8),
     rush: 0,
     run: 0,
     waveStrength: 0,
@@ -143,12 +141,6 @@ function readMusic(s: Flight, v: MusicFeaturesV1, now: number, dt: number, gain:
   s.rhythm = approach(s.rhythm, clamp(v.context.activity) * gain, dt, reduced ? 2 : 0.4)
   s.color = approach(s.color, gain && v.context.brightnessValid ? clamp(v.context.brightness) : 0.5, dt, 2)
   s.kick *= Math.exp(-dt / 0.14)
-  for (let i = 0; i < s.ripples.length; i += 2) {
-    if (s.ripples[i + 1] > 0) {
-      s.ripples[i] += dt
-      if (s.ripples[i] >= 0.58) s.ripples[i + 1] = 0
-    }
-  }
   s.waveAge = Math.min(1, s.waveAge + dt)
   s.ping *= Math.exp(-dt / 0.42)
   s.spark *= Math.exp(-dt / 0.22)
@@ -161,11 +153,6 @@ function readMusic(s: Flight, v: MusicFeaturesV1, now: number, dt: number, gain:
         s.kick = Math.max(s.kick, strength)
         s.waveAge = 0
         s.waveStrength = Math.sqrt(strength) * Math.sqrt(gain)
-        if (s.warp < 0.75 && strength > 0) {
-          s.ripples.copyWithin(2, 0, -2)
-          s.ripples[0] = 0
-          s.ripples[1] = s.waveStrength
-        }
       }
       if (e.band === 'mid') s.ping = Math.max(s.ping, strength)
       if (e.band === 'high') s.spark = Math.max(s.spark, strength)
@@ -334,7 +321,6 @@ export function updateFlight(
     s.kick = s.spark = s.ping = s.build = 0
     s.waveAge = 1
     s.waveStrength = 0
-    s.ripples.fill(0)
     s.rush = 0
     if (!gain || newSource) s.meters.fill(0)
     if (s.phase === 'exit') enter(s, 'recovery')

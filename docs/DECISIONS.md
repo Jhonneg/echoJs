@@ -839,3 +839,7 @@ Reuse confirmed low onsets for the console and celestial response. Allow four ov
 ## 2026-12-13 — Steady forward travel in Starsector
 
 The owner selected a stable viewpoint. Keep manual mouse look and let musical activity control the speed of smaller debris and length of radial star trails. Remove automatic banking, alternating close passes and the blue console wave. Preserve low-onset timing for the main celestial objects and tunnel.
+
+## 2026-12-13 — Celestial pulse rollback
+
+Remove kick-driven celestial scaling and circular ripples together. Keep the softer lighting levels, instrument response and tunnel wake while the owner considers a new bass treatment.

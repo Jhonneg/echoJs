@@ -1,5 +1,11 @@
 # ECHO — current checkpoint
 
+## Starsector celestial pulse rollback — IMPLEMENTED — 2026-12-13
+
+- Removed bass-driven scaling and expanding rings from Starsector `space.ts`, `abyss.ts` and `glacialis.ts`. Removed ripple history from `flight.ts` and `StarsectorScene.tsx`. Updated Options help and `tests/starsector.test.ts`. Retained steady flight and the softer lighting.
+- PASS for 73 test files, typecheck, lint, build and whitespace. Playwright Chromium software WebGL at 960×600 produced byte-identical screenshot pairs for each of four regions with wave strength 0 and 1 at a held age of 0.1 seconds and all other inputs fixed. Existing chunk and Three.Clock warnings remain. Real-song appearance and hardware performance unverified.
+- Next is choosing a replacement bass response. No new effect implemented or pushed.
+
 ## Starsector steady flight — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
 
 - Owner chose forward debris and star trails with a steady cockpit. Removed automatic steering and roll from Starsector `flight.ts`, `StarsectorScene.tsx`, `hud.ts`, `glacialis.ts`, `space.ts`, `asteroids.ts` and `streaks.ts`. Removed the blue console wave in `cockpit.ts`. Updated `AudioControls.tsx`, `tests/starsector.test.ts` and `DECISIONS.md`. Mouse look, celestial ripples, instruments and jump timing remain intact.

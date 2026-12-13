@@ -15,7 +15,6 @@ varying vec2 vUv;
 uniform float resolution, aspect, clockTime, travel, passage, vesper, warp, charge;
 uniform float bass, sub, mids, melody, air, glint, hue, beat, activity;
 uniform float bassPulse, thrust, waveAge, waveStrength;
-uniform float ripples[8];
 uniform float glacialis, tailLight, abyss, intensity;
 uniform vec2 look;
 const float PI = 3.14159265;
@@ -72,27 +71,6 @@ vec3 stars(vec2 p) {
   vec3 tint=mix(vec3(.4,.72,1.),vec3(1.,.86,.69),noise(p*78.));
   return tint*(small*.6+medium*.85+bright)*(1.+air+glint*1.3);
 }
-// The leading edge leaves the object's limb. Older crests keep travelling
-// independently when the next kick arrives.
-float pulse(){
-  return waveStrength*(.28+.72*smoothstep(0.,.047,waveAge))*(1.-smoothstep(.05,.29,waveAge))*(1.-smoothstep(.22,.72,warp));
-}
-vec3 ripple(vec2 delta, float radius, vec3 color){
-  float r=length(delta)-radius;
-  float energy=0.;
-  for(int i=0;i<4;i++){
-    float strength=ripples[2*i+1];
-    if(strength>0.){
-      float age=ripples[2*i];
-      float d=r-.015-age*(.82+.49*age);
-      float edge=abs(d)/(.003+.007*age);
-      float crest=.84*exp(-edge)+.28*exp(-edge*.21);
-      float wake=.31*exp(-abs(d+.021+age*.056)*170.);
-      energy+=strength*(crest+wake)*(1.-smoothstep(.095,.58,age));
-    }
-  }
-  return color*energy*(1.-smoothstep(.22,.72,warp));
-}
 ${cometField}
 ${blackHole}
 vec3 moon(vec3 sky, vec2 d, float radius) {
@@ -107,8 +85,6 @@ vec3 moon(vec3 sky, vec2 d, float radius) {
 vec3 aurelia(vec2 p, vec3 sky, float width) {
   float size=mix(.154,.249,width)*(1.+.075*passage);
   vec2 center=vec2(-min(aspect*.206,.351)-passage*.024,.202-.074*width-.034*passage);
-  vec3 rings=ripple(p-center,size,vec3(1.,.72,.31));
-  size*=1.+.058*pulse();
   vec2 q=turn(-.31)*(p-center)/size;
   float r=length(q);
   float incline=.235;
@@ -159,11 +135,9 @@ vec3 aurelia(vec2 p, vec3 sky, float width) {
   vec2 marker=vec2(min(.245,aspect*.17),.32-.10*width);
   sky+=flare(p-marker,vec3(1.,.72,.38),1.4+.3*air);
   sky=moon(sky,p-vec2(min(.38,aspect*.29),.08-passage*.07),.041);
-  return rings+moon(sky,p-vec2(min(.29,aspect*.2),.025-passage*.03),.012);
+  return moon(sky,p-vec2(min(.29,aspect*.2),.025-passage*.03),.012);
 }
 vec3 vesperSky(vec2 p, vec3 sky) {
-  vec2 origin=vec2(0.,.305);
-  vec3 rings=ripple(p-origin,.032,vec3(.92,.53,1.));
   vec2 q=p-vec2(.06,.08);
   vec2 cloud=turn(.44)*q*vec2(4.3,2.6);
   cloud.y+=clockTime*.005;
@@ -181,11 +155,11 @@ vec3 vesperSky(vec2 p, vec3 sky) {
   sky+=stars(p*1.37+6.)*smoothstep(.38,.66,gas)*(1.+glint);
   for(int i=0;i<9;i++) {
     float j=float(i);
-    vec2 loc=i==0?origin:vec2(sin(j*2.83)*.29,cos(j*4.92)*.16+.145);
-    float size=(i==0?2.2+2.9*pulse():.4+.4*sin(j))*(1.+.28*air+.36*glint);
+    vec2 loc=vec2(sin(j*2.83)*.29,cos(j*4.92)*.16+.145);
+    float size=(i==0?2.2:.4+.4*sin(j))*(1.+.28*air+.36*glint);
     sky+=flare(p-loc, mix(vec3(1.,.39,.68),vec3(.39,.81,1.),fract(j*.36)),max(.16,size));
   }
-  return sky+rings;
+  return sky;
 }
 // Inverse radius gives depth inside a cylinder. Sample periodic coordinates
 // around the cylinder to avoid a seam along the negative x axis.

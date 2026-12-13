@@ -539,19 +539,14 @@ test('fast rhythm accelerates debris with a steady view during recovery and coas
   }
 })
 
-test('the second bass ripple leaves the first moving and both clear on interruptions', () => {
+test('interruptions clear forward rush and kick response', () => {
   for (const option of [{ reduced: true }, { session: 2 }, { stale: true }, { gain: 0 }]) {
     const { s, play } = passage()
     play(2.2, 0.35, { busy: true })
-    assert.equal(s.ripples[0], 0)
-    assert.ok(Math.abs(s.ripples[2] - 0.4) < 0.001)
-    assert.ok(s.ripples[1] > 0 && s.ripples[3] > 0 && s.rush > 0)
-    play(0.1, 0.35)
-    assert.ok(s.ripples[0] > 0 && s.ripples[2] > 0.49)
-    play(0.1, 0.35)
-    assert.ok(s.ripples[1] > 0 && s.ripples[3] === 0)
+    assert.ok(s.kick > 0 && s.rush > 0)
     play(1 / 60, 0.35, option)
-    assert.ok(s.ripples.every(v => v === 0))
+    assert.equal(s.kick, 0)
+    assert.equal(s.waveStrength, 0)
     assert.equal(s.rush, 0)
   }
 })

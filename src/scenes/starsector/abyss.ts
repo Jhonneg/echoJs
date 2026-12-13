@@ -23,8 +23,6 @@ vec3 abyssSky(vec2 p) {
   float wide=smoothstep(.54,1.54,aspect);
   float scale=mix(.105,.16,wide);
   vec2 center=vec2(min(.22*aspect,.246)*wide,.194-.076*wide);
-  vec3 rings=ripple(p-center,scale*1.15,vec3(1.,.36,.13));
-  scale*=1.+.091*pulse();
   vec2 q=turn(.16)*(p-center)/scale;
   float r=length(q);
   float lens=(1.06+.42*intensity)/max(.95,r*r);
@@ -60,6 +58,6 @@ vec3 abyssSky(vec2 p) {
     sky=mix(sky,hotGas(orbit,q.x,-1.),mask);
   }
   sky+=vec3(1.,.66,.26)*exp(-edge*100.)*exp(-abs(q.x)*.58)*(.8+.5*bassPulse);
-  return sky+rings;
+  return sky;
 }
 `
