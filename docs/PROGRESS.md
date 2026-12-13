@@ -1,5 +1,11 @@
 # ECHO — current checkpoint
 
+## Starsector steady flight — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
+
+- Owner chose forward debris and star trails with a steady cockpit. Removed automatic steering and roll from Starsector `flight.ts`, `StarsectorScene.tsx`, `hud.ts`, `glacialis.ts`, `space.ts`, `asteroids.ts` and `streaks.ts`. Removed the blue console wave in `cockpit.ts`. Updated `AudioControls.tsx`, `tests/starsector.test.ts` and `DECISIONS.md`. Mouse look, celestial ripples, instruments and jump timing remain intact.
+- PASS for 73 test files including 23 Starsector cases, typecheck, lint and production build. [Silent motion preview](evidence/starsector/steady/flight.mp4) in Playwright Chromium with software WebGL, 960×600. Synthetic 120 BPM inputs drive the controller during recovery with player controls hidden. Existing chunk-size and Three.Clock warnings remain.
+- Next is owner review of forward speed and trail density with real music. Native performance and real-song sync remain unverified. No push.
+
 ## Starsector flight between jumps — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
 
 - Owner approved aggressive slalom and bass ripples originating at each region's primary object. Added Starsector `asteroids.ts`, updated `flight.ts`, `StarsectorScene.tsx`, `space.ts`, `glacialis.ts`, `abyss.ts`, `streaks.ts`, the Starsector help in `AudioControls.tsx`, `tests/starsector.test.ts` and `DECISIONS.md`. Jump rules, shared song analysis and other scenes are unchanged.

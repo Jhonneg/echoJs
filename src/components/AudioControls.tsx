@@ -313,8 +313,8 @@ export function AudioControls(props: Props) {
                 {props.scene === "starsector" && (
                   <p className="source-help">
                     Bass sends ripples out from the planet, star, comet or black
-                    hole and across the console. Fast rhythms steer the ship
-                    through asteroids between jumps. A build-up charges
+                    hole. Fast rhythms send debris and star trails rushing
+                    past the cockpit between jumps. A build-up charges
                     the drive and the drop launches a short jump between
                     Aurelia, Vesper, Glacialis and The Abyss; sustained layers
                     of rapid hits can also launch one. Highs light comet tails and

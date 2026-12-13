@@ -1,6 +1,6 @@
-// Six close passes in one loop. Smaller debris shares the same forward
-// coordinate, so the whole field accelerates and banks together.
-export const PASSES = 6
+// Small fragments stream along fixed rays. Keep the same forward corridor
+// on both quality levels, with fewer distant pieces on Low.
+const fieldDepth = 6
 export const ROCK_COUNT = 84
 export const LOW_ROCK_COUNT = 44
 const sides = 8
@@ -15,12 +15,12 @@ export function asteroidField() {
     return seed / 4294967296
   }
   for (let i = 0; i < ROCK_COUNT; i++) {
-    const close = i < PASSES
-    const side = i % 2 ? -1 : 1
-    const x = side * (close ? 0.24 + random() * 0.055 : 0.3 + random() * 1.55)
-    const y = close ? (random() - 0.35) * 0.23 : (random() - 0.4) * 2.25
-    const offset = close ? i : random() * PASSES
-    const size = close ? 0.112 + random() * 0.026 : 0.012 + 0.079 * random() ** 2
+    const angle = random() * Math.PI * 2
+    const radius = 0.46 + 1.35 * random()
+    const x = Math.cos(angle) * radius
+    const y = Math.sin(angle) * radius
+    const offset = random() * fieldDepth
+    const size = radius * (0.012 + 0.08 * random() ** 2)
     const rings: Point[][] = []
     const squash = 0.65 + 0.4 * random()
     for (let j = 0; j < 4; j++) {
@@ -60,30 +60,27 @@ export function asteroidField() {
 
 export const rockVertex = `
 attribute vec4 placement;
-uniform float aspect, run, rush, dodge, bank, clockTime, warp;
+uniform float aspect, run, rush, clockTime, warp;
 uniform vec2 look;
 varying vec3 facePoint, stone;
 varying float haze;
 mat2 spin(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
 void main(){
   float seed=placement.z;
-  float z=${PASSES}. - mod(run+seed,${PASSES}.);
+  float z=${fieldDepth}. - mod(run+seed,${fieldDepth}.);
   float span=clamp(aspect/1.55,.38,1.);
   float live=smoothstep(.03,.44,rush)*(1.-smoothstep(.2,.62,warp));
   float size=placement.w*span*live*smoothstep(.035,.18,z)*(1.-smoothstep(4.4,6.,z));
-  // Stagger the far lanes so the next few boulders don't stack on the reticle.
   vec2 lane=placement.xy*vec2(span,1.);
-  lane.x+=sign(lane.x)*span*.115*max(z-1.,0.);
+  lane+=normalize(lane)*span*.09*max(z-1.,0.);
   vec3 v=position;
   v.xz=spin(13.*seed+clockTime*(.45+.17*seed))*v.xz;
   v.yz=spin(5.*seed-clockTime*.62)*v.yz;
-  v.xy=spin(-bank+seed)*v.xy;
+  v.xy=spin(seed)*v.xy;
   stone=position;
   facePoint=v;
   float depth=max(.04,z-size*v.z);
-  vec2 offset=lane+vec2(.075*dodge*span,0.);
-  vec2 center=spin(-bank)*offset;
-  vec2 p=(center+size*v.xy)/depth-look+vec2(.034*dodge,.048);
+  vec2 p=(lane+size*v.xy)/depth-look+vec2(0.,.048);
   // Reserve the depth interval behind the hull and ahead of distant ice.
   gl_Position=vec4(p*2./vec2(aspect,1.)*depth,.989*depth-.004*min(1.,depth/.16),depth);
   haze=smoothstep(.45,5.8,z);

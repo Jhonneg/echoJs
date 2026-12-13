@@ -39,9 +39,7 @@ function uniforms() {
     travel: { value: 0 },
     run: { value: 0 },
     rush: { value: 0 },
-    dodge: { value: 0 },
     ripples: { value: new Float32Array(8) },
-    bank: { value: 0 },
     passage: { value: 0 },
     vesper: { value: 0 },
     glacialis: { value: 0 },
@@ -76,9 +74,7 @@ function applyFlight(u: ReturnType<typeof uniforms>, s: Flight, aspect: number) 
   u.travel.value = s.distance
   u.run.value = s.run
   u.rush.value = s.rush
-  u.dodge.value = s.dodge
   u.ripples.value = s.ripples
-  u.bank.value = s.bank
   // On the return leg, dissolve into Aurelia at its opening position.
   u.passage.value = s.region === 0 ? s.routeTime / FLIGHT.passage : 0
   u.vesper.value = s.vesper

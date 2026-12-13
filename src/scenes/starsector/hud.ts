@@ -95,16 +95,15 @@ export function projectHud(
     const t = (i + 1) / 7
     const h = t * t * height * 0.163 + mark * 1.2
     const w = height * 0.015 * t
-    const center = s.bank * h * 1.8
-    line(center - w, h, center, h - w * 0.44)
-    line(center, h - w * 0.44, center + w, h)
+    line(-w, h, 0, h - w * 0.44)
+    line(0, h - w * 0.44, w, h)
   }
   c.globalAlpha = 0.84
   if (s.charge > 0.38)
     label(s.warp > 0.65 ? 'HYPERDRIVE' : 'DRIVE  ' + Math.round(s.charge * 100) + '%', 0, -radius * 1.24)
   for (const side of [-1, 1]) {
     const x = side * width * 0.26,
-      y = height * 0.09 + side * s.bank * height
+      y = height * 0.09
     const size = textSize * 0.45
     c.beginPath()
     c.moveTo(x, y - size)

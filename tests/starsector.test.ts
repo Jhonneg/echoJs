@@ -4,7 +4,7 @@ import { createMusicAnalysis } from '../src/audio/music/analysis.ts'
 import { createMusicFeatureStore, type MusicFeaturesV1 } from '../src/audio/musicFeatures.ts'
 import { createFlight, FLIGHT, routeProgress, updateFlight } from '../src/scenes/starsector/flight.ts'
 import { airframe } from '../src/scenes/starsector/cockpit.ts'
-import { asteroidField, PASSES, ROCK_COUNT, ROCK_VERTICES } from '../src/scenes/starsector/asteroids.ts'
+import { asteroidField, ROCK_COUNT, ROCK_VERTICES } from '../src/scenes/starsector/asteroids.ts'
 import { flightDust } from '../src/scenes/starsector/streaks.ts'
 import { iceField, ICE_COUNT, VERTICES_PER_SHARD } from '../src/scenes/starsector/glacialis.ts'
 import { createResonance, recordResonance, RESONANCE } from '../src/scenes/starsector/resonance.ts'
@@ -279,7 +279,7 @@ test('reduced motion freezes travel and skips jumps but retains light and gradua
   play(79, 0.4, { reduced: true })
   assert.equal(s.phase, 'cruise')
   assert.ok(s.vesper > 0.45 && s.intensity > 0.5)
-  assert.deepEqual([s.clock, s.distance, s.bank, s.charge, s.warp], [0, 0, 0, 0, 0])
+  assert.deepEqual([s.clock, s.distance, s.run, s.charge, s.warp], [0, 0, 0, 0, 0])
 })
 
 test('fresh accents hit once, with no history replay on mount or session change', () => {
@@ -517,7 +517,7 @@ test('the resonance trace samples at a fixed rate, marks each drop once and clea
   assert.ok(r.head <= Math.ceil(0.25 / RESONANCE.interval), 'a long stall adds at most a few samples')
 })
 
-test('fast rhythm steers alternating close passes during recovery and coasts out on the breakdown', () => {
+test('fast rhythm accelerates debris with a steady view during recovery and coasts out on the breakdown', () => {
   for (const hz of [30, 60, 120]) {
     const { s, play } = passage(hz)
     s.phase = 'recovery'
@@ -525,19 +525,17 @@ test('fast rhythm steers alternating close passes during recovery and coasts out
     assert.equal(s.rush, 0, 'sustained volume alone should leave the view clear')
     play(3, 0.4, { busy: true })
     const start = s.run
-    let min = 0, max = 0
     for (let i = 0; i < hz * 6; i++) {
       play(1 / hz, 0.4, { busy: true })
-      min = Math.min(min, s.bank)
-      max = Math.max(max, s.bank)
+      assert.equal(s.lookX, 0)
+      assert.equal(s.lookY, 0)
       assert.ok(s.rush > 0.7 && s.speed > 1)
       assert.equal(s.phase, 'recovery')
       assert.equal(s.warp, 0)
     }
-    assert.ok(s.run - start > 5.8 && s.run - start < 6.3, 'about one pass per second')
-    assert.ok(min < -0.12 && max > 0.12 && Math.max(-min, max) < 0.3)
+    assert.ok(s.run - start > 12 && s.run - start < 14, 'two field lengths in six seconds')
     play(4, 0.03)
-    assert.ok(s.rush < 0.02 && Math.abs(s.bank) < 0.02)
+    assert.ok(s.rush < 0.02)
   }
 })
 
@@ -555,11 +553,10 @@ test('the second bass ripple leaves the first moving and both clear on interrupt
     play(1 / 60, 0.35, option)
     assert.ok(s.ripples.every(v => v === 0))
     assert.equal(s.rush, 0)
-    assert.equal(Math.abs(s.dodge), 0)
   }
 })
 
-test('asteroids have complete faces and alternate clearances on both quality levels', () => {
+test('debris has complete faces and stays small relative to its distance from the flight axis', () => {
   const { positions, placements } = asteroidField()
   assert.equal(positions.length, ROCK_COUNT * ROCK_VERTICES * 3)
   assert.equal(placements.length, ROCK_COUNT * ROCK_VERTICES * 4)
@@ -567,11 +564,8 @@ test('asteroids have complete faces and alternate clearances on both quality lev
   for (let i = 0; i < ROCK_COUNT; i++) {
     const start = 4 * ROCK_VERTICES * i
     const x = placements[start], size = placements[start + 3]
-    assert.ok(Math.abs(x) > size * 1.5)
-    if (i < PASSES) {
-      assert.equal(Math.sign(x), i % 2 ? -1 : 1)
-      assert.equal(placements[start + 2], i)
-    }
+    const radius = Math.hypot(x, placements[start + 1])
+    assert.ok(radius >= 0.45 && size < radius * 0.1)
     for (let j = 1; j < ROCK_VERTICES; j++) {
       assert.equal(placements[start + 4 * j], x)
       assert.equal(placements[start + 4 * j + 3], size)
@@ -579,7 +573,7 @@ test('asteroids have complete faces and alternate clearances on both quality lev
   }
 })
 
-test('strong sections sustain weaving on quarter notes without qualifying another launch', () => {
+test('strong sections sustain forward speed on quarter notes without qualifying another launch', () => {
   // Quiet subdivisions may not register as distinct hits. Give both passages
   // the same 120 BPM kick stream and let the structure engine measure the level.
   for (const loud of [false, true]) {

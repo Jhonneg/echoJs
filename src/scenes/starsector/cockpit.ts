@@ -280,7 +280,6 @@ varying vec3 tint;
 varying vec2 local;
 varying float metal;
 uniform float sub, beat, mids, melody, charge, warp;
-uniform float waveAge, waveStrength;
 float strip(vec2 p,vec2 a,vec2 b) {
   vec2 v=b-a;
   return exp(-length(p-a-v*clamp(dot(p-a,v)/dot(v,v),0.,1.))*58.);
@@ -299,10 +298,5 @@ void main(){
     c+=screen*(local.x>0.?vec3(.02,.52,.87)*melody:vec3(.51,.13,.99)*mids)*.34;
     c+=vec3(.18,.26,.48)*warp*smoothstep(.4,.94,p.x)*.28;
   }
-  // Elliptical kick wave travels from the middle of the console.
-  float distanceFromCenter=length(vec2(p.x,(p.y+.37)*1.3));
-  float front=distanceFromCenter-waveAge*3.55;
-  float wave=(.58*exp(-abs(front)*13.)+.55*exp(-abs(front)*70.));
-  c+=vec3(.39,.93,1.)*wave*waveStrength*(1.-smoothstep(.25,.4,waveAge))*(1.-smoothstep(-.4,-.18,p.y));
   gl_FragColor=vec4(c,1.);
 }`

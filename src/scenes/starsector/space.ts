@@ -12,9 +12,9 @@ void main() {
 
 export const spaceFragment = `
 varying vec2 vUv;
-uniform float resolution, aspect, clockTime, travel, bank, passage, vesper, warp, charge;
+uniform float resolution, aspect, clockTime, travel, passage, vesper, warp, charge;
 uniform float bass, sub, mids, melody, air, glint, hue, beat, activity;
-uniform float bassPulse, thrust, waveAge, waveStrength, dodge;
+uniform float bassPulse, thrust, waveAge, waveStrength;
 uniform float ripples[8];
 uniform float glacialis, tailLight, abyss, intensity;
 uniform vec2 look;
@@ -208,7 +208,7 @@ vec3 tunnel(vec2 p){
 
 void main(){
   vec2 screen=(vUv-.5)*vec2(aspect,1.);
-  vec2 p=turn(bank)*(screen-vec2(.034*dodge,.048)+look);
+  vec2 p=screen-vec2(0.,.048)+look;
   // Grow a passage from the flight axis. A soft, irregular front crosses the
   // glass over several seconds while the system recedes behind the streaks.
   float r=length(p);

@@ -835,3 +835,7 @@ Step 4 of the song-structure plan; the owner chose Nocturne first. Nocturne feed
 Keep slalom separate from the jump detector. Use recent attack spacing, section strength, activity and the shared build and drop envelopes to accelerate the approach. A loud section with strong repeated accents can continue the run when quieter subdivisions are missed. Leave room for the destination to show through as the music settles. Advance the bank and the alternating close rocks from one travel coordinate. Both quality levels keep the six close passes, with fewer distant rocks on Low.
 
 Reuse confirmed low onsets for the console and celestial response. Allow four overlapping wave fronts so one kick does not erase its predecessor. The planet, nursery star, lead comet and black hole each change apparent size and emit their own colored ripples. Fade the effects as the tunnel takes over and disable slalom and pulses in reduced motion.
+
+## 2026-12-13 — Steady forward travel in Starsector
+
+The owner selected a stable viewpoint. Keep manual mouse look and let musical activity control the speed of smaller debris and length of radial star trails. Remove automatic banking, alternating close passes and the blue console wave. Preserve low-onset timing for the main celestial objects and tunnel.

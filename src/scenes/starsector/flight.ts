@@ -79,7 +79,6 @@ export function createFlight() {
     ripples: new Float32Array(8),
     rush: 0,
     run: 0,
-    dodge: 0,
     waveStrength: 0,
     kick: 0,
     ping: 0,
@@ -90,7 +89,6 @@ export function createFlight() {
     speed: 0,
     clock: 0,
     distance: 0,
-    bank: 0,
     lookX: 0,
     lookY: 0,
   }
@@ -296,9 +294,8 @@ function advance(s: Flight, dt: number, audible: boolean, reduced: boolean, drop
   if (s.warp < 0.0001) s.warp = 0
 }
 
-// A pass is one unit of travel. The large rocks alternate sides at integer
-// crossings. Start the turn while each rock is still ahead of the canopy.
-function slalom(s: Flight, now: number, dt: number, gain: number) {
+// Music changes forward travel only. The pilot controls the view.
+function updateRush(s: Flight, now: number, dt: number, gain: number) {
   const hits = s.detector.hits
   const window = now - hits[hits.length - 1]
   const density = ease((2.45 - window) / 1.15)
@@ -311,8 +308,7 @@ function slalom(s: Flight, now: number, dt: number, gain: number) {
   const target = gain * clamp(pace + 0.65 * build + 0.48 * drop) * (1 - ease(s.warp / 0.65))
   s.rush = approach(s.rush, target, dt, target > s.rush ? 0.32 : 0.78)
   if (s.rush < 0.001) s.rush = 0
-  s.run += dt * (0.17 + 1.08 * s.rush) * Math.min(1, s.rush * 5)
-  s.dodge = Math.cos(Math.PI * (s.run + 0.46)) * s.rush * (1 - ease(s.warp / 0.62))
+  s.run += dt * (0.25 + 2.4 * s.rush) * Math.min(1, s.rush * 5)
 }
 
 export function updateFlight(
@@ -339,7 +335,7 @@ export function updateFlight(
     s.waveAge = 1
     s.waveStrength = 0
     s.ripples.fill(0)
-    s.rush = s.dodge = 0
+    s.rush = 0
     if (!gain || newSource) s.meters.fill(0)
     if (s.phase === 'exit') enter(s, 'recovery')
     else if (s.phase !== 'cruise' && s.phase !== 'recovery') enter(s, 'cruise')
@@ -363,7 +359,7 @@ export function updateFlight(
   const demand = clamp(0.42 * s.intensity + 0.35 * s.rhythm + 0.54 * s.bassPulse + 0.24 * s.meters[3])
   s.thrust = approach(s.thrust, demand, dt, reduced ? 1 : demand > s.thrust ? 0.055 : 0.21)
   advance(s, dt, audible, reduced, dropped)
-  if (!reduced && gain) slalom(s, now, dt, gain)
+  if (!reduced && gain) updateRush(s, now, dt, gain)
   const cruise = 0.06 + s.intensity * 0.18 + s.rhythm * 0.26 + s.rush * 0.95
   s.speed = approach(s.speed, cruise + s.charge * 0.35 + s.warp * (0.2 + 1.45 * s.thrust), dt, 0.14)
   if (!reduced) {
@@ -371,8 +367,6 @@ export function updateFlight(
     s.distance += dt * s.speed
   }
   const view = reduced ? 0 : 1 - s.charge * 0.8
-  const drift = Math.sin(s.clock * 0.58) * (0.03 * s.rhythm + 0.022 * s.lowMid)
-  s.bank = reduced ? 0 : approach(s.bank, view * (drift - 0.24 * s.dodge), dt, 0.16)
   s.lookX = approach(s.lookX, view * pointer.x, dt, 0.25)
   s.lookY = approach(s.lookY, view * pointer.y, dt, 0.25)
 }

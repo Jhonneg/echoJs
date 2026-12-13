@@ -96,9 +96,8 @@ export function iceField() {
 
 export const iceVertex = `
 attribute vec4 placement;
-uniform float aspect, bank, clockTime, travel, warp, glacialis;
+uniform float aspect, clockTime, travel, warp, glacialis;
 uniform vec2 look;
-uniform float dodge;
 varying vec3 facePoint;
 varying vec3 triangle;
 varying vec2 glass;
@@ -121,7 +120,7 @@ void main(){
   float size=placement.w*mix(.63,1.,smoothstep(.4,1.4,aspect));
   vec2 center=placement.xy*vec2(min(1.55,aspect),1.);
   vec2 p=(center+vertex.xy*size)/(depth-vertex.z*size);
-  glass=spin(-bank)*p+vec2(.043*dodge,0.)-look*(1.+.45/depth);
+  glass=p-look*(1.+.45/depth);
   opacity=glacialis*smoothstep(0.,.13,t)*(1.-smoothstep(.86,1.,t));
   opacity*=1.-smoothstep(.18,.67,warp);
   gl_Position=vec4((glass+vec2(0.,.048))*2./vec2(aspect,1.),.99,1.);
