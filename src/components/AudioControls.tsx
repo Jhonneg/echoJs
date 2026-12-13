@@ -324,7 +324,9 @@ export function AudioControls(props: Props) {
                     Bass drives magenta fixtures, mids drive cyan windows, high
                     mids drive the left cyan panel, and treble drives violet
                     accents. Low hits send light across the bridge, and overall
-                    intensity lights the distant gate and haze.
+                    intensity lights the distant gate and haze. A build-up thickens
+                    the fog, quickens the rain and brightens the windows, and the
+                    drop flares every light.
                   </p>
                 )}
                 {props.scene === "nocturne" && (

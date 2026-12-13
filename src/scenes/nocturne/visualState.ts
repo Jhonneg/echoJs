@@ -11,6 +11,7 @@ import { createBridgeResponse, updateBridgeResponse } from './bridge.ts'
 import { createMidrangeResponse, updateMidrangeResponse } from './midrange.ts'
 import { createRippleState, updateRipples } from './ripples.ts'
 import { createFlickerState, updateFlicker } from './flicker.ts'
+import { createSongShape, SONG_SHAPE, updateSongShape } from './songShape.ts'
 
 export const NOCTURNE_VISUAL_CHANNELS = [
   'magentaMain', 'magentaSecondary', 'cyanWindows', 'cyanDetails', 'cyanPanel', 'violet', 'violetSecondary', 'bridge',
@@ -32,6 +33,8 @@ export type NocturneVisualState = {
   ripples: ReturnType<typeof createRippleState>,
   // NT22: the far-left violet strip's rare stutter (brightness factor, normally 1).
   flicker: ReturnType<typeof createFlickerState>,
+  // Song structure: builds and drops (songShape.ts).
+  song: ReturnType<typeof createSongShape>,
   channels: Record<NocturneVisualChannel, NocturneVisualEnvelope>,
   // Derived source-light levels. The existing planar reflection renders the real fixtures.
   reflections: Record<NocturneVisualChannel, number>,
@@ -44,7 +47,7 @@ export function createNocturneVisualState(): NocturneVisualState {
     environment: { depthLight: 0 },
     spatial: createSpatialResponse(),
     instances: { magentaSecondary: new Float64Array(5), cyanWindows: new Float64Array(5), cyanDetails: new Float64Array(6) },
-    context: createAtmosphereResponse(), broad: createNocturneResponse(), panel: createCyanPanelResponse(), magenta: createMagentaResponse(), midrange: createMidrangeResponse(), ripples: createRippleState(), flicker: createFlickerState(), bridge: createBridgeResponse(), violet: createVioletResponse(),
+    context: createAtmosphereResponse(), broad: createNocturneResponse(), panel: createCyanPanelResponse(), magenta: createMagentaResponse(), midrange: createMidrangeResponse(), ripples: createRippleState(), flicker: createFlickerState(), song: createSongShape(), bridge: createBridgeResponse(), violet: createVioletResponse(),
     channels: Object.fromEntries(NOCTURNE_VISUAL_CHANNELS.map(name => [name, { sustainTarget: 0, accent: 0, level: 0 }])) as NocturneVisualState['channels'],
     reflections: Object.fromEntries(NOCTURNE_VISUAL_CHANNELS.map(name => [name, 0])) as NocturneVisualState['reflections'],
     spill: Object.fromEntries(NOCTURNE_VISUAL_CHANNELS.map(name => [name, 0])) as NocturneVisualState['spill'],
@@ -74,6 +77,7 @@ export function updateNocturneVisualState(state: NocturneVisualState, reader: Mu
   deltaSeconds: number, nowSeconds: number) {
   // Borrow for this update only. Controllers retain copied scalar history, never the view.
   const view = reader.read()
+  const song = updateSongShape(state.song, view, deltaSeconds, nowSeconds, reactivity, reducedMotion, mode === 'manual')
   updateNocturneResponse(state.broad, view, mode, manual, reactivity, reducedMotion, deltaSeconds, nowSeconds)
   updateCyanPanelResponse(state.panel, view, deltaSeconds, nowSeconds, mode === 'manual' ? 0 : reactivity, reducedMotion)
   updateVioletResponse(state.violet, view, deltaSeconds, nowSeconds, reactivity, reducedMotion, mode === 'manual')
@@ -119,7 +123,9 @@ export function updateNocturneVisualState(state: NocturneVisualState, reader: Mu
   panel.level = mode === 'manual' ? clampSignal(manual.cyanPanel) : state.panel.level
   updateSpatialResponse(state.spatial, view, state.midrange, state.panel, nowSeconds, reactivity, reducedMotion, mode === 'manual')
   // Keep a visible step between steady panes and the moving highlight on dense chords.
+  // A build brightens the steady panes (always below the emission cap).
   const windowBase = Math.min(.62, CYAN_WINDOW_EMISSION_GAIN * calibrateNocturneLevel(state.midrange.windowBody))
+    + SONG_SHAPE.windowLift * song.build
   for (const name of SPATIAL_CHANNELS) {
     const output = state.channels[name], values = state.instances[name], accents = state.spatial.groups[name].accents
     const body = name === 'magentaSecondary' ? state.magenta.secondaryBody : name === 'cyanWindows' ? state.midrange.windowBody : state.midrange.detailBody
@@ -143,6 +149,17 @@ export function updateNocturneVisualState(state: NocturneVisualState, reader: Mu
     }
     // Calibrate the actual section sources, then derive their shared spill mean.
     for (let i = 0; i < state.bridge.levels.length; i++) state.bridge.levels[i] = calibrateNocturneLevel(state.bridge.levels[i])
+    // A drop surges every group toward full, keeping each group's existing ceiling.
+    if (song.surge > 0) {
+      const lift = (value: number) => value + SONG_SHAPE.surgeMix * song.surge * (1 - value)
+      for (const name of NOCTURNE_VISUAL_CHANNELS) state.channels[name].level = lift(state.channels[name].level)
+      const caps: Record<SpatialChannel, number> = { magentaSecondary: .8, cyanWindows: CYAN_WINDOW_EMISSION_CAP, cyanDetails: 1 }
+      for (const name of SPATIAL_CHANNELS) {
+        const values = state.instances[name]
+        for (let i = 0; i < values.length; i++) values[i] = Math.min(caps[name], lift(values[i]))
+      }
+      for (let i = 0; i < state.bridge.levels.length; i++) state.bridge.levels[i] = lift(state.bridge.levels[i])
+    }
     bridge.level = state.bridge.levels.reduce((sum, value) => sum + value, 0) / state.bridge.levels.length
   }
   for (const name of NOCTURNE_VISUAL_CHANNELS) {
@@ -152,15 +169,17 @@ export function updateNocturneVisualState(state: NocturneVisualState, reader: Mu
   }
   const atmosphere = state.atmosphere, manualMode = mode === 'manual'
   updateAtmosphereResponse(state.context, view, deltaSeconds, nowSeconds, reactivity, reducedMotion, manualMode)
-  const { level, density, tint } = state.context
+  const { density, tint } = state.context
+  // Builds lift the gate and street glow; a drop adds a brief extra glow.
+  const level = state.context.level + SONG_SHAPE.glowLift * song.build + SONG_SHAPE.surgeGlow * song.surge
   atmosphere.level = Math.max(level, GATE_FLOOR)
   atmosphere.magenta = Math.max(GATE_FLOOR * .24, manualMode ? state.broad.magenta * .24 : level * (.24 - .04 * tint))
   atmosphere.cyan = Math.max(GATE_FLOOR * .85, manualMode ? state.broad.cyan * .85 : level * (.85 + .03 * tint))
   atmosphere.violet = Math.max(GATE_FLOOR * .16, manualMode ? state.broad.violet * .16 : level * (.16 + .04 * tint))
   atmosphere.fogNear = 17
-  atmosphere.fogFar = 74 - 8 * density
+  atmosphere.fogFar = 74 - 8 * density - SONG_SHAPE.fogPull * song.build
   state.environment.depthLight = manualMode ? .65 * Math.max(clampSignal(manual.magenta), clampSignal(manual.cyan), clampSignal(manual.violet))
-    : Math.min(.65, .8 * level + .52 * density)
+    : Math.min(.65, .8 * level + .52 * density + SONG_SHAPE.depthLift * song.build)
   return state
 }
 

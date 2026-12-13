@@ -11,6 +11,7 @@ import {
 } from './visualState'
 import { GLOW_IDLE, gateHazeGain, glowActivity, hazeLevels, sceneLightLevel } from './effects'
 import { rippleField } from './ripples'
+import { rainPace, rainRate } from './songShape'
 
 type FixtureHaze = { material: ShaderMaterial, color: Color }
 type LightingTargets = NocturneVisualTargets & { gate: MeshStandardMaterial, haze: ShaderMaterial, fog: Fog, depth: PointLight,
@@ -96,6 +97,7 @@ export function LightingDriver({ musicFeatures, mode, manual, reactivity, reduce
     glowActivity.level = sceneLightLevel(state)
     rippleField.rings.set(state.ripples.out)
     rippleField.active = state.ripples.active
+    rainPace.rate = rainRate(state.song)
     // NT16 haze adds nothing while every light is off; skip drawing it then.
     const hazeOn = glowActivity.level >= GLOW_IDLE
     for (const mesh of bound.hazeMeshes) Object.assign(mesh, { visible: hazeOn })

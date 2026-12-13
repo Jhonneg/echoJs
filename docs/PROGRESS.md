@@ -1,5 +1,17 @@
 # ECHO — current checkpoint
 
+## Nocturne builds and drops (step 4 of 4, first scene) — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
+
+- Owner chose Nocturne and approved brightening windows instead of faster sequencing. Added `src/scenes/nocturne/songShape.ts` and `tests/nocturneSongShape.test.ts`; updated Nocturne `visualState.ts`, `LightingDriver.tsx`, `Rain.tsx`, the Nocturne help in `AudioControls.tsx`, and added `scripts/verify-nocturne-structure.ts`. Decision in `DECISIONS.md`. Shared structure thresholds, existing Nocturne timing, Manual and other scenes unchanged.
+- PASS for 73 test files (410 cases; all prior Nocturne tests unchanged), typecheck, lint and production build. [Browser check](evidence/nocturne/structure/README.md) in headless Brave with the generated BR9 song: the build closed the fog from 73.9 to 62.3 m and brightened the nearest window from 0.07 to 0.25; one surge started at 30.12 s, took the main sign from 0.14 to 0.81 and faded by 41 s.
+- Next is owner review with real songs, including whether the drop flare is comfortable on their display. Lavender Peaks and Crimson Horizon remain without structure. No commit or push.
+
+## Song structure real-song review (step 3 of 4) — OWNER REVIEWED / NO TUNING NEEDED — 2026-12-13
+
+- Owner played Pendulum – Propane Nightmares and two other tracks in Starsector on their own machine. Reported no false drops, and the hyperdrive triggered at appropriate hype moments, better than before. Thresholds in `src/audio/music/structure.ts` stay unchanged; no code changes.
+- Not reported: missed drops, how the Subspace Resonance FIELD trace behaved, and a drop after complete silence (the known warm-up limitation). Bloom's structure response was not re-reviewed.
+- Next is step 4 (other scenes react to builds and drops), which needs a scene choice and separate approval. No push.
+
 ## Starsector Subspace Resonance readout — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
 
 - Owner requested a cockpit display of song structure under a scientific name; chose the glass HUD upper left and "Subspace Resonance" (FIELD = section loudness, PRESSURE = build-up, RUPTURE = drop). Step 2 was committed first as c23a46b. Added `src/scenes/starsector/resonance.ts`; updated `hud.ts`, `StarsectorScene.tsx`, `tests/starsector.test.ts`, `scripts/verify-starsector-structure.ts` and `DECISIONS.md`. No flight, audio or threshold changes.
