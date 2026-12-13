@@ -1,5 +1,13 @@
 # ECHO — current checkpoint
 
+## Nocturne 3.0 — The Sleeping Giants — OWNER REVIEW PENDING — 2026-12-13
+
+- Owner chose A to replace blinking megastructures. Updated grid, Megastructures and AudioControls help. Scattered rooms and aviation lights remain steady. Section energy gradually fills window groups, builds charge the vertical shafts and the three frames awaken together. Breakdowns and silence drain power from the roof down. The high bridges carry a slow light cycle. Kept street-level hits, train timing and shared analysis unchanged.
+- Typecheck, lint, 76 test files, production build and whitespace passed. Existing bundle size warning remains. Updated nocturneDistrict tests for timing at 30/60/120 Hz, isolation from individual instruments, build cancellation, groove holds, reduced motion and reactivity.
+- Playwright Chromium with SwiftShader and synthetic timelines. [Skyline crops](evidence/nocturne/sleeping-giants/sequence.jpg) show dormant, occupied, charging and awake in reading order. Standard for the first three, High for [awake](evidence/nocturne/sleeping-giants/high.jpg) and [retreat](evidence/nocturne/sleeping-giants/quiet.jpg), all 1152×720. Two settled [Low portrait](evidence/nocturne/sleeping-giants/portrait.jpg) idle frames at 390×844 with reduced motion were identical a second apart. No page or shader errors. Existing clock and readback warnings remain.
+- Separate 57 s generated WAV through the file player with final drawing disabled for timing. One drop at 30.116 s. Power held at maximum from 32.498 to 47.215 s, returning to zero at 52.714 s.
+- Next is owner review of skyline pacing with real music. Native GPU performance and the full NT23 soak remain unverified.
+
 ## Nocturne 3.0 N3-06 — Railway signals and cinematic polish — OWNER REVIEW PENDING — 2026-12-13
 
 - Owner requested a replacement for instrument-driven smoke and raindrops, approved N3-05 with that change and authorized cinematic polish. Crossing and district now send paired pink chevrons outward on qualifying bass hits and fill them amber on builds. VisualState, grid and LightingDriver reuse the existing magenta attack. Removed the musical ripple pool, Street spray and songShape rain multiplier. Updated AudioControls help and the NT23 probe.

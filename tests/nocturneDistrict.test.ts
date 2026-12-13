@@ -79,85 +79,140 @@ test('N3: reduced motion, zero gain and session replacement cannot replay drops 
   song.structure.drops++
   updateDistrict(d, song, 0.05, 1, false, 1, 0.42)
   assert.ok(d.express && d.impact > 0)
-  d.grid.outage = 0.1
+  d.grid.dropAge = 0.1
   d.grid.pulses[0].age = 0.2
   updateDistrict(d, createSongShape(), 0.05, 1, false, 0, 0)
   assert.ok(!d.crossing && d.impact === 0)
   assert.deepEqual(d.grid, createGrid())
 })
 
-test('N3: each tower follows its own band and builds fill the lower floors first', () => {
+function skyline(hz = 60) {
   const state = createNocturneVisualState()
   const grid = createGrid()
-  const bands = [state.channels.magentaMain, state.channels.cyanWindows, state.channels.violet]
-  bands.forEach((band, index) => {
-    band.level = 1
-    updateGrid(grid, state, 0, 1, false)
-    grid.floors.forEach((level, row) => {
-      assert.equal(level === 1, Math.floor(row / FLOORS) === index)
-    })
-    band.level = 0
-  })
-  state.song.build = 0.5
-  updateGrid(grid, state, 0, 1, false)
-  for (let tower = 0; tower < 3; tower++) {
-    const bottom = tower * FLOORS
-    assert.ok(grid.floors[bottom] > 0.6 && grid.floors[bottom + FLOORS - 1] < 0.2)
+  Object.assign(state.song.structure, { since: 12, section: .4, sectionAvg: .18 })
+  function advance(seconds: number, gain = 1, reduced = false) {
+    for (let i = 0; i < Math.round(seconds * hz); i++) updateGrid(grid, state, 1 / hz, gain, reduced)
   }
-})
+  return { grid, state, song: state.song, advance }
+}
 
-test('N3: a second kick leaves the first wave free to complete both spans', () => {
-  for (const hz of [30, 60, 120]) {
-    const state = createNocturneVisualState()
-    const grid = createGrid()
-    for (let i = 0; i <= 1.5 * hz; i++) {
-      state.bassHit = i === 0 || i === hz / 2 ? 1 : 0
-      updateGrid(grid, state, 1 / hz, 1, false)
-      if (i === Math.round(0.08 * hz)) {
-        assert.ok(grid.conduit[0] > 0.9 && grid.conduit.at(-1)! < 0.2)
-      }
-      if (i === Math.round(0.64 * hz)) {
-        assert.ok(grid.conduit[0] > 0.4 && grid.conduit.at(-1)! > 0.9)
-      }
-    }
-    assert.ok(grid.conduit.every(level => level < 0.2))
-  }
-})
-
-test('N3: drops cut power left to right, restore it upwards and settle back to idle', () => {
-  const state = createNocturneVisualState()
-  const grid = createGrid()
-  const advance = (frames: number) => {
-    for (let i = 0; i < frames; i++) updateGrid(grid, state, 1 / 60, 1, false)
-  }
+test('Sleeping Giants: quiet intros stay dormant, then sections occupy different groups of windows', () => {
+  const { grid, song, advance } = skyline()
+  song.structure.since = 1
   advance(1)
-  const baseline = grid.floors.slice()
-  state.song.structure.drops++
-  advance(13)
-  assert.equal(grid.floors[0], 0)
-  assert.ok(grid.floors[FLOORS] > 0)
-  advance(15)
-  assert.equal(grid.floors[FLOORS], 0)
-  assert.ok(grid.floors[2 * FLOORS] > 0)
-  advance(15)
-  assert.equal(grid.floors[2 * FLOORS], 0)
-  assert.ok(grid.floors[0] > 0.8 && grid.floors[FLOORS - 1] === 0)
-  advance(100)
-  assert.deepEqual(grid.floors, baseline)
+  assert.ok(grid.floors.every(x => x === 0))
+  song.structure.since = 12
+  advance(4)
+  assert.ok(grid.floors.some(x => x > .3) && grid.floors.some(x => x === 0))
+  assert.notDeepEqual(grid.floors.slice(0, FLOORS), grid.floors.slice(FLOORS, FLOORS * 2))
+  assert.ok(grid.contours.every(x => x === 0))
+  assert.ok(grid.shafts.every(x => x === 0))
 })
 
-test('N3: reduced motion and zero gain clear bridge waves and consume drops without replay', () => {
-  const state = createNocturneVisualState()
-  const grid = createGrid()
+test('Sleeping Giants: individual bands and repeated kicks change the street but never the skyline', () => {
+  const a = skyline(), b = skyline()
+  a.song.groove = b.song.groove = .9
+  let peak = 0
+  for (let i = 0; i < 600; i++) {
+    a.state.bassHit = i % 20 === 0 ? 1 : 0
+    a.state.channels.magentaMain.level = i % 2
+    a.state.channels.cyanWindows.level = i % 3 / 2
+    a.state.channels.violet.level = i % 5 / 4
+    a.advance(1 / 60)
+    b.advance(1 / 60)
+    peak = Math.max(peak, a.grid.curb[0] - b.grid.curb[0])
+    for (const key of ['floors', 'contours', 'shafts', 'conduit', 'deck'] as const) {
+      assert.deepEqual(a.grid[key], b.grid[key])
+    }
+  }
+  assert.ok(peak > .7)
+})
+
+test('Sleeping Giants: a cancelled build lights the lower shafts first and never fires the frame', () => {
+  const { grid, song, advance } = skyline()
+  song.build = 1
+  advance(2)
+  for (let i = 0; i < 3; i++) {
+    assert.ok(grid.shafts[i * FLOORS] > .9)
+    assert.equal(grid.shafts[(i + 1) * FLOORS - 1], 0)
+  }
+  song.build = 0
+  advance(4)
+  assert.ok(grid.shafts.every(x => x === 0) && grid.contours.every(x => x === 0))
+})
+
+test('Sleeping Giants: all three wake together, hold through kicks and retreat from the roof down', () => {
+  for (const hz of [30, 60, 120]) {
+    const { grid, song, advance } = skyline(hz)
+    song.structure.drops++
+    advance(1.2)
+    assert.ok(grid.contours[0] > .8 && grid.contours[FLOORS - 1] < .1)
+    for (const i of [1, 2]) assert.deepEqual(grid.contours.slice(0, FLOORS), grid.contours.slice(i * FLOORS, (i + 1) * FLOORS))
+    advance(1.3)
+    assert.ok(grid.contours.every(x => x > .85))
+    song.groove = .8
+    const lit = grid.contours.slice(), cables = grid.conduit.slice()
+    advance(7)
+    assert.deepEqual(grid.contours, lit)
+    assert.notDeepEqual(grid.conduit, cables)
+    song.groove = 0
+    song.breakdown = 1
+    advance(2.8)
+    assert.ok(grid.contours[0] > .8 && grid.contours[FLOORS - 1] < .1)
+    assert.ok(grid.shafts[0] > .8 && grid.shafts[FLOORS - 1] < .03)
+    song.structure.since = 0
+    advance(8)
+    assert.ok(grid.contours.every(x => x === 0) && grid.shafts.every(x => x === 0))
+    assert.ok(grid.floors.every(x => x < .01))
+  }
+})
+
+test('Sleeping Giants: a sustained groove can wake the towers without a drop and holds through short rests', () => {
+  const { grid, song, advance } = skyline()
+  song.groove = 1
+  advance(1)
+  assert.equal(grid.power, 0)
+  advance(4)
+  assert.equal(grid.power, 1)
+  song.groove = 0
+  advance(1)
+  assert.equal(grid.power, 1)
+  advance(9)
+  assert.equal(grid.power, 0)
+})
+
+test('Sleeping Giants: suppressed drops never replay and reduced motion stops all travelling waves', () => {
   for (const reduced of [true, false]) {
+    const { grid, song, state, advance } = skyline()
+    song.structure.drops++
+    advance(3)
     state.bassHit = 1
-    updateGrid(grid, state, 0, 1, false)
-    state.song.structure.drops++
-    updateGrid(grid, state, 0.05, reduced ? 1 : 0, reduced)
+    advance(.1)
+    song.structure.drops++
+    advance(.1, reduced ? 1 : 0, reduced)
     state.bassHit = 0
-    updateGrid(grid, state, 0.05, 1, false)
-    assert.equal(grid.outage, Infinity)
-    assert.ok(grid.conduit.every(level => level < 0.2))
+    advance(.5)
+    assert.equal(grid.dropAge, Infinity)
+    assert.equal(grid.power, 0)
+    assert.equal(grid.phase, 0)
+    assert.ok(grid.pulses.every(p => p.age === Infinity))
+    assert.ok(grid.contours.every(x => x === 0))
+  }
+})
+
+test('Sleeping Giants: reactivity scales light levels without changing the shape of a build', () => {
+  const full = skyline(), half = skyline()
+  full.song.build = .64
+  half.song.build = .32
+  full.advance(6)
+  half.advance(6, .5)
+  for (const key of ['floors', 'shafts', 'deck'] as const) {
+    assert.ok(full.grid[key].some(x => x > 0))
+    full.grid[key].forEach((level, i) => assert.equal(half.grid[key][i], level * .5))
+  }
+  half.advance(.1, 0)
+  for (const key of ['floors', 'shafts', 'contours', 'deck', 'conduit'] as const) {
+    assert.ok(half.grid[key].every(x => x === 0))
   }
 })
 
@@ -180,25 +235,6 @@ test('N3: curb lights charge toward the listener, then send one amber wave back'
   assert.ok(grid.gold[0] === 0 && grid.gold.at(-1)! > 0.95)
   step(48)
   assert.ok(grid.gold.every(level => level === 0))
-})
-
-test('N3: groove chases follow actual bass impacts across the curb and up the towers', () => {
-  const state = createNocturneVisualState()
-  const grid = createGrid()
-  state.song.groove = 1
-  updateGrid(grid, state, 0, 1, false)
-  assert.ok(grid.floors.every(x => x < .2))
-  state.bassHit = 1
-  updateGrid(grid, state, 0, 1, false)
-  state.bassHit = 0
-  updateGrid(grid, state, .06, 1, false)
-  assert.ok(grid.curb[0] > .9 && grid.floors[0] > .8)
-  assert.ok(grid.floors[FLOORS - 1] < .2)
-  for (let i = 0; i < 5; i++) updateGrid(grid, state, .09, 1, false)
-  assert.ok(grid.floors[FLOORS - 1] > .8 && grid.floors[0] < .2)
-  updateGrid(grid, state, .01, 1, true)
-  assert.ok(grid.curb.every(x => x === 0))
-  assert.ok(grid.floors.every(x => x < .2))
 })
 
 test('Railway signals start at the centre, reach both ends and fade', () => {

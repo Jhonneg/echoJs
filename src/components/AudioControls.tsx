@@ -333,9 +333,10 @@ export function AudioControls(props: Props) {
                     intensity lights the distant gate and haze. Builds light the
                     street toward you. Drops send amber light back and call an
                     express train when the track is free. Bass hits sweep outward
-                    along the railway and climb the towers during a groove.
-                    Breakdowns dim the skyline. Bass, mids and treble light
-                    the three towers from left to right.
+                    along the railway. The towers fill with light over a whole
+                    section. Builds charge their vertical shafts. A drop or
+                    sustained groove lights their outlines and sends light
+                    between them. Breakdowns darken the upper floors first.
                   </p>
                 )}
                 {props.scene === "nocturne" && (

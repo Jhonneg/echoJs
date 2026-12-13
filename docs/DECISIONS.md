@@ -915,3 +915,7 @@ Use the street's perspective to show the direction of a build and its release. S
 ## 2026-12-13 — Nocturne railway signals
 
 The owner wants rain and smoke to read as weather. Keep precipitation at a constant pace, let only passing trains bend the steam and ease the indirect light on both effects over 850 ms. A paired railway signal gives the existing accepted bass onset a fixed origin and a visible direction. Its 240 ms sweep starts at the centre on the attack frame. Builds progressively fill the same housings in amber. Keep the groove, drop and skyline mappings and leave the shared audio analysis unchanged.
+
+## 2026-12-13 — Nocturne sleeping giants
+
+The owner chose section-scale movement for the megastructures. Separate scattered permanent rooms, window banks, vertical shafts, facade outlines and bridge lights in the existing batches. Let the street and railway keep the individual hits. A drop holds the towers awake for five seconds unless the music breaks down. A sustained groove can take over or wake them independently, with separate thresholds for entry and release. Use a 2.4 s rise, a 5.5 s retreat and a 12 s bridge cycle so the architecture stays legible through busy passages. Verse and outro are approximated from sustained section energy and silence.
