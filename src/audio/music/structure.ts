@@ -29,6 +29,10 @@ export const STRUCTURE = {
   bassSeed: 0.35, bassFall: 60,
   dropWarmup: 8, dropCooldown: 6, dropDecay: 2.6,
   silence: 0.02, // below this level the music counts as not playing (nothing to measure)
+  // The analyser has no smoothing, so a song's first audible frames can hold mostly silence.
+  // For this long after music starts, every average follows the level quickly, so a low first
+  // frame can't seed them and make the opening read as a rise. Builds and drops are off then.
+  openSeconds: 1, openTau: 0.15,
 }
 
 export function createStructure() {
@@ -59,20 +63,22 @@ export function updateStructure(st: Structure, bass: number, mids: number, highs
   // A drop starts a new section: for the cooldown after it, the section average catches up
   // quickly (and no build is read), so the louder section isn't mistaken for another rise.
   const settling = now - st.lastDrop < S.dropCooldown
-  const sectionTau = settling ? S.trendTau : S.sectionTau
-  st.energy = ema(st.energy, level, dt, 0.3)
-  st.short = ema(st.short, st.energy, dt, S.trendTau)
+  const opening = audible && st.since < S.openSeconds
+  const trendTau = opening ? S.openTau : S.trendTau
+  const sectionTau = opening ? S.openTau : settling ? S.trendTau : S.sectionTau
+  st.energy = ema(st.energy, level, dt, opening ? S.openTau : 0.3)
+  st.short = ema(st.short, st.energy, dt, trendTau)
   st.sectionAvg = ema(st.sectionAvg, st.energy, dt, sectionTau)
-  st.highShort = ema(st.highShort, h, dt, S.trendTau)
+  st.highShort = ema(st.highShort, h, dt, trendTau)
   st.highSection = ema(st.highSection, h, dt, sectionTau)
   st.loud = st.sectionAvg > st.loud ? ema(st.loud, st.sectionAvg, dt, S.loudRise) : Math.max(S.loudSeed * 0.5, ema(st.loud, st.sectionAvg, dt, S.loudFall))
   st.section = smoothstep(S.sectionShare[0], S.sectionShare[1], st.sectionAvg / st.loud) * smoothstep(S.sectionFloor[0], S.sectionFloor[1], st.sectionAvg)
 
   st.bassFast = ema(st.bassFast, b, dt, S.dropFastTau)
-  st.bassRef = ema(st.bassRef, b, dt, S.dropRefTau)
+  st.bassRef = ema(st.bassRef, b, dt, opening ? S.openTau : S.dropRefTau)
   st.bassPeak = Math.max(st.bassFast, S.bassSeed * 0.5, st.bassPeak * Math.exp(-dt / S.bassFall))
   st.energyFast = ema(st.energyFast, st.energy, dt, S.dropFastTau)
-  st.energyRef = ema(st.energyRef, st.energy, dt, S.dropRefTau)
+  st.energyRef = ema(st.energyRef, st.energy, dt, opening ? S.openTau : S.dropRefTau)
   if (audible && st.since > S.dropWarmup && !settling
     && st.bassFast - st.bassRef > S.dropJump && st.bassFast > S.dropRatio * st.bassRef && st.bassFast >= S.dropNearPeak * st.bassPeak
     && st.energyFast - st.energyRef > S.dropEnergyJump) {

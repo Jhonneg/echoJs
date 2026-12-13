@@ -43,6 +43,23 @@ test('BR9 structure: an intro, build and drop are found, once each, at the right
   assert.ok(at(58).section < at(44).section * 0.6, 'the breakdown is quieter')
 })
 
+test('BR9 structure: a song whose first frames are a partly filled analyser window does not read as a build', () => {
+  // The analyser has no smoothing, so the first audible frames of a song can hold mostly
+  // silence: a level just above the silence floor, rising to the real level over a few frames.
+  for (const frames of [1, 3, 6]) {
+    const opening = (t: number): Levels => {
+      const f = Math.round(t / DT), x = song(t)
+      if (f >= frames) return x
+      const share = 0.06 + 0.94 * f / frames
+      return { bass: x.bass! * share, mids: x.mids! * share, highs: x.highs! * share }
+    }
+    const { rows } = run(46, opening)
+    assert.ok(Math.max(...rows.filter(r => r.t < 14).map(r => r.build)) < 0.1, `no build in the intro (${frames}-frame ramp)`)
+    assert.ok(rows[Math.round(29 * 60) - 1].build > 0.5, 'the real build is still found')
+    assert.equal(rows.at(-1)!.drops, 1, 'and the drop')
+  }
+})
+
 test('BR9 structure: steady music never drops or builds, however loud', () => {
   for (const level of [0.2, 0.4, 0.8]) {
     const { rows } = run(90, t => ({ bass: beat(t, level), mids: level * 0.4, highs: level * 0.3 }))

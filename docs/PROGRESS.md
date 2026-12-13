@@ -1,11 +1,17 @@
 # ECHO — current checkpoint
 
+## Song structure opening-window fix — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
+
+- Owner approved fixing the false build at song start found by the Crimson browser check, after committing Crimson as 040a13b. In `src/audio/music/structure.ts`, every average follows the level with a 0.15 s time constant for the first second of audible music, so a mostly silent first analyser frame can no longer seed the section low. Thresholds unchanged. Added a regression case to `tests/bloomStructure.test.ts` with 1-, 3- and 6-frame partial openings; it failed before the fix (3-frame case) and passes after. Decision in `DECISIONS.md`.
+- PASS for 74 test files (424 cases; all existing Bloom, Starsector, Nocturne and Crimson cases unchanged), typecheck, lint, production build and whitespace. Browser checks rerun in headless Brave with the generated BR9 song: [Crimson](evidence/crimson-horizon/structure/README.md) now passes all seven checks (intro build 0.33 → 0.00). [Nocturne](evidence/nocturne/structure/README.md) and [Starsector](evidence/starsector/structure/README.md) still pass all five each, with the same timings. Bloom's browser check was not rerun; its unit cases pass.
+- Next is owner review of all three scenes with real songs, especially intros. No push.
+
 ## Crimson Horizon builds and drops (step 4, second scene) — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
 
 - Owner approved the proposal: brighter rims and thicker haze on builds, a large valley wave and a sun flare on drops, constant walking. Added `src/scenes/crimson-horizon/songShape.ts`, `tests/crimsonSongShape.test.ts` and `scripts/verify-crimson-structure.ts`. Updated Crimson `valley.ts` (shared `launchValleyWave`), `material.ts` (`songRim`), `CrimsonHorizonScene.tsx`, the Crimson help in `AudioControls.tsx` and `DECISIONS.md`. Shared structure thresholds, walking speed and other scenes are unchanged.
 - PASS for 74 test files (423 cases; all prior Crimson tests unchanged), typecheck, lint, production build and whitespace. The new unit tests cover build, one drop wave and flare, Reactivity 0, Legacy, steady music and reduced motion. [Browser check](evidence/crimson-horizon/structure/README.md) in headless Brave with the generated BR9 song: the build lifted the rims to 0.88 and the haze density from 0.19 to 0.51. The flare and the drop wave (strength 1.39) started at 30.16 s, the flare faded by 41 s and travel held at 24 units/s.
-- FAIL for the browser check's quiet intro: the build read 0.33 during the steady intro. Diagnosis: the shared structure layer seeds its averages from the first audible frame, which can be a mostly silent analyser window, so the seed lands low and the opening reads as a rise. This is pre-existing in `src/audio/music/structure.ts` and affects every scene; Nocturne's run happened to seed on a full frame. Not fixed here because it is outside the approved scope.
-- Next is owner review with real songs and a decision on the shared seeding fix. Lavender Peaks remains without structure. No commit or push.
+- FAIL for the browser check's quiet intro: the build read 0.33 during the steady intro. Diagnosis: the shared structure layer seeds its averages from the first audible frame, which can be a mostly silent analyser window, so the seed lands low and the opening reads as a rise. This is pre-existing in `src/audio/music/structure.ts` and affects every scene; Nocturne's run happened to seed on a full frame. Not fixed here because it is outside the approved scope; fixed separately (entry above).
+- Committed as 040a13b. Next is owner review with real songs. Lavender Peaks remains without structure. No commit or push.
 
 ## Starsector 3D cockpit — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
 

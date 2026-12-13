@@ -13,3 +13,5 @@ The drop surge started at 30.12 s and peaked at 0.92 at 30.32 s. The main magent
 Compare [intro](intro-12s.png), [late build](build-29s.png), [the drop](drop-31s.png) and [ten seconds later](after-41s.png). The full timeline is in [capture.json](capture.json).
 
 This is one generated song in headless rendering. Real songs, owner art review, photosensitivity comfort on a real display and native GPU performance are unverified. Manual, Reactivity 0 and reduced motion are covered by unit tests, not this run.
+
+Rerun 2026-12-13 after the shared structure layer's opening-window fix (averages follow the level quickly for the first second of music): all five checks passed again with nearly the same values (intro build 0.00, was 0.01, late build 0.81, fog 74.0 → 62.3 m, window 0.07 → 0.25, surge from 30.11 s peaking at 0.92). The screenshots and capture are from this rerun.
