@@ -19,7 +19,7 @@ import { rainPace, rainRate } from './songShape'
 
 type FixtureHaze = { material: ShaderMaterial, color: Color }
 type LightingTargets = NocturneVisualTargets & { gate: MeshStandardMaterial, haze: ShaderMaterial, fog: Fog, depth: PointLight,
-  alley: ShaderMaterial,
+  alley: ShaderMaterial, sky: ShaderMaterial,
   fixtureHaze: Record<'magenta' | 'cyan' | 'bridge', FixtureHaze>, hazeMeshes: Object3D[] }
 const emitterChannels = [
   ['magenta', 'magentaMain'], ['magentaSecondary', 'magentaSecondary'], ['cyan', 'cyanWindows'], ['cyanDetails', 'cyanDetails'], ['cyanPanel', 'cyanPanel'], ['violet', 'violet'], ['violetSecondary', 'violetSecondary'],
@@ -67,6 +67,7 @@ export function LightingDriver({ district, musicFeatures, mode, manual, reactivi
       ],
       lights,
       depth: scene.getObjectByName('nocturne-depth-spill') as PointLight,
+      sky: (scene.getObjectByName('nocturne-skyline-glow') as Mesh).material as ShaderMaterial,
       alley: (scene.getObjectByName('nocturne-haze-alley') as Mesh).material as ShaderMaterial,
       gate: (scene.getObjectByName('nocturne-gate-light') as Mesh).material as MeshStandardMaterial,
       haze: (scene.getObjectByName('nocturne-gate-haze') as Mesh).material as ShaderMaterial,
@@ -98,6 +99,12 @@ export function LightingDriver({ district, musicFeatures, mode, manual, reactivi
     bound.gate.emissive.copy(glow)
     bound.haze.uniforms.glow.value.copy(glow).multiplyScalar(gateHazeGain(glow))
     bound.depth.intensity = 18 * state.environment.depthLight
+    const { build, clear, surge, breakdown } = state.song
+    // Mist catches the first surge. A slower sky response follows the clearing fog.
+    bound.sky.uniforms.charge.value = build
+    bound.sky.uniforms.release.value = clear * clear
+    bound.sky.uniforms.quiet.value = bound.alley.uniforms.quiet.value = breakdown
+    bound.alley.uniforms.release.value = surge * surge
     bound.alley.uniforms.depthLight.value = state.environment.depthLight
     bound.alley.uniforms.drift.value = steamScroll(steamTime(clock.elapsedTime, reducedMotion) * .31)
     bound.fog.near = state.atmosphere.fogNear

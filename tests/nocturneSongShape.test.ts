@@ -15,13 +15,13 @@ const song = (t: number): Levels => t < 14 ? { bass: 0.23, mids: 0.12, highs: 0 
   : t < 46 ? { bass: pulse(t, 0.41), mids: 0.15, highs: 0.08 }
   : { bass: 0.12, mids: 0.1, highs: 0 }
 const raw = (k: number) => (0.18 * k) / (1 - k)
-type Row = { t: number; build: number; surge: number; fogFar: number; gate: number; depth: number; rain: number; magenta: number; violet: number; bridge: number; panel: number; details: number; windows: number; windowMax: number }
+type Row = { t: number; groove: number; breakdown: number; build: number; surge: number; fogFar: number; gate: number; depth: number; rain: number; magenta: number; violet: number; bridge: number; panel: number; details: number; windows: number; windowMax: number }
 
-function run(seconds: number, levels: (t: number) => Levels, options: { mode?: 'audio' | 'manual'; reactivity?: number; reduced?: boolean } = {}) {
+function run(seconds: number, levels: (t: number) => Levels, options: { mode?: 'audio' | 'manual'; reactivity?: number; reduced?: boolean; activity?: number } = {}) {
   const store = createMusicFeatureStore(), state = createNocturneVisualState(), reader = store.reader
   const input: any = { session: 1, status: 'active', sampleRate: 48000, fftSize: 2048, events: [], sequence: 0, updatedAtSeconds: 0,
     energy: { low: 0, mid: 0, high: 0, overall: 0.3, six: emptySixBands() },
-    context: { intensity: 0.3, brightness: 0, brightnessValid: false, activity: 0 } }
+    context: { intensity: 0.3, brightness: 0, brightnessValid: false, activity: options.activity ?? 0 } }
   const rows: Row[] = []
   for (let frame = 1; frame <= seconds * 60; frame++) {
     const t = frame / 60, x = levels(t)
@@ -30,7 +30,7 @@ function run(seconds: number, levels: (t: number) => Levels, options: { mode?: '
     store.publish(input)
     updateNocturneVisualState(state, reader, options.mode ?? 'audio', { magenta: 0.5, cyan: 0.5, cyanPanel: 0.5, violet: 0.5 },
       options.reactivity ?? 1, options.reduced ?? false, 1 / 60, t)
-    rows.push({ t, build: state.song.build, surge: state.song.surge, fogFar: state.atmosphere.fogFar, gate: state.atmosphere.level,
+    rows.push({ t, groove: state.song.groove, breakdown: state.song.breakdown, build: state.song.build, surge: state.song.surge, fogFar: state.atmosphere.fogFar, gate: state.atmosphere.level,
       depth: state.environment.depthLight, rain: rainRate(state.song), magenta: state.channels.magentaMain.level, violet: state.channels.violet.level,
       bridge: state.channels.bridge.level, panel: state.channels.cyanPanel.level, details: state.channels.cyanDetails.level, windows: state.instances.cyanWindows[0], windowMax: Math.max(...state.instances.cyanWindows) })
   }
@@ -93,4 +93,26 @@ test('Manual, Reactivity 0 and steady music never react; reduced motion keeps th
   const reduced = run(40, song, { reduced: true })
   assert.ok(reduced.every(r => r.surge === 0), 'no surge in reduced motion')
   assert.ok(at(reduced, 29.5).build > 0.5, 'the slow build response remains')
+})
+
+test('N3: a sustained groove needs activity and section energy, and respects motion controls', () => {
+  const loud = () => ({ bass: .56, mids: .32, highs: .27 })
+  const active = run(6, loud, { activity: .85 })
+  assert.equal(at(active, .8).groove, 0)
+  assert.ok(at(active, 5).groove > .9)
+  assert.ok(run(6, loud).every(row => row.groove === 0))
+  const quiet = () => ({ bass: .05, mids: .04, highs: .01 })
+  assert.ok(run(6, quiet, { activity: .85 }).every(row => row.groove === 0))
+  for (const option of [{ reduced: true }, { mode: 'manual' as const }, { reactivity: 0 }]) {
+    assert.ok(run(6, loud, { activity: .85, ...option }).every(row => row.groove === 0))
+  }
+})
+
+test('N3: a fall from the generated groove cools the street and slows the rain', () => {
+  const rows = run(54, song, { activity: .85 })
+  assert.ok(at(rows, 12).breakdown < .01)
+  assert.ok(at(rows, 44).groove > .65)
+  assert.ok(at(rows, 50).breakdown > .65)
+  assert.ok(at(rows, 50).rain < .75)
+  assert.ok(at(rows, 50).groove < .2)
 })

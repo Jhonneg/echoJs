@@ -1,12 +1,13 @@
 import type { RefObject } from 'react'
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import type { Group, MeshStandardMaterial, PointLight } from 'three'
+import { Color, type InstancedMesh, type Group, type MeshStandardMaterial, type PointLight } from 'three'
 import { Batch, type Parts } from './DistrictParts'
 import type { District } from './district'
 import { signPower, faultAge } from './cityMotion'
 import { SignSparks } from './CityLife'
 import { NeonAds } from './NeonAds'
+import { CURB } from './grid'
 import { RIPPLE } from './ripples'
 
 const steel = '#374968',
@@ -138,6 +139,36 @@ for (const s of [-1, 1]) {
   }
 }
 
+// Recessed strips just below the two walkways. Their actual light bars
+// are visible to the planar reflector and the existing lamp glow pass.
+const strips: Parts = []
+const railColors = [new Color(cyan), new Color(rose)]
+const warm = new Color('#ffb448'), tint = new Color()
+for (const side of [-1, 1]) {
+  for (let i = 0; i < CURB; i++) {
+    strips.push({ at: [side * 4.04, .245, 1.34 - i * .72], size: [.068, .078, .61], color: '#000000' })
+  }
+}
+
+function CurbLights({ district }: { district: RefObject<District> }) {
+  const lights = useRef<InstancedMesh>(null)
+  useFrame(() => {
+    const batch = lights.current!
+    const { curb, gold } = district.current.grid
+    let visible = false
+    for (let i = 0; i < CURB; i++) {
+      if (curb[i] + gold[i] > .001) visible = true
+      for (let side = 0; side < 2; side++) {
+        tint.copy(railColors[side]).multiplyScalar(curb[i]).lerp(warm, gold[i])
+        batch.setColorAt(side * CURB + i, tint.multiplyScalar(1.8))
+      }
+    }
+    batch.visible = visible
+    if (visible) batch.instanceColor!.needsUpdate = true
+  })
+  return <Batch parts={strips} lit meshRef={lights} />
+}
+
 // A crown of individual ballistic droplets at the origin of the first wave.
 const spray: Parts = Array.from({ length: 48 }, (_, i) => {
   const a = i * 2.4,
@@ -168,6 +199,7 @@ export function Street({ district, reducedMotion }: { district: RefObject<Distri
   })
   return (
     <>
+      <CurbLights district={district} />
       <NeonAds district={district} reduced={reducedMotion} />
       <SignSparks district={district} reduced={reducedMotion} />
       <Batch parts={walls} />

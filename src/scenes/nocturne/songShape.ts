@@ -2,12 +2,8 @@ import { musicFeaturesFresh, type MusicFeaturesV1 } from '../../audio/musicFeatu
 import { createStructure, resetStructure, updateStructure } from '../../audio/music/structure.ts'
 import { clampSignal, smooth } from '../../audio/signal.ts'
 
-// Step 4 of the song-structure plan: Nocturne reads builds and drops. A build closes the fog,
-// lifts the gate and street glow, quickens the rain and brightens the cyan windows. A drop shows
-// only in the air: the gate glow and depth light bloom and the fog clears past its resting
-// distance (soft attack, ~2.5 s fade, at least 6 s apart). The neon fixtures keep following the
-// music; the owner found any even lift of them at the drop out of place. Manual and
-// Reactivity 0 are untouched; reduced motion keeps the slow build response but has no surge.
+// Builds draw in fog and lift the windows. Drops open the view and bloom
+// around the gate. Individual neon fixtures keep following their bands.
 export const SONG_SHAPE = {
   fogPull: 14, // the fog's far plane comes in by up to this many metres at a full build
   glowLift: 0.18, // added to the gate and street glow level at a full build
@@ -25,7 +21,7 @@ export const SONG_SHAPE = {
 const knee = (x: number) => clampSignal(x) / (clampSignal(x) + 0.18)
 
 export function createSongShape() {
-  return { session: -1, structure: createStructure(), build: 0, surge: 0, clear: 0 }
+  return { session: -1, structure: createStructure(), build: 0, surge: 0, clear: 0, groove: 0, breakdown: 0 }
 }
 export type SongShape = ReturnType<typeof createSongShape>
 
@@ -34,7 +30,7 @@ export function updateSongShape(state: SongShape, view: MusicFeaturesV1, deltaSe
   if (state.session !== view.session) {
     resetStructure(state.structure)
     state.session = view.session
-    state.build = state.surge = state.clear = 0
+    state.build = state.surge = state.clear = state.groove = state.breakdown = 0
   }
   const gain = clampSignal(reactivity)
   const dt = Number.isFinite(deltaSeconds) ? Math.max(0, Math.min(0.05, deltaSeconds)) : 0
@@ -44,10 +40,26 @@ export function updateSongShape(state: SongShape, view: MusicFeaturesV1, deltaSe
   updateStructure(state.structure, knee(Math.max(six.subBass, six.bass)), knee((six.lowMids + six.highMids) / 2),
     knee((six.presence + six.air) / 2), live, dt, nowSeconds)
   if (manual || gain === 0) {
-    state.build = state.surge = state.clear = 0
+    state.build = state.surge = state.clear = state.groove = state.breakdown = 0
     return state
   }
   state.build = clampSignal(state.structure.build) * gain
+  // Activity measures recent onset strength. A loud sustained chord alone
+  // cannot drive the chase. Duck it during the build and initial drop.
+  const st = state.structure
+  const active = clampSignal((view.context.activity - .08) / .5)
+  const body = clampSignal((st.section - .24) / .45)
+  // Onset activity can linger after a section ends. Release with the music.
+  const relativeEnergy = st.energy / Math.max(.01, st.sectionAvg)
+  const sustain = clampSignal((relativeEnergy - .67) / .25)
+  const targetGroove = live && st.since > 1 ? active * body * sustain * (1 - st.build) * (1 - st.drop) : 0
+  state.groove = reducedMotion ? 0 : smooth(state.groove, targetGroove * gain, dt, .65, .38)
+
+  // Compare the current energy with the preceding section. Quiet intros
+  // and steady soft songs have no preceding fall and keep the resting look.
+  const fall = clampSignal((.78 - relativeEnergy) / .42)
+  const retreat = live && st.since > 5 && st.sectionAvg > .08 && !st.gap ? fall * (1 - st.drop) : 0
+  state.breakdown = smooth(state.breakdown, retreat * gain, dt, 1.25, .7)
   // The drop envelope jumps on detection; ease into it, then follow its decay.
   const target = reducedMotion ? 0 : clampSignal(state.structure.drop) * gain
   state.surge = target > state.surge ? smooth(state.surge, target, dt, SONG_SHAPE.surgeAttack, 0.001) : target
@@ -57,6 +69,6 @@ export function updateSongShape(state: SongShape, view: MusicFeaturesV1, deltaSe
 
 // Shared with the rain, which runs its own frame loop (as glowActivity is shared with the glow).
 export const rainPace = { rate: 1 }
-export function rainRate(state: Pick<SongShape, 'build'>) {
-  return 1 + SONG_SHAPE.rainRate * clampSignal(state.build)
+export function rainRate(state: Pick<SongShape, 'build' | 'breakdown'>) {
+  return 1 + SONG_SHAPE.rainRate * clampSignal(state.build) - .42 * clampSignal(state.breakdown)
 }

@@ -907,3 +907,7 @@ Keep the approved city framing. Light rain and steam with the nearby shop lights
 ## 2026-12-13 — Nocturne city activity
 
 Keep ambient motion on the district clock so the neighbourhood stays active during quiet music. Let the existing shop and bass levels modulate the two signs. Limit electrical faults to the red sign, with a short dip below normal brightness and a small shower of sparks. Freeze the projection, fan and air traffic with reduced motion and suppress faults entirely. Keep the aircraft behind the towers so the gaps frame their passes.
+
+## 2026-12-13 — Nocturne musical choreography
+
+Use the street's perspective to show the direction of a build and its release. Share one bass pulse clock across the bridges, curb strips and tower floors so they stay together. Require both onset activity and section energy for the groove. Compare current energy to the preceding section to release the chase promptly when activity lingers after a fall. This also keeps steady quiet music from constantly triggering a breakdown. Reduced motion retains slow changes in colour and build level and suppresses the drop wave and rhythmic chases.

@@ -6,12 +6,15 @@ import { Megastructures } from './Megastructures'
 import { CityLife } from './CityLife'
 import type { District } from './district'
 
-// Static skyline and cloud bank behind the three active industrial towers.
+// Distant skyline and reactive cloud bank behind the three active industrial towers.
 const glowVertex = `varying vec2 vUv;
   void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`
 const glowFragment = `uniform vec3 glow;
   uniform float strength;
   uniform float centerV;
+  uniform float charge;
+  uniform float release;
+  uniform float quiet;
   varying vec2 vUv;
   float noise(vec2 p) {
     vec2 cell=floor(p), f=fract(p);
@@ -28,6 +31,13 @@ const glowFragment = `uniform vec3 glow;
     vec2 p=vUv*vec2(6.,11.);
     float haze=noise(p)*.52+noise(p*2.25)*.27+noise(p*5.)*.15+noise(p*12.)*.06;
     vec3 clouds=mix(vec3(.035,.085,.24),glow*strength,smoothstep(.29,.78,haze));
+    // A violet build gathers above the station. Its release spreads
+    // through the cloud gaps and cools to blue during the breakdown.
+    float lateral = abs(vUv.x - .5);
+    float crown = 1. - smoothstep(.025, .32, lateral);
+    clouds += vec3(.54,.015,.49) * charge * crown * (.4 + haze);
+    clouds = mix(clouds, vec3(.016,.16,.38) * (.55 + haze), quiet);
+    clouds += vec3(1.3,.36,.09) * release * (.35 + haze);
     gl_FragColor = vec4(clouds, sky);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -40,6 +50,7 @@ export function Skyline({ district }: { district: RefObject<District> }) {
   const glow = useMemo(() => ({
     glow: { value: new Color(SKYLINE.glow.color) },
     strength: { value: SKYLINE.glow.strength },
+    charge: { value: 0 }, release: { value: 0 }, quiet: { value: 0 },
     // The glow's brightest line sits at the skyline (in the plane's 0–1 height).
     centerV: { value: (SKYLINE.glow.brightestY - (SKYLINE.glow.centerY - SKYLINE.glow.height / 2)) / SKYLINE.glow.height },
   }), [])

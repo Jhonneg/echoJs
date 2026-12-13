@@ -171,3 +171,43 @@ test('N3: reduced motion and zero gain clear bridge waves and consume drops with
     assert.ok(grid.conduit.every(level => level < 0.2))
   }
 })
+
+test('N3: curb lights charge toward the listener, then send one amber wave back', () => {
+  const state = createNocturneVisualState()
+  const grid = createGrid()
+  state.song.build = 0.5
+  updateGrid(grid, state, 0, 1, false)
+  assert.equal(grid.curb[0], 0)
+  assert.ok(grid.curb.at(-1)! > 0.7)
+  state.song.build = 0
+  state.song.structure.drops++
+  updateGrid(grid, state, 0, 1, false)
+  const step = (n: number) => {
+    for (let i = 0; i < n; i++) updateGrid(grid, state, 1/60, 1, false)
+  }
+  step(8)
+  assert.ok(grid.gold[0] > 0.95 && grid.gold.at(-1) === 0)
+  step(37)
+  assert.ok(grid.gold[0] === 0 && grid.gold.at(-1)! > 0.95)
+  step(48)
+  assert.ok(grid.gold.every(level => level === 0))
+})
+
+test('N3: groove chases follow actual bass impacts across the curb and up the towers', () => {
+  const state = createNocturneVisualState()
+  const grid = createGrid()
+  state.song.groove = 1
+  updateGrid(grid, state, 0, 1, false)
+  assert.ok(grid.floors.every(x => x < .2))
+  state.ripples.impact = 1
+  updateGrid(grid, state, 0, 1, false)
+  state.ripples.impact = 0
+  updateGrid(grid, state, .06, 1, false)
+  assert.ok(grid.curb[0] > .9 && grid.floors[0] > .8)
+  assert.ok(grid.floors[FLOORS - 1] < .2)
+  for (let i = 0; i < 5; i++) updateGrid(grid, state, .09, 1, false)
+  assert.ok(grid.floors[FLOORS - 1] > .8 && grid.floors[0] < .2)
+  updateGrid(grid, state, .01, 1, true)
+  assert.ok(grid.curb.every(x => x === 0))
+  assert.ok(grid.floors.every(x => x < .2))
+})

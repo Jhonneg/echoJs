@@ -330,11 +330,12 @@ export function AudioControls(props: Props) {
                     Bass drives magenta fixtures, mids drive cyan windows, high
                     mids drive the left cyan panel, and treble drives violet
                     accents. Low hits send light across the bridge, and overall
-                    intensity lights the distant gate and haze. A build-up thickens
-                    the fog, quickens the rain and brightens the windows, and the
-                    drop clears the fog and calls an express train when the track is free.
-                    Bass hits ripple the street. Bass, mids and treble light the three
-                    towers from left to right. Watch the bridges carry power between them.
+                    intensity lights the distant gate and haze. Builds light the
+                    street toward you. Drops send amber light back and call an
+                    express train when the track is free. Bass hits ripple the
+                    water and, during a groove, climb the towers. Breakdowns
+                    bring blue mist and slower rain. Bass, mids and treble light
+                    the three towers from left to right.
                   </p>
                 )}
                 {props.scene === "nocturne" && (

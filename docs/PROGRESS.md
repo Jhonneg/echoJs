@@ -1,5 +1,13 @@
 # ECHO — current checkpoint
 
+## Nocturne 3.0 N3-05 — Musical choreography — OWNER REVIEW PENDING — 2026-12-13
+
+- Owner approved N3-04 and requested N3-05. Updated Nocturne's songShape, grid, Street, LightingDriver, Atmosphere, Skyline and AudioControls help. Builds fill reflected curb strips from the gate. Drops reverse the sweep in amber. Rhythmic sections lift bass waves up the towers. Breakdowns dim the skyline, cool the mist and ease the rain. Shared analysis and train timing are unchanged.
+- Typecheck, lint, 76 test files, production build and whitespace passed. Added coverage in nocturneDistrict and nocturneSongShape for wave direction, groove gating, breakdown and controls. Existing chunk warning remains.
+- Playwright Chromium with SwiftShader and held synthetic states at 1152×720. Standard [build](evidence/nocturne/n3-05/build.jpg), [groove](evidence/nocturne/n3-05/groove.jpg), [breakdown](evidence/nocturne/n3-05/quiet.jpg) and High [drop](evidence/nocturne/n3-05/high.jpg). Settled [Low portrait](evidence/nocturne/n3-05/portrait.jpg) at 390×844 with reduced motion was pixel identical one second apart. No page or shader errors. Existing clock and readback warnings remain.
+- Separate 57 s generated WAV through the file player with final drawing disabled for timing. Build peaked at 0.857, one drop at 30.115 s and 17 bass hits. Groove fell from 0.958 at 46 s to 0.088 at 47 s as the breakdown began.
+- Next is owner review with real music and native GPU performance. N3-06 cinematic polish awaits approval.
+
 ## Nocturne 3.0 N3-04 — Living city — OWNER REVIEW PENDING — 2026-12-13
 
 - Owner approved N3-03 and requested N3-04. `Street` and `NeonAds` add an animated ORBIT projection on the shutter and a NOVA neon blade with intermittent dimming and sparks. `Skyline` and `CityLife` add a rooftop cooling fan and two air shuttle routes behind the towers. `cityMotion` uses the existing district clock. `NocturneScene` passes reduced motion through to suppress faults. Music analysis and train timing are unchanged.
