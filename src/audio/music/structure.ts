@@ -1,6 +1,7 @@
-// BR9: song structure. What the music is doing over seconds rather than beats: how loud the
-// current section is, whether it is building, and when it drops. Pure and testable; fed by the
-// BR8 controller with kneed band levels (0–1). Modelled on the owner's Monolith Lake sketch.
+// Song structure, shared by scenes (first added for Bloom BR9). What the music is doing over
+// seconds rather than beats: how loud the current section is, whether it is building, and when
+// it drops. Pure and testable; each scene feeds it kneed band levels (0–1) from its own reader.
+// Modelled on the owner's Monolith Lake sketch.
 //
 // Levels from the shared analysis vary a lot between songs, so loudness and drops are judged
 // against the song itself: section loudness relative to the loudest section so far (with a

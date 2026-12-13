@@ -1,5 +1,11 @@
 # ECHO — current checkpoint
 
+## Shared song structure (step 1 of 4) — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
+
+- Owner approved step 1 of the song-structure plan: share Bloom's structure layer without changing behavior. Moved `src/scenes/bloom/structure.ts` to `src/audio/music/structure.ts` (comments only changed) and updated the imports in Bloom `music.ts` and `tests/bloomStructure.test.ts`. Narrowed the outdated ARCHITECTURE rule and recorded the decision in `DECISIONS.md`. No scene, threshold or audio analysis changes.
+- PASS for all 72 test files (404 cases, including the 8 Bloom structure cases unchanged), typecheck, lint, production build and whitespace. The moved module differs only in its header comment. Existing chunk-size warning remains. No browser check was needed because rendering code is unchanged; Bloom behavior with real songs remains unverified as before.
+- Next is step 2, which needs separate approval: Starsector charges on builds and jumps on drops, keeping the current hit detector as a fallback. Real-song threshold tuning (step 3) remains open. No commit or push.
+
 ## Starsector route map — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
 
 - Replaced the center progress strip with four illustrated destinations, a moving interceptor, a gold charging path and a brief arrival highlight. Updated Starsector `hud.ts`, `flight.ts`, `StarsectorScene.tsx` and `tests/starsector.test.ts`. The compact map moves above the controls on narrow or short screens. No audio or jump tuning changes.

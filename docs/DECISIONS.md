@@ -813,3 +813,7 @@ The panel rails diverge toward the outside. Use the rail positions at each bar c
 ## 2026-12-13 — Starsector navigation map
 
 Use the existing HUD canvas at console depth. Cruise position follows route time. Charging illuminates the remaining path and ignition starts accelerated travel, so cancellation never reverses the marker. The ship reaches the destination by the earliest tunnel exit. Reduced motion suppresses arrival enlargement. At widths up to 740 px or heights below 500 px, use the upper right to avoid the audio controls.
+
+## 2026-12-13 — Song structure becomes a shared module
+
+The owner wants builds and drops to drive scenes beyond Bloom, starting with Starsector. Bloom's `structure.ts` moved unchanged to `src/audio/music/structure.ts` so any scene can create its own instance. It stays a pure function of kneed band levels rather than joining `MusicFeaturesV1`: each scene already reads levels at its own sensitivity, and publishing structure centrally would need one shared calibration that has not been checked against real songs. The ARCHITECTURE rule against beat detection was narrowed to tempo tracking and track classification, because seconds-scale structure was already approved for Bloom. Thresholds are still tuned only on generated songs.

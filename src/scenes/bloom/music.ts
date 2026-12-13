@@ -2,7 +2,7 @@
 // and turns it into smoothed, bounded values for the existing shaders. Each element answers to
 // one part of the music; accents fire only on fresh detected hits; silence, stale audio and
 // a new source all settle back to the approved calm scene. Pure and testable (no three.js).
-// BR9 adds song structure (structure.ts): loud sections and builds darken the scene toward a
+// BR9 adds song structure (audio/music/structure.ts): loud sections and builds darken the scene toward a
 // night mood and thicken the fog; a drop clears it with one soft sky swell and a burst of
 // rings. The seam now throbs warm with the bass, and the aurora's hue follows the music's
 // brightness.
@@ -12,7 +12,7 @@
 // Bass flash (owner request, 2026-11-28): each fresh bass hit floods the whole landscape and the
 // rivers with aurora light for about half a second; the rivers also follow the mids much more.
 import { musicFeaturesFresh, type MusicFeaturesV1 } from '../../audio/musicFeatures.ts'
-import { createStructure, resetStructure, updateStructure } from './structure.ts'
+import { createStructure, resetStructure, updateStructure } from '../../audio/music/structure.ts'
 
 const clamp01 = (v: number) => (Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0)
 // Fixed knee: quiet music already shows, loud music saturates gently. No per-song normalising.

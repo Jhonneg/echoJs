@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { STRUCTURE, createStructure, updateStructure } from '../src/scenes/bloom/structure.ts'
+import { STRUCTURE, createStructure, updateStructure } from '../src/audio/music/structure.ts'
 import { BURST, HUE_CENTRE, LIMITS, bloomMusicOutputs, createBloomMusic, updateBloomMusic } from '../src/scenes/bloom/music.ts'
 import { HUE_SHIFT, hueShift } from '../src/scenes/bloom/sky.ts'
 import { waterFragmentShader } from '../src/scenes/bloom/water.ts'
