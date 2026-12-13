@@ -851,3 +851,7 @@ Scale star speed, length and count continuously with section strength, builds an
 ## 2026-12-13 — Reduce trail density
 
 Lower Standard base and variable counts to 400 and 660. Low keeps half the Standard count. Preserve speed, length and the 60% surge with release below 50%.
+
+## 2026-12-13 — Asteroid entrances and environmental depth
+
+Admit individual rocks at the far plane based on distance traveled. Only newly arriving rocks depend on surge strength. Keep existing rocks moving until they pass, with cleanup on warp or interruption. Use the same approach distance for each region's depth layers and reset it on arrival. Distant stars shift less than nearby moons, comets and gas. Preserve the steady cockpit and approved musical response.

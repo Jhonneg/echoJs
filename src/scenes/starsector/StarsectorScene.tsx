@@ -4,7 +4,7 @@ import { AdditiveBlending, DoubleSide, Vector2, type BufferGeometry, type Shader
 import type { MusicFeatureReader } from '../../audio/musicFeatures'
 import type { GraphicsQuality } from '../../engine/quality'
 import { LandscapeCanvas } from '../../engine/LandscapeCanvas'
-import { FLIGHT, createFlight, updateFlight, type Flight } from './flight'
+import { createFlight, rockInView, updateFlight, type Flight } from './flight'
 import { asteroidField, LOW_ROCK_COUNT, ROCK_COUNT, ROCK_VERTICES, rockVertex, rockFragment } from './asteroids'
 import { airframe, hullFragment, hullVertex } from './cockpit'
 import { iceField, iceFragment, iceVertex, VERTICES_PER_SHARD, ICE_COUNT } from './glacialis'
@@ -40,9 +40,10 @@ function uniforms() {
     trailOffset: { value: 0 },
     trailLevel: { value: 0 },
     trailSurge: { value: 0 },
-    run: { value: 0 },
+    rockDepths: { value: new Float32Array(ROCK_COUNT) },
     rush: { value: 0 },
     passage: { value: 0 },
+    region: { value: 0 },
     vesper: { value: 0 },
     glacialis: { value: 0 },
     abyss: { value: 0 },
@@ -74,10 +75,11 @@ function applyFlight(u: ReturnType<typeof uniforms>, s: Flight, aspect: number) 
   u.aspect.value = aspect
   u.clockTime.value = s.clock
   u.travel.value = s.distance
-  u.run.value = s.run
+  u.rockDepths.value = s.rockDepths
   u.rush.value = s.rush
-  // On the return leg, dissolve into Aurelia at its opening position.
-  u.passage.value = s.region === 0 ? s.routeTime / FLIGHT.passage : 0
+  // The incoming region starts at its far position during a crossfade.
+  u.region.value = s.region
+  u.passage.value = -Math.expm1(-s.regionDistance / 24)
   u.vesper.value = s.vesper
   u.glacialis.value = s.glacialis
   u.abyss.value = s.abyss
@@ -126,7 +128,7 @@ function Interceptor({ hud, musicFeatures, quality, reactivity, pointer, reduced
     camera.position.set(flight.lookX * 0.009, flight.lookY * 0.006, 0)
     const field = iceMaterial.current
     if (field) field.visible = flight.glacialis > 0 && flight.warp < 0.67
-    if (rockMaterial.current) rockMaterial.current.visible = flight.rush > 0.03 && flight.warp < 0.62
+    if (rockMaterial.current) rockMaterial.current.visible = flight.rockDepths.some(rockInView)
     for (const ref of [skyMaterial, hullMaterial, dustMaterial, iceMaterial, rockMaterial]) {
       if (ref.current)
         applyFlight(ref.current.uniforms as ReturnType<typeof uniforms>, flight, size.width / size.height)

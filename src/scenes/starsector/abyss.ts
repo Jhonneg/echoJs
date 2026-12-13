@@ -21,12 +21,12 @@ vec3 hotGas(float orbit, float x, float side) {
 }
 vec3 abyssSky(vec2 p) {
   float wide=smoothstep(.54,1.54,aspect);
-  float scale=mix(.105,.16,wide);
-  vec2 center=vec2(min(.22*aspect,.246)*wide,.194-.076*wide);
+  float scale=mix(.105,.16,wide)*(1.+.22*(region==3.?passage:0.));
+  vec2 center=vec2(min(.22*aspect,.246)*wide,.194-.076*wide)-.62*parallax;
   vec2 q=turn(.16)*(p-center)/scale;
   float r=length(q);
   float lens=(1.06+.42*intensity)/max(.95,r*r);
-  vec2 ray=center+turn(-.16)*q*scale*(1.-lens);
+  vec2 ray=center+.11*parallax+turn(-.16)*q*scale*(1.-lens);
   vec3 sky=backdrop(ray,.32)*vec3(.58,.23,.38)+stars(ray)*vec3(1.,.76,.64);
   float lane=clouds(ray*vec2(3.,7.)+vec2(8.,1.));
   float gas=exp(-abs(ray.y-center.y+.22*(ray.x-center.x)+.3*(lane-.5))*8.);

@@ -640,3 +640,45 @@ test('build and drop can increase trail flow without triggering the FIELD surge'
   assert.ok(s.trails.offset > 0 && s.trails.level > 0)
   assert.equal(s.trails.surging, false)
 })
+
+test('rocks enter at the far plane even on repeated surges and finish their passes in quiet music', () => {
+  for (const hz of [30, 60, 120]) {
+    const { s, play } = passage(hz)
+    s.phase = 'recovery'
+    let arrivals = 0
+    for (let i = 0; i < hz * 16; i++) {
+      const before = s.rockDepths.slice()
+      const time = i / hz
+      const busy = time < 3 || (time >= 5 && time < 8)
+      play(1 / hz, 0.35, { busy })
+      for (const [j, depth] of s.rockDepths.entries()) {
+        if (depth > before[j]) {
+          assert.ok(depth >= 6 - 2.66 / hz && depth <= 6)
+          arrivals++
+        } else if (before[j] > 0) {
+          assert.ok(depth < before[j] && before[j] - depth <= 2.66 / hz)
+        }
+      }
+    }
+    assert.ok(arrivals > 84)
+    assert.ok(s.rockDepths.every(z => z === 0))
+  }
+})
+
+test('approach distance starts over at each arrival and stays fixed in reduced motion', () => {
+  const { s, play } = passage()
+  play(89, 0.04)
+  const traveled = s.regionDistance
+  assert.ok(traveled > 5)
+  play(1.1, 0.04)
+  assert.equal(s.region, 1)
+  assert.ok(s.regionDistance < 0.1 && s.distance > traveled)
+  const position = s.regionDistance
+  play(6, 0.5, { busy: true, reduced: true })
+  assert.equal(s.regionDistance, position)
+  assert.ok(s.rockDepths.every(z => z === 0))
+  play(5, 0.4, { busy: true })
+  assert.ok(s.regionDistance > position && s.rockDepths.some(z => z > 0))
+  play(0.1, 0.4, { reduced: true })
+  assert.ok(s.rockDepths.every(z => z === 0))
+})

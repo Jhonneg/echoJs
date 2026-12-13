@@ -31,12 +31,16 @@ vec3 glacialisSky(vec2 p, vec3 sky) {
   c+=vec3(.01,.53,.64)*veil*(.83+.42*mids);
   c+=vec3(.04,.25,.42)*pow(cloud,3.);
   c+=stars(p*1.42+3.)*(.22+veil);
+  float leg=region==2.?passage:0.;
   float span=min(aspect,1.85);
   float drift=clockTime*.055+travel*.032;
   vec2 mainHead=vec2(span*(.135+.038*cos(drift)),.165+.043*cos(drift));
   vec2 leftHead=vec2(-span*(.211+.025*sin(drift)),.248-.028*sin(drift));
   vec2 lowHead=vec2(span*(.294+.036*cos(drift*.8)),-.095+.032*cos(drift*.8));
-  c+=comet(p,mainHead,.48,1.15,.6);
+  mainHead=mainHead*(1.+.14*leg)-1.23*parallax;
+  leftHead-=.63*parallax;
+  lowHead-=.86*parallax;
+  c+=comet(p,mainHead,.48,1.15+.35*leg,.6);
   c+=comet(p,leftHead,.58,.61,2.);
   c+=comet(p,lowHead,.39,.49,3.);
   c+=comet(p,vec2(-.09*span,.132)-vec2(.024,.013)*sin(drift),.53,.25,1.);

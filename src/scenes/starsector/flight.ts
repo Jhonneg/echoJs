@@ -1,5 +1,6 @@
 import { musicFeaturesFresh, type MusicFeaturesV1 } from '../../audio/musicFeatures.ts'
 import { createStructure, resetStructure, updateStructure } from '../../audio/music/structure.ts'
+import { advanceRocks, ROCK_COUNT } from './asteroids.ts'
 import { createTrails, updateTrails } from './streaks.ts'
 
 type Phase = 'cruise' | 'charge' | 'ignition' | 'tunnel' | 'exit' | 'recovery'
@@ -79,6 +80,7 @@ export function createFlight() {
     waveAge: 1,
     rush: 0,
     run: 0,
+    rockDepths: new Float32Array(ROCK_COUNT),
     waveStrength: 0,
     kick: 0,
     ping: 0,
@@ -89,6 +91,7 @@ export function createFlight() {
     speed: 0,
     clock: 0,
     distance: 0,
+    regionDistance: 0,
     lookX: 0,
     lookY: 0,
   }
@@ -109,6 +112,7 @@ function launch(s: Flight) {
 function arrive(s: Flight) {
   s.region = (s.region + 1) % ROUTE.length
   s.routeTime = 0
+  s.regionDistance = 0
   s.detector.grooveTime = 0
 }
 
@@ -283,6 +287,8 @@ function advance(s: Flight, dt: number, audible: boolean, reduced: boolean, drop
   if (s.warp < 0.0001) s.warp = 0
 }
 
+export const rockInView = (depth: number) => depth > 0
+
 // Music changes forward travel only. The pilot controls the view.
 function updateRush(s: Flight, now: number, dt: number, gain: number) {
   const hits = s.detector.hits
@@ -297,7 +303,15 @@ function updateRush(s: Flight, now: number, dt: number, gain: number) {
   const target = gain * clamp(pace + 0.65 * build + 0.48 * drop) * (1 - ease(s.warp / 0.65))
   s.rush = approach(s.rush, target, dt, target > s.rush ? 0.32 : 0.78)
   if (s.rush < 0.001) s.rush = 0
-  s.run += dt * (0.25 + 2.4 * s.rush) * Math.min(1, s.rush * 5)
+  if (s.warp >= 0.62) {
+    s.rockDepths.fill(0)
+    return
+  }
+  const spawning = s.rush > 0.16 && s.warp < 0.2
+  if (!spawning && !s.rockDepths.some(rockInView)) return
+  const distance = dt * Math.max(1.1, 0.25 + 2.4 * s.rush)
+  advanceRocks(s.rockDepths, s.run, distance, spawning)
+  s.run += distance
 }
 
 export function updateFlight(
@@ -324,6 +338,7 @@ export function updateFlight(
     s.waveAge = 1
     s.waveStrength = 0
     s.rush = 0
+    s.rockDepths.fill(0)
     if (!gain || newSource) s.meters.fill(0)
     if (s.phase === 'exit') enter(s, 'recovery')
     else if (s.phase !== 'cruise' && s.phase !== 'recovery') enter(s, 'cruise')
@@ -354,6 +369,7 @@ export function updateFlight(
   if (!reduced) {
     s.clock += dt
     s.distance += dt * s.speed
+    if (s.phase !== 'exit') s.regionDistance += dt * s.speed
   }
   const view = reduced ? 0 : 1 - s.charge * 0.8
   s.lookX = approach(s.lookX, view * pointer.x, dt, 0.25)

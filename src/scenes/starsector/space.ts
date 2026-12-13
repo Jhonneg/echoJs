@@ -4,15 +4,19 @@ import { cometField } from './glacialis'
 // Distances on the sky are fractions of viewport height. The planet and its
 // inclined ring plane share a local coordinate frame, including the shadows.
 export const screenVertex = `
-varying vec2 vUv;
+varying vec2 vUv, parallax;
+uniform float travel, aspect;
+uniform vec2 look;
 void main() {
   vUv = uv;
+  // A shared sightline for all depth layers. Travel freezes in reduced motion.
+  parallax=vec2(.054*min(1.,aspect),.028)*sin(travel*vec2(.21,.137))+look*.65;
   gl_Position = vec4(position.xy, .9999, 1.);
 }`
 
 export const spaceFragment = `
-varying vec2 vUv;
-uniform float resolution, aspect, clockTime, travel, passage, vesper, warp, charge;
+varying vec2 vUv, parallax;
+uniform float resolution, aspect, clockTime, travel, region, passage, vesper, warp, charge;
 uniform float bass, sub, mids, melody, air, glint, hue, beat, activity;
 uniform float bassPulse, thrust, waveAge, waveStrength;
 uniform float glacialis, tailLight, abyss, intensity;
@@ -51,7 +55,7 @@ vec3 flare(vec2 q, vec3 tint, float k) {
   float rays=exp(-d.x*37.-d.y*2700.)+exp(-d.y*64.-d.x*2400.);
   return tint*(exp(-r*15.)*.38+exp(-r*120.)*.8+rays)+vec3(1.2)*exp(-r*400.);
 }
-vec3 backdrop(vec2 p, float region) {
+vec3 backdrop(vec2 p, float palette) {
   vec2 q=turn(-.45)*p;
   q.y += .12*sin(4.*q.x)+.09;
   float f=clouds(q*vec2(2.2,4.5)+13.+clockTime*.002);
@@ -60,14 +64,14 @@ vec3 backdrop(vec2 p, float region) {
   float dust=lane*smoothstep(.22,.87,mist)*(.7+mids*.45);
   vec3 c = mix(vec3(.012,.021,.092),vec3(.03,.116,.25),f*f*1.6);
   c+=vec3(.12,.07,.29)*lane*f;
-  c+=mix(vec3(.17,.26,.42),vec3(.51,.21,.53),region)*dust;
+  c+=mix(vec3(.17,.26,.42),vec3(.51,.21,.53),palette)*dust;
   c+=vec3(.22,.29,.58)*pow(max(0.,mist),4.)*(.4+melody);
   return c;
 }
 vec3 stars(vec2 p) {
   float small=starfield(p,122.,.79);
-  float medium=starfield(p+13.,55.,.84);
-  float bright=starfield(p-7.,23.,.91);
+  float medium=starfield(p+.065*parallax+13.,55.,.84);
+  float bright=starfield(p+.21*parallax-7.,23.,.91);
   vec3 tint=mix(vec3(.4,.72,1.),vec3(1.,.86,.69),noise(p*78.));
   return tint*(small*.6+medium*.85+bright)*(1.+air+glint*1.3);
 }
@@ -83,8 +87,9 @@ vec3 moon(vec3 sky, vec2 d, float radius) {
   return c+vec3(.6,.46,.27)*pow(r,18.);
 }
 vec3 aurelia(vec2 p, vec3 sky, float width) {
-  float size=mix(.154,.249,width)*(1.+.075*passage);
-  vec2 center=vec2(-min(aspect*.206,.351)-passage*.024,.202-.074*width-.034*passage);
+  float leg=region==0.?passage:0.;
+  float size=mix(.154,.249,width)*(1.+.14*leg);
+  vec2 center=vec2(-min(aspect*.206,.351)-leg*.024,.202-.074*width-.034*leg)-.44*parallax;
   vec2 q=turn(-.31)*(p-center)/size;
   float r=length(q);
   float incline=.235;
@@ -134,16 +139,17 @@ vec3 aurelia(vec2 p, vec3 sky, float width) {
   }
   vec2 marker=vec2(min(.245,aspect*.17),.32-.10*width);
   sky+=flare(p-marker,vec3(1.,.72,.38),1.4+.3*air);
-  sky=moon(sky,p-vec2(min(.38,aspect*.29),.08-passage*.07),.041);
-  return moon(sky,p-vec2(min(.29,aspect*.2),.025-passage*.03),.012);
+  sky=moon(sky,p+1.45*parallax-vec2(min(.38,aspect*.29),.08-leg*.07),.041*(1.+.45*leg));
+  return moon(sky,p+.74*parallax-vec2(min(.29,aspect*.2),.025-leg*.03),.012*(1.+.23*leg));
 }
 vec3 vesperSky(vec2 p, vec3 sky) {
-  vec2 q=p-vec2(.06,.08);
+  float leg=region==1.?passage:0.;
+  vec2 q=(p-vec2(.06,.08)+.33*parallax)/(1.+.12*leg);
   vec2 cloud=turn(.44)*q*vec2(4.3,2.6);
   cloud.y+=clockTime*.005;
   float f=clouds(cloud+3.7);
   float folds=clouds(cloud*1.65+vec2(f*3.,f));
-  float gas=clouds(cloud*3.+folds*2.);
+  float gas=clouds(cloud*3.+folds*2.+parallax*4.);
   float edge=abs(folds-.52);
   float ion=exp(-edge*23.)*smoothstep(.28,.72,gas);
   vec3 violet=mix(vec3(.17,.04,.5),vec3(.62,.1,.64),smoothstep(.3,.67,f));
@@ -157,6 +163,8 @@ vec3 vesperSky(vec2 p, vec3 sky) {
     float j=float(i);
     vec2 loc=vec2(sin(j*2.83)*.29,cos(j*4.92)*.16+.145);
     float size=(i==0?2.2:.4+.4*sin(j))*(1.+.28*air+.36*glint);
+    float depth=.35+.85*fract(j*.618+.47);
+    loc=loc*(1.+.17*leg*depth)-depth*parallax;
     sky+=flare(p-loc, mix(vec3(1.,.39,.68),vec3(.39,.81,1.),fract(j*.36)),max(.16,size));
   }
   return sky;

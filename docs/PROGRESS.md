@@ -1,5 +1,12 @@
 # ECHO — current checkpoint
 
+## Starsector asteroid entrances and depth — IMPLEMENTED — 2026-12-13
+
+- Owner approved real-song responsiveness and reported satisfactory GPU performance on their machine before this pass. No additional bass treatment requested. No new native GPU measurement.
+- Changed Starsector `asteroids.ts`, `flight.ts`, `StarsectorScene.tsx`, `space.ts`, `glacialis.ts`, `abyss.ts` and `tests/starsector.test.ts`. Asteroids enter at the back, then coast through quiet sections. Region-specific parallax and approach distance give the layers different apparent speeds. No changes to bass, jump timing, shared analysis or trail settings.
+- PASS for typecheck, lint, build, whitespace, 73 test files and 27 Starsector cases including repeated surges at 30, 60 and 120 Hz. [Playwright comparison](evidence/starsector/depth/comparison.jpg) in Chromium software WebGL, Standard, 960×600. Top two rows show 1, 2, 4 and 12 seconds of a synthetic controller sequence, with onset events stopping at 5 seconds. Bottom four rows compare held region distances of 0 and 35 with elapsed time advancing. Existing bundle-size and Three.Clock warnings remain.
+- Next is owner review of these visual changes. No outstanding bass pass. No push.
+
 ## Starsector reduced trail density — IMPLEMENTED — 2026-12-13
 
 - Reduced counts by about one third in `streaks.ts` and updated `tests/starsector.test.ts`. Peak capacity is 3,180 on [Standard](evidence/starsector/trails/fewer-peak.png) and 1,590 on [Low](evidence/starsector/trails/fewer-low.png). Playwright Chromium software WebGL at 1152×720 with held peak inputs.

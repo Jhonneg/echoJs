@@ -7,6 +7,20 @@ const sides = 8
 export const ROCK_VERTICES = sides * 8 * 3
 type Point = [number, number, number]
 
+// A new surge can admit rocks only at the back of the field. Each slot is
+// reused once per field length, staggered across both quality presets.
+export function advanceRocks(depths: Float32Array, start: number, distance: number, spawning: boolean) {
+  const spacing = fieldDepth / ROCK_COUNT
+  for (let i = 0; i < ROCK_COUNT; i++) {
+    depths[i] = Math.max(0, depths[i] - distance)
+  }
+  if (!spawning) return
+  for (let slot = Math.floor(start / spacing) + 1; slot <= Math.floor((start + distance) / spacing); slot++) {
+    // 37 is coprime to 84 and distributes early arrivals across the buffer.
+    depths[(slot * 37) % ROCK_COUNT] = fieldDepth - (start + distance - slot * spacing)
+  }
+}
+
 export function asteroidField() {
   const positions: number[] = [], placements: number[] = []
   let seed = 4903
@@ -60,16 +74,21 @@ export function asteroidField() {
 
 export const rockVertex = `
 attribute vec4 placement;
-uniform float aspect, run, rush, clockTime, warp;
+uniform float aspect, clockTime, warp;
+uniform float rockDepths[${ROCK_COUNT}];
 uniform vec2 look;
 varying vec3 facePoint, stone;
 varying float haze;
 mat2 spin(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
 void main(){
   float seed=placement.z;
-  float z=${fieldDepth}. - mod(run+seed,${fieldDepth}.);
+  float z=rockDepths[gl_VertexID/${ROCK_VERTICES}];
+  if(z<=0.) {
+    gl_Position=vec4(2.,2.,2.,1.);
+    return;
+  }
   float span=clamp(aspect/1.55,.38,1.);
-  float live=smoothstep(.03,.44,rush)*(1.-smoothstep(.2,.62,warp));
+  float live=1.-smoothstep(.2,.62,warp);
   float size=placement.w*span*live*smoothstep(.035,.18,z)*(1.-smoothstep(4.4,6.,z));
   vec2 lane=placement.xy*vec2(span,1.);
   lane+=normalize(lane)*span*.09*max(z-1.,0.);
