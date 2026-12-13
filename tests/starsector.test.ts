@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createMusicAnalysis } from '../src/audio/music/analysis.ts'
 import { createMusicFeatureStore, type MusicFeaturesV1 } from '../src/audio/musicFeatures.ts'
 import { createFlight, FLIGHT, routeProgress, updateFlight } from '../src/scenes/starsector/flight.ts'
-import { airframe } from '../src/scenes/starsector/cockpit.ts'
+import { airframe, cockpitView } from '../src/scenes/starsector/cockpit.ts'
 import { asteroidField, ROCK_COUNT, ROCK_VERTICES } from '../src/scenes/starsector/asteroids.ts'
 import { createTrails, flightDust, MAX_TRAILS, trailCount, updateTrails } from '../src/scenes/starsector/streaks.ts'
 import { iceField, ICE_COUNT, VERTICES_PER_SHARD } from '../src/scenes/starsector/glacialis.ts'
@@ -383,6 +383,34 @@ test('a confirmed kick starts one pulse, suppressed on pause and in reduced moti
     assert.equal(reduced.kick, 0)
   }
   assert.ok(fired)
+})
+
+test('each cockpit display joins a recessed well and the route projection matches the center glass', () => {
+  const { positions, finishes } = airframe()
+  const glass = new Set<string>()
+  const recessed = new Set<string>()
+  const mapY: number[] = []
+  const panels = new Set<number>()
+  for (let i = 0; i < positions.length; i += 9) {
+    const nearest = Math.min(-positions[i + 2], -positions[i + 5], -positions[i + 8])
+    for (let j = i; j < i + 9; j += 3) {
+      const [x, y, z] = positions.subarray(j, j + 3)
+      const point = [x, y, z].join(',')
+      if (-z > nearest) recessed.add(point)
+      if (finishes[(j / 3) * 4 + 3] >= 0) continue
+      glass.add(point)
+      const panel = Math.abs(x / z) < 0.25 ? 0 : Math.sign(x)
+      panels.add(panel)
+      if (panel === 0) {
+        assert.ok(Math.abs(-z - cockpitView.mapDepth) < 1e-6)
+        mapY.push(0.5 + y / (2 * z))
+      }
+    }
+  }
+  assert.deepEqual(panels, new Set([-1, 0, 1]))
+  for (const point of glass) assert.ok(recessed.has(point), point)
+  const centerY = (Math.min(...mapY) + Math.max(...mapY)) / 2
+  assert.ok(Math.abs(centerY - cockpitView.mapCenter) < 1e-6)
 })
 
 test('all 38 full-scale cockpit bars fit between the sloping screen rails', () => {

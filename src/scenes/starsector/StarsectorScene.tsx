@@ -6,7 +6,7 @@ import type { GraphicsQuality } from '../../engine/quality'
 import { LandscapeCanvas } from '../../engine/LandscapeCanvas'
 import { createFlight, rockInView, updateFlight, type Flight } from './flight'
 import { asteroidField, LOW_ROCK_COUNT, ROCK_COUNT, ROCK_VERTICES, rockVertex, rockFragment } from './asteroids'
-import { airframe, hullFragment, hullVertex } from './cockpit'
+import { airframe, cockpitView, hullFragment, hullVertex } from './cockpit'
 import { iceField, iceFragment, iceVertex, VERTICES_PER_SHARD, ICE_COUNT } from './glacialis'
 import { screenVertex, spaceFragment } from './space'
 import { dustFragment, dustVertex, flightDust, trailCount } from './streaks'
@@ -125,13 +125,17 @@ function Interceptor({ hud, musicFeatures, quality, reactivity, pointer, reduced
   const dustMaterial = useRef<ShaderMaterial>(null)
   useFrame(({ size, camera, gl }, delta) => {
     updateFlight(flight, musicFeatures.read(), performance.now() / 1000, delta, reactivity, reduced, pointer.current)
-    camera.position.set(flight.lookX * 0.009, flight.lookY * 0.006, 0)
+    const aspect = size.width / size.height
+    camera.position.set(
+      flight.lookX * cockpitView.horizontal(aspect) * 2 * halfHeight,
+      flight.lookY * cockpitView.vertical * 2 * halfHeight,
+      0
+    )
     const field = iceMaterial.current
     if (field) field.visible = flight.glacialis > 0 && flight.warp < 0.67
     if (rockMaterial.current) rockMaterial.current.visible = flight.rockDepths.some(rockInView)
     for (const ref of [skyMaterial, hullMaterial, dustMaterial, iceMaterial, rockMaterial]) {
-      if (ref.current)
-        applyFlight(ref.current.uniforms as ReturnType<typeof uniforms>, flight, size.width / size.height)
+      if (ref.current) applyFlight(ref.current.uniforms as ReturnType<typeof uniforms>, flight, aspect)
     }
     dustGeometry.current?.setDrawRange(0, 6 * trailCount(flight.trails, quality === 'low'))
     if (dustMaterial.current) {

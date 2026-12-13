@@ -1,5 +1,12 @@
 # ECHO — current checkpoint
 
+## Starsector 3D cockpit — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
+
+- Sculpted the interceptor in `src/scenes/starsector/cockpit.ts` with beveled metal, recessed instrument glass, raised switches and regional lighting. `StarsectorScene.tsx` and `hud.ts` share the camera travel and screen projection. Kept the steady flight, six meter inputs, route, hyperdrive timing and shared audio analysis.
+- PASS for typecheck, lint, build, whitespace, 73 test files and 28 Starsector cases. Added a display geometry and map alignment regression in `tests/starsector.test.ts`. Existing bundle-size and Three.Clock warnings remain.
+- Playwright on Linux, Chromium 159 software WebGL. [Dashboard before and after](evidence/starsector/cockpit/comparison.jpg) and [full cockpit](evidence/starsector/cockpit/interceptor.jpg) use the same synthetic Aurelia inputs at 1440×900 Standard, with app controls hidden. [Flight checks](evidence/starsector/cockpit/flight.jpg) show Vesper and Glacialis at opposite mouse limits, full-scale meters on Glacialis, hyperdrive and the Abyss at 1152×720 Low. Also checked the compact map at 390×844 with reduced motion. In a separate run without overrides, pointer movement shifted the map roughly 20 CSS pixels either way at 1440×900 and reduced motion returned it to center.
+- Next is owner review of cockpit depth and mouse feel. No new real-song or native GPU measurement for this pass.
+
 ## Starsector — COMPLETE / OWNER APPROVED — 2026-12-13
 
 The owner approved Starsector in full, including the final asteroid entrances and environmental depth in `a2463c2`. Real-song responsiveness was approved and the owner reported satisfactory GPU performance on their machine. No further Starsector work is pending.

@@ -6,14 +6,32 @@ const black = 0x060817,
   steel = 0x26324e,
   edge = 0x657895,
   deep = 0x10182d
+const display: Point[] = [
+  [-0.188, -0.811],
+  [-0.157, -0.546],
+  [0.157, -0.546],
+  [0.188, -0.811],
+]
+// Camera travel at unit depth in viewport heights. Limit sideways motion
+// on tall screens so the pilot never leans past the canopy frame.
+export const cockpitView = {
+  horizontal: (aspect: number) => 0.024 * Math.min(1, aspect),
+  vertical: 0.016,
+  mapDepth: 0.94,
+  mapCenter: 0.5 - (display[0][1] + display[1][1]) / 4,
+}
+const glass = -1
 const cyan = 0x69faff,
   amber = 0xffb357,
   violet = 0xac80ff
 
 // Both mirrored screens taper toward the console. Interpolate the rails at
 // each corner of a bar so its ends follow the grid even at full scale.
-const innerX = 0.358, outerX = 0.638
-const innerFloor = -0.748, outerFloor = -0.687, inset = 0.012
+const innerX = 0.358,
+  outerX = 0.638
+const innerFloor = -0.748,
+  outerFloor = -0.687,
+  inset = 0.012
 function rail(x: number, row: number) {
   const t = (x - innerX) / (outerX - innerX)
   return (innerFloor + row * 0.034) * (1 - t) + (outerFloor + row * 0.042) * t
@@ -31,6 +49,49 @@ export function airframe() {
       for (const p of [points[0], points[i - 1], points[i]]) vertex(p, depth, color, lamp)
     }
   }
+  // Connect corresponding edges in perspective. A decreasing depth makes
+  // a raised lip, an increasing depth returns into an instrument well.
+  function walls(a: Point[], z0: number, b: Point[], z1: number, color: number) {
+    for (let i = 0; i < a.length; i++) {
+      const j = (i + 1) % a.length
+      vertex(a[i], z0, color, 0)
+      vertex(a[j], z0, color, 0)
+      vertex(b[j], z1, color, 0)
+      vertex(a[i], z0, color, 0)
+      vertex(b[j], z1, color, 0)
+      vertex(b[i], z1, color, 0)
+    }
+  }
+
+  // Chamfered rocker switches with a dark socket, a sloping shoulder and
+  // a luminous inlay. Local axes follow the angle of each bank of keys.
+  function rocker(x: number, y: number, w: number, h: number, slope: number, z: number, color: number) {
+    const point = (u: number, v: number): Point => [x + u - slope * v, y + v + slope * u]
+    function rim(scale: number, rise: number) {
+      const a = w * scale,
+        b = h * scale,
+        k = Math.min(a, b) * 0.32
+      return [
+        point(-a + k, b + rise),
+        point(a - k, b + rise),
+        point(a, b - k + rise),
+        point(a, -b + k + rise),
+        point(a - k, -b + rise),
+        point(-a + k, -b + rise),
+        point(-a, -b + k + rise),
+        point(-a, b - k + rise),
+      ]
+    }
+    const base = rim(1, 0),
+      shoulder = rim(0.87, h * 0.18),
+      cap = rim(0.71, h * 0.23)
+    plate(z, black, rim(1.1, -h * 0.08))
+    walls(base, z - 0.003, shoulder, z - 0.044, deep)
+    walls(shoulder, z - 0.044, cap, z - 0.057, edge)
+    plate(z - 0.057, steel, cap)
+    stripe(point(-w * 0.48, h * 0.45), point(w * 0.48, h * 0.45), Math.min(h * 0.2, 0.005), z - 0.06, color, 3)
+  }
+
   // Four longitudinal strips form each beam, with a raised crown and
   // recessed side faces. Adjacent stations run from nose to pilot.
   function beam(start: Point, end: Point, z0: number, z1: number, width: number) {
@@ -92,9 +153,12 @@ export function airframe() {
     beam(P(0.912, 0.439), P(0.56, 1.09), 1.31, 0.91, 0.053)
     beam(P(0.79, -0.39), P(1.12, -0.12), 1.52, 0.92, 0.063)
     beam(P(0.78, -0.4), P(0.96, 0.49), 1.8, 1.22, 0.016)
-    plate(1.12, black, [P(0.84, 0.48), P(0.91, 0.593), P(0.999, 0.48), P(0.964, 0.31), P(0.875, 0.33)])
-    plate(1.1, steel, [P(0.856, 0.478), P(0.91, 0.56), P(0.972, 0.468), P(0.945, 0.357), P(0.886, 0.38)])
-    plate(1.09, deep, [P(0.865, 0.465), P(0.909, 0.531), P(0.96, 0.456), P(0.937, 0.375), P(0.894, 0.396)])
+    const joint = [P(0.84, 0.48), P(0.91, 0.593), P(0.999, 0.48), P(0.964, 0.31), P(0.875, 0.33)]
+    const collar = [P(0.856, 0.478), P(0.91, 0.56), P(0.972, 0.468), P(0.945, 0.357), P(0.886, 0.38)]
+    const jointFace = [P(0.865, 0.465), P(0.909, 0.531), P(0.96, 0.456), P(0.937, 0.375), P(0.894, 0.396)]
+    walls(joint, 1.23, collar, 1.11, deep)
+    walls(collar, 1.11, jointFace, 1.09, edge)
+    plate(1.09, steel, jointFace)
     stripe(P(0.864, 0.478), P(0.91, 0.548), 0.003, 1.08, edge)
     for (const dx of [-0.014, 0, 0.014]) {
       stripe(P(0.906 + dx, 0.406), P(0.912 + dx, 0.425), 0.004, 1.07, black)
@@ -131,104 +195,148 @@ export function airframe() {
     plate(1.38, deep, [P(0.27, -0.56), P(0.71, -0.419), P(0.946, -0.425), P(0.928, -0.85), P(0.26, -0.914)])
     stripe(P(0.697, -0.428), P(0.781, -0.317), 0.007, 1.35, black)
     stripe(P(0.716, -0.431), P(0.796, -0.325), 0.003, 1.35, edge)
-    plate(1.33, edge, [P(0.286, -0.556), P(0.662, -0.435), P(0.72, -0.475), P(0.693, -0.758), P(0.316, -0.843)])
-    plate(1.3, black, [P(0.289, -0.567), P(0.662, -0.445), P(0.715, -0.484), P(0.69, -0.754), P(0.316, -0.843)])
-    plate(1.26, 0x0c223a, [P(0.33, -0.589), P(0.644, -0.49), P(0.67, -0.519), P(0.645, -0.71), P(0.352, -0.777)])
+    const housing = [P(0.272, -0.55), P(0.662, -0.423), P(0.733, -0.468), P(0.697, -0.77), P(0.304, -0.861)]
+    const bevel = [P(0.286, -0.556), P(0.662, -0.435), P(0.72, -0.475), P(0.693, -0.758), P(0.316, -0.843)]
+    const bezel = [P(0.292, -0.565), P(0.661, -0.446), P(0.711, -0.486), P(0.685, -0.749), P(0.322, -0.831)]
+    const opening = [P(0.318, -0.58), P(0.648, -0.477), P(0.682, -0.51), P(0.655, -0.727), P(0.344, -0.795)]
+    const screen = [P(0.33, -0.589), P(0.644, -0.49), P(0.67, -0.519), P(0.645, -0.71), P(0.352, -0.777)]
+    walls(housing, 1.37, bevel, 1.13, steel)
+    walls(bevel, 1.13, bezel, 1.1, edge)
+    walls(bezel, 1.1, opening, 1.1, deep)
+    walls(opening, 1.1, screen, 1.26, 0x192943)
+    plate(1.26, 0x0c223a, screen, glass)
     for (let row = 0; row <= 4; row++) {
       stripe(P(innerX, rail(innerX, row)), P(outerX, rail(outerX, row)), 0.0016, 1.25, steel)
     }
     for (let i = 0; i < 19; i++) {
-      const x = innerX + (i + 1) * (outerX - innerX) / 20
-      const left = x - 0.0046, right = x + 0.0046
+      const x = innerX + ((i + 1) * (outerX - innerX)) / 20
+      const left = x - 0.0046,
+        right = x + 0.0046
       const color = i > 15 ? amber : side === 1 ? cyan : violet
-      plate(1.24, color, [
-        P(left, rail(left, 0) + inset),
-        P(right, rail(right, 0) + inset),
-        P(right, rail(right, 4) - inset),
-        P(left, rail(left, 4) - inset),
-      ], (side === 1 ? 10 : 30) + i)
+      plate(
+        1.24,
+        color,
+        [
+          P(left, rail(left, 0) + inset),
+          P(right, rail(right, 0) + inset),
+          P(right, rail(right, 4) - inset),
+          P(left, rail(left, 4) - inset),
+        ],
+        (side === 1 ? 10 : 30) + i
+      )
       stripe(P(left, rail(left, 4)), P(right, rail(right, 4)), 0.002, 1.24, cyan, 2)
     }
-    stripe(P(0.36, -0.521), P(0.672, -0.424), 0.009, 1.19, black)
-    stripe(P(0.36, -0.521), P(0.672, -0.424), 0.0045, 1.18, cyan, 1)
+    stripe(P(0.335, -0.561), P(0.637, -0.466), 0.009, 1.095, black)
+    stripe(P(0.335, -0.561), P(0.637, -0.466), 0.0045, 1.09, cyan, 1)
     for (let i = 0; i < 8; i++) {
       const x = 0.473 + i * 0.034,
         y = -0.425 + i * 0.008
       stripe(P(x, y), P(x + 0.022, y + 0.0054), 0.008, 1.17, i < 6 ? deep : amber, i < 6 ? 0 : 3)
     }
     plate(1.12, black, [P(0.701, -0.81), P(0.764, -0.446), P(1.17, -0.426), P(1.17, -1.12), P(0.71, -1.12)])
-    plate(1.1, steel, [P(0.735, -0.823), P(0.775, -0.47), P(1.17, -0.45), P(1.17, -0.5), P(0.85, -0.65)])
+    const consoleBase = [P(0.713, -0.815), P(0.76, -0.442), P(1.17, -0.427), P(1.17, -0.53), P(0.86, -0.678)]
+    const consoleTop = [P(0.735, -0.783), P(0.782, -0.474), P(1.14, -0.46), P(1.14, -0.51), P(0.852, -0.632)]
+    walls(consoleBase, 1.115, consoleTop, 1.08, steel)
+    plate(1.08, steel, consoleTop)
     plate(1.09, deep, [P(0.766, -0.776), P(0.869, -0.642), P(1.06, -0.577), P(1.06, -0.9), P(0.84, -0.934)])
     for (let i = 0; i < 5; i++) {
-      stripe(P(0.825, -0.757 - i * 0.033), P(1.02, -0.678 - i * 0.033), 0.009, 1.04, black)
-      stripe(P(0.825, -0.746 - i * 0.033), P(1.02, -0.667 - i * 0.033), 0.002, 1.03, steel)
+      const inner = P(0.825, -0.757 - i * 0.033)
+      const outer = P(1.02, -0.678 - i * 0.033)
+      // Run both louvers right to left so their raised edges face the same way.
+      beam(side < 0 ? inner : outer, side < 0 ? outer : inner, 1.075, 1.075, 0.015)
     }
     stripe(P(0.748, -0.789), P(0.865, -0.618), 0.004, 1.02, amber, 3)
     for (let i = 0; i < 6; i++) {
       stripe(P(0.797 + i * 0.035, -0.49), P(0.782 + i * 0.035, -0.563), 0.011, 1.07, black)
-      stripe(P(0.798 + i * 0.035, -0.492), P(0.793 + i * 0.035, -0.517), 0.005, 1.04, i % 3 === 0 ? amber : cyan, 2)
+      stripe(
+        P(0.798 + i * 0.035, -0.492),
+        P(0.793 + i * 0.035, -0.517),
+        0.005,
+        1.04,
+        i % 3 === 0 ? amber : cyan,
+        2
+      )
     }
+    const bank = [P(0.302, -0.866), P(0.694, -0.776), P(0.728, -0.927), P(0.32, -1.028)]
+    const ledge = [P(0.32, -0.88), P(0.68, -0.797), P(0.703, -0.908), P(0.34, -0.997)]
+    walls(bank, 1.19, ledge, 1.04, steel)
+    plate(1.04, deep, ledge)
     for (let i = 0; i < 4; i++) {
-      const x = 0.29 + i * 0.1,
-        y = -0.917 + i * 0.022
-      stripe(P(x, y), P(x + 0.073, y + 0.017), 0.042, 0.95, steel)
-      stripe(P(x + 0.01, y + 0.013), P(x + 0.062, y + 0.025), 0.005, 0.91, i === 0 ? amber : violet, 3)
+      const x = 0.378 + i * 0.088,
+        y = -0.928 + i * 0.021
+      rocker(side * x, y, 0.035, 0.043, side * 0.21, 1.032, i === 0 ? amber : violet)
     }
   }
   // Central binnacle with recessed glass, a trapezoidal hood and side keys.
-  plate(1.04, black, [
+  const base: Point[] = [
     [-0.35, -1.14],
     [-0.287, -0.535],
     [-0.192, -0.395],
     [0.192, -0.395],
     [0.287, -0.535],
     [0.35, -1.14],
-  ])
-  plate(1, steel, [
-    [-0.29, -0.95],
-    [-0.255, -0.542],
-    [-0.18, -0.416],
-    [0.18, -0.416],
-    [0.255, -0.542],
-    [0.29, -0.95],
-  ])
-  plate(0.98, deep, [
-    [-0.264, -0.942],
-    [-0.204, -0.527],
-    [0.204, -0.527],
-    [0.264, -0.942],
-  ])
-  plate(0.96, black, [
+  ]
+  const crown: Point[] = [
+    [-0.314, -1.06],
+    [-0.267, -0.546],
+    [-0.184, -0.414],
+    [0.184, -0.414],
+    [0.267, -0.546],
+    [0.314, -1.06],
+  ]
+  const fascia: Point[] = [
+    [-0.301, -1.04],
+    [-0.255, -0.555],
+    [-0.176, -0.428],
+    [0.176, -0.428],
+    [0.255, -0.555],
+    [0.301, -1.04],
+  ]
+  walls(base, 1.34, crown, 0.87, steel)
+  walls(crown, 0.87, fascia, 0.824, edge)
+  plate(1.34, black, base)
+  const surround: Point[] = [
     [-0.21, -0.86],
-    [-0.172, -0.528],
-    [0.172, -0.528],
+    [-0.172, -0.516],
+    [0.172, -0.516],
     [0.21, -0.86],
-  ])
-  plate(0.94, 0x0d2038, [
-    [-0.188, -0.811],
-    [-0.157, -0.546],
-    [0.157, -0.546],
-    [0.188, -0.811],
-  ])
-  stripe([-0.174, -0.437], [0.174, -0.437], 0.004, 0.91, edge)
-  stripe([-0.107, -0.478], [0.107, -0.478], 0.014, 0.9, black)
-  stripe([-0.094, -0.478], [0.094, -0.478], 0.005, 0.89, cyan, 1)
+  ]
+  const seal: Point[] = [
+    [-0.202, -0.843],
+    [-0.165, -0.528],
+    [0.165, -0.528],
+    [0.202, -0.843],
+  ]
+  // Cut a real opening through the center of the fascia.
+  plate(0.824, steel, [fascia[2], fascia[3], surround[2], surround[1]])
+  plate(0.824, deep, [fascia[1], fascia[2], surround[1]])
+  plate(0.824, deep, [fascia[3], fascia[4], surround[2]])
+  plate(0.824, deep, [fascia[0], surround[0], surround[3], fascia[5]])
   for (const side of [-1, 1]) {
-    stripe([side * 0.15, -0.466], [side * 0.21, -0.542], 0.006, 0.89, black)
-    stripe([side * 0.17, -0.46], [side * 0.23, -0.536], 0.003, 0.89, edge)
-    stripe([side * 0.18, -0.536], [side * 0.206, -0.855], 0.003, 0.89, edge)
-    for (let i = 0; i < 4; i++) {
-      const x = side * (0.235 + i * 0.009)
-      stripe([x, -0.858], [x + side * 0.013, -0.92], 0.003, 0.89, black)
+    const left = side === -1
+    plate(0.824, deep, [
+      fascia[left ? 0 : 5],
+      fascia[left ? 1 : 4],
+      surround[left ? 1 : 2],
+      surround[left ? 0 : 3],
+    ])
+    stripe([side * 0.15, -0.449], [side * 0.21, -0.548], 0.006, 0.82, black)
+    stripe([side * 0.17, -0.45], [side * 0.225, -0.54], 0.003, 0.819, edge)
+    for (let i = 0; i < 5; i++) {
+      const x = side * (0.211 + 0.006 * i)
+      rocker(x, -0.576 - 0.057 * i, 0.019, 0.021, 0, 0.817, i === 0 ? amber : cyan)
+    }
+    for (let i = 0; i < 5; i++) {
+      const x = side * (0.127 + i * 0.026)
+      stripe([x, -0.89], [x + side * 0.019, -0.976], 0.006, 0.82, black)
+      stripe([x + side * 0.007, -0.89], [x + side * 0.026, -0.976], 0.0016, 0.818, steel)
     }
   }
-  for (const side of [-1, 1])
-    for (let i = 0; i < 5; i++) {
-      const x = side * (0.198 + 0.006 * i),
-        y = -0.57 - i * 0.053
-      stripe([x, y], [x + side * 0.028, y], 0.016, 0.89, black)
-      stripe([x + side * 0.005, y], [x + side * 0.022, y], 0.005, 0.88, i === 0 ? amber : cyan, 3)
-    }
+  walls(surround, 0.824, seal, 0.846, edge)
+  walls(seal, 0.846, display, cockpitView.mapDepth, 0x192943)
+  plate(cockpitView.mapDepth, 0x0d2038, display, glass)
+  stripe([-0.109, -0.473], [0.109, -0.473], 0.019, 0.813, black)
+  stripe([-0.094, -0.473], [0.094, -0.473], 0.005, 0.808, cyan, 1)
   return { positions: new Float32Array(positions), finishes: new Float32Array(finishes) }
 }
 
@@ -237,21 +345,23 @@ attribute vec4 finish;
 varying vec3 tint;
 varying vec2 local;
 varying float metal;
+varying vec3 viewPoint, illumination;
 uniform float aspect, vesper, glacialis, abyss, iceLight, warp, sub, beat, mids, melody, glint, charge, alternate;
 uniform float meters[6];
 void main(){
   float lamp=finish.a;
   local=position.xy/-position.z;
-  metal=lamp<.5 ? 1. : 0.;
+  metal=lamp<0. ? 2. : (lamp<.5 ? 1. : 0.);
   float side=sign(position.x);
   vec3 spill=vec3(.92,.45,.18)*(1.-vesper-glacialis-abyss)+vec3(.76,.25,.99)*vesper;
   spill+=vec3(.14,.83,1.)*(1.+iceLight*.45)*glacialis;
   spill+=vec3(1.45,.24,.12)*abyss;
   spill=mix(spill,vec3(.21,.59,1.),warp);
+  illumination=spill;
   tint=finish.rgb;
   if(lamp<.5) {
     float rim=smoothstep(.07,.46,max(tint.r,tint.b));
-    tint+=spill*rim*(.20+.095*side+.14*sub+.17*beat);
+    tint+=spill*rim*(.08+.05*side+.09*sub+.13*beat);
   } else {
     float power=.47;
     if(lamp==1.)power=.63+sub+.9*beat;
@@ -273,12 +383,15 @@ void main(){
     }
     tint*=power;
   }
-  gl_Position=projectionMatrix*modelViewMatrix*vec4(position.x*aspect,-position.z*local.y,position.z,1.);
+  vec4 view=modelViewMatrix*vec4(position.x*aspect,-position.z*local.y,position.z,1.);
+  viewPoint=view.xyz;
+  gl_Position=projectionMatrix*view;
 }`
 export const hullFragment = `
 varying vec3 tint;
 varying vec2 local;
 varying float metal;
+varying vec3 viewPoint, illumination;
 uniform float sub, beat, mids, melody, charge, warp;
 float strip(vec2 p,vec2 a,vec2 b) {
   vec2 v=b-a;
@@ -287,9 +400,33 @@ float strip(vec2 p,vec2 a,vec2 b) {
 void main(){
   vec2 p=vec2(abs(local.x),local.y);
   vec3 c=tint;
+  // Derive each facet in camera space after aspect correction.
+  vec3 normal=normalize(cross(dFdx(viewPoint),dFdy(viewPoint)));
   if(metal>.5){
-    float led=strip(p,vec2(.36,-.521),vec2(.672,-.424))+
-      strip(p,vec2(0.,-.478),vec2(.094,-.478));
+    vec3 eye=normalize(-viewPoint);
+    vec3 reflected=reflect(-eye,normal);
+    if(metal>1.5){
+      float band=reflected.x+.54*reflected.y;
+      float height=p.x<.3 ? p.y+.546 : p.y+.589-(p.x-.33)*.315;
+      c*=.48+.62*smoothstep(0.,.074,-height);
+      float sheen=smoothstep(.02,.035,band)-smoothstep(.035,.15,band);
+      c+=vec3(.08,.17,.24)*(sheen*.58+.36*smoothstep(.35,.55,abs(band)));
+    }else{
+      float light=dot(normal,normalize(vec3(-.48,.82,.32)));
+      float grazing=1.-clamp(dot(normal,eye),0.,1.);
+      float facet=1.-normal.z;
+      float polish=smoothstep(.05,.5,tint.b);
+      c*=.49+.74*max(light,0.)+.23*smoothstep(.25,.29,light);
+      c+=polish*facet*(vec3(.22,.36,.5)*max(normal.y,0.)+
+         illumination*(.31*max(normal.x,0.)+.32*grazing*grazing));
+      float glint=pow(max(0.,dot(reflected,normalize(vec3(-.48,.84,.26)))),18.);
+      c+=polish*glint*vec3(.62,.82,.97);
+      // A broad reflection of the canopy across the lacquered console.
+      float canopy=1.-smoothstep(.0,.17,abs(abs(reflected.x)+.56*reflected.y-.19));
+      c+=polish*canopy*vec3(.055,.095,.15);
+    }
+    float led=strip(p,vec2(.335,-.561),vec2(.637,-.466))+
+      strip(p,vec2(0.,-.473),vec2(.094,-.473));
     float rim=strip(p,vec2(.759,-.205),vec2(.836,.22));
     vec2 display=p-vec2(.5,-.614);
     float screen=exp(-dot(display,display)*61.);

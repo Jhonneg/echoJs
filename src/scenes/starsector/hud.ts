@@ -1,3 +1,4 @@
+import { cockpitView } from './cockpit'
 import { ROUTE, routeProgress, type Flight } from './flight'
 import { drawResonance, type Resonance } from './resonance'
 
@@ -138,7 +139,11 @@ export function projectHud(
     c.fill()
     drawRoute(c, 58, 28, s, reduced)
   } else {
-    c.translate(width * 0.5 - s.lookX * height * 0.009, height * 0.838 + s.lookY * height * 0.006)
+    const pixels = height / cockpitView.mapDepth
+    c.translate(
+      width * 0.5 - s.lookX * cockpitView.horizontal(width / height) * pixels,
+      height * cockpitView.mapCenter + s.lookY * cockpitView.vertical * pixels
+    )
     drawRoute(c, width * 0.064, Math.min(height * 0.041, width * 0.041), s, reduced)
   }
 }

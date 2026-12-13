@@ -855,3 +855,7 @@ Lower Standard base and variable counts to 400 and 660. Low keeps half the Stand
 ## 2026-12-13 — Asteroid entrances and environmental depth
 
 Admit individual rocks at the far plane based on distance traveled. Only newly arriving rocks depend on surge strength. Keep existing rocks moving until they pass, with cleanup on warp or interruption. Use the same approach distance for each region's depth layers and reset it on arrival. Distant stars shift less than nearby moons, comets and gas. Preserve the steady cockpit and approved musical response.
+
+## 2026-12-13 — Interceptor cockpit depth
+
+Connect the existing interceptor silhouettes at different depths in the same mesh. This keeps the canopy opening and instrument layout while allowing the beveled housings and switch caps to catch light from each region. Derive facet normals after aspect correction. Project the desktop route overlay at the depth of its glass so it stays seated during mouse movement. Keep the compact route clear of the audio controls and preserve the existing reduced-motion behavior.
