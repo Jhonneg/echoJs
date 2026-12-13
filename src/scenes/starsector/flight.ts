@@ -1,4 +1,5 @@
 import { musicFeaturesFresh, type MusicFeaturesV1 } from '../../audio/musicFeatures.ts'
+import { createStructure, resetStructure, updateStructure } from '../../audio/music/structure.ts'
 
 type Phase = 'cruise' | 'charge' | 'ignition' | 'tunnel' | 'exit' | 'recovery'
 export const ROUTE = ['Aurelia', 'Vesper', 'Glacialis', 'The Abyss'] as const
@@ -15,11 +16,18 @@ export const FLIGHT = {
   release: 1.5,
   exit: 2,
   recovery: 20,
+  // Song structure: a build this strong starts a charge, and the charge holds short of full
+  // while the build stays above the hold level, waiting for the drop to launch the jump.
+  buildCharge: 0.45,
+  buildHold: 0.3,
+  buildCap: 0.9,
 }
 const clamp = (x: number) => (Number.isFinite(x) ? Math.max(0, Math.min(1, x)) : 0)
 const knee = (x: number) => clamp(x) / (0.14 + clamp(x))
 const ease = (x: number) => clamp(x) ** 2 * (3 - 2 * clamp(x))
 const approach = (x: number, target: number, dt: number, tau: number) => x + (target - x) * -Math.expm1(-dt / tau)
+// The structure thresholds were calibrated on Bloom's kneed six-band levels; feed the same.
+const structureKnee = (x: number) => clamp(x) / (clamp(x) + 0.18)
 
 function createDetector() {
   return {
@@ -43,6 +51,9 @@ export function createFlight() {
     session: -1,
     sequence: 0,
     detector: createDetector(),
+    structure: createStructure(),
+    launch: 0, // warp when ignition began
+    launchCharge: 0, // charge when ignition began
     region: 0,
     visibleRegion: 0,
     routeTime: 0,
@@ -84,6 +95,13 @@ export type Flight = ReturnType<typeof createFlight>
 function enter(s: Flight, phase: Phase) {
   s.phase = phase
   s.elapsed = 0
+}
+// Commit the jump. A drop can launch from cruise or part way through a charge, so ignition
+// grows the warp and the charge from their current values rather than snapping to full.
+function launch(s: Flight) {
+  s.launch = Math.max(s.warp, 0.72 * s.charge ** 1.4)
+  s.launchCharge = s.charge
+  enter(s, 'ignition')
 }
 function arrive(s: Flight) {
   s.region = (s.region + 1) % ROUTE.length
@@ -179,8 +197,9 @@ function detect(s: Flight, v: MusicFeaturesV1, now: number, dt: number, audible:
   d.releaseTime = busy ? 0 : d.releaseTime + dt
 }
 
-function advance(s: Flight, dt: number, audible: boolean, reduced: boolean) {
+function advance(s: Flight, dt: number, audible: boolean, reduced: boolean, dropped: boolean) {
   const d = s.detector
+  const holding = s.structure.build >= FLIGHT.buildHold
   s.elapsed += dt
   switch (s.phase) {
     case 'cruise':
@@ -194,20 +213,26 @@ function advance(s: Flight, dt: number, audible: boolean, reduced: boolean) {
         if (s.elapsed >= FLIGHT.recovery) enter(s, 'cruise')
         break
       }
-      if (!reduced && s.routeTime < FLIGHT.passage - FLIGHT.dissolve && d.grooveTime >= FLIGHT.groove) {
-        enter(s, 'charge')
+      if (!reduced && s.routeTime < FLIGHT.passage - FLIGHT.dissolve) {
+        if (dropped) launch(s)
+        else if (d.grooveTime >= FLIGHT.groove || s.structure.build >= FLIGHT.buildCharge) enter(s, 'charge')
       }
       break
     }
     case 'charge':
-      if (d.quiet > 0.75 || d.releaseTime > 0.6) {
+      if (dropped) {
+        launch(s)
+      } else if (d.quiet > 0.75 || (d.releaseTime > 0.6 && !holding)) {
         enter(s, 'cruise')
       } else {
         // The pickup begins during groove confirmation. Let softer beats
         // slow the remaining climb, without losing progress between kicks.
+        // During a build, hold short of full and leave the launch to the drop;
+        // if the build fades without one, a busy groove can still launch.
         const rate = 0.54 + 0.38 * s.thrust + 0.18 * s.build
-        s.charge = clamp(s.charge + (dt * rate) / FLIGHT.charge)
-        if (s.charge >= 1 && d.releaseTime === 0) enter(s, 'ignition')
+        const cap = holding ? FLIGHT.buildCap : 1
+        s.charge = Math.max(s.charge, Math.min(cap, clamp(s.charge + (dt * rate) / FLIGHT.charge)))
+        if (s.charge >= 1 && d.releaseTime === 0 && !holding) launch(s)
       }
       break
     case 'ignition':
@@ -234,14 +259,17 @@ function advance(s: Flight, dt: number, audible: boolean, reduced: boolean) {
   s.glacialis = weight(2)
   s.abyss = weight(3)
   if (s.phase === 'cruise' || s.phase === 'recovery') {
-    const pickup = 0.38 * clamp(d.grooveTime / FLIGHT.groove)
+    // A rising build shows from its start, like groove confirmation.
+    const pickup = 0.38 * Math.max(clamp(d.grooveTime / FLIGHT.groove), clamp(s.structure.build / FLIGHT.buildCharge))
     const target = s.phase === 'cruise' && !reduced ? pickup : 0
     s.charge = approach(s.charge, target, dt, 0.48)
     s.warp = approach(s.warp, 0.72 * s.charge ** 1.4, dt, 0.28)
   } else if (s.phase === 'charge') {
     s.warp = 0.72 * s.charge ** 1.4
   } else if (s.phase === 'ignition') {
-    s.warp = 0.72 + 0.28 * ease(s.elapsed / FLIGHT.ignition)
+    const rise = ease(s.elapsed / FLIGHT.ignition)
+    s.warp = s.launch + (1 - s.launch) * rise
+    s.charge = s.launchCharge + (1 - s.launchCharge) * rise
   } else if (s.phase === 'tunnel') {
     s.warp = 1
   } else {
@@ -271,6 +299,7 @@ export function updateFlight(
       s.session = v.session
       s.sequence = v.sequence
     }
+    if (newSource) resetStructure(s.structure)
     s.kick = s.spark = s.ping = s.build = 0
     s.waveAge = 1
     s.waveStrength = 0
@@ -281,9 +310,22 @@ export function updateFlight(
   }
   readMusic(s, v, now, dt, gain, reduced)
   if (gain && !reduced) detect(s, v, now, dt, audible)
+  // Song structure over seconds: builds charge the drive, drops launch it.
+  const six = v.energy.six
+  const drops = s.structure.drops
+  updateStructure(
+    s.structure,
+    structureKnee(Math.max(six.subBass, six.bass)),
+    structureKnee((six.lowMids + six.highMids) / 2),
+    structureKnee((six.presence + six.air) / 2),
+    gain > 0 && !reduced,
+    dt,
+    now
+  )
+  const dropped = s.structure.drops > drops
   const demand = clamp(0.42 * s.intensity + 0.35 * s.rhythm + 0.54 * s.bassPulse + 0.24 * s.meters[3])
   s.thrust = approach(s.thrust, demand, dt, reduced ? 1 : demand > s.thrust ? 0.055 : 0.21)
-  advance(s, dt, audible, reduced)
+  advance(s, dt, audible, reduced, dropped)
   const cruise = 0.06 + s.intensity * 0.18 + s.rhythm * 0.26
   s.speed = approach(s.speed, cruise + s.charge * 0.35 + s.warp * (0.2 + 1.45 * s.thrust), dt, 0.14)
   if (!reduced) {

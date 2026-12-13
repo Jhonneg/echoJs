@@ -312,9 +312,10 @@ export function AudioControls(props: Props) {
                 )}
                 {props.scene === "starsector" && (
                   <p className="source-help">
-                    Bass sends waves across the console. Sustained layers of
-                    rapid hits trigger short jumps between Aurelia, Vesper,
-                    Glacialis and The Abyss. Highs light comet tails and
+                    Bass sends waves across the console. A build-up charges
+                    the drive and the drop launches a short jump between
+                    Aurelia, Vesper, Glacialis and The Abyss; sustained layers
+                    of rapid hits can also launch one. Highs light comet tails and
                     bass heats the black hole’s disc. Move the mouse to look around.
                   </p>
                 )}

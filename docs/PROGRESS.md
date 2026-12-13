@@ -1,5 +1,12 @@
 # ECHO — current checkpoint
 
+## Starsector builds and drops (step 2 of 4) — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
+
+- Owner approved step 2. Starsector `flight.ts` now reads the shared song-structure layer: a build charges the drive and holds it at 90%, and the drop launches the jump. The groove detector remains the fallback. Ignition grows the warp and the charge from their current values. Updated the Starsector help in `AudioControls.tsx`, added two cases to `tests/starsector.test.ts`, added `scripts/verify-starsector-structure.ts` and recorded the decision in `DECISIONS.md`. Shared structure thresholds, other scenes, tunnel length and recovery are unchanged.
+- PASS for 72 test files (406 cases, including 18 Starsector), typecheck, lint, production build and whitespace. [Browser check](evidence/starsector/structure/README.md) in headless Brave with the generated BR9 song through the real file adapter: the build charged at 24.1 s and held at 0.90, the drop was detected at 30.13 s and ignition began on the same frame, and the ship arrived at Vesper. The first run of the unit test found the build reached its threshold only 2 s before the drop; the pickup now follows the build from its start and the charge starts at 0.45.
+- Owner testing found the drive readout snapping from a low value to 100% when a drop launched mid-charge: the launch set the charge to full in one frame. Fixed by ramping the charge with the warp through ignition. Two new assertions fail with the old line and pass with the fix. All checks above were rerun after the fix.
+- Next is step 3: owner plays permitted real songs with clear builds and drops on their hardware, then thresholds are tuned. A silent gap before a drop restarts the structure warm-up and falls back to the groove path. No push.
+
 ## Shared song structure (step 1 of 4) — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
 
 - Owner approved step 1 of the song-structure plan: share Bloom's structure layer without changing behavior. Moved `src/scenes/bloom/structure.ts` to `src/audio/music/structure.ts` (comments only changed) and updated the imports in Bloom `music.ts` and `tests/bloomStructure.test.ts`. Narrowed the outdated ARCHITECTURE rule and recorded the decision in `DECISIONS.md`. No scene, threshold or audio analysis changes.

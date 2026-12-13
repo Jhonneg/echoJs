@@ -425,3 +425,66 @@ test('route marker tracks cruise, waits for commitment and reaches the next stop
   s.routeTime = 0
   assert.equal(routeProgress(s), 0)
 })
+
+// Song structure. Kneed levels from Bloom's calibrated BR9 song, converted back to the raw
+// six-band energies Starsector reads. No onset events and no activity: the groove path stays idle.
+function structured(levels: (t: number) => { bass: number; mids: number; highs: number }, seconds: number) {
+  const s = createFlight()
+  const raw = (k: number) => (0.18 * k) / (1 - k)
+  const rows: { t: number; phase: string; charge: number; warp: number; region: number }[] = []
+  for (let frame = 1; frame <= seconds * 60; frame++) {
+    const now = frame / 60, x = levels(now)
+    const v: MusicFeaturesV1 = {
+      ...base,
+      status: 'active',
+      updatedAtSeconds: now,
+      frame,
+      session: 1,
+      energy: {
+        ...base.energy,
+        overall: 0.05,
+        six: { subBass: 0, bass: raw(x.bass), lowMids: raw(x.mids), highMids: raw(x.mids), presence: raw(x.highs), air: raw(x.highs) },
+      },
+      context: { ...base.context, intensity: 0.05 },
+    }
+    updateFlight(s, v, now, 1 / 60, 1, false, center)
+    rows.push({ t: now, phase: s.phase, charge: s.charge, warp: s.warp, region: s.region })
+  }
+  return rows
+}
+const pulse = (t: number, level: number) => level * (0.91 + 0.09 * Math.cos(2 * Math.PI * 2 * t))
+const intro = { bass: 0.23, mids: 0.12, highs: 0 }
+const riser = (t: number) => ({ bass: 0.24, mids: 0.12 + (0.05 * (t - 14)) / 16, highs: (0.25 * (t - 14)) / 16 })
+const drop = (t: number) => ({ bass: pulse(t, 0.41), mids: 0.15, highs: 0.08 })
+
+test('a build charges the drive and holds it until the drop launches the jump', () => {
+  const rows = structured(t => (t < 14 ? intro : t < 30 ? riser(t) : drop(t)), 40)
+  const first = (phase: string) => rows.find(r => r.phase === phase)
+  const charge = first('charge'), ignition = first('ignition'), tunnel = first('tunnel')
+  assert.ok(charge && charge.t > 14 && charge.t < 30, `the build starts a charge (${charge?.t})`)
+  assert.ok(ignition && ignition.t >= 30 && ignition.t < 31.5, `the drop launches (${ignition?.t})`)
+  const held = rows.filter(r => r.t > charge.t && r.t < 30)
+  assert.ok(held.every(r => r.phase === 'charge' && r.charge <= FLIGHT.buildCap + 1e-9), 'the charge holds short of full')
+  assert.ok(Math.max(...held.map(r => r.charge)) > 0.85, 'the charge reaches the hold')
+  assert.ok(tunnel && tunnel.t - ignition.t >= FLIGHT.ignition - 0.02, 'ignition runs its full length')
+  const launch = rows.filter(r => r.t >= ignition.t - 0.1 && r.t <= tunnel.t)
+  assert.ok(launch.slice(1).every((r, i) => Math.abs(r.charge - launch[i].charge) < 0.03), 'the charge climbs from the hold to full')
+  assert.equal(rows.at(-1)!.region, 1, 'the jump arrives at Vesper')
+})
+
+test('a drop alone launches smoothly from cruise, and a build without a drop lets go', () => {
+  const sudden = structured(t => (t < 14 ? { bass: 0.1, mids: 0.1, highs: 0 } : drop(t)), 18)
+  const ignition = sudden.find(r => r.phase === 'ignition')
+  assert.ok(ignition && ignition.t >= 14 && ignition.t < 15.5, `the drop launches (${ignition?.t})`)
+  assert.ok(!sudden.some(r => r.t < ignition.t && r.phase === 'charge'), 'no build, so no charge first')
+  const steps = (key: 'warp' | 'charge') => Math.max(...sudden.slice(1).map((r, i) => Math.abs(r[key] - sudden[i][key])))
+  assert.ok(steps('warp') < 0.03, 'the tunnel grows from the current view without a jump cut')
+  assert.ok(steps('charge') < 0.03, 'the drive readout climbs to full instead of snapping')
+  assert.ok(sudden.find(r => r.t > ignition.t)!.charge < 0.5, 'the charge starts low when there was no build')
+
+  const fade = structured(t => (t < 14 ? intro : t < 30 ? riser(t) : intro), 50)
+  assert.ok(fade.some(r => r.phase === 'charge'), 'the build charges')
+  assert.ok(!fade.some(r => r.phase === 'ignition'), 'no drop, no jump')
+  assert.equal(fade.at(-1)!.phase, 'cruise', 'the charge is released')
+  assert.ok(fade.at(-1)!.charge < 0.05, 'and drains away')
+})
