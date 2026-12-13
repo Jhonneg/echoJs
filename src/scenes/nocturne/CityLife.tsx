@@ -1,3 +1,4 @@
+import { bladeX, bladeY, bladeZ } from './NeonAds'
 import { useFrame } from '@react-three/fiber'
 import { useRef, type RefObject } from 'react'
 import { Object3D, type Group, type InstancedMesh } from 'three'
@@ -111,7 +112,7 @@ export function SignSparks({ district, reduced }: { district: RefObject<District
     mesh.instanceMatrix.needsUpdate = true
   })
   return (
-    <group position={[3.55, 2.7, -1.78]}>
+    <group position={[bladeX - .43, bladeY - .62, bladeZ + .26]}>
       <Batch parts={sparks} lit meshRef={batch} />
     </group>
   )

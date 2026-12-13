@@ -1,5 +1,11 @@
 # ECHO — current checkpoint
 
+## Nocturne 3.0 — Street placement — OWNER REVIEW PENDING — 2026-12-13
+
+- Owner liked The Sleeping Giants and asked to fix the stairs and vending machine. Street now connects the right pavement to a supported railway service landing. The cabinet faces across the left walkway and sits within the storefront. Street, NeonAds and CityLife share the NOVA mounting position to keep the sign and sparks aligned above the stair approach. Music response, camera and skyline unchanged.
+- Typecheck, lint, 76 test files, build and whitespace passed. Existing bundle warning remains. Playwright Chromium with SwiftShader, 1152×720, controls hidden and held synthetic inputs for [Standard](evidence/nocturne/street/verse.jpg) and [High with train](evidence/nocturne/street/high.jpg). No page or shader errors. Existing clock and readback warnings remain.
+- Next is owner review of the street composition. Native GPU performance was not measured.
+
 ## Nocturne 3.0 — The Sleeping Giants — OWNER REVIEW PENDING — 2026-12-13
 
 - Owner chose A to replace blinking megastructures. Updated grid, Megastructures and AudioControls help. Scattered rooms and aviation lights remain steady. Section energy gradually fills window groups, builds charge the vertical shafts and the three frames awaken together. Breakdowns and silence drain power from the roof down. The high bridges carry a slow light cycle. Kept street-level hits, train timing and shared analysis unchanged.

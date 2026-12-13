@@ -4,6 +4,8 @@ import { AdditiveBlending, type ShaderMaterial } from 'three'
 import type { District } from './district'
 import { faultAge, signPower } from './cityMotion'
 
+export const bladeX = 3.75, bladeY = 4.26, bladeZ = -1.77
+
 // Stroke lettering in local sign coordinates. Bake the paths once at module load.
 const letters = {
   N: [0, 0, 0, 1, 1, 0, 1, 1],
@@ -108,8 +110,8 @@ export function NeonAds({ district, reduced }: { district: RefObject<District>; 
           blending={AdditiveBlending}
         />
       </mesh>
-      <mesh position={[3.98, 3.56, -1.83]}>
-        <planeGeometry args={[0.72, 3.24]} />
+      <mesh position={[bladeX, bladeY, bladeZ + .21]}>
+        <planeGeometry args={[0.65, 2.33]} />
         <shaderMaterial
           ref={right}
           vertexShader={vertex}

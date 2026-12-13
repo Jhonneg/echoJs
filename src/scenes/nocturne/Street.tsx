@@ -6,7 +6,7 @@ import { Batch, type Parts } from './DistrictParts'
 import type { District } from './district'
 import { signPower, faultAge } from './cityMotion'
 import { SignSparks } from './CityLife'
-import { NeonAds } from './NeonAds'
+import { NeonAds, bladeX, bladeY, bladeZ } from './NeonAds'
 import { CURB } from './grid'
 
 const steel = '#374968',
@@ -51,28 +51,35 @@ lights.push(
   { at: [-4.22, 0.31, -1.18], size: [0.07, 0.038, 4.23], color: cyan }
 )
 
-// Recessed vending cabinet turned across the walkway.
+// The cabinet sits flush with the shop return and opens onto the pavement.
+const cabinetZ = -4.42
 walls.push(
-  { at: [-3.84, 1.39, -3.84], size: [1.25, 2.35, 0.78], color: steel },
-  { at: [-3.84, 1.72, -3.42], size: [1.09, 1.45, 0.09], color: black },
-  { at: [-3.92, 0.62, -3.435], size: [0.73, 0.25, 0.06], color: dark }
+  { at: [-4.84, 1.35, cabinetZ], size: [1.06, 2.1, 1.47], color: dark },
+  { at: [-4.29, 1.61, cabinetZ], size: [.05, 1.18, 1.18], color: black },
+  { at: [-4.27, .77, cabinetZ], size: [.1, .28, .77], color: black },
+  { at: [-4.2, .64, cabinetZ], size: [.15, .045, .8], color: steel },
+  { at: [-4.7, 2.43, cabinetZ], size: [1.08, .12, 1.66], color: steel },
+  { at: [-4.23, .39, cabinetZ], size: [.17, .18, 1.48], color: steel }
 )
-for (let i = 0; i < 4; i++) {
-  const y = 1.1 + i * 0.32
-  lights.push({ at: [-3.85, y, -3.35], size: [0.98, 0.023, 0.04], color: '#cfe8ff' })
-  for (let j = 0; j < 7; j++) {
-    const x = -4.26 + j * 0.137
+for (const side of [-1, 1]) {
+  walls.push({ at: [-4.25, 1.42, cabinetZ + side * .68], size: [.14, 1.92, .1], color: steel })
+}
+for (let i = 0; i < 3; i++) {
+  const y = 1.14 + i * .34
+  walls.push({ at: [-4.22, y, cabinetZ], size: [.14, .05, 1.18], color: trim })
+  for (let j = 0; j < 6; j++) {
+    const z = cabinetZ + (j - 2.5) * .18
     lights.push({
-      at: [x, y + 0.12, -3.36],
-      size: [0.09, 0.163, 0.052],
-      color: [amber, '#baefe1', rose, '#62b4ff'][(i + j * j) % 4],
+      at: [-4.22, y + .13, z],
+      size: [.1, .16, .088],
+      color: ['#477b90', '#be7753', '#539ba1', '#8a4359'][(Math.floor(j / 2) + i) % 4],
     })
-    walls.push({ at: [x, y + 0.224, -3.36], size: [0.058, 0.045, 0.04], color: trim })
+    walls.push({ at: [-4.22, y + .23, z], size: [.085, .04, .08], color: trim })
   }
 }
 lights.push(
-  { at: [-3.85, 2.39, -3.35], size: [1, 0.063, 0.06], color: cyan },
-  { at: [-3.4, 0.86, -3.38], size: [0.14, 0.055, 0.05], color: amber }
+  { at: [-4.18, 2.32, cabinetZ], size: [.04, .042, 1.24], color: cyan },
+  { at: [-4.22, .93, cabinetZ - .5], size: [.05, .04, .13], color: amber }
 )
 
 // Freight entrance, fire escape and finned neon blade.
@@ -80,8 +87,12 @@ walls.push(
   { at: [4.64, 1.74, -0.12], size: [0.49, 3.32, 2.47], color: steel },
   { at: [4.37, 1.53, -0.12], size: [0.09, 2.83, 1.83], color: dark },
   { at: [4.18, 3.21, 0.09], size: [0.76, 0.18, 2.17], color: black },
-  { at: [3.98, 3.56, -2.04], size: [0.85, 4.92, 0.29], color: dark }
+  { at: [bladeX, bladeY, bladeZ], size: [0.85, 3.54, 0.29], color: dark }
 )
+// Cantilever the sign clear of the stair entrance.
+for (const y of [2.86, 5.51]) {
+  walls.push({ at: [4.74, y, bladeZ], size: [1.22, .13, .15], color: steel })
+}
 for (const z of [-1.08, 0.84]) {
   walls.push({ at: [4.28, 1.56, z], size: [0.21, 2.93, 0.15], color: trim })
 }
@@ -95,27 +106,50 @@ for (let i = 0; i < 9; i++)
 lights.push(
   { at: [4.04, 3.08, 0.09], size: [0.15, 0.077, 1.75], color: '#ffcb73' },
 
-  { at: [3.54, 3.56, -2.02], size: [0.032, 4.82, 0.13], color: rose }
+  { at: [bladeX - .44, bladeY, bladeZ + .02], size: [0.032, 3.47, 0.13], color: rose }
 )
 for (const i of [0, 9])
   lights.push({
-    at: [3.975, 1.72 + i * 0.4, -1.85],
+    at: [bladeX, bladeY - 1.32 + i * .29, bladeZ + .19],
     size: [0.54, 0.078, 0.023],
     rotation: [0, 0, 0.75],
     color: rose,
   })
-for (let i = 0; i < 18; i++) {
-  const z = -2.45 - i * 0.262
-  walls.push({ at: [3.98, 0.34 + i * 0.185, z], size: [1.18, 0.066, 0.278], color: steel })
-  if (i % 3 === 0) walls.push({ at: [3.4, 0.86 + i * 0.185, z], size: [0.063, 1.07, 0.065], color: trim })
+// Service stairs connect the raised pavement to a maintenance landing
+// on the street side of the railway. Treads and stringers share one slope.
+const foot = -2.3, landing = -5.96, deck = 4.94
+const steps = 21, rise = (deck - .3) / steps, run = (foot - landing) / steps
+const slope = Math.atan2(rise, run)
+for (let i = 0; i < steps; i++) {
+  const z = foot - (i + .5) * run
+  const y = .3 + (i + 1) * rise
+  walls.push(
+    { at: [4.55, y - .04, z], size: [.92, .08, run + .07], color: steel },
+    { at: [4.55, y - rise / 2, z + run / 2], size: [.9, rise, .04], color: dark }
+  )
+  if (i % 4 === 0) {
+    walls.push({ at: [4.1, y + .34, z], size: [.06, 1.14, .06], color: steel })
+    lights.push({ at: [4.055, y - .07, z], size: [.04, .06, .11], color: '#cf7544' })
+  }
 }
-for (const y of [1.9, 2.92])
+for (const offset of [-.06, .5, 1]) {
   walls.push({
-    at: [3.4, y, -4.68],
-    size: [0.092, 0.09, 5.78],
-    rotation: [0.615, 0, 0],
-    color: y < 2 ? steel : trim,
+    at: [4.1, (deck + .3) / 2 + offset, (foot + landing) / 2],
+    size: [.09, offset < 0 ? .27 : .065, Math.hypot(deck - .3, foot - landing)],
+    rotation: [slope, 0, 0],
+    color: offset === 1 ? trim : steel,
   })
+}
+walls.push(
+  { at: [4.67, deck - .12, -6.16], size: [1.29, .24, .42], color: steel },
+  { at: [4.67, deck - .015, -6.69], size: [1.29, .03, .68], color: steel },
+  { at: [5.06, deck - .12, -6.7], size: [.42, .24, .68], color: steel },
+  { at: [4.1, deck + .48, -6.99], size: [.08, 1.04, .08], color: steel },
+  { at: [4.1, deck + 1, -6.48], size: [.08, .065, 1.1], color: trim },
+  { at: [4.1, deck + .5, -6.48], size: [.08, .065, 1.1], color: steel },
+  { at: [4.13, 2.51, -6.21], size: [.23, 4.42, .27], color: steel },
+  { at: [4.63, 4.12, -6.21], size: [1.52, .15, .22], rotation: [0, 0, .8], color: steel }
+)
 for (const s of [-1, 1]) {
   for (const z of [-5.7, -10.9, -17.3, -27.1]) {
     lights.push({ at: [s * 4.37, 0.38, z], size: [0.058, 0.075, 1.4], color: s < 0 ? cyan : rose })
@@ -183,8 +217,8 @@ export function Street({ district, reducedMotion }: { district: RefObject<Distri
       <SignSparks district={district} reduced={reducedMotion} />
       <Batch parts={walls} />
       <Batch parts={lights} lit />
-      <mesh name="district-blade" position={[3.98, 3.56, -1.877]}>
-        <boxGeometry args={[0.71, 4.65, 0.025]} />
+      <mesh name="district-blade" position={[bladeX, bladeY, bladeZ + .163]}>
+        <boxGeometry args={[0.71, 3.39, 0.025]} />
         <meshStandardMaterial ref={sign} color="#40132d" emissive="#f70451" />
       </mesh>
       <pointLight ref={store} position={[-3.4, 2.73, -1.18]} intensity={8} color="#00dfff" distance={6} />

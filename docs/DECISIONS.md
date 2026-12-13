@@ -919,3 +919,7 @@ The owner wants rain and smoke to read as weather. Keep precipitation at a const
 ## 2026-12-13 — Nocturne sleeping giants
 
 The owner chose section-scale movement for the megastructures. Separate scattered permanent rooms, window banks, vertical shafts, facade outlines and bridge lights in the existing batches. Let the street and railway keep the individual hits. A drop holds the towers awake for five seconds unless the music breaks down. A sustained groove can take over or wake them independently, with separate thresholds for entry and release. Use a 2.4 s rise, a 5.5 s retreat and a 12 s bridge cycle so the architecture stays legible through busy passages. Verse and outro are approximated from sustained section energy and silence.
+
+## 2026-12-13 — Nocturne street placement
+
+Treat the raised pavement and railway deck as the two endpoints for a steep industrial service stair. Keep the NOVA blade overhead to clear the approach. Turn the vending cabinet into the shop return and use muted product lights so it reads as part of the storefront and leaves the curb clear.
