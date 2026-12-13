@@ -1,5 +1,11 @@
 # ECHO — current checkpoint
 
+## Nocturne 3.0 — OWNER APPROVED — 2026-12-13
+
+- Owner signed off on the full redesign through `c0f6e05`, including the [street adjustments](evidence/nocturne/street/high.jpg), [Sleeping Giants](evidence/nocturne/sleeping-giants/sequence.jpg), musical response and performance on their side. This closes the design review and supersedes prior Nocturne 3.0 owner-review reminders.
+- Checked the scene, tests and help for obsolete ripple, rain-speed and tower blackout references. No further cleanup needed there. This checkpoint changes documentation only. The previous pass recorded typecheck, lint, 76 test files, build and Chromium previews. No independent native GPU measurements or full NT23 soak were recorded for this revision.
+- No further Nocturne work scheduled.
+
 ## Nocturne 3.0 — Street placement — OWNER REVIEW PENDING — 2026-12-13
 
 - Owner liked The Sleeping Giants and asked to fix the stairs and vending machine. Street now connects the right pavement to a supported railway service landing. The cabinet faces across the left walkway and sits within the storefront. Street, NeonAds and CityLife share the NOVA mounting position to keep the sign and sparks aligned above the stair approach. Music response, camera and skyline unchanged.
