@@ -3,6 +3,7 @@ import { useRef, type RefObject } from 'react'
 import { Color, type InstancedMesh } from 'three'
 import { Batch, type Parts } from './DistrictParts'
 import type { District } from './district'
+import { LINK_HEIGHTS, SUBSTATIONS, SKYLINE_TOWERS, skylineHash } from './skyline'
 import { FLOORS, SPAN } from './grid'
 
 const steel: Parts = [],
@@ -14,161 +15,187 @@ function lamp(index: number, part: Parts[number]) {
   circuits.push({ index, tint: new Color(part.color) })
 }
 
-const towers = [
-  { x: -7.7, z: -21, roof: 17.95, width: 4.05, neon: '#ff457b' },
-  { x: -0.88, z: -25.5, roof: 22.44, width: 4.55, neon: '#56ebff' },
-  { x: 7.35, z: -21, roof: 19.13, width: 3.7, neon: '#cb86ff' },
-]
 const steelBlue = '#364969',
   midnight = '#101830',
   rim = '#607da5'
 
-// Z describes the front of the facade. The towers stand on the low factory
-// roofs, with dark ribs, illuminated machinery floors and stepped crowns.
-towers.forEach(({ x, z, roof, width: w, neon }, tower) => {
-  const bottom = 8,
-    h = roof - bottom
+// Small, stepped roofs and antennae break up the foreground blocks. Their
+// fixed lights stay visible through the power cuts on the grid behind them.
+SKYLINE_TOWERS.forEach(({ x, z, width: w, height: h, depth }, i) => {
+  if (z < -100) return
+  const side = i % 2 ? -1 : 1
+  const pole = x + side * w * 0.24
+  const mast = 4 + (i % 4)
   steel.push(
-    { at: [x, bottom + h / 2, z - 1.7], size: [w, h, 3.4], color: midnight },
-    { at: [x, roof + 0.24, z - 1.55], size: [w * 0.76, 0.52, 2.46], color: steelBlue },
-    { at: [x - 0.14 * w, roof + 0.79, z - 1.48], size: [w * 0.31, 0.64, 1.65], color: midnight }
+    { at: [x, h, z], size: [w + 0.32, 0.56, depth + 0.36], color: steelBlue },
+    { at: [x - side * w * 0.19, h + 0.8, z], size: [w * 0.53, 1.6, depth * 0.78], color: midnight },
+    { at: [pole, h + mast / 2, z], size: [0.22, mast, 0.22], color: steelBlue },
+    { at: [pole, h + mast - 0.95, z], size: [1.17, 0.1, 0.14], color: rim }
   )
+  beacons.push({ at: [pole, h + mast, z], size: [0.28, 0.29, 0.28], color: '#fa6541' })
+})
+
+// The lowest storeys disappear behind the service district. Concentrate
+// the small window banks, freight lifts and machinery decks above its roofs.
+SUBSTATIONS.forEach(({ x, z, roof, width: w, neon }, tower) => {
+  const base = 47,
+    pitch = (roof - base) / FLOORS
+  const facade = tower === 1 ? '#192743' : midnight
+  steel.push({ at: [x, roof / 2, z - 9], size: [w, roof, 18], color: facade })
   for (const side of [-1, 1]) {
-    const mast = side === 1 ? 1.35 : 2.52
-    const edge = x + side * w * 0.445
+    const edge = x + side * w * 0.46
     steel.push(
-      { at: [edge, roof - h * 0.51, z + 0.02], size: [0.28, h * 1.02, 0.63], color: steelBlue },
-      { at: [edge + 0.13 * side, roof - h * 0.51, z + 0.31], size: [0.06, h, 0.09], color: rim },
-      { at: [x + side * 0.24 * w, roof + mast / 2, z - 1], size: [0.095, mast, 0.09], color: midnight }
+      { at: [edge, roof * 0.5, z + 1], size: [w * 0.085, roof, 5.6], color: steelBlue },
+      { at: [edge + side * 1.2, roof * 0.5, z + 3.8], size: [0.42, roof, 0.36], color: rim },
+      { at: [edge - side * 3, roof * 0.5, z + 0.76], size: [1, roof, 1.6], color: '#253250' }
     )
-    beacons.push({ at: [x + side * 0.24 * w, roof + mast, z - 1], size: [0.105, 0.11, 0.105], color: '#ff432e' })
+    // Projecting elevator shafts give the three blocks different profiles.
+    const top = roof * (side === 1 ? 0.86 : 0.72)
+    steel.push({ at: [x + side * w * 0.53, top / 2, z - 5], size: [4, top, 10], color: steelBlue })
+    beacons.push({ at: [x + side * w * 0.53, top + 0.22, z - 1], size: [0.7, 0.52, 0.7], color: '#ff4a35' })
   }
   for (let row = 0; row < FLOORS; row++) {
     const index = tower * FLOORS + row
-    const pitch = h / FLOORS
-    const y = bottom + (row + 0.5) * pitch
-    const collar = row === 10 - tower || row === 5
-    steel.push({
-      at: [x, y + pitch * 0.36, z + 0.16],
-      size: [w + (collar ? 0.52 : 0.03), collar ? 0.27 : 0.106, collar ? 0.81 : 0.36],
-      color: collar ? rim : steelBlue,
-    })
-    // The main switch house has a split, rising shaft. Its two neighbours
-    // have a boiler stack and a bank of exposed vertical risers.
-    if (tower === 1) {
-      steel.push({ at: [x, y, z + 0.57], size: [0.77, pitch, 0.4], color: midnight })
-      for (const s of [-1, 1])
-        lamp(index, { at: [x + s * 0.202, y, z + 0.8], size: [0.107, pitch * 0.92, 0.068], color: neon })
-    }
-    for (let col = 0; col < 8; col++) {
-      if ((row * 7 + col * 13 + tower * 19) % 11 < 4 && !collar) continue
-      const warm = (row + col + tower) % 5 === 0
-      lamp(index, {
-        at: [x + (col - 3.5) * w * 0.087, y, z + 0.06],
-        size: [w * 0.059, collar ? 0.18 : 0.117, 0.1],
-        color: warm ? '#ffc78d' : neon,
-      })
+    const y = base + (row + 0.5) * pitch
+    const collar = (row + tower * 2) % 7 === 1
+    if (collar) {
+      steel.push(
+        { at: [x, y, z - 0.3], size: [w + 4, 2.8, 8.6], color: steelBlue },
+        { at: [x, y + 0.95, z + 4], size: [w + 5, 0.35, 0.6], color: rim }
+      )
+      for (const side of [-1, 1]) {
+        steel.push({
+          at: [x + side * w * 0.29, y - 3.66, z + 2],
+          size: [7.6, 0.85, 1],
+          color: steelBlue,
+          rotation: [0, 0, side * 0.84],
+        })
+      }
+      lamp(index, { at: [x, y, z + 4.12], size: [w + 3, 0.44, 0.3], color: neon })
+    } else {
+      // Thin floor plates continue around the sides of the tower.
+      steel.push({ at: [x, y - 0.87, z - 8.55], size: [w + 0.58, 0.28, 17.69], color: steelBlue })
+      // Irregular occupancy and groups of warm work lights across the facade.
+      for (let col = 0; col < 15; col++) {
+        if (skylineHash(tower, row, col) < 0.55 || (tower === 1 && Math.abs(col - 7) < 2)) continue
+        const warm = (row + Math.floor(col / 4) + tower) % 5 === 0
+        lamp(index, {
+          at: [x + (col - 7) * w * 0.049, y, z + 0.2],
+          size: [w * 0.031, 0.61, 0.48],
+          color: warm ? '#ffbd86' : neon,
+        })
+      }
     }
     lamp(index, {
-      at: [x + (tower === 0 ? -0.39 : 0.39) * w, y, z + 0.39],
-      size: [0.116, pitch * 0.83, 0.07],
+      at: [x + (tower === 0 ? -0.46 : 0.46) * w, y, z + 3.96],
+      size: [0.53, pitch * 0.87, 0.38],
       color: neon,
     })
-    if (collar) lamp(index, { at: [x, y + pitch * 0.34, z + 0.58], size: [w * 0.96, 0.061, 0.04], color: neon })
+    if (tower !== 1) {
+      // The inner edge stays readable when a narrow screen crops the outer shafts.
+      lamp(index, {
+        at: [x + (tower === 0 ? 1 : -1) * w * 0.46, y, z + 3.96],
+        size: [0.29, pitch * 0.76, 0.35],
+        color: neon,
+      })
+    } else {
+      for (const side of [-1, 1]) {
+        lamp(index, { at: [x + side * 2.28, y, z + 4.7], size: [0.69, pitch * 0.94, 0.54], color: neon })
+      }
+    }
   }
 })
 
-// A transfer deck supports the center tower over the service road.
-steel.push(
-  { at: [0, 7.65, -27.2], size: [11.6, 0.82, 4.1], color: midnight },
-  { at: [0, 7.97, -25.12], size: [11.6, 0.17, 0.2], color: steelBlue }
-)
-for (const side of [-1, 1]) {
-  steel.push({
-    at: [side * 4.27, 6.63, -27.2],
-    size: [3.4, 0.52, 3],
-    rotation: [0, 0, -side * 0.63],
-    color: steelBlue,
-  })
-}
-
-// Offset stacks, twin spires and vertical pipework break up the silhouettes.
-for (let i = 0; i < 3; i++) {
-  const x = -8.98 + i * 0.58,
-    y = 20.67 - i * 0.41
-  steel.push({ at: [x, y - 1.85, -22.2], size: [0.37, 3.7, 0.47], color: steelBlue })
-  for (const offset of [0, 0.48, 1.49])
-    steel.push({ at: [x, y - offset, -22.2], size: [0.51, 0.135, 0.6], color: midnight })
-  beacons.push({ at: [x, y - 0.22, -21.95], size: [0.36, 0.09, 0.065], color: '#ff6938' })
+// Boiler stacks, tiered central crown and massive armoured risers.
+const [foundry, station, refinery] = SUBSTATIONS
+for (let i = 0; i < 4; i++) {
+  const x = foundry.x - 11 + i * 6,
+    y = foundry.roof + 22 - i * 4
+  steel.push({ at: [x, y - 12, foundry.z - 6], size: [3.6, 24, 5], color: steelBlue })
+  for (const offset of [0, 3, 10])
+    steel.push({ at: [x, y - offset, foundry.z - 6], size: [4.3, 1, 5.9], color: midnight })
+  beacons.push({ at: [x, y - 1.7, foundry.z - 3.48], size: [3.5, 0.6, 0.38], color: '#ff6831' })
 }
 for (const side of [-1, 1]) {
-  const x = -0.88 + side * 1.24
+  const { x, z, roof } = station
   steel.push(
-    { at: [x, 22.62, -25.6], size: [0.62, 2.25, 0.87], color: steelBlue },
-    { at: [x, 23.95, -25.6], size: [0.21, 1.6, 0.29], color: midnight }
+    { at: [x + side * 2.3, roof / 2, z + 3], size: [3.1, roof, 3.3], color: midnight },
+    { at: [x + side * 9, roof - 2, z - 4], size: [9, 15, 14], color: steelBlue },
+    { at: [x + side * 9, roof + 8, z - 4], size: [4, 7, 9], color: midnight },
+    { at: [x + side * 9, roof + 15, z - 4], size: [0.64, 11, 1], color: midnight }
   )
-  lamp(FLOORS * 2 - 1, { at: [x, 22.63, -25.13], size: [0.09, 1.74, 0.065], color: '#69eaff' })
+  lamp(2 * FLOORS - 1, { at: [x + side * 9, roof, z + 3.2], size: [0.68, 10, 0.58], color: station.neon })
+  beacons.push({ at: [x + side * 9, roof + 20.6, z - 4], size: [0.9, 0.88, 0.86], color: '#ff5337' })
 }
 for (let i = 0; i < 3; i++) {
-  const x = 8.28 + i * 0.32,
-    y = 18.65 - i * 0.77
-  steel.push(
-    { at: [x, (y + 8) / 2, -20.38], size: [0.235, y - 8, 0.27], color: rim },
-    { at: [x, y, -20.68], size: [0.24, 0.27, 0.86], color: steelBlue }
-  )
-  for (let j = 0; j < 4; j++)
-    steel.push({ at: [x, y - 0.3 - j * 1.73, -20.38], size: [0.31, 0.17, 0.39], color: midnight })
+  const x = refinery.x + 3.2 + i * 3.6,
+    z = refinery.z + 5
+  steel.push({ at: [x, refinery.roof / 2, z], size: [2.5, refinery.roof, 2.6], color: rim })
+  for (let j = 0; j < 8; j++)
+    steel.push({ at: [x, 52 + j * 10 - i * 2, z], size: [3.3, 1.6, 3.7], color: midnight })
 }
 const towerLamps = lamps.length
 
-// The two enclosed footbridges project out from the recessed center tower.
-// Below each one, a sagging power line carries the pulse between substations.
-for (let span = 0; span < 2; span++) {
-  const a = towers[span],
-    b = towers[span + 1]
-  const left = a.x + a.width * 0.4,
-    right = b.x - b.width * 0.4
-  const width = right - left,
-    x = (left + right) / 2,
-    y = span === 0 ? 15.77 : 17.24
-  const z = -20.55
+// These spans recede to the central station. Place the truss, windows and
+// suspended power lines along the same sloping path in plan view.
+LINK_HEIGHTS.forEach((y, span) => {
+  const a = SUBSTATIONS[span],
+    b = SUBSTATIONS[span + 1]
+  const left = a.x + a.width * 0.425,
+    right = b.x - b.width * 0.425
+  const length = Math.hypot(right - left, b.z - a.z)
+  const yaw = -Math.atan2(b.z - a.z, right - left)
+  const at = (t: number, h: number, offset = 0): [number, number, number] => [
+    left + t * (right - left) + offset * Math.sin(yaw),
+    h,
+    a.z + t * (b.z - a.z) + offset * Math.cos(yaw),
+  ]
   steel.push(
-    { at: [x, y, z - 0.37], size: [width, 0.62, 0.76], color: midnight },
-    { at: [x, y + 0.33, z - 0.37], size: [width, 0.085, 0.96], color: rim },
-    { at: [span === 0 ? right : left, y, z - 2.58], size: [0.75, 0.72, 5.16], color: steelBlue }
+    { at: at(0.5, y), size: [length, 3.6, 4], color: midnight, rotation: [0, yaw, 0] },
+    { at: at(0.5, y + 2), size: [length, 0.5, 4.5], color: rim, rotation: [0, yaw, 0] },
+    { at: at(0.5, y + 4), size: [length, 0.87, 1.2], color: steelBlue, rotation: [0, yaw, 0] },
+    { at: at(0.5, y - 5.2), size: [length, 0.64, 2.5], color: steelBlue, rotation: [0, yaw, 0] }
   )
-  // Insulated utility line on top and a suspended truss below the walkway.
-  steel.push(
-    { at: [x, y + 0.73, z - 0.36], size: [width, 0.143, 0.17], color: steelBlue },
-    { at: [x, y - 0.97, z - 0.14], size: [width, 0.11, 0.17], color: rim }
-  )
-  const bay = width / 8
-  for (let j = 0; j < 8; j++) {
-    const u = left + bay * (j + 0.5)
+  // Stay cables fan out from the central station to the two decks.
+  for (let i = 0; i < 3; i++) {
+    const reach = 0.42 + i * 0.21
+    const rise = 13 + i * 4.6
+    const t = span === 0 ? 1 - reach * 0.5 : reach * 0.5
+    const tilt = (span === 0 ? 1 : -1) * Math.atan2(rise, reach * length)
+    steel.push({
+      at: at(t, y + 4 + rise * 0.5),
+      size: [Math.hypot(reach * length, rise), 0.39, 0.42],
+      color: midnight,
+      rotation: [0, yaw, tilt],
+    })
+  }
+  const bays = 10,
+    bay = length / bays
+  for (let i = 0; i < bays; i++) {
+    const t = (i + 0.5) / bays
     steel.push(
       {
-        at: [u, y - 0.645, z - 0.14],
-        size: [Math.hypot(bay, 0.65), 0.07, 0.13],
+        at: at(t, y - 3.45),
+        size: [Math.hypot(bay, 3.4), 0.48, 1.2],
         color: steelBlue,
-        rotation: [0, 0, (j % 2 ? 1 : -1) * Math.atan(0.65 / bay)],
+        rotation: [0, yaw, (i % 2 ? 1 : -1) * Math.atan(3.4 / bay)],
       },
-      { at: [u, y + 0.52, z - 0.36], size: [0.064, 0.5, 0.1], color: steelBlue }
+      { at: at(t, y + 3), size: [0.33, 2, 0.48], color: steelBlue }
     )
   }
+  const step = length / SPAN
   for (let j = 0; j < SPAN; j++) {
     const t = (j + 0.5) / SPAN,
-      step = width / SPAN
-    const u = left + t * width
-    const v = y - 1.18 - 4 * t * (1 - t) * 0.48
-    const angle = Math.atan(((2 * t - 1) * 1.92) / width)
-    const length = step / Math.cos(angle)
-    steel.push({ at: [u, v, z], size: [length + 0.036, 0.143, 0.17], color: midnight, rotation: [0, 0, angle] })
-    if (j % 4 === 1) steel.push({ at: [u, (v + y) / 2, z - 0.03], size: [0.044, y - v, 0.073], color: steelBlue })
-    const i = span * SPAN + j
-    lamp(i, { at: [u, v, z + 0.105], size: [length, 0.108, 0.05], color: '#55efff', rotation: [0, 0, angle] })
-    lamp(i, { at: [u, y, z + 0.05], size: [step * 0.78, 0.193, 0.09], color: '#ffb169' })
+      index = span * SPAN + j
+    const v = y - 6 - 4 * t * (1 - t) * 4
+    const angle = Math.atan(((2 * t - 1) * 16) / length)
+    const size = step / Math.cos(angle)
+    steel.push({ at: at(t, v), size: [size + 0.12, 0.95, 1.1], color: midnight, rotation: [0, yaw, angle] })
+    if (j % 3 === 1) steel.push({ at: at(t, (v + y) / 2), size: [0.3, y - v, 0.32], color: steelBlue })
+    lamp(index, { at: at(t, v, 0.62), size: [size, 0.65, 0.28], color: '#55efff', rotation: [0, yaw, angle] })
+    lamp(index, { at: at(t, y, 2.14), size: [step * 0.76, 1, 0.4], color: '#ffb169', rotation: [0, yaw, 0] })
   }
-}
+})
 
 const tintScratch = new Color()
 export function Megastructures({ district }: { district: RefObject<District> }) {
@@ -185,9 +212,9 @@ export function Megastructures({ district }: { district: RefObject<District> }) 
   })
   return (
     <>
-      <Batch parts={steel} />
-      <Batch parts={beacons} lit />
-      <Batch meshRef={lit} parts={lamps} lit />
+      <Batch fog={false} parts={steel} />
+      <Batch fog={false} parts={beacons} lit />
+      <Batch fog={false} meshRef={lit} parts={lamps} lit />
     </>
   )
 }

@@ -1,10 +1,10 @@
 import { clampSignal } from '../../audio/signal.ts'
 import type { NocturneVisualState } from './visualState.ts'
 
-export const FLOORS = 12
+export const FLOORS = 24
 export const SPAN = 18
 
-// Three substations, with two consecutive runs of cable between them.
+// Three towers with a continuous circuit across their connecting bridges.
 // One brightness per storey or cable segment, independent of geometry count.
 export function createGrid() {
   return {

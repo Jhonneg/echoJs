@@ -1,5 +1,13 @@
 # ECHO — current checkpoint
 
+## Nocturne 3.0 N3-02 — City reconstruction — OWNER REVIEW PENDING — 2026-12-13
+
+- Rebuilt the skyline after the owner found the N3-01 landmark too small. `Megastructures`, `DistrictParts`, `Skyline` and `skyline` now place a foundry, central station and refinery beyond six lower blocks, with four more silhouettes behind them. The three roofs stand 111, 138 and 134 m above the street. The two cable-supported bridges recede to the station.
+- Reframed `NocturneScene` and lifted overhead cables in `ArchitectureDetails`. Narrow screens compress the distant district horizontally. `grid` drives 24 illuminated floors per tower. Existing frequency mappings, wave timing, drop response and train scheduling are unchanged.
+- Passed typecheck, lint, 75 test files, production build and whitespace checks. `nocturneSkyline.test.ts` checks the crown, bridge clearance, bass ripple and portrait framing. The existing bundle size warning remains.
+- Playwright on Linux Chromium with software rendering and controls hidden. [Idle](evidence/nocturne/n3-02/idle.jpg), [build](evidence/nocturne/n3-02/build.jpg) and [express crossing](evidence/nocturne/n3-02/drop.jpg) at 1152×720 show both bridges clear of the train. [Reduced motion at 390×844](evidence/nocturne/n3-02/portrait.jpg) shows all three facades with the outer edges cropped. Build and crossing used held synthetic inputs and event ages. No page errors observed. Three.Clock and pixel readback warnings remain.
+- Next is owner review of scale, framing and motion. Real-song timing and native GPU performance remain manual checks.
+
 ## Nocturne 3.0 N3-01 — Interconnected megastructures — OWNER REVIEW PENDING — 2026-12-13
 
 - Replaced the reactor with three industrial towers and two illuminated bridges. `Megastructures`, `Skyline` and `DistrictParts` draw the landmark. Lower factory roofs, fewer upper windows and a higher view reveal the skyline. Updated Nocturne's scene help and removed the rotor from `Crossing`.

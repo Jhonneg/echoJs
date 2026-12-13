@@ -8,10 +8,12 @@ export type Parts = { at: Triple; size: Triple; color: string; rotation?: Triple
 export function Batch({
   parts,
   lit = false,
+  fog = true,
   meshRef,
 }: {
   parts: Parts
   lit?: boolean
+  fog?: boolean
   meshRef?: RefObject<InstancedMesh | null>
 }) {
   const local = useRef<InstancedMesh>(null)
@@ -39,7 +41,11 @@ export function Batch({
       name={lit ? 'district-lamps' : 'district-steel'}
     >
       <boxGeometry />
-      {lit ? <meshBasicMaterial /> : <meshStandardMaterial roughness={0.46} metalness={0.29} />}
+      {lit ? (
+        <meshBasicMaterial fog={fog} />
+      ) : (
+        <meshStandardMaterial fog={fog} roughness={0.46} metalness={0.29} />
+      )}
     </instancedMesh>
   )
 }

@@ -1,31 +1,46 @@
-// NT17: distant towers above the gate, with sparse lit windows and a faint sky glow. Pure
-// layout (testable without three.js). The towers stand beyond the back wall and the fog's far
-// end, so they are drawn without fog in authored dim colours, and they are static: the same
-// at idle and with music. They show through the gaps between the foreground towers.
+// Heights and distances in metres. All three substations stand beyond the
+// street fog. Each z marks the front face. Bridges meet it at the inner edge.
+export const CITY_VIEW = { pitch: 0.261, fov: 66, far: 360 }
+export const SUBSTATIONS = [
+  { x: -53, z: -118, roof: 111, width: 36, neon: '#ff457b' },
+  { x: -2, z: -140, roof: 138, width: 37, neon: '#56ebff' },
+  { x: 49, z: -104, roof: 134, width: 33, neon: '#cb86ff' },
+] as const
+export const LINK_HEIGHTS = [89, 94] as const
 
-// Metres. x across the alley, z down it (the back wall is at z = -52), height from the ground.
+// Narrow screens have less room between the edges of the frame. Pull the
+// outer facades inward, leaving tower heights and the street perspective intact.
+export function cityWidth(aspect: number) {
+  return Math.max(0.68, Math.min(1, aspect / 0.72))
+}
+
+// Smaller blocks at the base and distant silhouettes through the two gaps.
 export type SkylineTower = { x: number, z: number, width: number, depth: number, height: number }
 export const SKYLINE_TOWERS: readonly SkylineTower[] = [
-  { x: -12, z: -66, width: 7, depth: 6, height: 34 },
-  { x: -4.5, z: -68, width: 4, depth: 4, height: 30 },
-  { x: -1.5, z: -88, width: 3.2, depth: 3, height: 46 },
-  { x: 0.5, z: -80, width: 3.5, depth: 3.5, height: 38 },
-  { x: 4.5, z: -72, width: 4.5, depth: 4.5, height: 27 },
-  { x: 11, z: -70, width: 7, depth: 6, height: 40 },
+  { x: -23, z: -70, width: 9, depth: 9, height: 36 },
+  { x: -12, z: -86, width: 7, depth: 5, height: 43 },
+  { x: -3, z: -66, width: 6, depth: 6, height: 28 },
+  { x: 5, z: -89, width: 10, depth: 9, height: 39 },
+  { x: 14, z: -74, width: 6, depth: 6, height: 37 },
+  { x: 26, z: -83, width: 13, depth: 7, height: 49 },
+  { x: -44, z: -197, width: 11, depth: 12, height: 131 },
+  { x: -33, z: -225, width: 13, depth: 9, height: 157 },
+  { x: 22, z: -184, width: 14, depth: 10, height: 118 },
+  { x: 41, z: -226, width: 15, depth: 12, height: 167 },
 ]
 export const SKYLINE = {
-  towerColor: '#25335a',
+  towerColor: '#18243f',
   // A window is a floor-to-floor cell; only the lit ones are drawn.
-  window: { width: 0.5, height: 0.8, column: 0.9, floor: 1.4, firstFloor: 4, roofGap: 1.2 },
+  window: { width: 0.76, height: 1, column: 1.6, floor: 2.6, firstFloor: 4, roofGap: 1.2 },
   litShare: 0.18,
   // Dim tints for lit windows: cool white, warm sodium, and a little of the scene's cyan.
-  tints: ['#4a5866', '#5a4430', '#2b5866'],
+  tints: ['#7995b6', '#ba845e', '#4789bf'],
   // A faint glow behind the towers, brightest just above the skyline and fading upward.
-  glow: { z: -91, width: 90, height: 72, centerY: 48, brightestY: 59, color: '#71368a', strength: 1.35 },
+  glow: { z: -249, width: 528, height: 287, centerY: 176, brightestY: 191, color: '#71368a', strength: 1.35 },
 } as const
 
 // Same windows every time: a small integer hash of tower, column and floor.
-function hash(a: number, b: number, c: number) {
+export function skylineHash(a: number, b: number, c: number) {
   let h = Math.imul(a + 1, 73856093) ^ Math.imul(b + 1, 19349663) ^ Math.imul(c + 1, 83492791)
   h = Math.imul(h ^ (h >>> 13), 0x5bd1e995)
   return ((h ^ (h >>> 15)) >>> 0) / 4294967296
@@ -46,7 +61,7 @@ export function skylineWindows(towers: readonly SkylineTower[] = SKYLINE_TOWERS)
     const left = tower.x - (columns - 1) * w.column / 2
     for (let c = 0; c < columns; c++) for (let f = 0; f < floors; f++) {
       cells++
-      const r = hash(t, c, f)
+      const r = skylineHash(t, c, f)
       if (r >= SKYLINE.litShare) continue
       // Just in front of the tower's face, so the window never fights its depth.
       lit.push({ x: left + c * w.column, y: w.firstFloor + f * w.floor + w.height / 2, z: tower.z + tower.depth / 2 + 0.03,

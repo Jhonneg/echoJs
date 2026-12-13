@@ -1,6 +1,7 @@
 import { type RefObject, useLayoutEffect, useMemo, useRef } from 'react'
 import { AdditiveBlending, Color, InstancedMesh, Object3D } from 'three'
-import { SKYLINE, SKYLINE_TOWERS, skylineWindows } from './skyline'
+import { useThree } from '@react-three/fiber'
+import { cityWidth, SKYLINE, SKYLINE_TOWERS, skylineWindows } from './skyline'
 import { Megastructures } from './Megastructures'
 import type { District } from './district'
 
@@ -21,7 +22,7 @@ const glowFragment = `uniform vec3 glow;
   void main() {
     float up = max(0.0, vUv.y - centerV);
     float down = max(0.0, centerV - vUv.y);
-    float sky = exp(-up * 6.0) * exp(-down * 14.0);
+    float sky = exp(-up * 6.0) * exp(-down * 7.0);
     sky *= 1.0 - smoothstep(0.25, 0.5, abs(vUv.x - 0.5));
     vec2 p=vUv*vec2(6.,11.);
     float haze=noise(p)*.52+noise(p*2.25)*.27+noise(p*5.)*.15+noise(p*12.)*.06;
@@ -32,6 +33,7 @@ const glowFragment = `uniform vec3 glow;
   }`
 
 export function Skyline({ district }: { district: RefObject<District> }) {
+  const width = useThree(state => cityWidth(state.size.width / state.size.height))
   const windows = useRef<InstancedMesh>(null)
   const { lit } = useMemo(() => skylineWindows(), [])
   const glow = useMemo(() => ({
@@ -55,18 +57,20 @@ export function Skyline({ district }: { district: RefObject<District> }) {
     mesh.computeBoundingSphere()
   }, [lit])
   return <group name="nocturne-skyline">
-    <Megastructures district={district} />
     <mesh name="nocturne-skyline-glow" position={[0, SKYLINE.glow.centerY, SKYLINE.glow.z]}>
       <planeGeometry args={[SKYLINE.glow.width, SKYLINE.glow.height]} />
       <shaderMaterial uniforms={glow} vertexShader={glowVertex} fragmentShader={glowFragment} transparent depthWrite={false} blending={AdditiveBlending} />
     </mesh>
-    {SKYLINE_TOWERS.map((tower, index) => <mesh key={index} name="nocturne-skyline-tower" position={[tower.x, tower.height / 2, tower.z]}>
-      <boxGeometry args={[tower.width, tower.height, tower.depth]} />
-      <meshBasicMaterial color={SKYLINE.towerColor} fog={false} />
-    </mesh>)}
-    <instancedMesh name="nocturne-skyline-windows" ref={windows} args={[undefined, undefined, lit.length]}>
-      <planeGeometry args={[SKYLINE.window.width, SKYLINE.window.height]} />
-      <meshBasicMaterial fog={false} />
-    </instancedMesh>
+    <group scale={[width, 1, 1]}>
+      <Megastructures district={district} />
+      {SKYLINE_TOWERS.map((tower, index) => <mesh key={index} name="nocturne-skyline-tower" position={[tower.x, tower.height / 2, tower.z]}>
+        <boxGeometry args={[tower.width, tower.height, tower.depth]} />
+        <meshBasicMaterial color={tower.z < -150 ? '#394575' : SKYLINE.towerColor} fog={false} />
+      </mesh>)}
+      <instancedMesh name="nocturne-skyline-windows" ref={windows} args={[undefined, undefined, lit.length]}>
+        <planeGeometry args={[SKYLINE.window.width, SKYLINE.window.height]} />
+        <meshBasicMaterial fog={false} />
+      </instancedMesh>
+    </group>
   </group>
 }

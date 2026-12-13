@@ -272,9 +272,9 @@ function FixtureBatch({ finish }: { finish: Finish }) {
 }
 // Unequal slack separates the lines against the sky. A second crossing sits beyond the bridge.
 const cables = [
-  { left: 7.65, low: 7.32, right: 7.46, z: -2.75, radius: 0.031 },
-  { left: 7.49, low: 7.44, right: 7.45, z: -2.85, radius: 0.018 },
-  { left: 7.78, low: 7.64, right: 7.24, z: -2.68, radius: 0.022 },
+  { left: 8.29, low: 8.12, right: 8.55, z: -1.05, radius: 0.031 },
+  { left: 8.79, low: 8.44, right: 9.02, z: -1.25, radius: 0.018 },
+  { left: 8.94, low: 8.41, right: 8.62, z: -0.84, radius: 0.022 },
   { left: 5.68, low: 4.42, right: 5.22, z: -21, radius: 0.032 },
 ].map(({ left, low, right, z, radius }) => {
   for (const side of [-1, 1]) wall(side, 'steel', 0.1, side < 0 ? left : right, z - side * 0.6, [0.24, 0.14, 0.2])

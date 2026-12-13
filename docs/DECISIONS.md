@@ -895,3 +895,7 @@ Keep the selected High preset when switching landscapes. Use Standard rendering 
 The owner chose linked towers to replace the N3-01 reactor. Open the skyline above the railway so both bridges remain visible during a crossing. Reuse the magenta bass, cyan midrange and violet treble channels from left to right. Let up to four overlapping waves travel along the conduits so a new kick can arrive before the previous wave reaches the far tower.
 
 Limit the rolling blackout and recovery to the towers and conduits. Keep the beacons, street and train independent so the viewer can follow a crossing through a drop. Reduced motion retains the slow build lighting and suppresses the waves and blackout.
+
+## 2026-12-13 — Nocturne city scale
+
+The first linked towers occupied the same depth range as the factories. Their large panes and short walkways made the train look nearly as tall as the landmark. Place the towers beyond the street fog and use smaller window banks, foreground rooftops, cable stays and receding bridges to show scale. Keep the central crown in frame and let the right tower extend above it. Narrow the city on portrait screens to keep all three frequency channels visible while preserving the street and railway proportions.
