@@ -8,7 +8,6 @@ export const SONG_SHAPE = {
   fogPull: 14, // the fog's far plane comes in by up to this many metres at a full build
   glowLift: 0.18, // added to the gate and street glow level at a full build
   depthLift: 0.15, // added to the blue depth light at a full build
-  rainRate: 0.8, // rain falls up to 80% faster at a full build
   windowLift: 0.16, // added to the cyan windows' steady emission at a full build
   surgeGlow: 0.35, // added to the gate and street glow at a full drop
   surgeDepth: 0.2, // added to the blue depth light at a full drop (its cap rises by as much)
@@ -65,10 +64,4 @@ export function updateSongShape(state: SongShape, view: MusicFeaturesV1, deltaSe
   state.surge = target > state.surge ? smooth(state.surge, target, dt, SONG_SHAPE.surgeAttack, 0.001) : target
   state.clear = smooth(state.clear, state.surge, dt, SONG_SHAPE.clearAttack, 0.3)
   return state
-}
-
-// Shared with the rain, which runs its own frame loop (as glowActivity is shared with the glow).
-export const rainPace = { rate: 1 }
-export function rainRate(state: Pick<SongShape, 'build' | 'breakdown'>) {
-  return 1 + SONG_SHAPE.rainRate * clampSignal(state.build) - .42 * clampSignal(state.breakdown)
 }

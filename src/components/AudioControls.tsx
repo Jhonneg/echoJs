@@ -332,9 +332,9 @@ export function AudioControls(props: Props) {
                     accents. Low hits send light across the bridge, and overall
                     intensity lights the distant gate and haze. Builds light the
                     street toward you. Drops send amber light back and call an
-                    express train when the track is free. Bass hits ripple the
-                    water and, during a groove, climb the towers. Breakdowns
-                    bring blue mist and slower rain. Bass, mids and treble light
+                    express train when the track is free. Bass hits sweep outward
+                    along the railway and climb the towers during a groove.
+                    Breakdowns dim the skyline. Bass, mids and treble light
                     the three towers from left to right.
                   </p>
                 )}

@@ -1,14 +1,13 @@
 import type { RefObject } from 'react'
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Color, type InstancedMesh, type Group, type MeshStandardMaterial, type PointLight } from 'three'
+import { Color, type InstancedMesh, type MeshStandardMaterial, type PointLight } from 'three'
 import { Batch, type Parts } from './DistrictParts'
 import type { District } from './district'
 import { signPower, faultAge } from './cityMotion'
 import { SignSparks } from './CityLife'
 import { NeonAds } from './NeonAds'
 import { CURB } from './grid'
-import { RIPPLE } from './ripples'
 
 const steel = '#374968',
   dark = '#101729',
@@ -169,33 +168,13 @@ function CurbLights({ district }: { district: RefObject<District> }) {
   return <Batch parts={strips} lit meshRef={lights} />
 }
 
-// A crown of individual ballistic droplets at the origin of the first wave.
-const spray: Parts = Array.from({ length: 48 }, (_, i) => {
-  const a = i * 2.4,
-    r = 0.18 + (0.57 * ((i * 7) % 17)) / 17
-  return {
-    at: [r * Math.cos(a), 0.25 + 0.75 * Math.sin(i * 8) ** 2, r * Math.sin(a)],
-    size: [0.018, 0.048 + 0.06 * r, 0.018],
-    rotation: [0, 0, -Math.cos(a) * 0.5],
-    color: i % 4 ? '#78ceff' : '#ff84b5',
-  }
-})
-
 export function Street({ district, reducedMotion }: { district: RefObject<District>; reducedMotion: boolean }) {
   const sign = useRef<MeshStandardMaterial>(null)
   const store = useRef<PointLight>(null)
-  const splash = useRef<Group>(null)
   useFrame(() => {
     const d = district.current
     sign.current!.emissiveIntensity = (0.17 + 0.73 * d.sign) * signPower(faultAge(d.clock, reducedMotion))
     store.current!.intensity = 8 + 11 * d.shop
-    const t = d.splashAge / 0.49
-    const group = splash.current!
-    group.visible = t < 1 && d.impact >= RIPPLE.strongHit
-    if (group.visible) {
-      const spread = (0.18 + t * 1.5) * Math.sqrt(d.impact) * 0.66
-      group.scale.set(spread, 1.7 * t * (1 - t) * d.impact, spread)
-    }
   })
   return (
     <>
@@ -211,9 +190,6 @@ export function Street({ district, reducedMotion }: { district: RefObject<Distri
       <pointLight ref={store} position={[-3.4, 2.73, -1.18]} intensity={8} color="#00dfff" distance={6} />
       <pointLight position={[3.24, 2.72, -1.1]} intensity={9} color="#ff005d" distance={6} />
       <pointLight position={[3.83, 2.66, 0.38]} intensity={2.2} color="#ff9e48" distance={3} />
-      <group ref={splash} position={[RIPPLE.spots[0][0], 0.024, RIPPLE.spots[0][1]]} visible={false}>
-        <Batch parts={spray} lit />
-      </group>
     </>
   )
 }

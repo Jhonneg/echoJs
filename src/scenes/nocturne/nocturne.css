@@ -5,3 +5,10 @@
 .nocturne-lighting-controls legend { padding: 0 .3rem; font-size: .85rem; }
 .nocturne-lighting-controls .slider-control { margin-block: .65rem; }
 .nocturne-lighting-presets { display: flex; flex-wrap: wrap; gap: .5rem; }
+.nocturne-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 48%, transparent 47%, rgba(3, 5, 21, .32) 100%);
+}

@@ -45,10 +45,7 @@ const hazeProps = { blending: AdditiveBlending, transparent: true, depthWrite: f
 // Backlight the gap between buildings. Fade out at the pavement so the gate keeps
 // its own pool of light. The bridge, cables and nearby walls occlude this layer.
 const alleyFragment = `uniform vec3 glow;
-  uniform float depthLight;
   uniform float drift;
-  uniform float quiet;
-  uniform float release;
   ${vaporNoise}
   varying vec2 vUv;
   void main() {
@@ -64,12 +61,9 @@ const alleyFragment = `uniform vec3 glow;
     bank *= (1. - smoothstep(.28, .72, abs(x))) * smoothstep(.15, .83, cloud);
     // Attenuate in linear light before display conversion. Otherwise the wet
     // pavement treats even dim ambient haze as a bright neon reflection.
-    float light = 0.33 + 0.38 * depthLight;
     vec3 low = mix(vec3(.05,.48,.85), vec3(.51,.09,.56), smoothstep(-.52,.55,x));
-    vec3 mist = glow * light * light * haze * (.55 + cloud);
-    mist += low * bank * (.14 + .22 * depthLight);
-    mist = mix(mist, vec3(.035,.21,.49) * (haze + bank * 1.8), quiet * .84);
-    mist += vec3(.92,.32,.085) * release * (bank + haze * .37);
+    vec3 mist = glow * .14 * haze * (.55 + cloud);
+    mist += low * bank * .15;
     gl_FragColor = vec4(mist, 1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -77,7 +71,7 @@ const alleyFragment = `uniform vec3 glow;
 
 export function Atmosphere() {
   const fog = useMemo(() => new Color('#05070b'), [])
-  const alley = useMemo(() => ({ glow: { value: new Color('#127bd6') }, depthLight: { value: 0 }, drift: { value: 0 }, quiet: { value: 0 }, release: { value: 0 } }), [])
+  const alley = useMemo(() => ({ glow: { value: new Color('#127bd6') }, drift: { value: 0 } }), [])
   const uniforms = useMemo(() => ({ glow: { value: new Color(0, 0, 0) } }), [])
   // Extra gate layers and the floor beam share the gate's colour (set by LightingDriver).
   const layers = useMemo(() => HAZE.gateLayers.slice(1).map(layer => ({ glow: uniforms.glow, strength: { value: layer.strength } })), [uniforms])

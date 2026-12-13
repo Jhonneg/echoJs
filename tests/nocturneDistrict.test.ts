@@ -1,10 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createDistrict, RAIL, updateDistrict } from '../src/scenes/nocturne/district.ts'
+import { createDistrict, RAIL, signalLevel, updateDistrict } from '../src/scenes/nocturne/district.ts'
 import { createGrid, FLOORS, updateGrid } from '../src/scenes/nocturne/grid.ts'
 import { createNocturneVisualState } from '../src/scenes/nocturne/visualState.ts'
 import { createSongShape } from '../src/scenes/nocturne/songShape.ts'
-import { createRippleState, RIPPLE, updateRipples } from '../src/scenes/nocturne/ripples.ts'
 
 test('N3: a cancelled build leaves the bridge clear, a drop crosses once at 30, 60 and 120 Hz', () => {
   for (const hz of [30, 60, 120]) {
@@ -65,7 +64,7 @@ test('N3: regular trains get faster and more frequent, with no overlap or dispat
   }
 })
 
-test('N3: reduced motion, zero gain and session replacement cannot replay drops or splashes', () => {
+test('N3: reduced motion, zero gain and session replacement cannot replay drops or railway signals', () => {
   const d = createDistrict(),
     song = createSongShape()
   song.session = 1
@@ -85,16 +84,6 @@ test('N3: reduced motion, zero gain and session replacement cannot replay drops 
   updateDistrict(d, createSongShape(), 0.05, 1, false, 0, 0)
   assert.ok(!d.crossing && d.impact === 0)
   assert.deepEqual(d.grid, createGrid())
-})
-
-test('N3: every strong attack starts centrally even when the ripple pool wraps', () => {
-  const r = createRippleState()
-  for (let i = 1; i <= 12; i++) {
-    const slot = r.slot * 4
-    updateRipples(r, i, RIPPLE.maxPeak, 1, i, true)
-    assert.deepEqual([...r.rings.slice(slot, slot + 2)], RIPPLE.spots[0])
-    assert.ok(r.out[slot + 3] > 0)
-  }
 })
 
 test('N3: each tower follows its own band and builds fill the lower floors first', () => {
@@ -122,7 +111,7 @@ test('N3: a second kick leaves the first wave free to complete both spans', () =
     const state = createNocturneVisualState()
     const grid = createGrid()
     for (let i = 0; i <= 1.5 * hz; i++) {
-      state.ripples.impact = i === 0 || i === hz / 2 ? 1 : 0
+      state.bassHit = i === 0 || i === hz / 2 ? 1 : 0
       updateGrid(grid, state, 1 / hz, 1, false)
       if (i === Math.round(0.08 * hz)) {
         assert.ok(grid.conduit[0] > 0.9 && grid.conduit.at(-1)! < 0.2)
@@ -161,11 +150,11 @@ test('N3: reduced motion and zero gain clear bridge waves and consume drops with
   const state = createNocturneVisualState()
   const grid = createGrid()
   for (const reduced of [true, false]) {
-    state.ripples.impact = 1
+    state.bassHit = 1
     updateGrid(grid, state, 0, 1, false)
     state.song.structure.drops++
     updateGrid(grid, state, 0.05, reduced ? 1 : 0, reduced)
-    state.ripples.impact = 0
+    state.bassHit = 0
     updateGrid(grid, state, 0.05, 1, false)
     assert.equal(grid.outage, Infinity)
     assert.ok(grid.conduit.every(level => level < 0.2))
@@ -199,9 +188,9 @@ test('N3: groove chases follow actual bass impacts across the curb and up the to
   state.song.groove = 1
   updateGrid(grid, state, 0, 1, false)
   assert.ok(grid.floors.every(x => x < .2))
-  state.ripples.impact = 1
+  state.bassHit = 1
   updateGrid(grid, state, 0, 1, false)
-  state.ripples.impact = 0
+  state.bassHit = 0
   updateGrid(grid, state, .06, 1, false)
   assert.ok(grid.curb[0] > .9 && grid.floors[0] > .8)
   assert.ok(grid.floors[FLOORS - 1] < .2)
@@ -210,4 +199,19 @@ test('N3: groove chases follow actual bass impacts across the curb and up the to
   updateGrid(grid, state, .01, 1, true)
   assert.ok(grid.curb.every(x => x === 0))
   assert.ok(grid.floors.every(x => x < .2))
+})
+
+test('Railway signals start at the centre, reach both ends and fade', () => {
+  for (const hz of [30, 60, 120]) {
+    const d = createDistrict(), song = createSongShape()
+    const step = (hit = 0) => updateDistrict(d, song, 1 / hz, 1, false, 1, hit)
+    step(1)
+    assert.equal(signalLevel(d, 0), 1)
+    assert.equal(signalLevel(d, 1), 0)
+    for (let i = 0; i < Math.ceil(.24 * hz); i++) step()
+    assert.equal(signalLevel(d, 0), 0)
+    assert.ok(signalLevel(d, 1) > .7)
+    for (let i = 0; i < hz; i++) step()
+    assert.equal(signalLevel(d, 1), 0)
+  }
 })

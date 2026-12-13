@@ -22,18 +22,18 @@ await symlink(join(repository,'node_modules'),join(root,'node_modules'),'dir')
 // Read-only probe: renderer memory, programs and the NT19–NT22 effect states, once per frame.
 const driverFile=join(root,'src/scenes/nocturne/LightingDriver.tsx')
 let driver=await readFile(driverFile,'utf8')
-assert.ok(driver.includes('useFrame((_, delta) => {'))
-driver=driver.replace('useFrame((_, delta) => {','useFrame((root, delta) => {')
-driver=driver.replace('    rippleField.active = state.ripples.active\n',`    rippleField.active = state.ripples.active
-    ;{ const w = window as unknown as { __nt23?: Record<string, number | boolean | null> }, p = w.__nt23 ?? (w.__nt23 = { frames: 0, rippleFrames: 0, flickerFrames: 0 })
+assert.ok(driver.includes('useFrame(({ clock }, delta) => {'))
+driver=driver.replace('useFrame(({ clock }, delta) => {','useFrame((root, delta) => { const { clock } = root')
+driver=driver.replace('    applyNocturneVisualState(bound, state)\n',`    applyNocturneVisualState(bound, state)
+    ;{ const w = window as unknown as { __nt23?: Record<string, number | boolean | null> }, p = w.__nt23 ?? (w.__nt23 = { frames: 0, hitFrames: 0, flickerFrames: 0 })
       const steam = root.scene.getObjectByName('nocturne-steam') as unknown as { material?: { uniforms?: { scroll?: { value: number } } } } | undefined
       p.frames = (p.frames as number) + 1
       p.geometries = root.gl.info.memory.geometries; p.textures = root.gl.info.memory.textures
       p.programs = (root.gl.info as unknown as { programs?: unknown[] }).programs?.length ?? -1
       p.rain = !!root.scene.getObjectByName('nocturne-rain')?.visible
       p.steam = steam?.material?.uniforms?.scroll?.value ?? null
-      p.ripples = state.ripples.active; p.flicker = state.flicker.factor; p.magenta = state.channels.magentaMain.level
-      if (state.ripples.active) p.rippleFrames = (p.rippleFrames as number) + 1
+      p.bassHit = state.bassHit > 0; p.flicker = state.flicker.factor; p.magenta = state.channels.magentaMain.level
+      if (state.bassHit > 0) p.hitFrames = (p.hitFrames as number) + 1
       if (state.flicker.factor < 1) p.flickerFrames = (p.flickerFrames as number) + 1 }
 `)
 assert.ok(driver.includes('__nt23'),'probe inserted')
@@ -100,7 +100,7 @@ try{
   await send('HeapProfiler.enable');await send('Performance.enable')
   await loadSong();await seek(31);await pause(6000) // into the drop: kicks, hats, all effects live
   let p=await probe()
-  check('effects live in the drop',p.rain&&p.rippleFrames>0&&p.magenta>0&&typeof p.steam==='number',{rain:p.rain,rippleFrames:p.rippleFrames,magenta:+p.magenta.toFixed(3),steam:p.steam})
+  check('effects live in the drop',p.rain&&p.hitFrames>0&&p.magenta>0&&typeof p.steam==='number',{rain:p.rain,hitFrames:p.hitFrames,magenta:+p.magenta.toFixed(3),steam:p.steam})
   await shot('drop')
   // 1. Lost graphics: lose and restore the WebGL context while playing.
   const beforeLoss=await probe()
@@ -130,13 +130,13 @@ try{
   const rafFires=await ev('new Promise<any>(r=>{let n=0,on=true;const f=()=>{n++;if(on)requestAnimationFrame(f)};requestAnimationFrame(f);setTimeout(()=>{on=false;r(n)},1000)})')
   const resumed=await advancing()
   check('tab switch: the scene resumes with its effects when the tab is back',resumed>5&&p.rain&&typeof p.steam==='number'&&Number.isFinite(p.flicker),{whileAway:away,visibilityBack:await ev('document.visibilityState'),sceneFramesIn700msAfter:resumed,rawRafPerSecondAfter:rafFires,steam:p.steam,flicker:p.flicker,audio:await audio()})
-  // 5. Reduced motion with every effect, Standard and Low: no rain, steam frozen, no ripples
+  // 5. Reduced motion with every effect, Standard and Low: no rain, steam frozen, no bass attacks
   //    or flicker; the lights still follow the music.
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]})
   for(const quality of ['standard','low']){
    await select('graphics-quality',quality);await seek(31);await pause(1500)
    const a=await probe();await pause(8000);const b=await probe()
-   check(`reduced motion (${quality})`,!b.rain&&a.steam===b.steam&&b.rippleFrames===a.rippleFrames&&b.flickerFrames===a.flickerFrames&&b.magenta>0,{rain:b.rain,steam:[a.steam,b.steam],newRippleFrames:b.rippleFrames-a.rippleFrames,newFlickerFrames:b.flickerFrames-a.flickerFrames,magenta:+b.magenta.toFixed(3)})
+   check(`reduced motion (${quality})`,!b.rain&&a.steam===b.steam&&b.hitFrames===a.hitFrames&&b.flickerFrames===a.flickerFrames&&b.magenta>0,{rain:b.rain,steam:[a.steam,b.steam],newHitFrames:b.hitFrames-a.hitFrames,newFlickerFrames:b.flickerFrames-a.flickerFrames,magenta:+b.magenta.toFixed(3)})
    await shot(`reduced-motion-${quality}`)
   }
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]})
@@ -144,7 +144,7 @@ try{
   // 6. Soak: 3 minutes looping the song; compare the first and last minute.
   report.errors=report.errors.filter(Boolean);const errorsBefore=report.errors.length,soakHeap0=await heap(),f1=await probe()
   const first=await sample(60);await pause(60000);const lastMinute=await sample(60);const soakHeap1=await heap(),f2=await probe()
-  check('soak 3 min: no errors, steady frames and heap, flicker seen',report.errors.length===errorsBefore&&lastMinute.frameMs!.p95<=first.frameMs!.p95*1.5+2&&soakHeap1<soakHeap0*1.25+5,{firstMinute:first,lastMinute,heapMB:[soakHeap0,soakHeap1],ripplesFrames:f2.rippleFrames-f1.rippleFrames,flickerFrames:f2.flickerFrames-f1.flickerFrames,errors:report.errors.length-errorsBefore})
+  check('soak 3 min: no errors, steady frames and heap, flicker seen',report.errors.length===errorsBefore&&lastMinute.frameMs!.p95<=first.frameMs!.p95*1.5+2&&soakHeap1<soakHeap0*1.25+5,{firstMinute:first,lastMinute,heapMB:[soakHeap0,soakHeap1],hitFrames:f2.hitFrames-f1.hitFrames,flickerFrames:f2.flickerFrames-f1.flickerFrames,errors:report.errors.length-errorsBefore})
  }else{
   // Native window: must stay visible and uncovered while sampling.
   const env=await ev(`(()=>{const gl=window.__gl.at(-1),d=gl.getExtension('WEBGL_debug_renderer_info');return {gpu:d?gl.getParameter(d.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),viewport:[innerWidth,innerHeight],dpr:devicePixelRatio,visibility:document.visibilityState,ua:navigator.userAgent}})()`)

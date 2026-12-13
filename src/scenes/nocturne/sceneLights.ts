@@ -27,17 +27,22 @@ export function findSceneLights(scene: Object3D, max: number): SceneLights {
     gate: ((scene.getObjectByName('nocturne-gate-light') as Mesh | undefined)?.material as MeshStandardMaterial | undefined) ?? null,
   }
 }
-// Each frame: current position, colour x intensity and range of every light, then the gate.
-export function updateSceneLightUniforms(uniforms: SceneLightUniforms, lights: SceneLights, gate: GateLight) {
+// Keep the headlamp locked to the train. Let the weather pick up only
+// slowly changing spill from the musical fixtures and the distant gate.
+const spill = new Color()
+export function updateSceneLightUniforms(uniforms: SceneLightUniforms, lights: SceneLights, gate: GateLight, delta: number) {
+  const blend = 1 - Math.exp(-Math.min(.1, delta) / .85)
   const positions = uniforms.lightPosition.value, colors = uniforms.lightColor.value, ranges = uniforms.lightRange.value
   lights.points.forEach((light, i) => {
     light.getWorldPosition(positions[i])
-    colors[i].copy(light.color).multiplyScalar(light.intensity)
+    const moving = light.name === 'district-headlamp'
+    spill.copy(light.color).multiplyScalar(light.intensity)
+    colors[i].lerp(spill, moving || !ranges[i] ? 1 : blend)
     ranges[i] = light.distance
   })
   const g = lights.points.length
   positions[g].set(...gate.position)
-  if (lights.gate) colors[g].copy(lights.gate.emissive).multiplyScalar(gate.intensity)
+  if (lights.gate) colors[g].lerp(spill.copy(lights.gate.emissive).multiplyScalar(gate.intensity), ranges[g] ? blend : 1)
   ranges[g] = gate.distance
 }
 // GLSL: the uniforms and `vec3 sceneLight(vec3 p)`, the summed light at p times `gain`.

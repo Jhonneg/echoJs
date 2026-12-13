@@ -12,10 +12,8 @@ import {
 } from './visualState'
 import { GLOW_IDLE, gateHazeGain, glowActivity, hazeLevels, sceneLightLevel } from './effects'
 import { steamScroll, steamTime } from './steam'
-import { rippleField } from './ripples'
 import { updateGrid } from './grid'
 import { updateDistrict, type District } from './district'
-import { rainPace, rainRate } from './songShape'
 
 type FixtureHaze = { material: ShaderMaterial, color: Color }
 type LightingTargets = NocturneVisualTargets & { gate: MeshStandardMaterial, haze: ShaderMaterial, fog: Fog, depth: PointLight,
@@ -89,7 +87,7 @@ export function LightingDriver({ district, musicFeatures, mode, manual, reactivi
     updateNocturneVisualState(state, musicFeatures, mode, manual, reactivity, reducedMotion, delta, performance.now() / 1000)
     const gain = mode === 'manual' ? 0 : reactivity
     updateDistrict(district.current, state.song, delta, gain, reducedMotion,
-      state.channels.magentaMain.level, state.ripples.impact, state.channels.cyanPanel.level)
+      state.channels.magentaMain.level, state.bassHit, state.channels.cyanPanel.level)
     updateGrid(district.current.grid, state, delta, gain, reducedMotion)
     applyNocturneVisualState(bound, state)
     const { glow, scratch } = palette
@@ -99,21 +97,16 @@ export function LightingDriver({ district, musicFeatures, mode, manual, reactivi
     bound.gate.emissive.copy(glow)
     bound.haze.uniforms.glow.value.copy(glow).multiplyScalar(gateHazeGain(glow))
     bound.depth.intensity = 18 * state.environment.depthLight
-    const { build, clear, surge, breakdown } = state.song
+    const { build, clear, breakdown } = state.song
     // Mist catches the first surge. A slower sky response follows the clearing fog.
     bound.sky.uniforms.charge.value = build
     bound.sky.uniforms.release.value = clear * clear
-    bound.sky.uniforms.quiet.value = bound.alley.uniforms.quiet.value = breakdown
-    bound.alley.uniforms.release.value = surge * surge
-    bound.alley.uniforms.depthLight.value = state.environment.depthLight
+    bound.sky.uniforms.quiet.value = breakdown
     bound.alley.uniforms.drift.value = steamScroll(steamTime(clock.elapsedTime, reducedMotion) * .31)
     bound.fog.near = state.atmosphere.fogNear
     bound.fog.far = state.atmosphere.fogFar
     bound.fog.color.copy(glow).multiplyScalar(0.018).add(palette.baseline)
     glowActivity.level = sceneLightLevel(state)
-    rippleField.rings.set(state.ripples.out)
-    rippleField.active = state.ripples.active
-    rainPace.rate = rainRate(state.song)
     // NT16 haze adds nothing while every light is off; skip drawing it then.
     const hazeOn = glowActivity.level >= GLOW_IDLE
     for (const mesh of bound.hazeMeshes) Object.assign(mesh, { visible: hazeOn })

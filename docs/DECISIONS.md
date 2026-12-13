@@ -911,3 +911,7 @@ Keep ambient motion on the district clock so the neighbourhood stays active duri
 ## 2026-12-13 — Nocturne musical choreography
 
 Use the street's perspective to show the direction of a build and its release. Share one bass pulse clock across the bridges, curb strips and tower floors so they stay together. Require both onset activity and section energy for the groove. Compare current energy to the preceding section to release the chase promptly when activity lingers after a fall. This also keeps steady quiet music from constantly triggering a breakdown. Reduced motion retains slow changes in colour and build level and suppresses the drop wave and rhythmic chases.
+
+## 2026-12-13 — Nocturne railway signals
+
+The owner wants rain and smoke to read as weather. Keep precipitation at a constant pace, let only passing trains bend the steam and ease the indirect light on both effects over 850 ms. A paired railway signal gives the existing accepted bass onset a fixed origin and a visible direction. Its 240 ms sweep starts at the centre on the attack frame. Builds progressively fill the same housings in amber. Keep the groove, drop and skyline mappings and leave the shared audio analysis unchanged.

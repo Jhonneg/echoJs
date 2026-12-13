@@ -109,16 +109,16 @@ export function Steam({ quality, reducedMotion, district }: { district: RefObjec
       geometry.dispose(); material.dispose()
     }
   }, [scene, camera, quality])
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
     const mesh = steam.current
     if (!mesh) return
     const uniforms = (mesh.material as ShaderMaterial).uniforms
     // Reduced motion: a still frame (the plumes stay, frozen).
     const d = district.current
     const draft = d.crossing ? Math.sin(d.progress * Math.PI) * (d.express ? 1.7 : .8) : 0
-    uniforms.gust.value = draft + d.impact * Math.exp(-d.splashAge * 5)
+    uniforms.gust.value = draft
     uniforms.scroll.value = steamScroll(steamTime(clock.elapsedTime, reducedMotion))
-    updateSceneLightUniforms(uniforms as unknown as SceneLightUniforms, lights.current, STEAM.gate)
+    updateSceneLightUniforms(uniforms as unknown as SceneLightUniforms, lights.current, STEAM.gate, delta)
   })
   return null
 }

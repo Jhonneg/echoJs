@@ -9,7 +9,6 @@ import { createAtmosphereResponse, updateAtmosphereResponse } from './atmosphere
 import { createVioletResponse, updateVioletResponse } from './violet.ts'
 import { createBridgeResponse, updateBridgeResponse } from './bridge.ts'
 import { createMidrangeResponse, updateMidrangeResponse } from './midrange.ts'
-import { createRippleState, updateRipples } from './ripples.ts'
 import { createFlickerState, updateFlicker } from './flicker.ts'
 import { createSongShape, SONG_SHAPE, updateSongShape } from './songShape.ts'
 
@@ -29,8 +28,7 @@ export type NocturneVisualState = {
   violet: ReturnType<typeof createVioletResponse>,
   bridge: ReturnType<typeof createBridgeResponse>,
   midrange: ReturnType<typeof createMidrangeResponse>,
-  // NT20: puddle rings started by accepted bass hits.
-  ripples: ReturnType<typeof createRippleState>,
+  bassHit: number,
   // NT22: the far-left violet strip's rare stutter (brightness factor, normally 1).
   flicker: ReturnType<typeof createFlickerState>,
   // Song structure: builds and drops (songShape.ts).
@@ -47,7 +45,7 @@ export function createNocturneVisualState(): NocturneVisualState {
     environment: { depthLight: 0 },
     spatial: createSpatialResponse(),
     instances: { magentaSecondary: new Float64Array(5), cyanWindows: new Float64Array(5), cyanDetails: new Float64Array(6) },
-    context: createAtmosphereResponse(), broad: createNocturneResponse(), panel: createCyanPanelResponse(), magenta: createMagentaResponse(), midrange: createMidrangeResponse(), ripples: createRippleState(), flicker: createFlickerState(), song: createSongShape(), bridge: createBridgeResponse(), violet: createVioletResponse(),
+    context: createAtmosphereResponse(), broad: createNocturneResponse(), panel: createCyanPanelResponse(), magenta: createMagentaResponse(), midrange: createMidrangeResponse(), bassHit: 0, flicker: createFlickerState(), song: createSongShape(), bridge: createBridgeResponse(), violet: createVioletResponse(),
     channels: Object.fromEntries(NOCTURNE_VISUAL_CHANNELS.map(name => [name, { sustainTarget: 0, accent: 0, level: 0 }])) as NocturneVisualState['channels'],
     reflections: Object.fromEntries(NOCTURNE_VISUAL_CHANNELS.map(name => [name, 0])) as NocturneVisualState['reflections'],
     spill: Object.fromEntries(NOCTURNE_VISUAL_CHANNELS.map(name => [name, 0])) as NocturneVisualState['spill'],
@@ -77,7 +75,7 @@ export function updateNocturneVisualState(state: NocturneVisualState, reader: Mu
   deltaSeconds: number, nowSeconds: number) {
   // Borrow for this update only. Controllers retain copied scalar history, never the view.
   const view = reader.read()
-  if (state.song.session !== view.session) state.ripples = createRippleState()
+  const previousHit = state.song.session === view.session ? state.magenta.startedAt : -Infinity
   const song = updateSongShape(state.song, view, deltaSeconds, nowSeconds, reactivity, reducedMotion, mode === 'manual')
   updateNocturneResponse(state.broad, view, mode, manual, reactivity, reducedMotion, deltaSeconds, nowSeconds)
   updateCyanPanelResponse(state.panel, view, deltaSeconds, nowSeconds, mode === 'manual' ? 0 : reactivity, reducedMotion)
@@ -101,9 +99,11 @@ export function updateNocturneVisualState(state: NocturneVisualState, reader: Mu
   secondary.sustainTarget = state.magenta.secondaryTarget
   secondary.accent = 0
   secondary.level = mode === 'manual' ? clampSignal(manual.magenta) : state.magenta.secondaryBody
-  // NT20: the magenta response's accepted bass hits also start puddle ripples.
-  updateRipples(state.ripples, state.magenta.startedAt, state.magenta.peak, reactivity, nowSeconds,
-    mode !== 'manual' && !reducedMotion && clampSignal(reactivity) > 0)
+  // Share the accepted magenta onset with the railway and skyline for one frame.
+  const { startedAt, peak } = state.magenta
+  const strength = clampSignal(peak / .42) * clampSignal(reactivity)
+  state.bassHit = mode === 'audio' && !reducedMotion && Number.isFinite(startedAt)
+    && startedAt !== previousHit && strength >= .35 ? strength : 0
   updateMidrangeResponse(state.midrange, view, deltaSeconds, nowSeconds, reactivity, reducedMotion, mode === 'manual')
   const windows = state.channels.cyanWindows, details = state.channels.cyanDetails
   windows.sustainTarget = state.midrange.windowTarget

@@ -4,7 +4,6 @@ import { AdditiveBlending, Float32BufferAttribute, InstancedBufferAttribute, Ins
 import type { GraphicsQuality } from '../../engine/quality'
 import { STREET_SCALE } from './district'
 import { RAIN, rainDrops, rainVisible } from './rain'
-import { rainPace } from './songShape'
 import { createSceneLightUniforms, findSceneLights, sceneLightGlsl, updateSceneLightUniforms, type SceneLightUniforms, type SceneLights } from './sceneLights'
 
 // NT19 rain (see rain.ts). One instanced quad per streak; the fall is computed on the GPU from
@@ -59,7 +58,6 @@ export function Rain({ quality, reducedMotion }: { quality: GraphicsQuality, red
   const scene = useThree(state => state.scene), camera = useThree(state => state.camera)
   const rain = useRef<Mesh | null>(null)
   const lights = useRef<SceneLights>({ points: [], gate: null })
-  // The rain's own clock, so a build can quicken it without the drops jumping position.
   const rainTime = useRef(0)
   // Allocate in the effect so StrictMode setup/cleanup owns every GPU resource (as WetGround does).
   // The streak count depends on quality, so a quality change rebuilds the rain.
@@ -103,9 +101,9 @@ export function Rain({ quality, reducedMotion }: { quality: GraphicsQuality, red
     mesh.visible = rainVisible(reducedMotion)
     if (!mesh.visible) return
     const uniforms = (mesh.material as ShaderMaterial).uniforms
-    rainTime.current += Math.min(0.1, Math.max(0, delta)) * rainPace.rate
+    rainTime.current += Math.min(0.1, Math.max(0, delta))
     uniforms.time.value = rainTime.current
-    updateSceneLightUniforms(uniforms as unknown as SceneLightUniforms, lights.current, RAIN.gate)
+    updateSceneLightUniforms(uniforms as unknown as SceneLightUniforms, lights.current, RAIN.gate, delta)
   })
   return null
 }

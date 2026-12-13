@@ -7,7 +7,7 @@ import {
 const CAMERA_Z = 5, BACK_WALL = -51.5
 const { pitch, fov, far } = CITY_VIEW
 
-test('N3: the station dominates the roofline while bridges and foreground ripples stay in frame', () => {
+test('N3: the station dominates the roofline while bridges and foreground reflections stay in frame', () => {
   const halfAngle = fov * Math.PI / 360
   const elevation = (y: number, z: number) => Math.atan2(y - 1.2, CAMERA_Z - z)
   const closestRoof = Math.max(...SKYLINE_TOWERS.filter(t => t.z > -100).map(t => t.height))
@@ -19,7 +19,7 @@ test('N3: the station dominates the roofline while bridges and foreground ripple
   const stationAngle = elevation(station.roof, station.z)
   assert.ok(stationAngle > pitch + 0.8 * halfAngle && stationAngle < pitch + halfAngle)
   assert.ok(elevation(station.roof + 20.6, station.z - 4) < pitch + halfAngle, 'crown beacons in view')
-  assert.ok(elevation(0, -0.25) > pitch - halfAngle, 'central bass ripple is in view')
+  assert.ok(elevation(0, -0.25) > pitch - halfAngle, 'wet foreground is in view')
 
   // Compare the lowest possible cable elevation with the near roof of the express.
   const train = elevation(7.25, -6.5)

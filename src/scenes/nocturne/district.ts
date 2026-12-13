@@ -25,7 +25,7 @@ export function createDistrict() {
     cooldown: 0,
     passages: 0,
     impact: 0,
-    splashAge: 1,
+    hitAge: 1,
   }
 }
 export type District = ReturnType<typeof createDistrict>
@@ -57,15 +57,15 @@ export function updateDistrict(
   if (reduced) {
     d.crossing = d.express = false
     d.schedule = d.impact = 0
-    d.splashAge = 1
+    d.hitAge = 1
     return
   }
   d.clock += delta * (1 + energy * 0.5)
   d.cooldown = Math.max(0, d.cooldown - delta)
-  d.splashAge += delta
+  d.hitAge += delta
   if (enabled && hit > 0) {
     d.impact = hit
-    d.splashAge = 0
+    d.hitAge = 0
   } else if (!enabled) d.impact = 0
 
   const variation = Math.sin(d.passages * 5.2 + 1)
@@ -90,4 +90,11 @@ export function updateDistrict(
     d.x = RAIL.entry + (RAIL.exit - RAIL.entry) * d.progress
     if (d.progress >= 1) d.crossing = d.express = false
   }
+}
+
+// A paired run of signals fans out from the centre in 240 ms. Light the
+// first pair on the attack frame, including at lower frame rates.
+export function signalLevel(d: District, distance: number) {
+  const age = d.hitAge - distance * .24
+  return age < 0 ? 0 : d.impact * (1 - clampSignal(age / .23)) ** 2
 }

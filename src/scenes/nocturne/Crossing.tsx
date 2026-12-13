@@ -1,9 +1,9 @@
 import type { RefObject } from 'react'
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import type { Group, PointLight } from 'three'
+import { Color, type Group, type InstancedMesh, type PointLight } from 'three'
 import { Batch, type Parts } from './DistrictParts'
-import type { District } from './district'
+import { signalLevel, type District } from './district'
 
 const metal = '#405374',
   charcoal = '#11172b',
@@ -57,6 +57,49 @@ for (let i = -6; i <= 6; i++) {
   )
 }
 
+// Backlit chevrons set into the front girder, just below the track.
+const signals: Parts = []
+const pairs = 14
+const pink = new Color('#ff2964'), amber = new Color('#ffb55c'), tint = new Color()
+const housing: Parts = [{ at: [0, 4.75, -6.62], size: [9.7, .32, .48], color: charcoal }]
+for (let i = 0; i < pairs; i++) {
+  for (const side of [-1, 1]) {
+    for (const slope of [-1, 1]) {
+      signals.push({
+        at: [side * (.18 + .34 * i), 4.75 + slope * .055, -6.35],
+        size: [.15, .068, .036],
+        rotation: [0, 0, -.82 * slope * side],
+        color: '#000000',
+      })
+    }
+  }
+}
+
+function RailwaySignals({ district }: { district: RefObject<District> }) {
+  const lights = useRef<InstancedMesh>(null)
+  useFrame(() => {
+    const batch = lights.current!
+    const d = district.current
+    for (let i = 0; i < pairs; i++) {
+      const t = i / (pairs - 1)
+      const hit = signalLevel(d, t)
+      const warning = Math.max(0, Math.min(1, (d.approach - t) * 9))
+      tint.copy(pink).lerp(amber, warning).multiplyScalar(.035 + warning * .62)
+      tint.r += hit * 3
+      tint.g += hit * .28
+      tint.b += hit * .64
+      for (let j = 0; j < 4; j++) batch.setColorAt(i * 4 + j, tint)
+    }
+    batch.instanceColor!.needsUpdate = true
+  })
+  return (
+    <>
+      <Batch parts={housing} />
+      <Batch parts={signals} lit meshRef={lights} />
+    </>
+  )
+}
+
 export function Crossing({ district }: { district: RefObject<District> }) {
   const body = useRef<Group>(null),
     beam = useRef<PointLight>(null)
@@ -71,13 +114,16 @@ export function Crossing({ district }: { district: RefObject<District> }) {
     light.intensity = d.crossing ? fade * (47 + 17 * Math.cos(d.x * 3.9)) : d.approach * 34
   })
   return (
-    <group position={[0, 4.97, -8.22]} rotation={[0, -0.105, 0]}>
-      <Batch parts={track} />
-      <group ref={body} visible={false} name="district-train">
-        <Batch parts={train} />
-        <Batch parts={windows} lit />
+    <>
+      <RailwaySignals district={district} />
+      <group position={[0, 4.97, -8.22]} rotation={[0, -0.105, 0]}>
+        <Batch parts={track} />
+        <group ref={body} visible={false} name="district-train">
+          <Batch parts={train} />
+          <Batch parts={windows} lit />
+        </group>
+        <pointLight name="district-headlamp" ref={beam} position={[0, 1.22, 1.8]} color="#ffad54" distance={10} intensity={0} />
       </group>
-      <pointLight ref={beam} position={[0, 1.22, 1.8]} color="#ffad54" distance={10} intensity={0} />
-    </group>
+    </>
   )
 }

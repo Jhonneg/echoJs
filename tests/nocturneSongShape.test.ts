@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createMusicFeatureStore } from '../src/audio/musicFeatures.ts'
 import { emptySixBands } from '../src/audio/signal.ts'
 import { CYAN_WINDOW_EMISSION_CAP, createNocturneVisualState, updateNocturneVisualState } from '../src/scenes/nocturne/visualState.ts'
-import { SONG_SHAPE, rainRate } from '../src/scenes/nocturne/songShape.ts'
+import { SONG_SHAPE } from '../src/scenes/nocturne/songShape.ts'
 import { STRUCTURE } from '../src/audio/music/structure.ts'
 
 // Bloom's calibrated BR9 song as kneed levels, converted back to the raw six-band energies the
@@ -15,7 +15,7 @@ const song = (t: number): Levels => t < 14 ? { bass: 0.23, mids: 0.12, highs: 0 
   : t < 46 ? { bass: pulse(t, 0.41), mids: 0.15, highs: 0.08 }
   : { bass: 0.12, mids: 0.1, highs: 0 }
 const raw = (k: number) => (0.18 * k) / (1 - k)
-type Row = { t: number; groove: number; breakdown: number; build: number; surge: number; fogFar: number; gate: number; depth: number; rain: number; magenta: number; violet: number; bridge: number; panel: number; details: number; windows: number; windowMax: number }
+type Row = { t: number; groove: number; breakdown: number; build: number; surge: number; fogFar: number; gate: number; depth: number; magenta: number; violet: number; bridge: number; panel: number; details: number; windows: number; windowMax: number }
 
 function run(seconds: number, levels: (t: number) => Levels, options: { mode?: 'audio' | 'manual'; reactivity?: number; reduced?: boolean; activity?: number } = {}) {
   const store = createMusicFeatureStore(), state = createNocturneVisualState(), reader = store.reader
@@ -31,21 +31,20 @@ function run(seconds: number, levels: (t: number) => Levels, options: { mode?: '
     updateNocturneVisualState(state, reader, options.mode ?? 'audio', { magenta: 0.5, cyan: 0.5, cyanPanel: 0.5, violet: 0.5 },
       options.reactivity ?? 1, options.reduced ?? false, 1 / 60, t)
     rows.push({ t, groove: state.song.groove, breakdown: state.song.breakdown, build: state.song.build, surge: state.song.surge, fogFar: state.atmosphere.fogFar, gate: state.atmosphere.level,
-      depth: state.environment.depthLight, rain: rainRate(state.song), magenta: state.channels.magentaMain.level, violet: state.channels.violet.level,
+      depth: state.environment.depthLight, magenta: state.channels.magentaMain.level, violet: state.channels.violet.level,
       bridge: state.channels.bridge.level, panel: state.channels.cyanPanel.level, details: state.channels.cyanDetails.level, windows: state.instances.cyanWindows[0], windowMax: Math.max(...state.instances.cyanWindows) })
   }
   return rows
 }
 const at = (rows: Row[], t: number) => rows[Math.round(t * 60) - 1]
 
-test('a build closes the fog, lifts the glow, quickens the rain and brightens the windows', () => {
+test('a build closes the fog, lifts the glow and brightens the windows', () => {
   const rows = run(30, song)
   const intro = at(rows, 12), late = at(rows, 29.5)
   assert.ok(intro.build < 0.1, `quiet in the intro (${intro.build})`)
   assert.ok(late.build > 0.5, `building late in the build (${late.build})`)
   assert.ok(late.fogFar < intro.fogFar - 0.5 * SONG_SHAPE.fogPull, `the fog closes in (${intro.fogFar} → ${late.fogFar})`)
   assert.ok(late.gate > intro.gate + 0.5 * SONG_SHAPE.glowLift, 'the gate glow rises')
-  assert.ok(late.rain > 1.4 && intro.rain < 1.1, `the rain quickens (${late.rain})`)
   assert.ok(late.windows > intro.windows + 0.5 * SONG_SHAPE.windowLift, 'the windows brighten')
   assert.ok(rows.every(r => r.windowMax <= CYAN_WINDOW_EMISSION_CAP + 1e-9), 'the windows stay under their cap')
   assert.ok(rows.every(r => r.surge === 0), 'no surge without a drop')
@@ -85,7 +84,7 @@ test('the drop never changes the neon fixtures; they keep following the music', 
 
 test('Manual, Reactivity 0 and steady music never react; reduced motion keeps the build but no surge', () => {
   const manual = run(40, song, { mode: 'manual' })
-  assert.ok(manual.every(r => r.build === 0 && r.surge === 0 && r.rain === 1), 'Manual is unchanged')
+  assert.ok(manual.every(r => r.build === 0 && r.surge === 0), 'Manual is unchanged')
   const off = run(40, song, { reactivity: 0 })
   assert.ok(off.every(r => r.build === 0 && r.surge === 0), 'Reactivity 0 is unchanged')
   const steady = run(60, t => ({ bass: pulse(t, 0.4), mids: 0.16, highs: 0.12 }))
@@ -108,11 +107,10 @@ test('N3: a sustained groove needs activity and section energy, and respects mot
   }
 })
 
-test('N3: a fall from the generated groove cools the street and slows the rain', () => {
+test('N3: a fall from the generated groove dims the skyline', () => {
   const rows = run(54, song, { activity: .85 })
   assert.ok(at(rows, 12).breakdown < .01)
   assert.ok(at(rows, 44).groove > .65)
   assert.ok(at(rows, 50).breakdown > .65)
-  assert.ok(at(rows, 50).rain < .75)
   assert.ok(at(rows, 50).groove < .2)
 })

@@ -1,5 +1,13 @@
 # ECHO — current checkpoint
 
+## Nocturne 3.0 N3-06 — Railway signals and cinematic polish — OWNER REVIEW PENDING — 2026-12-13
+
+- Owner requested a replacement for instrument-driven smoke and raindrops, approved N3-05 with that change and authorized cinematic polish. Crossing and district now send paired pink chevrons outward on qualifying bass hits and fill them amber on builds. VisualState, grid and LightingDriver reuse the existing magenta attack. Removed the musical ripple pool, Street spray and songShape rain multiplier. Updated AudioControls help and the NT23 probe.
+- Rain, Steam, sceneLights, Atmosphere and WetGround keep ambient precipitation, small natural puddle disturbances, drifting mist and train draft. Softened fixture spill in the weather, compressed bright wet highlights and added a subtle edge vignette in nocturne.css. Camera and train timing are unchanged.
+- Typecheck, lint, 76 test files, production build and whitespace passed. Existing bundle size warning remains. Replaced puddle attack tests with bass acceptance, suppression and railway travel checks. Added weather light smoothing coverage at 30/60/120 Hz.
+- Chromium with SwiftShader, held synthetic states at 1152×720 for Standard [bass](evidence/nocturne/n3-06/groove.jpg), [build](evidence/nocturne/n3-06/build.jpg) and High [express](evidence/nocturne/n3-06/high.jpg). Low [portrait](evidence/nocturne/n3-06/portrait.jpg) at 390×844 with reduced motion. Two settled idle frames one second apart were identical. No shader or page errors. Existing clock and readback warnings remain. A separate 57 s generated WAV timing run through the file player with final drawing disabled gave 19 bass attacks and one drop at 30.133 s.
+- Next is owner review of signal readability and weather during real music. Native GPU performance and the full NT23 soak remain unverified.
+
 ## Nocturne 3.0 N3-05 — Musical choreography — OWNER REVIEW PENDING — 2026-12-13
 
 - Owner approved N3-04 and requested N3-05. Updated Nocturne's songShape, grid, Street, LightingDriver, Atmosphere, Skyline and AudioControls help. Builds fill reflected curb strips from the gate. Drops reverse the sweep in amber. Rhythmic sections lift bass waves up the towers. Breakdowns dim the skyline, cool the mist and ease the rain. Shared analysis and train timing are unchanged.

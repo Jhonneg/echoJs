@@ -44,7 +44,7 @@ export function updateGrid(
   gain: number,
   reduced: boolean
 ) {
-  const { song, channels, ripples } = state
+  const { song, channels, bassHit } = state
   gain = clampSignal(gain)
   const live = gain > 0 && !reduced
   const dt = Number.isFinite(delta) ? Math.max(0, Math.min(0.1, delta)) : 0
@@ -52,11 +52,11 @@ export function updateGrid(
   grid.drops = song.structure.drops
   grid.outage = !live ? Infinity : drop ? 0 : grid.outage + dt
   for (const pulse of grid.pulses) pulse.age = live ? pulse.age + dt : Infinity
-  if (live && ripples.impact > 0 && grid.pulses[grid.latest].age >= 0.24) {
+  if (live && bassHit > 0 && grid.pulses[grid.latest].age >= 0.24) {
     grid.latest = (grid.latest + 1) % grid.pulses.length
     const pulse = grid.pulses[grid.latest]
     pulse.age = 0
-    pulse.strength = ripples.impact
+    pulse.strength = bassHit
   }
 
   // Near to far. Build from the gate toward the listener, then send a

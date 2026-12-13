@@ -70,6 +70,7 @@ test('N3: rain and steam receive the moving train light, shop lights, fixtures a
   fill.name = 'nocturne-depth-spill'
   fixtures.name = 'nocturne-light-spill'
   for (let i = 0; i < 7; i++) fixtures.add(new PointLight())
+  headlamp.name = 'district-headlamp'
   train.add(headlamp)
   scene.add(fill, fixtures, new PointLight(), new PointLight(), new PointLight(), train)
   for (const weather of [RAIN, STEAM]) {
@@ -80,14 +81,30 @@ test('N3: rain and steam receive the moving train light, shop lights, fixtures a
     assert.ok(slot >= 0)
     const uniforms = createSceneLightUniforms(weather.maxLights)
     headlamp.intensity = 0
-    updateSceneLightUniforms(uniforms, lights, weather.gate)
+    updateSceneLightUniforms(uniforms, lights, weather.gate, 1 / 60)
     assert.equal(uniforms.lightColor.value[slot].r, 0)
     train.position.set(0, 5, -8)
     headlamp.position.set(3, 1, 2)
     headlamp.intensity = 14
-    updateSceneLightUniforms(uniforms, lights, weather.gate)
+    updateSceneLightUniforms(uniforms, lights, weather.gate, 1 / 60)
     assert.deepEqual(uniforms.lightPosition.value[slot].toArray(), [3, 6, -6])
     assert.equal(uniforms.lightColor.value[slot].r, 14)
     assert.deepEqual(uniforms.lightPosition.value.at(-1)!.toArray(), weather.gate.position)
+  }
+})
+
+test('Rain and steam soften rapid changes in fixture spill', () => {
+  const lamp = new PointLight('#ffffff', 0, 12)
+  const lights = { points: [lamp], gate: null }
+  for (const hz of [30, 60, 120]) {
+    const uniforms = createSceneLightUniforms(2)
+    const tick = () => updateSceneLightUniforms(uniforms, lights, RAIN.gate, 1 / hz)
+    lamp.intensity = 0
+    tick()
+    lamp.intensity = 1
+    tick()
+    assert.ok(uniforms.lightColor.value[0].r < .04)
+    for (let i = 1; i < hz; i++) tick()
+    assert.ok(Math.abs(uniforms.lightColor.value[0].r - .692) < .001)
   }
 })
