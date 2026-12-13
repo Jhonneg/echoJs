@@ -120,7 +120,7 @@ function Interceptor({ hud, musicFeatures, quality, reactivity, pointer, reduced
         applyFlight(ref.current.uniforms as ReturnType<typeof uniforms>, flight, size.width / size.height)
     }
     if (skyMaterial.current) skyMaterial.current.uniforms.resolution.value = gl.domElement.height
-    if (hud.current) projectHud(hud.current, size.width, size.height, flight)
+    if (hud.current) projectHud(hud.current, size.width, size.height, flight, reduced)
   })
   return (
     <>

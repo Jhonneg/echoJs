@@ -1,4 +1,4 @@
-import { FLIGHT, ROUTE, type Flight } from './flight'
+import { ROUTE, routeProgress, type Flight } from './flight'
 
 const cyan = '#7cfcff',
   gold = '#ffbd66'
@@ -6,7 +6,7 @@ const tau = Math.PI * 2
 
 // A transparent projection over the glass. Draw in CSS pixels, independently
 // of the renderer's quality preset, so fine instrument markings stay legible.
-export function projectHud(canvas: HTMLCanvasElement, width: number, height: number, s: Flight) {
+export function projectHud(canvas: HTMLCanvasElement, width: number, height: number, s: Flight, reduced: boolean) {
   const c = canvas.getContext('2d')
   if (!c) return
   const dpr = Math.min(1.5, window.devicePixelRatio)
@@ -115,16 +115,130 @@ export function projectHud(canvas: HTMLCanvasElement, width: number, height: num
   }
   // Binnacle display at the physical panel depth.
   c.setTransform(dpr, 0, 0, dpr, 0, 0)
-  c.translate(width * 0.5 - s.lookX * height * 0.009, height * 0.838 + s.lookY * height * 0.006)
-  c.globalAlpha = 0.94
-  if (width > 580) {
-    const name = ROUTE[region].toUpperCase()
-    label(width < 740 ? name : name.split('').join(' '), 0, -height * 0.021)
-    c.fillStyle = s.phase === 'charge' ? gold : cyan
-    c.fillText(s.phase.toUpperCase(), 0, height * 0.009)
-    for (let i = 0; i < 24; i++) {
-      c.globalAlpha = i / 24 < s.routeTime / FLIGHT.passage ? 0.95 : 0.22
-      c.fillRect((i - 12) * width * 0.005, height * 0.027, width * 0.0035, 3)
-    }
+  if (width <= 740 || height < 500) {
+    // The stacked audio controls cover the console on narrow screens.
+    c.translate(width - 92, 62)
+    c.globalAlpha = 0.86
+    c.fillStyle = '#07122b'
+    c.beginPath()
+    c.ellipse(0, 0, 78, 43, 0, 0, tau)
+    c.fill()
+    drawRoute(c, 58, 28, s, reduced)
+  } else {
+    c.translate(width * 0.5 - s.lookX * height * 0.009, height * 0.838 + s.lookY * height * 0.006)
+    drawRoute(c, width * 0.064, Math.min(height * 0.041, width * 0.041), s, reduced)
   }
+}
+
+const colors = ['#ffca65', '#ce94ff', '#86eaff', '#ff7845']
+
+function destination(c: CanvasRenderingContext2D, index: number, r: number) {
+  const color = colors[index]
+  c.strokeStyle = c.fillStyle = c.shadowColor = color
+  c.shadowBlur = r * 0.65
+  c.lineWidth = Math.max(1, r * 0.18)
+  function disc(x: number, y: number, size: number) {
+    c.beginPath()
+    c.arc(x * r, y * r, size * r, 0, tau)
+    c.fill()
+  }
+  c.rotate(-0.35)
+  if (index === 0) {
+    disc(0, 0, 0.78)
+    c.beginPath()
+    c.ellipse(0, 0, r * 1.42, r * 0.34, 0, 0, tau)
+    c.stroke()
+  } else if (index === 1) {
+    disc(-0.46, 0, 0.49)
+    disc(0, -0.22, 0.68)
+    disc(0.54, 0.08, 0.47)
+    c.fillStyle = '#fff'
+    disc(0.1, -0.25, 0.23)
+    disc(-0.66, 0.76, 0.13)
+    disc(0.94, -0.78, 0.15)
+  } else if (index === 2) {
+    disc(-0.33, 0, 0.58)
+    for (const offset of [-0.4, 0, 0.4]) {
+      c.beginPath()
+      c.moveTo(-0.33 * r, offset * r)
+      c.lineTo((1.45 - Math.abs(offset)) * r, offset * r)
+      c.stroke()
+    }
+  } else {
+    c.beginPath()
+    c.arc(0, 0, r * 0.83, 0, tau)
+    c.stroke()
+    c.beginPath()
+    c.moveTo(-1.36 * r, 0)
+    c.lineTo(1.36 * r, 0)
+    c.stroke()
+  }
+}
+
+function drawRoute(c: CanvasRenderingContext2D, rx: number, ry: number, s: Flight, reduced: boolean) {
+  c.save()
+  c.globalAlpha = 1
+  const r = Math.min(ry * 0.20, rx * 0.092)
+  const angle = (leg: number) => Math.PI + leg * tau / ROUTE.length
+  const progress = routeProgress(s)
+  const start = angle(s.region)
+  const end = angle(s.region + 1)
+  // Leave space for the icons at both ends, including the ellipse's tight turns.
+  const clearance = (a: number) => 3.2 * r / Math.hypot(rx * Math.sin(a), ry * Math.cos(a))
+  const departure = start + clearance(start)
+  const ship = departure + (end - clearance(end) - departure) * progress
+  const track = (from: number, to: number, color: string, thickness: number) => {
+    c.beginPath()
+    c.ellipse(0, 0, rx, ry, 0, from, to)
+    c.strokeStyle = c.shadowColor = color
+    c.lineWidth = thickness
+    c.stroke()
+  }
+  c.shadowBlur = 3
+  track(0, tau, '#48778e', 1)
+  track(start, ship, cyan, 1.6)
+  if (s.charge > 0 && s.phase !== 'exit') track(ship, ship + (end - ship) * s.charge, gold, 2)
+  const arrival = !reduced && s.phase === 'recovery' ? Math.sin(Math.PI * Math.min(1, s.elapsed / 1.6)) : 0
+  for (let i = 0; i < ROUTE.length; i++) {
+    c.save()
+    c.translate(Math.cos(angle(i)) * rx, Math.sin(angle(i)) * ry)
+    c.shadowBlur = 0
+    c.beginPath()
+    c.arc(0, 0, r * 1.48, 0, tau)
+    c.fillStyle = '#08162c'
+    c.fill()
+    if (i === s.visibleRegion) {
+      c.strokeStyle = cyan
+      c.lineWidth = 1
+      c.stroke()
+    }
+    destination(c, i, i === s.visibleRegion ? r * (1 + 0.38 * arrival) : r)
+    c.restore()
+  }
+  c.save()
+  c.translate(rx * Math.cos(ship), ry * Math.sin(ship))
+  c.rotate(Math.atan2(ry * Math.cos(ship), -rx * Math.sin(ship)))
+  c.fillStyle = '#fff'
+  c.shadowColor = cyan
+  c.beginPath()
+  c.moveTo(r, 0)
+  c.lineTo(-r, r * 0.74)
+  c.lineTo(-r * 0.48, 0)
+  c.lineTo(-r, -r * 0.74)
+  c.closePath()
+  c.fill()
+  c.restore()
+  const size = Math.max(8, Math.min(rx * 0.18, ry * 0.37))
+  if (ry >= 20) {
+    c.textAlign = 'center'
+    c.textBaseline = 'middle'
+    c.font = '600 ' + size + 'px monospace'
+    c.shadowColor = '#07112f'
+    c.fillStyle = arrival > 0 ? '#fff' : cyan
+    c.fillText(ROUTE[s.visibleRegion].toUpperCase(), 0, -size * 0.54)
+    c.font = '600 ' + Math.max(8, size * 0.76) + 'px monospace'
+    c.fillStyle = s.charge > 0 ? gold : '#98bed3'
+    c.fillText(s.phase.toUpperCase(), 0, size * 0.56)
+  }
+  c.restore()
 }

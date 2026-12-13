@@ -295,3 +295,12 @@ export function updateFlight(
   s.lookX = approach(s.lookX, view * pointer.x, dt, 0.25)
   s.lookY = approach(s.lookY, view * pointer.y, dt, 0.25)
 }
+
+// Charge can still cancel. Only advance the ship beyond cruise position once
+// ignition commits the jump. The next leg starts as the destination appears.
+export function routeProgress(s: Flight) {
+  const cruise = clamp(s.routeTime / FLIGHT.passage)
+  if (s.phase === 'ignition') return cruise + (1 - cruise) * 0.25 * ease(s.elapsed / FLIGHT.ignition)
+  if (s.phase === 'tunnel') return cruise + (1 - cruise) * (0.25 + 0.75 * ease(s.elapsed / FLIGHT.minimumTunnel))
+  return cruise
+}

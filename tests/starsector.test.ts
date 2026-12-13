@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createMusicAnalysis } from '../src/audio/music/analysis.ts'
 import { createMusicFeatureStore, type MusicFeaturesV1 } from '../src/audio/musicFeatures.ts'
-import { createFlight, FLIGHT, updateFlight } from '../src/scenes/starsector/flight.ts'
+import { createFlight, FLIGHT, routeProgress, updateFlight } from '../src/scenes/starsector/flight.ts'
 import { airframe } from '../src/scenes/starsector/cockpit.ts'
 import { flightDust } from '../src/scenes/starsector/streaks.ts'
 import { iceField, ICE_COUNT, VERTICES_PER_SHARD } from '../src/scenes/starsector/glacialis.ts'
@@ -400,4 +400,28 @@ test('all 38 full-scale cockpit bars fit between the sloping screen rails', () =
     assert.ok(y >= bottom + 0.011 && y <= top - 0.011)
   }
   assert.equal(bars.size, 38)
+})
+
+test('route marker tracks cruise, waits for commitment and reaches the next stop before exit', () => {
+  const s = createFlight()
+  s.routeTime = FLIGHT.passage / 3
+  assert.equal(routeProgress(s), 1 / 3)
+  s.phase = 'charge'
+  s.charge = 0.98
+  assert.equal(routeProgress(s), 1 / 3)
+  let previous = routeProgress(s)
+  for (const phase of ['ignition', 'tunnel'] as const) {
+    s.phase = phase
+    const duration = phase === 'ignition' ? FLIGHT.ignition : FLIGHT.maximumTunnel
+    for (let frame = 0; frame <= duration * 60; frame++) {
+      s.elapsed = frame / 60
+      const progress = routeProgress(s)
+      assert.ok(progress >= previous && progress <= 1)
+      if (phase === 'tunnel' && s.elapsed >= FLIGHT.minimumTunnel) assert.equal(progress, 1)
+      previous = progress
+    }
+  }
+  s.phase = 'exit'
+  s.routeTime = 0
+  assert.equal(routeProgress(s), 0)
 })

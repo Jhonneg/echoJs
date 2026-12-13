@@ -1,5 +1,11 @@
 # ECHO — current checkpoint
 
+## Starsector route map — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
+
+- Replaced the center progress strip with four illustrated destinations, a moving interceptor, a gold charging path and a brief arrival highlight. Updated Starsector `hud.ts`, `flight.ts`, `StarsectorScene.tsx` and `tests/starsector.test.ts`. The compact map moves above the controls on narrow or short screens. No audio or jump tuning changes.
+- PASS for 72 test files including 16 Starsector cases, typecheck, lint, build and whitespace checks. Linux Playwright Chromium with software WebGL and held flight inputs at 1920×1080 verified [cruise](evidence/starsector/navigation/map-idle.png), [charge](evidence/starsector/navigation/map-charge.png) and [arrival](evidence/starsector/navigation/map-arrival.png). Also checked [1152×720](evidence/starsector/navigation/map-small.png) and [390×844 reduced motion](evidence/starsector/navigation/map-portrait.png). The first layout overlapped the planet at launch and the controls in portrait. Both were corrected. Existing chunk-size and Three.Clock warnings remain.
+- Owner authorized local commits. Base landscape committed as 0681f94. Next is owner review of map readability in flight. Native performance and real-song timing remain unverified. No push.
+
 ## Starsector cockpit meter alignment — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
 
 - Corrected the angled meter geometry and peak height in `src/scenes/starsector/cockpit.ts`. Added a 38-bar bounds check in `tests/starsector.test.ts`. Travel guide remains a suggestion. No audio changes.

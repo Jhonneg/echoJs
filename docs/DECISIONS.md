@@ -809,3 +809,7 @@ The owner requested fewer jumps. A steady kick could satisfy the old activity te
 ## 2026-12-13 — Cockpit meter alignment
 
 The panel rails diverge toward the outside. Use the rail positions at each bar corner to set the full-scale shape and shorten it in the shader. This keeps the same clearance across both screens without changing audio sensitivity.
+
+## 2026-12-13 — Starsector navigation map
+
+Use the existing HUD canvas at console depth. Cruise position follows route time. Charging illuminates the remaining path and ignition starts accelerated travel, so cancellation never reverses the marker. The ship reaches the destination by the earliest tunnel exit. Reduced motion suppresses arrival enlargement. At widths up to 740 px or heights below 500 px, use the upper right to avoid the audio controls.
