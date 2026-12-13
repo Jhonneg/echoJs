@@ -1,7 +1,7 @@
 // Nocturne song-structure browser check. Builds a throwaway copy of the app (in the given scratch
 // directory) that exposes Nocturne's visual state, plays the BR9 generated song (intro, build
 // with a riser, drop, breakdown, silence) through the real file adapter and analysis, and records
-// the build, drop surge, fog and light levels. Generated audio only.
+// the build, drop surge, fog, glow and light levels. Generated audio only.
 // Usage: node scripts/verify-nocturne-structure.ts <scratch-dir>
 import {spawn,execFileSync} from 'node:child_process'
 import {createServer} from 'node:net'
@@ -65,12 +65,13 @@ try{
  const near=(t)=>timeline.reduce((a,b)=>Math.abs(b.t-t)<Math.abs(a.t-t)?b:a)
  const surgeAt=timeline.find(r=>r.surge>0),peak=timeline.reduce((a,b)=>b.surge>a.surge?b:a)
  const intro=near(12),late=near(29.4)
- report.events={surgeStart:surgeAt?.t,peakSurge:peak.surge,peakAt:peak.t,introBuild:intro.build,lateBuild:late.build,fog:[intro.fogFar,late.fogFar],window:[intro.window,late.window],magenta:[late.magenta,peak.magenta]}
+ report.events={surgeStart:surgeAt?.t,peakSurge:peak.surge,peakAt:peak.t,gate:[late.gate,peak.gate],introBuild:intro.build,lateBuild:late.build,fog:[intro.fogFar,late.fogFar],window:[intro.window,late.window],magenta:[late.magenta,peak.magenta]}
  console.log(JSON.stringify(report.events))
  report.checks.quietIntro=timeline.filter(r=>r.t<14).every(r=>r.build<0.1&&r.surge===0)
  report.checks.buildClosesFogAndBrightensWindows=late.build>0.4&&late.fogFar<intro.fogFar-4&&late.window>intro.window+0.05
  report.checks.oneSurgeAtTheDrop=!!surgeAt&&surgeAt.t>=29.5&&surgeAt.t<33.5&&peak.drops===1&&peak.surge>0.5
- report.checks.lightsSurge=peak.magenta>late.magenta+0.3
+ const cleared=near(surgeAt?surgeAt.t+1:31)
+ report.checks.glowBloomsAndFogClears=peak.gate>late.gate+0.15&&cleared.fogFar>intro.fogFar+5
  report.checks.fadesAfter=near(41).surge<0.1
  report.errors=report.errors.filter(Boolean)
  const failed=Object.entries(report.checks).filter(([,v])=>!v).map(([k])=>k);report.status=failed.length?'FAIL: '+failed.join(', '):'Nocturne structure checks PASS'

@@ -1,5 +1,11 @@
 # ECHO — current checkpoint
 
+## Nocturne atmosphere-only drop — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
+
+- Owner found the panels lighting up completely at the peak of a song; a softer 35% even lift (not committed) still felt out of place, and the owner chose an atmosphere-only drop. Nocturne `songShape.ts` drops `surgeMix` and adds `surgeDepth`, `fogClear` and a fog-clear envelope. `visualState.ts` no longer lifts any fixture at a drop; the gate glow and depth light bloom and the fog clears instead. Updated the Nocturne help in `AudioControls.tsx`, `tests/nocturneSongShape.test.ts` and `scripts/verify-nocturne-structure.ts`. Decision in `DECISIONS.md`.
+- PASS for 74 test files (425 cases), typecheck, lint, production build and whitespace. A new test plays the same song with drop detection switched off and checks that magenta, violet, bridge, panel and detail levels are identical frame by frame. [Browser check](evidence/nocturne/structure/README.md): all five checks pass. At the drop the gate glow rose from 0.24 to 0.54 and the fog cleared from 61.7 m to 79.3 m, easing back to 74.6 m by 36 s. A before/after image at the drop is included.
+- Next is owner review with real songs. No push.
+
 ## Starsector drop opens the tunnel; bolder FIELD trace — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
 
 - Owner asked for another look at Starsector after the structure fixes and approved both proposals. Changed Starsector `flight.ts` (`FLIGHT.buildWarp`, build-held warp curve, ignition starts from the current warp) and `resonance.ts` (FIELD trace 2.2 px over a dark outline). Added three assertions to `tests/starsector.test.ts`; the hold assertion fails on the old code (warp 0.62) and passes now. Decision in `DECISIONS.md`. A groove charge, timings, the DRIVE readout, the route and the shared structure layer are unchanged. This revisits the owner-approved Starsector at the owner's request.

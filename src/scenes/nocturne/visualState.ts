@@ -149,17 +149,6 @@ export function updateNocturneVisualState(state: NocturneVisualState, reader: Mu
     }
     // Calibrate the actual section sources, then derive their shared spill mean.
     for (let i = 0; i < state.bridge.levels.length; i++) state.bridge.levels[i] = calibrateNocturneLevel(state.bridge.levels[i])
-    // A drop surges every group toward full, keeping each group's existing ceiling.
-    if (song.surge > 0) {
-      const lift = (value: number) => value + SONG_SHAPE.surgeMix * song.surge * (1 - value)
-      for (const name of NOCTURNE_VISUAL_CHANNELS) state.channels[name].level = lift(state.channels[name].level)
-      const caps: Record<SpatialChannel, number> = { magentaSecondary: .8, cyanWindows: CYAN_WINDOW_EMISSION_CAP, cyanDetails: 1 }
-      for (const name of SPATIAL_CHANNELS) {
-        const values = state.instances[name]
-        for (let i = 0; i < values.length; i++) values[i] = Math.min(caps[name], lift(values[i]))
-      }
-      for (let i = 0; i < state.bridge.levels.length; i++) state.bridge.levels[i] = lift(state.bridge.levels[i])
-    }
     bridge.level = state.bridge.levels.reduce((sum, value) => sum + value, 0) / state.bridge.levels.length
   }
   for (const name of NOCTURNE_VISUAL_CHANNELS) {
@@ -170,16 +159,16 @@ export function updateNocturneVisualState(state: NocturneVisualState, reader: Mu
   const atmosphere = state.atmosphere, manualMode = mode === 'manual'
   updateAtmosphereResponse(state.context, view, deltaSeconds, nowSeconds, reactivity, reducedMotion, manualMode)
   const { density, tint } = state.context
-  // Builds lift the gate and street glow; a drop adds a brief extra glow.
+  // Builds lift the gate and street glow; a drop blooms it and clears the fog (songShape.ts).
   const level = state.context.level + SONG_SHAPE.glowLift * song.build + SONG_SHAPE.surgeGlow * song.surge
   atmosphere.level = Math.max(level, GATE_FLOOR)
   atmosphere.magenta = Math.max(GATE_FLOOR * .24, manualMode ? state.broad.magenta * .24 : level * (.24 - .04 * tint))
   atmosphere.cyan = Math.max(GATE_FLOOR * .85, manualMode ? state.broad.cyan * .85 : level * (.85 + .03 * tint))
   atmosphere.violet = Math.max(GATE_FLOOR * .16, manualMode ? state.broad.violet * .16 : level * (.16 + .04 * tint))
   atmosphere.fogNear = 17
-  atmosphere.fogFar = 74 - 8 * density - SONG_SHAPE.fogPull * song.build
+  atmosphere.fogFar = 74 - 8 * density - SONG_SHAPE.fogPull * song.build + SONG_SHAPE.fogClear * song.clear
   state.environment.depthLight = manualMode ? .65 * Math.max(clampSignal(manual.magenta), clampSignal(manual.cyan), clampSignal(manual.violet))
-    : Math.min(.65, .8 * level + .52 * density + SONG_SHAPE.depthLift * song.build)
+    : Math.min(.65 + SONG_SHAPE.surgeDepth * song.surge, .8 * level + .52 * density + SONG_SHAPE.depthLift * song.build + SONG_SHAPE.surgeDepth * song.surge)
   return state
 }
 

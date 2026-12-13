@@ -15,3 +15,9 @@ Compare [intro](intro-12s.png), [late build](build-29s.png), [the drop](drop-31s
 This is one generated song in headless rendering. Real songs, owner art review, photosensitivity comfort on a real display and native GPU performance are unverified. Manual, Reactivity 0 and reduced motion are covered by unit tests, not this run.
 
 Rerun 2026-12-13 after the shared structure layer's opening-window fix (averages follow the level quickly for the first second of music): all five checks passed again with nearly the same values (intro build 0.00, was 0.01, late build 0.81, fog 74.0 → 62.3 m, window 0.07 → 0.25, surge from 30.11 s peaking at 0.92). The screenshots and capture are from this rerun.
+
+## Atmosphere-only drop — 2026-12-13
+
+The owner found that the drop lit the panels up completely at the peak of a song. Every light, window, panel and bridge section was pushed 80% of the way to full, flattening the alley's pattern. A softer 35% even lift (not committed) still felt out of place, so the owner chose an atmosphere-only drop. The neon fixtures no longer change at a drop and keep following the music. The gate and street glow blooms, the blue depth light rises, and the fog clears past its resting distance over about half a second, then settles back as the surge fades.
+
+In the rerun all five checks passed, with the old "lights surge" check replaced by "glow blooms and fog clears". The build was unchanged (fog 74.0 → 62.3 m, window 0.07 → 0.25). The surge started at 30.13 s and peaked at 0.92. The gate glow went from 0.24 to 0.54, and the fog went from 61.7 m to 79.3 m by 31.5 s and eased back to 74.6 m by 36 s. The main magenta sign now only follows the bass (0.14 → 0.33 at the drop, against 0.81 before). [Before (left, 80% lift) and after (right) at 31 s](drop-flood-comparison.jpg). The other screenshots and the capture are from this rerun.

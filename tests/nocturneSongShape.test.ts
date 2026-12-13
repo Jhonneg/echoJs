@@ -4,6 +4,7 @@ import { createMusicFeatureStore } from '../src/audio/musicFeatures.ts'
 import { emptySixBands } from '../src/audio/signal.ts'
 import { CYAN_WINDOW_EMISSION_CAP, createNocturneVisualState, updateNocturneVisualState } from '../src/scenes/nocturne/visualState.ts'
 import { SONG_SHAPE, rainRate } from '../src/scenes/nocturne/songShape.ts'
+import { STRUCTURE } from '../src/audio/music/structure.ts'
 
 // Bloom's calibrated BR9 song as kneed levels, converted back to the raw six-band energies the
 // shared analysis publishes: intro 0–14 s, build 14–30 s, drop at 30 s, breakdown from 46 s.
@@ -14,7 +15,7 @@ const song = (t: number): Levels => t < 14 ? { bass: 0.23, mids: 0.12, highs: 0 
   : t < 46 ? { bass: pulse(t, 0.41), mids: 0.15, highs: 0.08 }
   : { bass: 0.12, mids: 0.1, highs: 0 }
 const raw = (k: number) => (0.18 * k) / (1 - k)
-type Row = { t: number; build: number; surge: number; fogFar: number; gate: number; rain: number; magenta: number; violet: number; bridge: number; windows: number; windowMax: number }
+type Row = { t: number; build: number; surge: number; fogFar: number; gate: number; depth: number; rain: number; magenta: number; violet: number; bridge: number; panel: number; details: number; windows: number; windowMax: number }
 
 function run(seconds: number, levels: (t: number) => Levels, options: { mode?: 'audio' | 'manual'; reactivity?: number; reduced?: boolean } = {}) {
   const store = createMusicFeatureStore(), state = createNocturneVisualState(), reader = store.reader
@@ -30,8 +31,8 @@ function run(seconds: number, levels: (t: number) => Levels, options: { mode?: '
     updateNocturneVisualState(state, reader, options.mode ?? 'audio', { magenta: 0.5, cyan: 0.5, cyanPanel: 0.5, violet: 0.5 },
       options.reactivity ?? 1, options.reduced ?? false, 1 / 60, t)
     rows.push({ t, build: state.song.build, surge: state.song.surge, fogFar: state.atmosphere.fogFar, gate: state.atmosphere.level,
-      rain: rainRate(state.song), magenta: state.channels.magentaMain.level, violet: state.channels.violet.level,
-      bridge: state.channels.bridge.level, windows: state.instances.cyanWindows[0], windowMax: Math.max(...state.instances.cyanWindows) })
+      depth: state.environment.depthLight, rain: rainRate(state.song), magenta: state.channels.magentaMain.level, violet: state.channels.violet.level,
+      bridge: state.channels.bridge.level, panel: state.channels.cyanPanel.level, details: state.channels.cyanDetails.level, windows: state.instances.cyanWindows[0], windowMax: Math.max(...state.instances.cyanWindows) })
   }
   return rows
 }
@@ -50,7 +51,7 @@ test('a build closes the fog, lifts the glow, quickens the rain and brightens th
   assert.ok(rows.every(r => r.surge === 0), 'no surge without a drop')
 })
 
-test('a drop surges every neon group once, softly, and it fades without strobing', () => {
+test('a drop blooms the glow and clears the fog once, softly, and it fades without strobing', () => {
   const rows = run(46, song)
   const start = rows.findIndex(r => r.surge > 0)
   assert.ok(start >= 0 && rows[start].t >= 30 && rows[start].t < 31.5, `the surge starts at the drop (${rows[start]?.t})`)
@@ -58,12 +59,28 @@ test('a drop surges every neon group once, softly, and it fades without strobing
   assert.ok(peak.surge > 0.6, `a strong surge (${peak.surge})`)
   assert.ok(peak.t - rows[start].t < 0.3, 'it peaks within a fraction of a second')
   assert.ok(rows[start].surge < peak.surge * 0.5, 'with a soft attack, not a one-frame flash')
-  for (const key of ['magenta', 'violet', 'bridge'] as const)
-    assert.ok(peak[key] > before[key] + 0.3, `${key} surges (${before[key]} → ${peak[key]})`)
+  assert.ok(peak.gate > before.gate + 0.15, `the gate glow blooms (${before.gate} → ${peak.gate})`)
+  assert.ok(peak.depth > before.depth + 0.1, `the depth light blooms (${before.depth} → ${peak.depth})`)
+  const cleared = at(rows, rows[start].t + 1)
+  assert.ok(cleared.fogFar > at(rows, 12).fogFar + 5, `the fog clears past its resting distance (${cleared.fogFar})`)
+  const fog = rows.slice(start, start + 60)
+  assert.ok(fog.slice(1).every((r, i) => r.fogFar - fog[i].fogFar < 0.6), 'the fog moves out over time, not in one jump')
   // Once it starts falling it only falls: a single surge, not a flicker.
   const after = rows.slice(rows.indexOf(peak))
   assert.ok(after.slice(1).every((r, i) => r.surge <= after[i].surge + 1e-9), 'a single fall, no second flash')
   assert.ok(at(rows, 39).surge < 0.05, 'faded within ~9 s')
+})
+
+test('the drop never changes the neon fixtures; they keep following the music', () => {
+  const withDrop = run(40, song)
+  const jump = STRUCTURE.dropJump
+  try {
+    STRUCTURE.dropJump = Infinity // the same song, with drop detection switched off
+    const noDrop = run(40, song)
+    assert.ok(noDrop.every(r => r.surge === 0) && withDrop.some(r => r.surge > 0.6))
+    for (const key of ['magenta', 'violet', 'bridge', 'panel', 'details'] as const)
+      assert.ok(withDrop.every((r, i) => r[key] === noDrop[i][key]), `${key} is identical with and without the drop`)
+  } finally { STRUCTURE.dropJump = jump }
 })
 
 test('Manual, Reactivity 0 and steady music never react; reduced motion keeps the build but no surge', () => {
