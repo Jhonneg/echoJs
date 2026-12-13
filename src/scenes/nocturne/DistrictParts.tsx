@@ -1,12 +1,21 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, type RefObject } from 'react'
 import { Color, InstancedMesh, Object3D } from 'three'
 
 type Triple = [number, number, number]
 export type Parts = { at: Triple; size: Triple; color: string; rotation?: Triple }[]
 
 // Each static collection uses a single draw, including multi-coloured glazing.
-export function Batch({ parts, lit = false }: { parts: Parts; lit?: boolean }) {
-  const ref = useRef<InstancedMesh>(null)
+export function Batch({
+  parts,
+  lit = false,
+  meshRef,
+}: {
+  parts: Parts
+  lit?: boolean
+  meshRef?: RefObject<InstancedMesh | null>
+}) {
+  const local = useRef<InstancedMesh>(null)
+  const ref = meshRef ?? local
   useLayoutEffect(() => {
     const batch = ref.current!
     const transform = new Object3D(),
@@ -22,7 +31,7 @@ export function Batch({ parts, lit = false }: { parts: Parts; lit?: boolean }) {
     batch.instanceMatrix.needsUpdate = true
     if (batch.instanceColor) batch.instanceColor.needsUpdate = true
     batch.computeBoundingSphere()
-  }, [parts])
+  }, [parts, ref])
   return (
     <instancedMesh
       ref={ref}

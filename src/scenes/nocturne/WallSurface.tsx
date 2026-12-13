@@ -86,7 +86,8 @@ export function IndustrialBuildings() {
   }, [surfaces])
   return <group name="nocturne-industrial-buildings">
     {[-1, 1].flatMap(side => [0, 1, 2, 3, 4, 5].map(index => {
-      const height = [18, 22, 16, 20, 14, 19][(index + (side === 1 ? 2 : 0)) % 6]
+      // Keep the foreground jambs tall. A low roof behind them reveals the elevated district.
+      const height = index === 0 ? 10.8 : 8.1
       return <IndustrialBuilding key={`${side}-${index}`} position={[side * 6, height / 2, 2 - index * 10]} size={[6, height, 9.8]}
         color={index % 2 ? '#303940' : '#263037'} finish={(index + (side === 1 ? 1 : 0)) % 3 === 0 ? 'concrete' : 'metal'} surfaces={surfaces} />
     }))}

@@ -116,18 +116,16 @@ for (const y of [1.9, 2.92])
 for (const s of [-1, 1]) {
   for (const z of [-5.7, -10.9, -17.3, -27.1]) {
     lights.push({ at: [s * 4.37, 0.38, z], size: [0.058, 0.075, 1.4], color: s < 0 ? cyan : rose })
-    for (let i = 0; i < 5; i++) {
-      const y = 6.48 + i * 2.1
-      walls.push({ at: [s * 4.77, y, z], size: [1.36, 0.2, 3.53], color: steel })
-      for (let j = 0; j < 6; j++)
-        if ((i * 7 + j + Math.floor(z)) % 4 !== 0) {
-          lights.push({
-            at: [s * 5.03, y + 0.65, z - 1.18 + j * 0.47],
-            size: [0.074, 0.67, 0.34],
-            color: (i + j) % 3 === 0 ? '#db8047' : '#375b90',
-          })
-        }
-    }
+    const y = 6.48
+    walls.push({ at: [s * 4.77, y, z], size: [1.36, 0.2, 3.53], color: steel })
+    for (let j = 0; j < 6; j++)
+      if ((j + Math.floor(z)) % 4 !== 0) {
+        lights.push({
+          at: [s * 5.03, y + 0.65, z - 1.18 + j * 0.47],
+          size: [0.074, 0.67, 0.34],
+          color: j % 3 === 0 ? '#db8047' : '#375b90',
+        })
+      }
   }
   for (let i = 0; i < 26; i++) {
     const z = 1 - i * 1.14

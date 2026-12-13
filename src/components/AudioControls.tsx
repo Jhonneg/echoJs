@@ -333,7 +333,8 @@ export function AudioControls(props: Props) {
                     intensity lights the distant gate and haze. A build-up thickens
                     the fog, quickens the rain and brightens the windows, and the
                     drop clears the fog and calls an express train when the track is free.
-                    Bass hits send waves through the street beneath the reactor.
+                    Bass hits ripple the street. Bass, mids and treble light the three
+                    towers from left to right. Watch the bridges carry power between them.
                   </p>
                 )}
                 {props.scene === "nocturne" && (

@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createDistrict, RAIL, updateDistrict } from '../src/scenes/nocturne/district.ts'
+import { createGrid, FLOORS, updateGrid } from '../src/scenes/nocturne/grid.ts'
+import { createNocturneVisualState } from '../src/scenes/nocturne/visualState.ts'
 import { createSongShape } from '../src/scenes/nocturne/songShape.ts'
 import { createRippleState, RIPPLE, updateRipples } from '../src/scenes/nocturne/ripples.ts'
 
@@ -69,7 +71,6 @@ test('N3: reduced motion, zero gain and session replacement cannot replay drops 
   song.session = 1
   song.structure.drops++
   updateDistrict(d, song, 0.05, 1, true, 1, 0.42)
-  assert.equal(d.angle, 0)
   assert.equal(d.clock, 0)
   song.structure.drops++
   updateDistrict(d, song, 0.05, 0, false, 1, 0.42)
@@ -79,8 +80,11 @@ test('N3: reduced motion, zero gain and session replacement cannot replay drops 
   song.structure.drops++
   updateDistrict(d, song, 0.05, 1, false, 1, 0.42)
   assert.ok(d.express && d.impact > 0)
+  d.grid.outage = 0.1
+  d.grid.pulses[0].age = 0.2
   updateDistrict(d, createSongShape(), 0.05, 1, false, 0, 0)
   assert.ok(!d.crossing && d.impact === 0)
+  assert.deepEqual(d.grid, createGrid())
 })
 
 test('N3: every strong attack starts centrally even when the ripple pool wraps', () => {
@@ -90,5 +94,80 @@ test('N3: every strong attack starts centrally even when the ripple pool wraps',
     updateRipples(r, i, RIPPLE.maxPeak, 1, i, true)
     assert.deepEqual([...r.rings.slice(slot, slot + 2)], RIPPLE.spots[0])
     assert.ok(r.out[slot + 3] > 0)
+  }
+})
+
+test('N3: each tower follows its own band and builds fill the lower floors first', () => {
+  const state = createNocturneVisualState()
+  const grid = createGrid()
+  const bands = [state.channels.magentaMain, state.channels.cyanWindows, state.channels.violet]
+  bands.forEach((band, index) => {
+    band.level = 1
+    updateGrid(grid, state, 0, 1, false)
+    grid.floors.forEach((level, row) => {
+      assert.equal(level === 1, Math.floor(row / FLOORS) === index)
+    })
+    band.level = 0
+  })
+  state.song.build = 0.5
+  updateGrid(grid, state, 0, 1, false)
+  for (let tower = 0; tower < 3; tower++) {
+    const bottom = tower * FLOORS
+    assert.ok(grid.floors[bottom] > 0.6 && grid.floors[bottom + FLOORS - 1] < 0.2)
+  }
+})
+
+test('N3: a second kick leaves the first wave free to complete both spans', () => {
+  for (const hz of [30, 60, 120]) {
+    const state = createNocturneVisualState()
+    const grid = createGrid()
+    for (let i = 0; i <= 1.5 * hz; i++) {
+      state.ripples.impact = i === 0 || i === hz / 2 ? 1 : 0
+      updateGrid(grid, state, 1 / hz, 1, false)
+      if (i === Math.round(0.08 * hz)) {
+        assert.ok(grid.conduit[0] > 0.9 && grid.conduit.at(-1)! < 0.2)
+      }
+      if (i === Math.round(0.64 * hz)) {
+        assert.ok(grid.conduit[0] > 0.4 && grid.conduit.at(-1)! > 0.9)
+      }
+    }
+    assert.ok(grid.conduit.every(level => level < 0.2))
+  }
+})
+
+test('N3: drops cut power left to right, restore it upwards and settle back to idle', () => {
+  const state = createNocturneVisualState()
+  const grid = createGrid()
+  const advance = (frames: number) => {
+    for (let i = 0; i < frames; i++) updateGrid(grid, state, 1 / 60, 1, false)
+  }
+  advance(1)
+  const baseline = grid.floors.slice()
+  state.song.structure.drops++
+  advance(13)
+  assert.equal(grid.floors[0], 0)
+  assert.ok(grid.floors[FLOORS] > 0)
+  advance(15)
+  assert.equal(grid.floors[FLOORS], 0)
+  assert.ok(grid.floors[2 * FLOORS] > 0)
+  advance(15)
+  assert.equal(grid.floors[2 * FLOORS], 0)
+  assert.ok(grid.floors[0] > 0.8 && grid.floors[FLOORS - 1] === 0)
+  advance(100)
+  assert.deepEqual(grid.floors, baseline)
+})
+
+test('N3: reduced motion and zero gain clear bridge waves and consume drops without replay', () => {
+  const state = createNocturneVisualState()
+  const grid = createGrid()
+  for (const reduced of [true, false]) {
+    state.ripples.impact = 1
+    updateGrid(grid, state, 0, 1, false)
+    state.song.structure.drops++
+    updateGrid(grid, state, 0.05, reduced ? 1 : 0, reduced)
+    state.ripples.impact = 0
+    updateGrid(grid, state, 0.05, 1, false)
+    assert.equal(grid.outage, Infinity)
+    assert.ok(grid.conduit.every(level => level < 0.2))
   }
 })

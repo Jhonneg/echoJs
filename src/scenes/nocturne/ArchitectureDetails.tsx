@@ -63,18 +63,14 @@ for (const side of [-1, 1]) {
       else wall(side, 'frame', .075, .3 + slat * .2, z, [.08, .055, 1.6])
     }
     // Window matrices are offset on opposite facades.
-    for (const y of [6.2, 10.5, 14.5]) {
-      const windowZ = z + (side === -1 ? 2.1 : -1.9)
-      const building = Math.round((2 - windowZ) / 10)
-      const height = [18, 22, 16, 20, 14, 19][(building + (side === 1 ? 2 : 0)) % 6]
-      if (y + 1.1 > height) continue
-      wall(side, 'recess', 0.035, y, windowZ, [0.06, 2.1, 3.2])
-      for (let column = 0; column < 4; column++) for (let row = 0; row < 3; row++) {
-        wall(side, 'cyan', 0.08, y - 0.64 + row * 0.64, windowZ - 1.12 + column * 0.75, [0.08, 0.54, 0.63])
-      }
-      for (const edge of [-1.64, 1.64]) wall(side, 'steel', 0.16, y, windowZ + edge, [0.18, 2.2, 0.09])
-      for (const edge of [-1.08, 1.08]) wall(side, 'steel', 0.16, y + edge, windowZ, [0.18, 0.09, 3.36])
+    const y = 6.2
+    const windowZ = z + (side === -1 ? 2.1 : -1.9)
+    wall(side, 'recess', 0.035, y, windowZ, [0.06, 2.1, 3.2])
+    for (let column = 0; column < 4; column++) for (let row = 0; row < 3; row++) {
+      wall(side, 'cyan', 0.08, y - 0.64 + row * 0.64, windowZ - 1.12 + column * 0.75, [0.08, 0.54, 0.63])
     }
+    for (const edge of [-1.64, 1.64]) wall(side, 'steel', 0.16, y, windowZ + edge, [0.18, 2.2, 0.09])
+    for (const edge of [-1.08, 1.08]) wall(side, 'steel', 0.16, y + edge, windowZ, [0.18, 0.09, 3.36])
     // Sparse louvered vent beside each service bay.
     const ventZ = z + 3.1
     wallProfile(side, 'ventCase', .18, 1.6, ventZ)
@@ -276,9 +272,9 @@ function FixtureBatch({ finish }: { finish: Finish }) {
 }
 // Unequal slack separates the lines against the sky. A second crossing sits beyond the bridge.
 const cables = [
-  { left: 10.15, low: 8.64, right: 10.65, z: -6.15, radius: 0.031 },
-  { left: 10.48, low: 8.86, right: 10.50, z: -6.25, radius: 0.018 },
-  { left: 10.24, low: 8.97, right: 10.34, z: -6.08, radius: 0.022 },
+  { left: 7.65, low: 7.32, right: 7.46, z: -2.75, radius: 0.031 },
+  { left: 7.49, low: 7.44, right: 7.45, z: -2.85, radius: 0.018 },
+  { left: 7.78, low: 7.64, right: 7.24, z: -2.68, radius: 0.022 },
   { left: 5.68, low: 4.42, right: 5.22, z: -21, radius: 0.032 },
 ].map(({ left, low, right, z, radius }) => {
   for (const side of [-1, 1]) wall(side, 'steel', 0.1, side < 0 ? left : right, z - side * 0.6, [0.24, 0.14, 0.2])

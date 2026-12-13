@@ -66,7 +66,7 @@ function MouseCamera({ target, reducedMotion, district }: { district: RefObject<
     const t = reducedMotion ? 0 : district.current.clock
     camera.position.set(view.current.x * 0.25 + Math.sin(t * 0.16) * 0.12,
       1.2 + view.current.y * 0.25 + Math.sin(t * 0.23) * 0.06, 5)
-    camera.lookAt(0, 1.2 + Math.tan(0.115) * 57, -52)
+    camera.lookAt(0, 1.2 + Math.tan(0.155) * 57, -52)
   })
   return null
 }
@@ -94,11 +94,11 @@ export default function NocturneScene({ musicFeatures, quality, lighting, lighti
     onPointerLeave={() => { target.current.x = 0; target.current.y = 0 }}>
     <SceneBoundary>
       <LandscapeCanvas reactivity={0} reducedMotion={reducedMotion} cameraTilt={false} quality={quality}
-        projection="perspective" camera={{ position: [0, 1.2, 5], rotation: [0.115, 0, 0], fov: 60, near: 0.1, far: 100 }} frameloop="always"
+        projection="perspective" camera={{ position: [0, 1.2, 5], rotation: [0.155, 0, 0], fov: 60, near: 0.1, far: 115 }} frameloop="always"
         fallback={<p className="nocturne-fallback">Nocturne can’t be shown because this browser can’t use WebGL. Audio still works: use the controls below to choose audio or another landscape.</p>}>
         <MouseCamera target={target} reducedMotion={reducedMotion} district={district} />
         <color attach="background" args={['#273361']} />
-        <Skyline />
+        <Skyline district={district} />
         <Atmosphere />
         <group scale={[STREET_SCALE, 1, 1]}>
           <Architecture />

@@ -110,7 +110,7 @@ const wetShader = (quality: GraphicsQuality) => ({
       // Bright reflections run closer to the walls than the base film (wall fixtures land there).
       float glintEdges = 1.0 - smoothstep(2.5, 2.68, streetX);
       strength = min(1.0, strength + glint * 0.6 * glintEdges * mix(0.45, 1.0, puddle) + crest * 0.4);
-      // NT20: a ring's crest catches the light it reflects from the reactor.
+      // NT20: a ring's crest catches the light it reflects from the skyline.
       vec3 crestLight = crest * (reflected * 1.5 + bright * 2.0 + vec3(.10,.37,.56));
       gl_FragColor = vec4(speck * (reflected + vec3(.032,.084,.135)) + reflected * 0.9 + highlights * 0.2 + bright * 2.4 + crestLight, strength);
       #include <tonemapping_fragment>

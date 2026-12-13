@@ -889,3 +889,9 @@ Any silent frame used to restart the shared structure layer. In a chopped or gat
 Widen the existing facade layout for a single elevated track. Use the existing drop count for one dispatch per event and defer scheduled trains during builds. Discard calls while the track is occupied or recovering so a train cannot replay a missed drop. Preserve independent neon channels. Route the first accepted ripple to the foreground and use the same hit for spray and steam.
 
 Keep the selected High preset when switching landscapes. Use Standard rendering for landscapes without a dedicated High profile. This keeps their existing visual budgets and lets Nocturne raise its rain, reflection and steam quality in place.
+
+## 2026-12-13 — Nocturne interconnected megastructures
+
+The owner chose linked towers to replace the N3-01 reactor. Open the skyline above the railway so both bridges remain visible during a crossing. Reuse the magenta bass, cyan midrange and violet treble channels from left to right. Let up to four overlapping waves travel along the conduits so a new kick can arrive before the previous wave reaches the far tower.
+
+Limit the rolling blackout and recovery to the towers and conduits. Keep the beacons, street and train independent so the viewer can follow a crossing through a drop. Reduced motion retains the slow build lighting and suppresses the waves and blackout.

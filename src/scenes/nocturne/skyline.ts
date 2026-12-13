@@ -1,12 +1,10 @@
 // NT17: distant towers above the gate, with sparse lit windows and a faint sky glow. Pure
 // layout (testable without three.js). The towers stand beyond the back wall and the fog's far
 // end, so they are drawn without fog in authored dim colours, and they are static: the same
-// at idle and with music. Only the narrow strip of sky above the bridge shows them.
+// at idle and with music. They show through the gaps between the foreground towers.
 
 // Metres. x across the alley, z down it (the back wall is at z = -52), height from the ground.
 export type SkylineTower = { x: number, z: number, width: number, depth: number, height: number }
-// The sky shows only in a narrow strip above the bridge (about x -6 to 5 at this distance), so
-// the towers are staggered there with gaps for the glow; the outer two mostly frame the edges.
 export const SKYLINE_TOWERS: readonly SkylineTower[] = [
   { x: -12, z: -66, width: 7, depth: 6, height: 34 },
   { x: -4.5, z: -68, width: 4, depth: 4, height: 30 },
@@ -16,14 +14,14 @@ export const SKYLINE_TOWERS: readonly SkylineTower[] = [
   { x: 11, z: -70, width: 7, depth: 6, height: 40 },
 ]
 export const SKYLINE = {
-  towerColor: '#05070b',
+  towerColor: '#25335a',
   // A window is a floor-to-floor cell; only the lit ones are drawn.
   window: { width: 0.5, height: 0.8, column: 0.9, floor: 1.4, firstFloor: 4, roofGap: 1.2 },
   litShare: 0.18,
   // Dim tints for lit windows: cool white, warm sodium, and a little of the scene's cyan.
   tints: ['#4a5866', '#5a4430', '#2b5866'],
   // A faint glow behind the towers, brightest just above the skyline and fading upward.
-  glow: { z: -91, width: 90, height: 70, centerY: 40, brightestY: 30, color: '#1c1530', strength: 1.6 },
+  glow: { z: -91, width: 90, height: 72, centerY: 48, brightestY: 59, color: '#71368a', strength: 1.35 },
 } as const
 
 // Same windows every time: a small integer hash of tower, column and floor.

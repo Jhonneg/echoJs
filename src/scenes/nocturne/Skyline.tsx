@@ -1,25 +1,37 @@
-import { useLayoutEffect, useMemo, useRef } from 'react'
+import { type RefObject, useLayoutEffect, useMemo, useRef } from 'react'
 import { AdditiveBlending, Color, InstancedMesh, Object3D } from 'three'
 import { SKYLINE, SKYLINE_TOWERS, skylineWindows } from './skyline'
+import { Megastructures } from './Megastructures'
+import type { District } from './district'
 
-// NT17 distant skyline (see skyline.ts). Static: no music response and no per-frame work.
+// Static skyline and cloud bank behind the three active industrial towers.
 const glowVertex = `varying vec2 vUv;
   void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`
 const glowFragment = `uniform vec3 glow;
   uniform float strength;
   uniform float centerV;
   varying vec2 vUv;
+  float noise(vec2 p) {
+    vec2 cell=floor(p), f=fract(p);
+    f=f*f*(3.-2.*f);
+    vec4 seed=dot(cell,vec2(17.,131.))+vec4(0.,17.,131.,148.);
+    vec4 n=fract(sin(seed)*43758.54);
+    return mix(mix(n.x,n.y,f.x),mix(n.z,n.w,f.x),f.y);
+  }
   void main() {
     float up = max(0.0, vUv.y - centerV);
     float down = max(0.0, centerV - vUv.y);
     float sky = exp(-up * 6.0) * exp(-down * 14.0);
     sky *= 1.0 - smoothstep(0.25, 0.5, abs(vUv.x - 0.5));
-    gl_FragColor = vec4(glow * strength, sky);
+    vec2 p=vUv*vec2(6.,11.);
+    float haze=noise(p)*.52+noise(p*2.25)*.27+noise(p*5.)*.15+noise(p*12.)*.06;
+    vec3 clouds=mix(vec3(.035,.085,.24),glow*strength,smoothstep(.29,.78,haze));
+    gl_FragColor = vec4(clouds, sky);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }`
 
-export function Skyline() {
+export function Skyline({ district }: { district: RefObject<District> }) {
   const windows = useRef<InstancedMesh>(null)
   const { lit } = useMemo(() => skylineWindows(), [])
   const glow = useMemo(() => ({
@@ -43,6 +55,7 @@ export function Skyline() {
     mesh.computeBoundingSphere()
   }, [lit])
   return <group name="nocturne-skyline">
+    <Megastructures district={district} />
     <mesh name="nocturne-skyline-glow" position={[0, SKYLINE.glow.centerY, SKYLINE.glow.z]}>
       <planeGeometry args={[SKYLINE.glow.width, SKYLINE.glow.height]} />
       <shaderMaterial uniforms={glow} vertexShader={glowVertex} fragmentShader={glowFragment} transparent depthWrite={false} blending={AdditiveBlending} />

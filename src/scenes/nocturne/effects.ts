@@ -24,7 +24,7 @@ export const GLOW_BLUR_WEIGHTS = [1, 0.55, 0.25, 0.1, 0.04]
 // its full glow read as glare (owner feedback); it glows at a reduced level. NT18: the cyan window
 // panes glow less too, so their glow doesn't fill the mullions and merge each grid into one slab.
 // The gate already sits behind three additive haze layers. Keep the bars visible at full light.
-export const GLOW_SOURCE_GAIN: Record<string, number> = { 'nocturne-magenta': 0.55, 'nocturne-cyan': 0.6, 'nocturne-gate-light': 0.3, 'district-core': 0.24, 'district-blade': 0.18 }
+export const GLOW_SOURCE_GAIN: Record<string, number> = { 'nocturne-magenta': 0.55, 'nocturne-cyan': 0.6, 'nocturne-gate-light': 0.3, 'district-blade': 0.18 }
 // How lit the scene is (highest fixture, bridge or gate level), written by LightingDriver each
 // frame. With everything off the glow passes are skipped entirely; since NT18 the gate floor
 // keeps them running at idle.

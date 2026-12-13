@@ -1,3 +1,4 @@
+import { createGrid } from './grid.ts'
 import { clampSignal } from '../../audio/signal.ts'
 import type { SongShape } from './songShape.ts'
 
@@ -11,8 +12,7 @@ export function createDistrict() {
     session: -1,
     drops: 0,
     clock: 0,
-    angle: 0,
-    power: 0,
+    grid: createGrid(),
     sign: 0,
     shop: 0,
     approach: 0,
@@ -46,7 +46,7 @@ export function updateDistrict(
   const delta = Number.isFinite(dt) ? Math.min(0.1, Math.max(0, dt)) : 0
   const enabled = gain > 0 && !reduced
   if (song.session !== d.session) {
-    Object.assign(d, createDistrict(), { session: song.session, clock: d.clock, angle: d.angle })
+    Object.assign(d, createDistrict(), { session: song.session, clock: d.clock })
   }
   const drop = enabled && structure.drops > d.drops
   d.drops = structure.drops
@@ -54,7 +54,6 @@ export function updateDistrict(
   d.shop = shop
   const energy = enabled ? clampSignal(structure.section * gain) : 0
   d.approach = enabled ? song.build : 0
-  d.power = enabled ? clampSignal(0.4 * energy + 0.32 * song.build + 0.38 * bass + 0.3 * song.surge) : 0
   if (reduced) {
     d.crossing = d.express = false
     d.schedule = d.impact = 0
@@ -62,7 +61,6 @@ export function updateDistrict(
     return
   }
   d.clock += delta * (1 + energy * 0.5)
-  d.angle += delta * (0.08 + d.power * 0.58)
   d.cooldown = Math.max(0, d.cooldown - delta)
   d.splashAge += delta
   if (enabled && hit > 0) {

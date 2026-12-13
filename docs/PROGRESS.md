@@ -1,5 +1,13 @@
 # ECHO — current checkpoint
 
+## Nocturne 3.0 N3-01 — Interconnected megastructures — OWNER REVIEW PENDING — 2026-12-13
+
+- Replaced the reactor with three industrial towers and two illuminated bridges. `Megastructures`, `Skyline` and `DistrictParts` draw the landmark. Lower factory roofs, fewer upper windows and a higher view reveal the skyline. Updated Nocturne's scene help and removed the rotor from `Crossing`.
+- `LightingDriver` drives `district.grid` using the existing bass, midrange, treble and song structure signals. Builds light floors upwards. Strong bass hits travel across both bridges. Drops briefly cut power from left to right and send light up each tower. Train dispatch and street timing are unchanged.
+- Typecheck, lint, 75 test files, production build and whitespace checks passed. District and skyline tests cover independent bands, overlapping hits, drop recovery, motion controls, resets and camera range. Existing bundle size warning remains.
+- Playwright on Linux Chromium with software rendering, Standard quality, controls hidden. See [idle](evidence/nocturne/grid/idle.jpg), [build](evidence/nocturne/grid/build.jpg) and [crossing](evidence/nocturne/grid/drop.jpg) at 1152×720 and [reduced motion](evidence/nocturne/grid/portrait.jpg) at 390×844. Both bridges remain visible on portrait with the outer towers cropped. The build and crossing hold synthetic inputs and event ages for inspection. No page errors observed. Three.Clock and pixel readback warnings remain.
+- Next is owner review of this landmark in motion, including real-song timing and native GPU performance. The rest of N3-02 remains pending.
+
 ## Nocturne 3.0 N3-01 — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
 
 - Rebuilt the near street in place with a lower drifting camera, shuttered shop, vending cabinet, freight entrance, wet pavement, brighter rain and vent steam. Nocturne's new `Street`, `Crossing`, `DistrictParts` and `district` use the existing visual state, song structure and reflection pass. The reactor spins above an elevated railway. Regular trains follow section energy, builds prepare the track and a detected drop calls a four-second express if available. Strong bass hits throw spray above the central ripple.

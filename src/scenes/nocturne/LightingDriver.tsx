@@ -12,6 +12,7 @@ import {
 } from './visualState'
 import { GLOW_IDLE, gateHazeGain, glowActivity, hazeLevels, sceneLightLevel } from './effects'
 import { rippleField } from './ripples'
+import { updateGrid } from './grid'
 import { updateDistrict, type District } from './district'
 import { rainPace, rainRate } from './songShape'
 
@@ -84,8 +85,10 @@ export function LightingDriver({ district, musicFeatures, mode, manual, reactivi
     if (!bound) return
     const state = visual.current
     updateNocturneVisualState(state, musicFeatures, mode, manual, reactivity, reducedMotion, delta, performance.now() / 1000)
-    updateDistrict(district.current, state.song, delta, mode === 'manual' ? 0 : reactivity, reducedMotion,
+    const gain = mode === 'manual' ? 0 : reactivity
+    updateDistrict(district.current, state.song, delta, gain, reducedMotion,
       state.channels.magentaMain.level, state.ripples.impact, state.channels.cyanPanel.level)
+    updateGrid(district.current.grid, state, delta, gain, reducedMotion)
     applyNocturneVisualState(bound, state)
     const { glow, scratch } = palette
     glow.copy(palette.magenta).multiplyScalar(state.atmosphere.magenta)
