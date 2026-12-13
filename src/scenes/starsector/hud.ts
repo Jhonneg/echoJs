@@ -1,4 +1,5 @@
 import { ROUTE, routeProgress, type Flight } from './flight'
+import { drawResonance, type Resonance } from './resonance'
 
 const cyan = '#7cfcff',
   gold = '#ffbd66'
@@ -6,7 +7,14 @@ const tau = Math.PI * 2
 
 // A transparent projection over the glass. Draw in CSS pixels, independently
 // of the renderer's quality preset, so fine instrument markings stay legible.
-export function projectHud(canvas: HTMLCanvasElement, width: number, height: number, s: Flight, reduced: boolean) {
+export function projectHud(
+  canvas: HTMLCanvasElement,
+  width: number,
+  height: number,
+  s: Flight,
+  reduced: boolean,
+  resonance?: Resonance
+) {
   const c = canvas.getContext('2d')
   if (!c) return
   const dpr = Math.min(1.5, window.devicePixelRatio)
@@ -112,6 +120,12 @@ export function projectHud(canvas: HTMLCanvasElement, width: number, height: num
         x,
         y + textSize * 2
       )
+  }
+  // Song structure on the glass, upper left. Structure is not read under reduced motion, and
+  // narrow screens keep the glass clear for the relocated route map.
+  if (resonance && !reduced && width > 740 && height >= 500) {
+    const w = Math.min(width * 0.19, height * 0.36)
+    drawResonance(c, resonance, -width * 0.33, -height * 0.31, w, w * 0.3, textSize)
   }
   // Binnacle display at the physical panel depth.
   c.setTransform(dpr, 0, 0, dpr, 0, 0)

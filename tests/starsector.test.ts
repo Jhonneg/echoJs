@@ -6,6 +6,7 @@ import { createFlight, FLIGHT, routeProgress, updateFlight } from '../src/scenes
 import { airframe } from '../src/scenes/starsector/cockpit.ts'
 import { flightDust } from '../src/scenes/starsector/streaks.ts'
 import { iceField, ICE_COUNT, VERTICES_PER_SHARD } from '../src/scenes/starsector/glacialis.ts'
+import { createResonance, recordResonance, RESONANCE } from '../src/scenes/starsector/resonance.ts'
 
 const center = { x: 0, y: 0 }
 const base = createMusicFeatureStore().reader.read()
@@ -487,4 +488,30 @@ test('a drop alone launches smoothly from cruise, and a build without a drop let
   assert.ok(!fade.some(r => r.phase === 'ignition'), 'no drop, no jump')
   assert.equal(fade.at(-1)!.phase, 'cruise', 'the charge is released')
   assert.ok(fade.at(-1)!.charge < 0.05, 'and drains away')
+})
+
+test('the resonance trace samples at a fixed rate, marks each drop once and clears for a new source', () => {
+  for (const hz of [30, 60, 144]) {
+    const s = createFlight(), r = createResonance()
+    s.session = 1
+    const heads: number[] = []
+    for (let frame = 1; frame <= 20 * hz; frame++) {
+      const t = frame / hz
+      s.structure.section = t / 20
+      s.structure.build = t > 8 && t < 12 ? 0.8 : 0
+      if (frame === Math.round(12 * hz)) s.structure.drops = 1
+      recordResonance(r, s, 1 / hz)
+      if (frame % hz === 0) heads.push(r.head)
+    }
+    const samples = heads.at(-1)! // started at head 0
+    assert.ok(Math.abs(samples - 20 / RESONANCE.interval) <= 1, `${hz} Hz: one sample per interval (${samples})`)
+    assert.equal(r.rupture.reduce((a, b) => a + b, 0), 1, `${hz} Hz: one rupture marker`)
+    assert.ok(Math.abs(r.field[r.head] - 1) < 0.02 && Math.abs(Math.max(...r.pressure) - 0.8) < 1e-6, `${hz} Hz: field and pressure recorded`)
+    s.session = 2
+    recordResonance(r, s, 1 / hz)
+    assert.ok(r.field.every(v => v === 0) && r.rupture.every(v => v === 0), `${hz} Hz: a new source clears the trace`)
+  }
+  const r = createResonance(), s = createFlight()
+  recordResonance(r, s, 30)
+  assert.ok(r.head <= Math.ceil(0.25 / RESONANCE.interval), 'a long stall adds at most a few samples')
 })

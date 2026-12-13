@@ -1,5 +1,11 @@
 # ECHO — current checkpoint
 
+## Starsector Subspace Resonance readout — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
+
+- Owner requested a cockpit display of song structure under a scientific name; chose the glass HUD upper left and "Subspace Resonance" (FIELD = section loudness, PRESSURE = build-up, RUPTURE = drop). Step 2 was committed first as c23a46b. Added `src/scenes/starsector/resonance.ts`; updated `hud.ts`, `StarsectorScene.tsx`, `tests/starsector.test.ts`, `scripts/verify-starsector-structure.ts` and `DECISIONS.md`. No flight, audio or threshold changes.
+- PASS for 72 test files (407 cases, including 19 Starsector), typecheck, lint, production build and whitespace. A new test checks a fixed 100 ms sampling rate at 30, 60 and 144 Hz, one marker per drop, clearing on a new source and stall handling. Its first version compared 32-bit trace values exactly and was corrected to a tolerance. [Browser check](evidence/starsector/structure/README.md) in headless Brave with the generated BR9 song: flight checks still pass, and the trace shows the build, the drop marker and the louder section at 1440×900, 1152×720 and 1920×1080, and is hidden at 390×844. A dark backing was added after the first run showed poor contrast over the tunnel.
+- Next is owner review of the readout's look and step 3 (real-song tuning). No commit or push.
+
 ## Starsector builds and drops (step 2 of 4) — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
 
 - Owner approved step 2. Starsector `flight.ts` now reads the shared song-structure layer: a build charges the drive and holds it at 90%, and the drop launches the jump. The groove detector remains the fallback. Ignition grows the warp and the charge from their current values. Updated the Starsector help in `AudioControls.tsx`, added two cases to `tests/starsector.test.ts`, added `scripts/verify-starsector-structure.ts` and recorded the decision in `DECISIONS.md`. Shared structure thresholds, other scenes, tunnel length and recovery are unchanged.

@@ -10,6 +10,7 @@ import { iceField, iceFragment, iceVertex, VERTICES_PER_SHARD, ICE_COUNT } from 
 import { screenVertex, spaceFragment } from './space'
 import { dustFragment, dustVertex, flightDust } from './streaks'
 import { projectHud } from './hud'
+import { createResonance, recordResonance } from './resonance'
 import './starsector.css'
 
 type Props = { musicFeatures: MusicFeatureReader; quality: GraphicsQuality; reactivity: number }
@@ -106,6 +107,7 @@ function Interceptor({ hud, musicFeatures, quality, reactivity, pointer, reduced
   const hull = useMemo(() => airframe(), [])
   const dust = useMemo(() => flightDust(), [])
   const ice = useMemo(() => iceField(), [])
+  const resonance = useMemo(() => createResonance(), [])
   const iceMaterial = useRef<ShaderMaterial>(null)
   const skyMaterial = useRef<ShaderMaterial>(null)
   const hullMaterial = useRef<ShaderMaterial>(null)
@@ -120,7 +122,8 @@ function Interceptor({ hud, musicFeatures, quality, reactivity, pointer, reduced
         applyFlight(ref.current.uniforms as ReturnType<typeof uniforms>, flight, size.width / size.height)
     }
     if (skyMaterial.current) skyMaterial.current.uniforms.resolution.value = gl.domElement.height
-    if (hud.current) projectHud(hud.current, size.width, size.height, flight, reduced)
+    recordResonance(resonance, flight, delta)
+    if (hud.current) projectHud(hud.current, size.width, size.height, flight, reduced, resonance)
   })
   return (
     <>

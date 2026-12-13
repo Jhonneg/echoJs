@@ -4,15 +4,19 @@
 
 | Event | Time |
 | --- | ---: |
-| Build starts the charge | 24.1 s |
+| Build starts the charge | 25.2 s |
 | Charge held at its cap (0.90) | until the drop |
-| Drop detected | 30.13 s |
-| Ignition | 30.13 s (same frame) |
-| Tunnel | 32.00 s |
+| Drop detected | 30.15 s |
+| Ignition | 30.15 s (same frame) |
+| Tunnel | 32.02 s |
 | Arrival | Vesper |
 
-These are from the repeat run after the launch fix below. All five checks passed: no jump in the intro, the build charges, the charge holds short of full until the drop, the drop launches the jump, and the ship arrives at Vesper. Compare [held charge](held-29s.png), [the drop](drop-31s.png), [the tunnel](tunnel-34s.png) and [arrival](arrival-40s.png). The full timeline is in [capture.json](capture.json).
+These are from the final run, with the readout below. Across four runs the charge started at 24.1–25.2 s and the drop was detected at 30.09–30.15 s. All five checks passed: no jump in the intro, the build charges, the charge holds short of full until the drop, the drop launches the jump, and the ship arrives at Vesper. Compare [held charge](held-29s.png), [the drop](drop-31s.png), [the tunnel](tunnel-34s.png) and [arrival](arrival-40s.png). The full timeline is in [capture.json](capture.json).
 
 After owner testing, the drive readout no longer snaps to full when a drop arrives part way through a charge. In the repeat run the charge climbed from 0.90 to full during ignition by at most 0.009 per 100 ms sample. The no-build case, where the snap was largest, is covered by the unit test, not this song.
 
 This is one generated song with a clean build and drop. Real songs, a silent gap before a drop, and native GPU timing were not checked. Thresholds are unchanged from Bloom's calibration.
+
+## Subspace Resonance readout
+
+The cockpit's song-structure trace, added at the owner's request with a deliberately scientific name. FIELD (cyan) is section loudness, PRESSURE (gold) the build-up and RUPTURE (white) marks each drop, over the last 60 s. It is projected on the glass at the upper left. In the same run, compare [during the build](held-29s.png), [in the tunnel](tunnel-34s.png) and [after arrival](arrival-40s.png), where the rupture line sits at the drop and the field has risen with the louder section. Layout checked at [1152×720](resonance-1152x720.png) and [1920×1080](resonance-1920x1080.png). It is hidden at [390×844](resonance-390x844.png), where the route map moves to the glass, and under reduced motion, where structure is not read. A faint dark backing was added after the first run, where the traces were hard to read over the tunnel.

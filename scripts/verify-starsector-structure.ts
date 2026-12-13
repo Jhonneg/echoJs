@@ -72,6 +72,8 @@ try{
  report.checks.chargeHoldsForTheDrop=held.length>0&&held.every(r=>r.phase==='charge'&&r.charge<=0.9+1e-6)
  report.checks.dropLaunches=!!ignition&&!!dropAt&&ignition.t>=29.5&&ignition.t<34&&Math.abs(ignition.t-dropAt.t)<0.3
  report.checks.arrivesAtVesper=!!tunnel&&timeline.at(-1).region===1
+ // Subspace Resonance layout at other window sizes, still during the song (hidden at narrow widths).
+ for(const [w,h] of [[1152,720],[1920,1080],[390,844]]){await send('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:false});await pause(700);await shot(`resonance-${w}x${h}`)}
  report.errors=report.errors.filter(Boolean)
  const failed=Object.entries(report.checks).filter(([,v])=>!v).map(([k])=>k);report.status=failed.length?'FAIL: '+failed.join(', '):'Starsector structure checks PASS'
  console.log(JSON.stringify(report.checks));console.log(report.status)
