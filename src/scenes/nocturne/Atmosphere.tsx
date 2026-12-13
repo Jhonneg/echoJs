@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { AdditiveBlending, Color } from 'three'
 import { STREET_SCALE } from './district'
+import { vaporNoise } from './steam'
 import { HAZE } from './effects'
 import { NOCTURNE_LIGHT_COLORS } from './lighting'
 
@@ -45,22 +46,34 @@ const hazeProps = { blending: AdditiveBlending, transparent: true, depthWrite: f
 // its own pool of light. The bridge, cables and nearby walls occlude this layer.
 const alleyFragment = `uniform vec3 glow;
   uniform float depthLight;
+  uniform float drift;
+  ${vaporNoise}
   varying vec2 vUv;
   void main() {
     float x = (vUv.x - 0.5) * 2.0;
-    float height = smoothstep(0.04, 0.25, vUv.y) * (1.0 - smoothstep(0.45, 1.0, vUv.y));
+    float y = vUv.y;
+    float height = smoothstep(.02, .23, y) * (1. - smoothstep(.46, 1., y));
     float haze = height * exp(-x * x * 3.8);
+    // Slow stratified mist stays low behind the railway. A second octave
+    // drifts past the first and breaks up the light along the pavement.
+    vec2 p = vec2(3. * x - drift, y * 16.);
+    float cloud = noise(p) * .65 + noise(p * 2. + vec2(drift, 1.7)) * .35;
+    float bank = smoothstep(.0, .054, y) * (1. - smoothstep(.095, .32, y));
+    bank *= (1. - smoothstep(.28, .72, abs(x))) * smoothstep(.15, .83, cloud);
     // Attenuate in linear light before display conversion. Otherwise the wet
     // pavement treats even dim ambient haze as a bright neon reflection.
     float light = 0.33 + 0.38 * depthLight;
-    gl_FragColor = vec4(glow * light * light, haze);
+    vec3 low = mix(vec3(.05,.48,.85), vec3(.51,.09,.56), smoothstep(-.52,.55,x));
+    vec3 mist = glow * light * light * haze * (.55 + cloud);
+    mist += low * bank * (.14 + .22 * depthLight);
+    gl_FragColor = vec4(mist, 1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }`
 
 export function Atmosphere() {
   const fog = useMemo(() => new Color('#05070b'), [])
-  const alley = useMemo(() => ({ glow: { value: new Color('#127bd6') }, depthLight: { value: 0 } }), [])
+  const alley = useMemo(() => ({ glow: { value: new Color('#127bd6') }, depthLight: { value: 0 }, drift: { value: 0 } }), [])
   const uniforms = useMemo(() => ({ glow: { value: new Color(0, 0, 0) } }), [])
   // Extra gate layers and the floor beam share the gate's colour (set by LightingDriver).
   const layers = useMemo(() => HAZE.gateLayers.slice(1).map(layer => ({ glow: uniforms.glow, strength: { value: layer.strength } })), [uniforms])

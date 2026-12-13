@@ -1,5 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { Group, PointLight } from 'three'
+import { STEAM } from '../src/scenes/nocturne/steam.ts'
+import { createSceneLightUniforms, findSceneLights, updateSceneLightUniforms } from '../src/scenes/nocturne/sceneLights.ts'
 import { RAIN, rainDrops, rainLightFalloff, rainPosition, rainVisible } from '../src/scenes/nocturne/rain.ts'
 
 test('NT19: the rain layout is the same every time, with fewer streaks on Low', () => {
@@ -49,4 +52,42 @@ test('NT19: rain is lit only near a light, and is hidden with reduced motion', (
   assert.equal(rainLightFalloff(Number.NaN, 13), 0)
   assert.equal(rainVisible(true), false)
   assert.equal(rainVisible(false), true)
+})
+
+test('N3: near rain is denser than the far curtain on every quality preset', () => {
+  for (const count of Object.values(RAIN.count)) {
+    const drops = rainDrops(count)
+    const near = drops.filter(d => d.z > RAIN.volume.near - 12).length
+    const far = drops.filter(d => d.z < RAIN.volume.far + 12).length
+    assert.ok(near > 1.5 * far, 'more streaks pass through the street lamps')
+    assert.ok(far > count * 0.12, 'the far end keeps a layer of rain')
+  }
+})
+
+test('N3: rain and steam receive the moving train light, shop lights, fixtures and gate', () => {
+  const scene = new Group(), train = new Group(), fixtures = new Group()
+  const fill = new PointLight(), headlamp = new PointLight('#ffad54', 0, 10)
+  fill.name = 'nocturne-depth-spill'
+  fixtures.name = 'nocturne-light-spill'
+  for (let i = 0; i < 7; i++) fixtures.add(new PointLight())
+  train.add(headlamp)
+  scene.add(fill, fixtures, new PointLight(), new PointLight(), new PointLight(), train)
+  for (const weather of [RAIN, STEAM]) {
+    const lights = findSceneLights(scene, weather.maxLights)
+    assert.equal(lights.points.length, 11)
+    assert.ok(!lights.points.includes(fill))
+    const slot = lights.points.indexOf(headlamp)
+    assert.ok(slot >= 0)
+    const uniforms = createSceneLightUniforms(weather.maxLights)
+    headlamp.intensity = 0
+    updateSceneLightUniforms(uniforms, lights, weather.gate)
+    assert.equal(uniforms.lightColor.value[slot].r, 0)
+    train.position.set(0, 5, -8)
+    headlamp.position.set(3, 1, 2)
+    headlamp.intensity = 14
+    updateSceneLightUniforms(uniforms, lights, weather.gate)
+    assert.deepEqual(uniforms.lightPosition.value[slot].toArray(), [3, 6, -6])
+    assert.equal(uniforms.lightColor.value[slot].r, 14)
+    assert.deepEqual(uniforms.lightPosition.value.at(-1)!.toArray(), weather.gate.position)
+  }
 })

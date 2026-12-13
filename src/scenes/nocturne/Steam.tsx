@@ -4,7 +4,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { AdditiveBlending, Float32BufferAttribute, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, ShaderMaterial } from 'three'
 import type { GraphicsQuality } from '../../engine/quality'
 import type { District } from './district'
-import { STEAM, plumeBase, steamScroll, steamTime } from './steam'
+import { STEAM, plumeBase, steamScroll, steamTime, vaporNoise } from './steam'
 import { createSceneLightUniforms, findSceneLights, sceneLightGlsl, updateSceneLightUniforms, type SceneLightUniforms, type SceneLights } from './sceneLights'
 
 // NT21 steam (see steam.ts). One camera-facing sheet per plume, turned about the vertical axis;
@@ -20,11 +20,14 @@ const vertex = `
   void main() {
     vec3 toCamera = cameraPosition - plume.xyz;
     vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), toCamera));
-    vec3 world = plume.xyz + right * position.x * ${STEAM.size.width.toFixed(2)} + vec3(0.0, position.y * ${STEAM.size.height.toFixed(2)}, 0.0);
+    float height = position.y + .5;
+    float rise = height * (.75 + .26 * fract(seed * 7.)) - .5;
+    vec3 world = plume.xyz + right * position.x * ${STEAM.size.width.toFixed(2)}
+      + vec3(0., rise * ${STEAM.size.height.toFixed(2)}, 0.);
     // The bases stay bolted to the vents while the crowns bend.
-    world.x += gust * pow(position.y + .5, 2.) * (1. + seed);
+    world.x += gust * height * height * (1. + seed);
     vWorld = world;
-    vUv = vec2(position.x, position.y + 0.5);
+    vUv = vec2(position.x, height);
     vWall = sign(dot(right, vec3(plume.w, 0.0, 0.0)));
     vSeed = seed;
     gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.0);
@@ -36,13 +39,7 @@ const fragment = (octaves: number) => `
   varying vec2 vUv;
   varying float vWall;
   varying float vSeed;
-  // Value noise whose lattice repeats every ${STEAM.period} cells, so the wrapped scroll has no seam.
-  float hash(vec2 i) { i = mod(i, ${STEAM.period.toFixed(1)}); return fract(sin(dot(i, vec2(127.1, 311.7))) * 43758.5453); }
-  float noise(vec2 p) {
-    vec2 i = floor(p), f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
-  }
+  ${vaporNoise}
   float fbm(vec2 p) {
     float sum = 0.0, amp = 0.5;
     for (int k = 0; k < ${octaves}; k++) { sum += noise(p) * amp; p *= 2.0; amp *= 0.5; }
@@ -51,15 +48,20 @@ const fragment = (octaves: number) => `
   void main() {
     float u = vUv.x, v = vUv.y;
     // Billows: the outline wanders a little with the noise as it rises.
-    float drift = (noise(vec2(vSeed * 13.0, v * 2.0 - scroll)) - 0.5) * 0.12 * v;
+    vec2 flow = vec2(vSeed * 17. + u * 3., v * 3. - scroll);
+    float curl = noise(flow + 4.) - .5;
+    float drift = (noise(vec2(vSeed * 13., v * 2. - scroll)) - .5) * .3 * v;
+    drift += curl * .24 * v;
     float center = vWall * 0.28 * (1.0 - v) * (1.0 - v) + drift;
-    float width = 0.07 + 0.22 * v;
+    float width = 0.075 + 0.31 * v;
     float shape = exp(-2.0 * pow(abs(u - center) / width, 2.0)) * smoothstep(0.0, 0.08, v) * (1.0 - smoothstep(0.5, 1.0, v))
       * (1.0 - smoothstep(0.4, 0.5, abs(u)));
-    float puff = smoothstep(0.35, 0.75, fbm(vec2(u * 2.4 + vSeed * 17.0, v * 2.0 - scroll)));
+    float puff = smoothstep(.25, .74, fbm(flow + vec2(curl, -curl) * .8));
+    // A continuous thin jet spreads into separate, translucent billows.
+    float density = shape * (.19 + puff * 1.35) * (1. + .55 * v);
     float fade = 1.0 - smoothstep(${STEAM.fade.start.toFixed(1)}, ${STEAM.fade.end.toFixed(1)}, distance(cameraPosition, vWorld));
     vec3 lit = vec3(${STEAM.base.toFixed(4)}, ${(STEAM.base * 1.1).toFixed(4)}, ${(STEAM.base * 1.25).toFixed(4)}) + sceneLight(vWorld);
-    gl_FragColor = vec4(lit * shape * puff * fade, 1.0);
+    gl_FragColor = vec4(lit, min(.85, density * fade));
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }`
@@ -72,9 +74,15 @@ export function Steam({ quality, reducedMotion, district }: { district: RefObjec
   // is compiled per quality, so a quality change rebuilds the steam.
   useLayoutEffect(() => {
     const geometry = new InstancedBufferGeometry()
-    // A unit quad: x across (-0.5 to 0.5), y up (-0.5 to 0.5) around the plume's centre.
-    geometry.setAttribute('position', new Float32BufferAttribute([-.5, -.5, 0, .5, -.5, 0, .5, .5, 0, -.5, .5, 0], 3))
-    geometry.setIndex([0, 1, 2, 0, 2, 3])
+    // Intermediate rows let the draft bend the plume without sliding the vent.
+    const rows = 8, positions: number[] = [], indices: number[] = []
+    for (let row = 0; row <= rows; row++) {
+      const y = row / rows - .5, i = 2 * row
+      positions.push(-.5, y, 0, .5, y, 0)
+      if (row < rows) indices.push(i, i + 1, i + 3, i, i + 3, i + 2)
+    }
+    geometry.setAttribute('position', new Float32BufferAttribute(positions, 3))
+    geometry.setIndex(indices)
     geometry.setAttribute('plume', new InstancedBufferAttribute(Float32Array.from(STEAM.plumes.flatMap(p => {
       const base = plumeBase(p)
       return [base.x, base.y, base.z, p.side]

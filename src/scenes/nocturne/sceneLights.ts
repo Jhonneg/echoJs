@@ -1,7 +1,7 @@
 import { Color, Mesh, PointLight, Vector3, type MeshStandardMaterial, type Object3D } from 'three'
 
 // Shared by the NT19 rain and the NT21 steam: both are lit in their own shaders by the scene's
-// fixture spill lights plus the gate, with three.js's point-light falloff (rain.ts,
+// fixtures, storefronts, train and gate, with three.js's point-light falloff (rain.ts,
 // rainLightFalloff). Up to `max` lights; the last slot is the gate.
 export type SceneLightUniforms = {
   lightPosition: { value: Vector3[] }, lightColor: { value: Color[] }, lightRange: { value: number[] },
@@ -18,7 +18,10 @@ export function createSceneLightUniforms(max: number): SceneLightUniforms {
 }
 export function findSceneLights(scene: Object3D, max: number): SceneLights {
   const points: PointLight[] = []
-  scene.getObjectByName('nocturne-light-spill')?.traverse(object => { if (object instanceof PointLight) points.push(object) })
+  // The gate has its own slot. Its broad depth fill would wash out the local tints.
+  scene.traverse(object => {
+    if (object instanceof PointLight && object.name !== 'nocturne-depth-spill') points.push(object)
+  })
   return {
     points: points.slice(0, max - 1),
     gate: ((scene.getObjectByName('nocturne-gate-light') as Mesh | undefined)?.material as MeshStandardMaterial | undefined) ?? null,

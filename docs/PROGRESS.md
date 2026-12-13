@@ -1,5 +1,13 @@
 # ECHO — current checkpoint
 
+## Nocturne 3.0 N3-03 — Rain and atmosphere — OWNER REVIEW PENDING — 2026-12-13
+
+- Owner approved the N3-02 skyline visually and selected atmosphere next. Preserved the city, camera, train schedule, audio analysis and musical mappings.
+- `Rain`, `rain` and `sceneLights` redistribute the same streak counts toward the street and include storefront and train lights. `WetGround` scatters highlights by pavement roughness and varies where rain lands. `Steam` and `steam` add a fourth vent and curved plumes. `Atmosphere` and `LightingDriver` add drifting mist below the track.
+- Typecheck, lint, 75 test files, production build and whitespace checks passed. Added rain depth and local light tests in `tests/nocturneRain.test.ts`. Existing bundle-size warning remains.
+- [Playwright evidence and limitations](evidence/nocturne/n3-03/README.md) covers all three quality presets, the reduced-motion freeze and the generated fixture. With drawing disabled the track triggered one drop and one express. Software rendering is too slow for reliable musical timing.
+- Next is owner review of the atmosphere in motion. Real-song timing and native GPU performance remain manual checks.
+
 ## Nocturne 3.0 N3-02 — City reconstruction — OWNER REVIEW PENDING — 2026-12-13
 
 - Rebuilt the skyline after the owner found the N3-01 landmark too small. `Megastructures`, `DistrictParts`, `Skyline` and `skyline` now place a foundry, central station and refinery beyond six lower blocks, with four more silhouettes behind them. The three roofs stand 111, 138 and 134 m above the street. The two cable-supported bridges recede to the station.

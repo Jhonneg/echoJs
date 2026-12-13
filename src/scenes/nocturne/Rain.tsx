@@ -11,10 +11,11 @@ import { createSceneLightUniforms, findSceneLights, sceneLightGlsl, updateSceneL
 // one time uniform. Each streak is lit by the lights near it (sceneLights.ts, the same falloff
 // as rainLightFalloff).
 const vertex = `
+  ${sceneLightGlsl(RAIN.maxLights, RAIN.lightGain)}
   attribute vec4 drop; // x, starting height, z, speed
   attribute float dropLength;
   uniform float time;
-  varying vec3 vWorld;
+  varying vec3 vLight;
   varying vec2 vQuad;
   void main() {
     float height = ${RAIN.volume.top.toFixed(2)} - ${RAIN.volume.bottom.toFixed(2)};
@@ -26,24 +27,30 @@ const vertex = `
     vec3 along = normalize(vec3(-${(RAIN.wind * STREET_SCALE).toFixed(3)}, drop.w, 0.0));
     vec3 toCamera = cameraPosition - head;
     vec3 side = normalize(cross(along, toCamera));
-    float width = 1.5 * max(${RAIN.width.toFixed(4)}, length(toCamera) * 0.0011);
-    vec3 world = head + along * dropLength * position.y + side * width * position.x;
-    vWorld = world;
+    float range = length(toCamera);
+    float close = 1.0 - smoothstep(3., 12., range);
+    float width = max(${RAIN.width.toFixed(4)} * (1. + .7 * close), range * .0022);
+    // Limit streak length near the lens. Keep a mix of fine spray and heavy drops.
+    float weight = smoothstep(${RAIN.length.min}, ${RAIN.length.max}, dropLength);
+    float lengthScale = mix(1., .65, close) * mix(.8, 1.2, weight);
+    vec3 world = head + along * dropLength * lengthScale * position.y + side * width * position.x;
+    float fade = (1. - smoothstep(${RAIN.fade.start.toFixed(1)}, ${RAIN.fade.end.toFixed(1)}, range))
+      * (1. - .72 * smoothstep(10., 29., range));
+    // Light the endpoints and interpolate. This also lets the headlamp sweep
+    // through the rain without a point-light loop at every covered pixel.
+    vec3 skylight = vec3(.5, 1.55, 3.4) * ${RAIN.base.toFixed(4)};
+    vLight = (skylight + sceneLight(world)) * fade * (.8 + 2.2 * weight);
     vQuad = position.xy;
     gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.0);
   }`
 const fragment = `
-  ${sceneLightGlsl(RAIN.maxLights, RAIN.lightGain)}
-  varying vec3 vWorld;
+  varying vec3 vLight;
   varying vec2 vQuad;
   void main() {
-    vec3 lit = vec3(${RAIN.base.toFixed(4)}, ${(RAIN.base * 1.15).toFixed(4)}, ${(RAIN.base * 1.35).toFixed(4)}) + sceneLight(vWorld);
-    // Brightest at the head, fading along the tail and toward the streak's edges.
-    float alpha = (1.0 - vQuad.y) * (1.0 - smoothstep(0.2, 0.5, abs(vQuad.x)));
-    float distanceToEye = distance(cameraPosition, vWorld);
-    float fade = (1.0 - smoothstep(${RAIN.fade.start.toFixed(1)}, ${RAIN.fade.end.toFixed(1)}, distanceToEye))
-      * (1.0 - .68 * smoothstep(9., 27., distanceToEye));
-    gl_FragColor = vec4((lit + vec3(.004,.012,.022)) * alpha * fade * 1.8, 1.0);
+    float head = 1. - smoothstep(.0, .18, vQuad.y);
+    float edge = 1. - smoothstep(.08, .5, abs(vQuad.x));
+    float alpha = edge * (.65 * (1. - vQuad.y) + .75 * head);
+    gl_FragColor = vec4(vLight * alpha, 1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }`

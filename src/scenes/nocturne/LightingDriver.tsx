@@ -11,6 +11,7 @@ import {
   type NocturneVisualChannel, type NocturneVisualTargets,
 } from './visualState'
 import { GLOW_IDLE, gateHazeGain, glowActivity, hazeLevels, sceneLightLevel } from './effects'
+import { steamScroll, steamTime } from './steam'
 import { rippleField } from './ripples'
 import { updateGrid } from './grid'
 import { updateDistrict, type District } from './district'
@@ -80,7 +81,7 @@ export function LightingDriver({ district, musicFeatures, mode, manual, reactivi
     scene.traverse(object => { if (object.name.startsWith('nocturne-haze-')) targets.current!.hazeMeshes.push(object) })
     return () => { targets.current = null }
   }, [scene])
-  useFrame((_, delta) => {
+  useFrame(({ clock }, delta) => {
     const bound = targets.current
     if (!bound) return
     const state = visual.current
@@ -98,6 +99,7 @@ export function LightingDriver({ district, musicFeatures, mode, manual, reactivi
     bound.haze.uniforms.glow.value.copy(glow).multiplyScalar(gateHazeGain(glow))
     bound.depth.intensity = 18 * state.environment.depthLight
     bound.alley.uniforms.depthLight.value = state.environment.depthLight
+    bound.alley.uniforms.drift.value = steamScroll(steamTime(clock.elapsedTime, reducedMotion) * .31)
     bound.fog.near = state.atmosphere.fogNear
     bound.fog.far = state.atmosphere.fogFar
     bound.fog.color.copy(glow).multiplyScalar(0.018).add(palette.baseline)

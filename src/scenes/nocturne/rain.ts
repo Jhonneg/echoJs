@@ -1,12 +1,12 @@
 // NT19: light rain. Pure settings and layout (testable without three.js). Thin streaks fall
 // through the alley and take their colour from the lights near them (the fixture spill lights
-// and the gate), so rain in the dark stays almost invisible. The rain follows the lights, not
-// the music, and is hidden with reduced motion.
+// and the gate), so rain in the dark stays almost invisible. Builds quicken the fall. Reduced
+// motion hides the streaks.
 import type { GraphicsQuality } from '../../engine/quality.ts'
 
 export const RAIN = {
   count: { high: 6300, standard: 3800, low: 1500 } as Record<GraphicsQuality, number>,
-  // Metres. The volume between the walls (x = ±3), from just behind the camera into the alley.
+  // Metres. The volume between the walls (x = ±3), from just ahead of the camera into the alley.
   volume: { halfWidth: 2.7, bottom: 0, top: 11, near: 3, far: -46 },
   speed: { min: 8, max: 11 }, // metres per second, varied per streak
   wind: 0.7, // sideways metres per second, so the streaks lean slightly
@@ -19,7 +19,7 @@ export const RAIN = {
   layer: 4, // drawn by the main camera only: out of the wet-floor reflection and the glow pass
   // The gate is a light for the rain too: colour = the gate's glow x this intensity.
   gate: { position: [0, 2.2, -50] as const, intensity: 60, distance: 16 },
-  maxLights: 8,
+  maxLights: 12, // seven fixtures, three storefront lights, train and gate
 } as const
 
 // The same falloff as the shader: inverse square, smoothly cut off at the light's range (as
@@ -41,10 +41,13 @@ export function rainDrops(count: number, seed = 1913) {
     const speed = RAIN.speed.min + random() * (RAIN.speed.max - RAIN.speed.min)
     // Start far enough upwind that the sideways drift over a full fall stays between the walls.
     const drift = RAIN.wind * (top - bottom) / speed
+    const x = -halfWidth + random() * (2 * halfWidth - drift)
+    const y = bottom + random() * (top - bottom)
+    // Give the storefronts and railway more of the same streak budget.
+    const depth = random()
     drops.push({
-      x: -halfWidth + random() * (2 * halfWidth - drift),
-      y: bottom + random() * (top - bottom),
-      z: far + random() * (near - far),
+      x, y,
+      z: near + (far - near) * depth * (0.48 + 0.52 * depth),
       speed,
       length: RAIN.length.min + random() * (RAIN.length.max - RAIN.length.min),
     })

@@ -899,3 +899,7 @@ Limit the rolling blackout and recovery to the towers and conduits. Keep the bea
 ## 2026-12-13 — Nocturne city scale
 
 The first linked towers occupied the same depth range as the factories. Their large panes and short walkways made the train look nearly as tall as the landmark. Place the towers beyond the street fog and use smaller window banks, foreground rooftops, cable stays and receding bridges to show scale. Keep the central crown in frame and let the right tower extend above it. Narrow the city on portrait screens to keep all three frequency channels visible while preserving the street and railway proportions.
+
+## 2026-12-13 — Nocturne rain and atmosphere
+
+Keep the approved city framing. Light rain and steam with the nearby shop lights and the moving headlamp as well as the existing fixtures and gate. Redistribute the existing streaks toward the camera and shade their endpoints. Use the existing planar reflection for broken neon and small rain impacts. Keep the stronger bass rings distinct. Reuse the vent noise for a slower bank of mist behind the railway. Reduced motion freezes both vapour layers and hides falling rain and moving rain rings.
