@@ -21,7 +21,7 @@ export function waterPhases(seconds: number, reducedMotion: boolean) {
 export const RING_CENTER = [MONOLITH.center[0], MONOLITH.center[2]] as const
 
 // Reflection texture size as a fraction of the drawing buffer.
-export const REFLECTION_SCALE: Record<GraphicsQuality, number> = { standard: 0.5, low: 0.33 }
+export const REFLECTION_SCALE: Record<GraphicsQuality, number> = { high: 0.5, standard: 0.5, low: 0.33 }
 export function reflectionSize(width: number, height: number, quality: GraphicsQuality) {
   const s = REFLECTION_SCALE[quality]
   return { width: Math.max(64, Math.round(width * s)), height: Math.max(64, Math.round(height * s)) }

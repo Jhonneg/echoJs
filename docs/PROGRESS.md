@@ -1,5 +1,12 @@
 # ECHO — current checkpoint
 
+## Nocturne 3.0 N3-01 — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
+
+- Rebuilt the near street in place with a lower drifting camera, shuttered shop, vending cabinet, freight entrance, wet pavement, brighter rain and vent steam. Nocturne's new `Street`, `Crossing`, `DistrictParts` and `district` use the existing visual state, song structure and reflection pass. The reactor spins above an elevated railway. Regular trains follow section energy, builds prepare the track and a detected drop calls a four-second express if available. Strong bass hits throw spray above the central ripple.
+- Added High to the shared selector and quality types. Nocturne uses a higher pixel ratio cap, reflection resolution, rain count and steam detail. Other scenes use Standard rendering when High is selected. Updated the Nocturne help and added `tests/nocturneDistrict.test.ts`.
+- PASS for typecheck, lint, build, whitespace and 75 test files. [Browser evidence and limitations](evidence/nocturne/n3-01/README.md) covers Standard, High, Low portrait and generated file timing. The software renderer missed the drop in continuous playback. The separate drawing-disabled run detected one crossing and bass waves. Existing bundle and Three.Clock warnings remain.
+- Next is owner review of the playable slice, including real-song feel and native GPU performance. N3-02 city reconstruction awaits approval.
+
 ## Song structure: brief silence pauses instead of restarting — IMPLEMENTED / OWNER REVIEWED — 2026-12-13
 
 - Owner approved fixing the FIELD spikes found while reviewing the trail surge (committed as 59ffb46). `src/audio/music/structure.ts` adds `STRUCTURE.gapHold` (1.5 s) and a `gap` timer. While music is live, a shorter silence pauses the structure, and only the drop envelope keeps fading. Thresholds unchanged. Added a case to `tests/bloomStructure.test.ts` covering a chopped intro whose sound returns over three part-silent frames, a drop after a 1 s pause, and a long silence. With the pause disabled the case fails (FIELD jumps 0.58 in a frame, and a separate run misses the post-pause drop entirely). With it, FIELD moves under 0.02 per frame and the drop is found at 30.42 s. Made `scripts/verify-nocturne-structure.ts` use the furthest the fog reaches within 3 s of the drop, after a polling stall made its single 1 s sample miss the clearing. Decision in `DECISIONS.md`.

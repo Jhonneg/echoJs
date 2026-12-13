@@ -5,12 +5,12 @@
 import type { GraphicsQuality } from '../../engine/quality.ts'
 
 export const RAIN = {
-  count: { standard: 1800, low: 700 } as Record<GraphicsQuality, number>,
+  count: { high: 6300, standard: 3800, low: 1500 } as Record<GraphicsQuality, number>,
   // Metres. The volume between the walls (x = ±3), from just behind the camera into the alley.
   volume: { halfWidth: 2.7, bottom: 0, top: 11, near: 3, far: -46 },
   speed: { min: 8, max: 11 }, // metres per second, varied per streak
   wind: 0.7, // sideways metres per second, so the streaks lean slightly
-  length: { min: 0.5, max: 0.9 },
+  length: { min: 0.25, max: 0.7 },
   width: 0.012, // metres, widened with distance to about a pixel so far streaks don't shimmer
   // Light: brightness = sum over lights of colour x intensity x falloff(distance) x gain.
   lightGain: 0.012,

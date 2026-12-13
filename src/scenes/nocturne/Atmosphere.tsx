@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { AdditiveBlending, Color } from 'three'
+import { STREET_SCALE } from './district'
 import { HAZE } from './effects'
 import { NOCTURNE_LIGHT_COLORS } from './lighting'
 
@@ -51,7 +52,7 @@ const alleyFragment = `uniform vec3 glow;
     float haze = height * exp(-x * x * 3.8);
     // Attenuate in linear light before display conversion. Otherwise the wet
     // pavement treats even dim ambient haze as a bright neon reflection.
-    float light = 0.19 + 0.35 * depthLight;
+    float light = 0.33 + 0.38 * depthLight;
     gl_FragColor = vec4(glow * light * light, haze);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -72,7 +73,7 @@ export function Atmosphere() {
   }), [])
   return <>
     <fog attach="fog" args={[fog, 17, 74]} />
-    <group name="nocturne-atmosphere">
+    <group name="nocturne-atmosphere" scale={[STREET_SCALE,1,1]}>
     {/* Slow, local depth illumination; no shadows or fixture-onset coupling. */}
     <pointLight name="nocturne-depth-spill" position={[0, 2.8, -42]} color="#6e879c" intensity={0} distance={22} decay={2} />
     <mesh name="nocturne-haze-alley" position={[0, 6.5, -14]}>

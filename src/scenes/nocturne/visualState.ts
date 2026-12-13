@@ -77,6 +77,7 @@ export function updateNocturneVisualState(state: NocturneVisualState, reader: Mu
   deltaSeconds: number, nowSeconds: number) {
   // Borrow for this update only. Controllers retain copied scalar history, never the view.
   const view = reader.read()
+  if (state.song.session !== view.session) state.ripples = createRippleState()
   const song = updateSongShape(state.song, view, deltaSeconds, nowSeconds, reactivity, reducedMotion, mode === 'manual')
   updateNocturneResponse(state.broad, view, mode, manual, reactivity, reducedMotion, deltaSeconds, nowSeconds)
   updateCyanPanelResponse(state.panel, view, deltaSeconds, nowSeconds, mode === 'manual' ? 0 : reactivity, reducedMotion)

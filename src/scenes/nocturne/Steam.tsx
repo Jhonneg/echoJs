@@ -1,7 +1,9 @@
+import type { RefObject } from 'react'
 import { useLayoutEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { AdditiveBlending, Float32BufferAttribute, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, ShaderMaterial } from 'three'
 import type { GraphicsQuality } from '../../engine/quality'
+import type { District } from './district'
 import { STEAM, plumeBase, steamScroll, steamTime } from './steam'
 import { createSceneLightUniforms, findSceneLights, sceneLightGlsl, updateSceneLightUniforms, type SceneLightUniforms, type SceneLights } from './sceneLights'
 
@@ -10,6 +12,7 @@ import { createSceneLightUniforms, findSceneLights, sceneLightGlsl, updateSceneL
 const vertex = `
   attribute vec4 plume; // base x, y, z, wall side (-1 left, 1 right)
   attribute float seed;
+  uniform float gust;
   varying vec3 vWorld;
   varying vec2 vUv;
   varying float vWall;
@@ -18,6 +21,8 @@ const vertex = `
     vec3 toCamera = cameraPosition - plume.xyz;
     vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), toCamera));
     vec3 world = plume.xyz + right * position.x * ${STEAM.size.width.toFixed(2)} + vec3(0.0, position.y * ${STEAM.size.height.toFixed(2)}, 0.0);
+    // The bases stay bolted to the vents while the crowns bend.
+    world.x += gust * pow(position.y + .5, 2.) * (1. + seed);
     vWorld = world;
     vUv = vec2(position.x, position.y + 0.5);
     vWall = sign(dot(right, vec3(plume.w, 0.0, 0.0)));
@@ -49,7 +54,7 @@ const fragment = (octaves: number) => `
     float drift = (noise(vec2(vSeed * 13.0, v * 2.0 - scroll)) - 0.5) * 0.12 * v;
     float center = vWall * 0.28 * (1.0 - v) * (1.0 - v) + drift;
     float width = 0.07 + 0.22 * v;
-    float shape = exp(-2.0 * pow((u - center) / width, 2.0)) * smoothstep(0.0, 0.08, v) * (1.0 - smoothstep(0.5, 1.0, v))
+    float shape = exp(-2.0 * pow(abs(u - center) / width, 2.0)) * smoothstep(0.0, 0.08, v) * (1.0 - smoothstep(0.5, 1.0, v))
       * (1.0 - smoothstep(0.4, 0.5, abs(u)));
     float puff = smoothstep(0.35, 0.75, fbm(vec2(u * 2.4 + vSeed * 17.0, v * 2.0 - scroll)));
     float fade = 1.0 - smoothstep(${STEAM.fade.start.toFixed(1)}, ${STEAM.fade.end.toFixed(1)}, distance(cameraPosition, vWorld));
@@ -59,7 +64,7 @@ const fragment = (octaves: number) => `
     #include <colorspace_fragment>
   }`
 
-export function Steam({ quality, reducedMotion }: { quality: GraphicsQuality, reducedMotion: boolean }) {
+export function Steam({ quality, reducedMotion, district }: { district: RefObject<District>, quality: GraphicsQuality, reducedMotion: boolean }) {
   const scene = useThree(state => state.scene), camera = useThree(state => state.camera)
   const steam = useRef<Mesh | null>(null)
   const lights = useRef<SceneLights>({ points: [], gate: null })
@@ -77,7 +82,7 @@ export function Steam({ quality, reducedMotion }: { quality: GraphicsQuality, re
     geometry.setAttribute('seed', new InstancedBufferAttribute(Float32Array.from(STEAM.plumes.map(p => p.seed)), 1))
     geometry.instanceCount = STEAM.plumes.length
     const material = new ShaderMaterial({
-      uniforms: { scroll: { value: 0 }, ...createSceneLightUniforms(STEAM.maxLights) },
+      uniforms: { gust: { value: 0 }, scroll: { value: 0 }, ...createSceneLightUniforms(STEAM.maxLights) },
       vertexShader: vertex, fragmentShader: fragment(STEAM.octaves[quality]),
       blending: AdditiveBlending, transparent: true, depthWrite: false,
     })
@@ -101,6 +106,9 @@ export function Steam({ quality, reducedMotion }: { quality: GraphicsQuality, re
     if (!mesh) return
     const uniforms = (mesh.material as ShaderMaterial).uniforms
     // Reduced motion: a still frame (the plumes stay, frozen).
+    const d = district.current
+    const draft = d.crossing ? Math.sin(d.progress * Math.PI) * (d.express ? 1.7 : .8) : 0
+    uniforms.gust.value = draft + d.impact * Math.exp(-d.splashAge * 5)
     uniforms.scroll.value = steamScroll(steamTime(clock.elapsedTime, reducedMotion))
     updateSceneLightUniforms(uniforms as unknown as SceneLightUniforms, lights.current, STEAM.gate)
   })

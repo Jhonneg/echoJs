@@ -19,6 +19,7 @@ export function Glow({ quality }: { quality: GraphicsQuality }) {
   const scene = useThree(state => state.scene)
   const width = useThree(state => state.size.width), height = useThree(state => state.size.height), dpr = useThree(state => state.viewport.dpr)
   const settings = GLOW[quality]
+  const lamps = useMemo(() => new Set<MeshBasicMaterial>(), [])
   const parts = useMemo(() => {
     const sources = new WebGLRenderTarget(1, 1, { type: HalfFloatType })
     // A small threshold: distant unlit fixtures pick up a trace of fog colour, which must not glow.
@@ -45,12 +46,16 @@ export function Glow({ quality }: { quality: GraphicsQuality }) {
     const marked: Object3D[] = []
     scene.traverse(object => {
       const material = (object as Mesh).material as (Material & { emissive?: { r: number, g: number, b: number } }) | undefined
-      if ((object as Mesh).isMesh && material && !Array.isArray(material) && isGlowSource(object.name, material.emissive)) {
+      if ((object as Mesh).isMesh && material && !Array.isArray(material) && (object.name === 'district-lamps' || isGlowSource(object.name, material.emissive))) {
+        if (material instanceof MeshBasicMaterial && object.name === 'district-lamps') lamps.add(material)
         object.layers.enable(GLOW_LAYER); marked.push(object)
       }
     })
-    return () => marked.forEach(object => object.layers.disable(GLOW_LAYER))
-  }, [scene])
+    return () => {
+      lamps.clear()
+      marked.forEach(object => object.layers.disable(GLOW_LAYER))
+    }
+  }, [scene, lamps])
   useFrame(({ gl, scene, camera }) => {
     // 1. The approved frame, unchanged.
     gl.setRenderTarget(null)
@@ -79,7 +84,11 @@ export function Glow({ quality }: { quality: GraphicsQuality }) {
       const material = (scene.getObjectByName(name) as Mesh | undefined)?.material
       if (material instanceof MeshStandardMaterial) { dimmed.push([material, material.emissiveIntensity]); material.emissiveIntensity *= gain }
     }
+    // The window batches carry their hue per instance. Attenuate only their
+    // bloom source so the train and the storefront keep their mullions.
+    lamps.forEach(material => material.color.setScalar(.15))
     gl.render(scene, camera)
+    lamps.forEach(material => material.color.setScalar(1))
     for (const [material, intensity] of dimmed) material.emissiveIntensity = intensity
     camera.layers.mask = layers
     scene.background = background

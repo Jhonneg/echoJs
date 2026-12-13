@@ -1,3 +1,4 @@
+import type { RefObject } from 'react'
 import type { SpatialChannel } from './spatial'
 import { BRIDGE_SEGMENTS } from './bridge'
 import { useLayoutEffect, useMemo, useRef } from 'react'
@@ -11,6 +12,7 @@ import {
 } from './visualState'
 import { GLOW_IDLE, gateHazeGain, glowActivity, hazeLevels, sceneLightLevel } from './effects'
 import { rippleField } from './ripples'
+import { updateDistrict, type District } from './district'
 import { rainPace, rainRate } from './songShape'
 
 type FixtureHaze = { material: ShaderMaterial, color: Color }
@@ -21,8 +23,8 @@ const emitterChannels = [
   ['magenta', 'magentaMain'], ['magentaSecondary', 'magentaSecondary'], ['cyan', 'cyanWindows'], ['cyanDetails', 'cyanDetails'], ['cyanPanel', 'cyanPanel'], ['violet', 'violet'], ['violetSecondary', 'violetSecondary'],
 ] as const
 
-export function LightingDriver({ musicFeatures, mode, manual, reactivity, reducedMotion }: {
-  musicFeatures: MusicFeatureReader, mode: NocturneLightingMode, manual: NocturneLighting, reactivity: number, reducedMotion: boolean,
+export function LightingDriver({ district, musicFeatures, mode, manual, reactivity, reducedMotion }: {
+  district: RefObject<District>, musicFeatures: MusicFeatureReader, mode: NocturneLightingMode, manual: NocturneLighting, reactivity: number, reducedMotion: boolean,
 }) {
   const scene = useThree(state => state.scene)
   const visual = useRef(createNocturneVisualState())
@@ -82,6 +84,8 @@ export function LightingDriver({ musicFeatures, mode, manual, reactivity, reduce
     if (!bound) return
     const state = visual.current
     updateNocturneVisualState(state, musicFeatures, mode, manual, reactivity, reducedMotion, delta, performance.now() / 1000)
+    updateDistrict(district.current, state.song, delta, mode === 'manual' ? 0 : reactivity, reducedMotion,
+      state.channels.magentaMain.level, state.ripples.impact, state.channels.cyanPanel.level)
     applyNocturneVisualState(bound, state)
     const { glow, scratch } = palette
     glow.copy(palette.magenta).multiplyScalar(state.atmosphere.magenta)

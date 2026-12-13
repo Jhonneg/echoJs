@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { AdditiveBlending, Float32BufferAttribute, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, ShaderMaterial } from 'three'
 import type { GraphicsQuality } from '../../engine/quality'
+import { STREET_SCALE } from './district'
 import { RAIN, rainDrops, rainVisible } from './rain'
 import { rainPace } from './songShape'
 import { createSceneLightUniforms, findSceneLights, sceneLightGlsl, updateSceneLightUniforms, type SceneLightUniforms, type SceneLights } from './sceneLights'
@@ -20,11 +21,12 @@ const vertex = `
     float fallen = mod(drop.y - ${RAIN.volume.bottom.toFixed(2)} - time * drop.w, height);
     float y = ${RAIN.volume.bottom.toFixed(2)} + fallen;
     vec3 head = vec3(drop.x + ${RAIN.wind.toFixed(3)} * (${RAIN.volume.top.toFixed(2)} - y) / drop.w, y, drop.z);
+    head.x *= ${STREET_SCALE};
     // The tail trails up and upwind, along the streak's velocity.
-    vec3 along = normalize(vec3(-${RAIN.wind.toFixed(3)}, drop.w, 0.0));
+    vec3 along = normalize(vec3(-${(RAIN.wind * STREET_SCALE).toFixed(3)}, drop.w, 0.0));
     vec3 toCamera = cameraPosition - head;
     vec3 side = normalize(cross(along, toCamera));
-    float width = max(${RAIN.width.toFixed(4)}, length(toCamera) * 0.0011);
+    float width = 1.5 * max(${RAIN.width.toFixed(4)}, length(toCamera) * 0.0011);
     vec3 world = head + along * dropLength * position.y + side * width * position.x;
     vWorld = world;
     vQuad = position.xy;
@@ -38,8 +40,10 @@ const fragment = `
     vec3 lit = vec3(${RAIN.base.toFixed(4)}, ${(RAIN.base * 1.15).toFixed(4)}, ${(RAIN.base * 1.35).toFixed(4)}) + sceneLight(vWorld);
     // Brightest at the head, fading along the tail and toward the streak's edges.
     float alpha = (1.0 - vQuad.y) * (1.0 - smoothstep(0.2, 0.5, abs(vQuad.x)));
-    float fade = 1.0 - smoothstep(${RAIN.fade.start.toFixed(1)}, ${RAIN.fade.end.toFixed(1)}, distance(cameraPosition, vWorld));
-    gl_FragColor = vec4(lit * alpha * fade, 1.0);
+    float distanceToEye = distance(cameraPosition, vWorld);
+    float fade = (1.0 - smoothstep(${RAIN.fade.start.toFixed(1)}, ${RAIN.fade.end.toFixed(1)}, distanceToEye))
+      * (1.0 - .68 * smoothstep(9., 27., distanceToEye));
+    gl_FragColor = vec4((lit + vec3(.004,.012,.022)) * alpha * fade * 1.8, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }`

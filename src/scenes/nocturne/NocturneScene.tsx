@@ -1,3 +1,6 @@
+import { createDistrict, STREET_SCALE, type District } from './district'
+import { Crossing } from './Crossing'
+import { Street } from './Street'
 import { LightingDriver } from './LightingDriver'
 import { IndustrialBuildings } from './WallSurface'
 import { Atmosphere } from './Atmosphere'
@@ -25,7 +28,6 @@ function Block({ position, size, color = '#303940' }: BoxProps) {
 function Architecture() {
   return <>
     <IndustrialBuildings />
-    <color attach="background" args={['#05070b']} />
     {/* Static cool visibility floor; independent of fixture energy and Reactivity. */}
     <ambientLight name="nocturne-readability-fill" color="#708a9e" intensity={0.35} />
     <hemisphereLight args={['#a2b1bd', '#737b81', 2.2]} />
@@ -56,14 +58,15 @@ function subscribeReducedMotion(onChange: () => void) {
   return () => preference.removeEventListener('change', onChange)
 }
 function getReducedMotion() { return window.matchMedia(motionQuery).matches }
-function MouseCamera({ target, reducedMotion }: { target: RefObject<{ x: number, y: number }>, reducedMotion: boolean }) {
+function MouseCamera({ target, reducedMotion, district }: { district: RefObject<District>, target: RefObject<{ x: number, y: number }>, reducedMotion: boolean }) {
   const view = useRef(createViewMotion())
   useFrame(({ camera }, delta) => {
     updateViewMotion(view.current, target.current, delta, reducedMotion)
     // Close walls amplify parallax: use a quarter of Crimson’s world-space range.
-    camera.position.set(view.current.x * 0.25, 1.6 + view.current.y * 0.25, 5)
-    // Preserve the blockout's neutral upward view while looking into the alley.
-    camera.lookAt(0, 1.6 + Math.tan(0.055) * 57, -52)
+    const t = reducedMotion ? 0 : district.current.clock
+    camera.position.set(view.current.x * 0.25 + Math.sin(t * 0.16) * 0.12,
+      1.2 + view.current.y * 0.25 + Math.sin(t * 0.23) * 0.06, 5)
+    camera.lookAt(0, 1.2 + Math.tan(0.115) * 57, -52)
   })
   return null
 }
@@ -74,6 +77,7 @@ class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean
 }
 export default function NocturneScene({ musicFeatures, quality, lighting, lightingMode, reactivity }: { musicFeatures: MusicFeatureReader, quality: GraphicsQuality, lighting: NocturneLighting, lightingMode: NocturneLightingMode, reactivity: number }) {
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, () => true)
+  const district = useRef(createDistrict())
   const target = useRef({ x: 0, y: 0 })
   useEffect(() => {
     const reset = () => { target.current.x = 0; target.current.y = 0 }
@@ -90,17 +94,22 @@ export default function NocturneScene({ musicFeatures, quality, lighting, lighti
     onPointerLeave={() => { target.current.x = 0; target.current.y = 0 }}>
     <SceneBoundary>
       <LandscapeCanvas reactivity={0} reducedMotion={reducedMotion} cameraTilt={false} quality={quality}
-        projection="perspective" camera={{ position: [0, 1.6, 5], rotation: [0.055, 0, 0], fov: 50, near: 0.1, far: 100 }} frameloop="always"
+        projection="perspective" camera={{ position: [0, 1.2, 5], rotation: [0.115, 0, 0], fov: 60, near: 0.1, far: 100 }} frameloop="always"
         fallback={<p className="nocturne-fallback">Nocturne can’t be shown because this browser can’t use WebGL. Audio still works: use the controls below to choose audio or another landscape.</p>}>
-        <MouseCamera target={target} reducedMotion={reducedMotion} />
-        <Architecture />
+        <MouseCamera target={target} reducedMotion={reducedMotion} district={district} />
+        <color attach="background" args={['#273361']} />
         <Skyline />
-        <ArchitectureDetails />
         <Atmosphere />
-        <WetGround quality={quality} />
+        <group scale={[STREET_SCALE, 1, 1]}>
+          <Architecture />
+          <ArchitectureDetails />
+        </group>
+        <Street district={district} />
+        <Crossing district={district} />
+        <WetGround quality={quality} reducedMotion={reducedMotion} />
         <Rain quality={quality} reducedMotion={reducedMotion} />
-        <Steam quality={quality} reducedMotion={reducedMotion} />
-        <group name="nocturne-light-spill">
+        <Steam district={district} quality={quality} reducedMotion={reducedMotion} />
+        <group name="nocturne-light-spill" scale={[STREET_SCALE, 1, 1]}>
           <pointLight name="magenta-fixture-spill" position={[2.1, 2.8, -3]} color={NOCTURNE_LIGHT_COLORS.magenta} intensity={50} distance={13} decay={2} />
           <pointLight name="magenta-bridge-spill" position={[0, 3.9, -7.1]} color={NOCTURNE_LIGHT_COLORS.magenta} intensity={40} distance={13} decay={2} />
           <pointLight name="cyan-window-spill" position={[-2.1, 5.8, 0.1]} color={NOCTURNE_LIGHT_COLORS.cyan} intensity={65} distance={14} decay={2} />
@@ -109,7 +118,7 @@ export default function NocturneScene({ musicFeatures, quality, lighting, lighti
           <pointLight name="violet-near-spill" position={[2.6, 4.8, -4.3]} color={NOCTURNE_LIGHT_COLORS.violet} intensity={12} distance={7} decay={2} />
           <pointLight name="violet-far-spill" position={[-2.6, 4.8, -14.3]} color={NOCTURNE_LIGHT_COLORS.violet} intensity={12} distance={7} decay={2} />
         </group>
-        <LightingDriver musicFeatures={musicFeatures} mode={lightingMode} manual={lighting} reactivity={reactivity} reducedMotion={reducedMotion} />
+        <LightingDriver district={district} musicFeatures={musicFeatures} mode={lightingMode} manual={lighting} reactivity={reactivity} reducedMotion={reducedMotion} />
         <Glow quality={quality} />
       </LandscapeCanvas>
     </SceneBoundary>

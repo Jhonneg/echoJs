@@ -4,6 +4,8 @@ import { PlaneGeometry, ShaderMaterial, Vector2, Vector4 } from 'three'
 import { Reflector } from 'three/addons/objects/Reflector.js'
 import type { GraphicsQuality } from '../../engine/quality'
 import { GLOW_IDLE, STREAK, glowActivity, streakGlsl } from './effects'
+import { STREET_SCALE } from './district'
+import { rainPace } from './songShape'
 import { RIPPLE, rippleField } from './ripples'
 
 // NT16: bright reflections (the lit fixtures) also smear into long vertical streaks, as on wet
@@ -14,6 +16,7 @@ const wetShader = (quality: GraphicsQuality) => ({
   uniforms: {
     color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null },
     texel: { value: new Vector2(1 / 512, 1 / 512) },
+    rainTime: { value: 0 },
     streakOn: { value: 0 }, // NT16: 0 while every light is off (nothing bright to streak)
     rippleOn: { value: 0 }, // NT20: 0 while no ring is active (the floor is then unchanged)
     ripples: { value: Array.from({ length: RIPPLE.slots }, () => new Vector4()) }, // x, z, radius, amplitude
@@ -28,6 +31,7 @@ const wetShader = (quality: GraphicsQuality) => ({
     }`,
   fragmentShader: `uniform sampler2D tDiffuse;
     uniform vec2 texel;
+    uniform float rainTime;
     uniform float streakOn;
     uniform float rippleOn;
     uniform vec4 ripples[${RIPPLE.slots}];
@@ -45,10 +49,25 @@ const wetShader = (quality: GraphicsQuality) => ({
       vec2 p = vWorld.xz;
       float pools = noise(p * vec2(1.1, 0.65)) * 0.7 + noise(p * 3.1) * 0.3;
       float puddle = smoothstep(0.44, 0.59, pools);
-      float edges = 1.0 - smoothstep(2.35, 2.66, abs(p.x));
+      float streetX = abs(p.x) / ${STREET_SCALE};
+      float edges = 1.0 - smoothstep(2.35, 2.66, streetX);
+      puddle = max(puddle, 1.0 - smoothstep(1.3, 2.5, length(p * vec2(1.,.72)) + .45 * pools));
       float breakup = noise(p * vec2(9.0, 17.0));
       vec2 uv = vReflection.xy / vReflection.w;
-      // Static surface irregularity: no water animation or temporal jitter.
+      // Small local impact rings and capillary waves scatter the reflected
+      // signs. The zero-time branch leaves a still wet surface in reduced motion.
+      float speck = 0.;
+      if (rainTime > 0. && p.y > -13.) {
+        vec2 cell = p * 2.5;
+        float seed = hash(floor(cell));
+        float age = fract(rainTime * (1.3 + seed) + seed * 17.);
+        vec2 offset = fract(cell) - .5 + .29 * vec2(seed-.5, fract(13.*seed)-.5);
+        float dist = length(offset) - age * .34;
+        speck = (1.-smoothstep(.0,.032,abs(dist))) * (1.-age) * (1.-age);
+        speck *= smoothstep(-13.,-3.,p.y) * puddle;
+        uv += vec2(.008,.019) * (noise(p*vec2(5.,28.) + vec2(.0, rainTime*1.6))-.5);
+        uv += .06 * offset * speck;
+      }
       uv.x += (noise(p * vec2(3.0, 12.0)) - 0.5) * 0.0025;
       uv.y += (breakup - 0.5) * 0.001;
       // NT20: rings from bass hits bend the reflection where they pass, strongest in puddles.
@@ -60,12 +79,12 @@ const wetShader = (quality: GraphicsQuality) => ({
           if (ring.w <= 0.0) continue;
           vec2 d = p - ring.xy;
           float r = length(d), w = r - ring.z;
-          float wave = sin(w * 40.0) * exp(-w * w / 0.012) * ring.w;
+          float wave = sin(w * 47.0) * exp(-w * w / 0.034) * ring.w;
           bend += d / max(r, 1e-3) * wave;
           crest += max(wave, 0.0);
         }
         float water = mix(0.3, 1.0, puddle) * edges;
-        uv += bend * water * 0.014;
+        uv += bend * water * 0.04;
         crest *= water;
       }
       vec2 spread = texel * mix(1.8, 0.65, puddle);
@@ -76,8 +95,8 @@ const wetShader = (quality: GraphicsQuality) => ({
       reflected += texture2D(tDiffuse, uv - vec2(0, spread.y)).rgb * 0.15;
       float facing = max(normalize(cameraPosition - vWorld).y, 0.0);
       float fresnel = 0.1 + 0.9 * pow(1.0 - facing, 4.0);
-      float wetness = mix(0.09, 0.86, puddle) * edges;
-      float strength = wetness * (0.32 + 0.65 * fresnel) * mix(0.65, 1.0, breakup);
+      float wetness = mix(0.22, 1.0, puddle) * edges;
+      float strength = wetness * (0.57 + 0.43 * fresnel) * mix(0.65, 1.0, breakup);
       // Enhance only bright reflected sources; no independent motion or colored overlay.
       vec3 highlights = max(reflected - vec3(0.055), vec3(0.0));
       // Light sources: a vertical streak, longer in the puddles, added only above a brightness
@@ -89,23 +108,24 @@ const wetShader = (quality: GraphicsQuality) => ({
       }
       float glint = clamp(dot(bright, vec3(0.2126, 0.7152, 0.0722)) * 6.0, 0.0, 1.0);
       // Bright reflections run closer to the walls than the base film (wall fixtures land there).
-      float glintEdges = 1.0 - smoothstep(2.5, 2.68, abs(p.x));
+      float glintEdges = 1.0 - smoothstep(2.5, 2.68, streetX);
       strength = min(1.0, strength + glint * 0.6 * glintEdges * mix(0.45, 1.0, puddle) + crest * 0.4);
-      // NT20: a ring's crest catches the light it reflects (nothing on unlit water).
-      vec3 crestLight = crest * (reflected * 1.5 + bright * 2.0);
-      gl_FragColor = vec4(reflected * 0.9 + highlights * 0.2 + bright * 2.4 + crestLight, strength);
+      // NT20: a ring's crest catches the light it reflects from the reactor.
+      vec3 crestLight = crest * (reflected * 1.5 + bright * 2.0 + vec3(.10,.37,.56));
+      gl_FragColor = vec4(speck * (reflected + vec3(.032,.084,.135)) + reflected * 0.9 + highlights * 0.2 + bright * 2.4 + crestLight, strength);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`,
 })
 
-export function WetGround({ quality }: { quality: GraphicsQuality }) {
+export function WetGround({ quality, reducedMotion }: { quality: GraphicsQuality, reducedMotion: boolean }) {
+  const time = useRef(0)
   const { scene, size } = useThree()
   const reflector = useRef<Reflector | null>(null)
   // Allocate in the effect so StrictMode setup/cleanup owns every GPU resource. The streak
   // length is compiled per quality, so a quality change rebuilds the floor.
   useLayoutEffect(() => {
-    const geometry = new PlaneGeometry(5.36, 60)
+    const geometry = new PlaneGeometry(5.36 * STREET_SCALE, 60)
     const floor = new Reflector(geometry, { shader: wetShader(quality), textureWidth: 1, textureHeight: 1, clipBias: 0.003, multisample: 0 })
     floor.name = 'nocturne-wet-ground'
     floor.rotation.x = -Math.PI / 2
@@ -125,18 +145,20 @@ export function WetGround({ quality }: { quality: GraphicsQuality }) {
   useLayoutEffect(() => {
     const floor = reflector.current
     if (!floor) return
-    const cap = quality === 'low' ? 512 : 1024
-    const scale = Math.min(quality === 'low' ? 0.4 : 0.7, cap / Math.max(size.width, size.height, 1))
+    const cap = quality === 'low' ? 512 : quality === 'high' ? 1920 : 1024
+    const scale = Math.min(quality === 'low' ? 0.4 : quality === 'high' ? 1 : 0.7, cap / Math.max(size.width, size.height, 1))
     const width = Math.max(128, Math.floor(size.width * scale))
     const height = Math.max(128, Math.floor(size.height * scale))
     floor.getRenderTarget().setSize(width, height)
     const material = floor.material as ShaderMaterial
     material.uniforms.texel.value.set(1 / width, 1 / height)
   }, [quality, size.width, size.height])
-  useFrame(() => {
+  useFrame((_, delta) => {
     const floor = reflector.current
     if (!floor) return
     const uniforms = (floor.material as ShaderMaterial).uniforms
+    if (!reducedMotion) time.current += Math.min(delta, .1) * rainPace.rate
+    uniforms.rainTime.value = reducedMotion ? 0 : time.current
     uniforms.streakOn.value = glowActivity.level >= GLOW_IDLE ? 1 : 0
     uniforms.rippleOn.value = rippleField.active ? 1 : 0
     const rings = uniforms.ripples.value as Vector4[]

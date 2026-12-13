@@ -39,7 +39,7 @@ export default function App() {
   const [source, setSource] = useState<'tab' | 'file'>('tab')
   const [bloomFloating, setBloomFloating] = useState(true)
   const reactivity = 1
-  const [quality, setQuality] = useState<GraphicsQuality>('standard')
+  const [selectedQuality, setQuality] = useState<GraphicsQuality>('standard')
   const [nocturneLightingMode, setNocturneLightingMode] = useState<NocturneLightingMode>('audio')
   const [nocturneLighting, setNocturneLighting] = useState(NOCTURNE_ALL_ON)
   const [scene, setScene] = useState<SceneId>('bloom')
@@ -125,6 +125,8 @@ export default function App() {
     }
   }, [analysis])
 
+  // Preserve the selection across landscapes while High rolls out.
+  const quality = selectedQuality === 'high' && scene !== 'nocturne' ? 'standard' : selectedQuality
   const { nocturne: NocturneScene, 'lavender-peaks': LavenderPeaksScene, 'crimson-horizon': CrimsonHorizonScene, starsector: StarsectorScene } = loaded
 
   return (
@@ -153,7 +155,7 @@ export default function App() {
           nocturneLighting={nocturneLighting} onNocturneLighting={setNocturneLighting}
           volume={volume}
           notice={notice?.key === sourceKey ? notice : null}
-          quality={quality} onQuality={setQuality}
+          quality={selectedQuality} onQuality={setQuality}
           onShare={() => {
             const token = ++switchToken.current
             setNotice(null)
