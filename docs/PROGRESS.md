@@ -1,5 +1,11 @@
 # ECHO — current checkpoint
 
+## Starsector flight between jumps — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
+
+- Owner approved aggressive slalom and bass ripples originating at each region's primary object. Added Starsector `asteroids.ts`, updated `flight.ts`, `StarsectorScene.tsx`, `space.ts`, `glacialis.ts`, `abyss.ts`, `streaks.ts`, the Starsector help in `AudioControls.tsx`, `tests/starsector.test.ts` and `DECISIONS.md`. Jump rules, shared song analysis and other scenes are unchanged.
+- PASS for 73 test files including 23 Starsector cases, typecheck, lint, production build and [Playwright flight checks](evidence/starsector/slalom/README.md). The generated song exposed weak motion in the loud section after landing. With the section-aware adjustment, the ship passed six large rocks in ten seconds during recovery and coasted out during the breakdown. Existing bundle-size and Three.Clock warnings remain.
+- Next is owner review with real music, especially the pace of alternating turns and kick visibility. Native performance and real-song sync for this pass remain unverified. The project implementation skill was unavailable. Followed the documented workflow. No push.
+
 ## Nocturne builds and drops (step 4 of 4, first scene) — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
 
 - Owner chose Nocturne and approved brightening windows instead of faster sequencing. Added `src/scenes/nocturne/songShape.ts` and `tests/nocturneSongShape.test.ts`; updated Nocturne `visualState.ts`, `LightingDriver.tsx`, `Rain.tsx`, the Nocturne help in `AudioControls.tsx`, and added `scripts/verify-nocturne-structure.ts`. Decision in `DECISIONS.md`. Shared structure thresholds, existing Nocturne timing, Manual and other scenes unchanged.

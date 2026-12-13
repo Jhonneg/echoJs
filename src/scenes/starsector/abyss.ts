@@ -13,7 +13,7 @@ vec3 hotGas(float orbit, float x, float side) {
   float heat=(.48+stream)*(.8+.2*fold);
   heat*=1.07-.34*x/orbit;
   heat*=1.-.77*smoothstep(1.24,4.2,orbit);
-  heat*=.84+.17*bass+.32*bassPulse;
+  heat*=.91+.14*bass+.15*bassPulse;
   vec3 color=mix(vec3(.45,.035,.045),vec3(1.12,.31,.045),smoothstep(.14,.63,heat));
   color=mix(color,vec3(1.18,.86,.42),smoothstep(.54,1.13,heat));
   color+=vec3(.17,.22,.36)*smoothstep(1.,1.52,heat);
@@ -23,6 +23,8 @@ vec3 abyssSky(vec2 p) {
   float wide=smoothstep(.54,1.54,aspect);
   float scale=mix(.105,.16,wide);
   vec2 center=vec2(min(.22*aspect,.246)*wide,.194-.076*wide);
+  vec3 rings=ripple(p-center,scale*1.15,vec3(1.,.36,.13));
+  scale*=1.+.091*pulse();
   vec2 q=turn(.16)*(p-center)/scale;
   float r=length(q);
   float lens=(1.06+.42*intensity)/max(.95,r*r);
@@ -58,6 +60,6 @@ vec3 abyssSky(vec2 p) {
     sky=mix(sky,hotGas(orbit,q.x,-1.),mask);
   }
   sky+=vec3(1.,.66,.26)*exp(-edge*100.)*exp(-abs(q.x)*.58)*(.8+.5*bassPulse);
-  return sky;
+  return sky+rings;
 }
 `

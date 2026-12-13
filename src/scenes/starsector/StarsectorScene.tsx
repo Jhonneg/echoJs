@@ -5,6 +5,7 @@ import type { MusicFeatureReader } from '../../audio/musicFeatures'
 import type { GraphicsQuality } from '../../engine/quality'
 import { LandscapeCanvas } from '../../engine/LandscapeCanvas'
 import { FLIGHT, createFlight, updateFlight, type Flight } from './flight'
+import { asteroidField, LOW_ROCK_COUNT, ROCK_COUNT, ROCK_VERTICES, rockVertex, rockFragment } from './asteroids'
 import { airframe, hullFragment, hullVertex } from './cockpit'
 import { iceField, iceFragment, iceVertex, VERTICES_PER_SHARD, ICE_COUNT } from './glacialis'
 import { screenVertex, spaceFragment } from './space'
@@ -36,6 +37,10 @@ function uniforms() {
     aspect: { value: 1 },
     clockTime: { value: 0 },
     travel: { value: 0 },
+    run: { value: 0 },
+    rush: { value: 0 },
+    dodge: { value: 0 },
+    ripples: { value: new Float32Array(8) },
     bank: { value: 0 },
     passage: { value: 0 },
     vesper: { value: 0 },
@@ -69,6 +74,10 @@ function applyFlight(u: ReturnType<typeof uniforms>, s: Flight, aspect: number) 
   u.aspect.value = aspect
   u.clockTime.value = s.clock
   u.travel.value = s.distance
+  u.run.value = s.run
+  u.rush.value = s.rush
+  u.dodge.value = s.dodge
+  u.ripples.value = s.ripples
   u.bank.value = s.bank
   // On the return leg, dissolve into Aurelia at its opening position.
   u.passage.value = s.region === 0 ? s.routeTime / FLIGHT.passage : 0
@@ -106,6 +115,8 @@ function Interceptor({ hud, musicFeatures, quality, reactivity, pointer, reduced
   const initial = useMemo(() => uniforms(), [])
   const hull = useMemo(() => airframe(), [])
   const dust = useMemo(() => flightDust(), [])
+  const rocks = useMemo(() => asteroidField(), [])
+  const rockMaterial = useRef<ShaderMaterial>(null)
   const ice = useMemo(() => iceField(), [])
   const resonance = useMemo(() => createResonance(), [])
   const iceMaterial = useRef<ShaderMaterial>(null)
@@ -117,7 +128,8 @@ function Interceptor({ hud, musicFeatures, quality, reactivity, pointer, reduced
     camera.position.set(flight.lookX * 0.009, flight.lookY * 0.006, 0)
     const field = iceMaterial.current
     if (field) field.visible = flight.glacialis > 0 && flight.warp < 0.67
-    for (const ref of [skyMaterial, hullMaterial, dustMaterial, iceMaterial]) {
+    if (rockMaterial.current) rockMaterial.current.visible = flight.rush > 0.03 && flight.warp < 0.62
+    for (const ref of [skyMaterial, hullMaterial, dustMaterial, iceMaterial, rockMaterial]) {
       if (ref.current)
         applyFlight(ref.current.uniforms as ReturnType<typeof uniforms>, flight, size.width / size.height)
     }
@@ -166,6 +178,13 @@ function Interceptor({ hud, musicFeatures, quality, reactivity, pointer, reduced
           transparent
           depthWrite={false}
         />
+      </mesh>
+      <mesh frustumCulled={false}>
+        <bufferGeometry drawRange={{ start: 0, count: (quality === 'low' ? LOW_ROCK_COUNT : ROCK_COUNT) * ROCK_VERTICES }}>
+          <bufferAttribute attach="attributes-position" args={[rocks.positions, 3]} />
+          <bufferAttribute attach="attributes-placement" args={[rocks.placements, 4]} />
+        </bufferGeometry>
+        <shaderMaterial ref={rockMaterial} uniforms={initial} vertexShader={rockVertex} fragmentShader={rockFragment} />
       </mesh>
       <mesh frustumCulled={false} scale={[halfHeight, halfHeight, 1]}>
         <bufferGeometry>

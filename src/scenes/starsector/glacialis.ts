@@ -36,12 +36,13 @@ vec3 glacialisSky(vec2 p, vec3 sky) {
   vec2 mainHead=vec2(span*(.135+.038*cos(drift)),.165+.043*cos(drift));
   vec2 leftHead=vec2(-span*(.211+.025*sin(drift)),.248-.028*sin(drift));
   vec2 lowHead=vec2(span*(.294+.036*cos(drift*.8)),-.095+.032*cos(drift*.8));
-  c+=comet(p,mainHead,.48,1.15,.6);
+  c+=comet(p,mainHead,.48,1.15+.29*pulse(),.6);
+  c+=ripple(p-mainHead,.021,vec3(.22,.94,1.));
   c+=comet(p,leftHead,.58,.61,2.);
   c+=comet(p,lowHead,.39,.49,3.);
   c+=comet(p,vec2(-.09*span,.132)-vec2(.024,.013)*sin(drift),.53,.25,1.);
   c+=comet(p,vec2(-.30*span,.02)+vec2(.018,.011)*cos(drift),.57,.38,4.);
-  c+=flare(p-mainHead,vec3(.37,.89,1.),.69+tailLight*.43);
+  c+=flare(p-mainHead,vec3(.37,.89,1.),.69+tailLight*.43+pulse()*1.3);
   return c;
 }`
 
@@ -97,6 +98,7 @@ export const iceVertex = `
 attribute vec4 placement;
 uniform float aspect, bank, clockTime, travel, warp, glacialis;
 uniform vec2 look;
+uniform float dodge;
 varying vec3 facePoint;
 varying vec3 triangle;
 varying vec2 glass;
@@ -119,7 +121,7 @@ void main(){
   float size=placement.w*mix(.63,1.,smoothstep(.4,1.4,aspect));
   vec2 center=placement.xy*vec2(min(1.55,aspect),1.);
   vec2 p=(center+vertex.xy*size)/(depth-vertex.z*size);
-  glass=spin(-bank)*p-look*(1.+.45/depth);
+  glass=spin(-bank)*p+vec2(.043*dodge,0.)-look*(1.+.45/depth);
   opacity=glacialis*smoothstep(0.,.13,t)*(1.-smoothstep(.86,1.,t));
   opacity*=1.-smoothstep(.18,.67,warp);
   gl_Position=vec4((glass+vec2(0.,.048))*2./vec2(aspect,1.),.99,1.);

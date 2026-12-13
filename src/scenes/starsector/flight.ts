@@ -75,6 +75,11 @@ export function createFlight() {
     meters: new Float32Array(6),
     bassPulse: 0,
     waveAge: 1,
+    // Multiple kicks can be in flight at once. Keep ages and strengths in pairs.
+    ripples: new Float32Array(8),
+    rush: 0,
+    run: 0,
+    dodge: 0,
     waveStrength: 0,
     kick: 0,
     ping: 0,
@@ -140,6 +145,12 @@ function readMusic(s: Flight, v: MusicFeaturesV1, now: number, dt: number, gain:
   s.rhythm = approach(s.rhythm, clamp(v.context.activity) * gain, dt, reduced ? 2 : 0.4)
   s.color = approach(s.color, gain && v.context.brightnessValid ? clamp(v.context.brightness) : 0.5, dt, 2)
   s.kick *= Math.exp(-dt / 0.14)
+  for (let i = 0; i < s.ripples.length; i += 2) {
+    if (s.ripples[i + 1] > 0) {
+      s.ripples[i] += dt
+      if (s.ripples[i] >= 0.58) s.ripples[i + 1] = 0
+    }
+  }
   s.waveAge = Math.min(1, s.waveAge + dt)
   s.ping *= Math.exp(-dt / 0.42)
   s.spark *= Math.exp(-dt / 0.22)
@@ -152,6 +163,11 @@ function readMusic(s: Flight, v: MusicFeaturesV1, now: number, dt: number, gain:
         s.kick = Math.max(s.kick, strength)
         s.waveAge = 0
         s.waveStrength = Math.sqrt(strength) * Math.sqrt(gain)
+        if (s.warp < 0.75 && strength > 0) {
+          s.ripples.copyWithin(2, 0, -2)
+          s.ripples[0] = 0
+          s.ripples[1] = s.waveStrength
+        }
       }
       if (e.band === 'mid') s.ping = Math.max(s.ping, strength)
       if (e.band === 'high') s.spark = Math.max(s.spark, strength)
@@ -280,6 +296,25 @@ function advance(s: Flight, dt: number, audible: boolean, reduced: boolean, drop
   if (s.warp < 0.0001) s.warp = 0
 }
 
+// A pass is one unit of travel. The large rocks alternate sides at integer
+// crossings. Start the turn while each rock is still ahead of the canopy.
+function slalom(s: Flight, now: number, dt: number, gain: number) {
+  const hits = s.detector.hits
+  const window = now - hits[hits.length - 1]
+  const density = ease((2.45 - window) / 1.15)
+  const recent = 1 - ease((now - hits[0] - 0.48) / 0.44)
+  const { build, section, drop } = s.structure
+  // Loud choruses can mask subdivisions. Keep moving on a steady stream of
+  // strong accents, but let a sustained chord or a quiet breakdown coast.
+  const chorus = section * s.rhythm * ease((3.6 - window) / 0.64)
+  const pace = recent * Math.max(density * (0.5 + 0.29 * s.rhythm + 0.25 * section), chorus)
+  const target = gain * clamp(pace + 0.65 * build + 0.48 * drop) * (1 - ease(s.warp / 0.65))
+  s.rush = approach(s.rush, target, dt, target > s.rush ? 0.32 : 0.78)
+  if (s.rush < 0.001) s.rush = 0
+  s.run += dt * (0.17 + 1.08 * s.rush) * Math.min(1, s.rush * 5)
+  s.dodge = Math.cos(Math.PI * (s.run + 0.46)) * s.rush * (1 - ease(s.warp / 0.62))
+}
+
 export function updateFlight(
   s: Flight,
   v: MusicFeaturesV1,
@@ -303,6 +338,8 @@ export function updateFlight(
     s.kick = s.spark = s.ping = s.build = 0
     s.waveAge = 1
     s.waveStrength = 0
+    s.ripples.fill(0)
+    s.rush = s.dodge = 0
     if (!gain || newSource) s.meters.fill(0)
     if (s.phase === 'exit') enter(s, 'recovery')
     else if (s.phase !== 'cruise' && s.phase !== 'recovery') enter(s, 'cruise')
@@ -326,14 +363,16 @@ export function updateFlight(
   const demand = clamp(0.42 * s.intensity + 0.35 * s.rhythm + 0.54 * s.bassPulse + 0.24 * s.meters[3])
   s.thrust = approach(s.thrust, demand, dt, reduced ? 1 : demand > s.thrust ? 0.055 : 0.21)
   advance(s, dt, audible, reduced, dropped)
-  const cruise = 0.06 + s.intensity * 0.18 + s.rhythm * 0.26
+  if (!reduced && gain) slalom(s, now, dt, gain)
+  const cruise = 0.06 + s.intensity * 0.18 + s.rhythm * 0.26 + s.rush * 0.95
   s.speed = approach(s.speed, cruise + s.charge * 0.35 + s.warp * (0.2 + 1.45 * s.thrust), dt, 0.14)
   if (!reduced) {
     s.clock += dt
     s.distance += dt * s.speed
   }
   const view = reduced ? 0 : 1 - s.charge * 0.8
-  s.bank = approach(s.bank, view * Math.sin(s.clock * 0.58) * (0.03 * s.rhythm + 0.022 * s.lowMid), dt, 0.65)
+  const drift = Math.sin(s.clock * 0.58) * (0.03 * s.rhythm + 0.022 * s.lowMid)
+  s.bank = reduced ? 0 : approach(s.bank, view * (drift - 0.24 * s.dodge), dt, 0.16)
   s.lookX = approach(s.lookX, view * pointer.x, dt, 0.25)
   s.lookY = approach(s.lookY, view * pointer.y, dt, 0.25)
 }

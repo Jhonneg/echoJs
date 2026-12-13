@@ -4,6 +4,7 @@ import { createMusicAnalysis } from '../src/audio/music/analysis.ts'
 import { createMusicFeatureStore, type MusicFeaturesV1 } from '../src/audio/musicFeatures.ts'
 import { createFlight, FLIGHT, routeProgress, updateFlight } from '../src/scenes/starsector/flight.ts'
 import { airframe } from '../src/scenes/starsector/cockpit.ts'
+import { asteroidField, PASSES, ROCK_COUNT, ROCK_VERTICES } from '../src/scenes/starsector/asteroids.ts'
 import { flightDust } from '../src/scenes/starsector/streaks.ts'
 import { iceField, ICE_COUNT, VERTICES_PER_SHARD } from '../src/scenes/starsector/glacialis.ts'
 import { createResonance, recordResonance, RESONANCE } from '../src/scenes/starsector/resonance.ts'
@@ -514,4 +515,98 @@ test('the resonance trace samples at a fixed rate, marks each drop once and clea
   const r = createResonance(), s = createFlight()
   recordResonance(r, s, 30)
   assert.ok(r.head <= Math.ceil(0.25 / RESONANCE.interval), 'a long stall adds at most a few samples')
+})
+
+test('fast rhythm steers alternating close passes during recovery and coasts out on the breakdown', () => {
+  for (const hz of [30, 60, 120]) {
+    const { s, play } = passage(hz)
+    s.phase = 'recovery'
+    play(3, 0.4)
+    assert.equal(s.rush, 0, 'sustained volume alone should leave the view clear')
+    play(3, 0.4, { busy: true })
+    const start = s.run
+    let min = 0, max = 0
+    for (let i = 0; i < hz * 6; i++) {
+      play(1 / hz, 0.4, { busy: true })
+      min = Math.min(min, s.bank)
+      max = Math.max(max, s.bank)
+      assert.ok(s.rush > 0.7 && s.speed > 1)
+      assert.equal(s.phase, 'recovery')
+      assert.equal(s.warp, 0)
+    }
+    assert.ok(s.run - start > 5.8 && s.run - start < 6.3, 'about one pass per second')
+    assert.ok(min < -0.12 && max > 0.12 && Math.max(-min, max) < 0.3)
+    play(4, 0.03)
+    assert.ok(s.rush < 0.02 && Math.abs(s.bank) < 0.02)
+  }
+})
+
+test('the second bass ripple leaves the first moving and both clear on interruptions', () => {
+  for (const option of [{ reduced: true }, { session: 2 }, { stale: true }, { gain: 0 }]) {
+    const { s, play } = passage()
+    play(2.2, 0.35, { busy: true })
+    assert.equal(s.ripples[0], 0)
+    assert.ok(Math.abs(s.ripples[2] - 0.4) < 0.001)
+    assert.ok(s.ripples[1] > 0 && s.ripples[3] > 0 && s.rush > 0)
+    play(0.1, 0.35)
+    assert.ok(s.ripples[0] > 0 && s.ripples[2] > 0.49)
+    play(0.1, 0.35)
+    assert.ok(s.ripples[1] > 0 && s.ripples[3] === 0)
+    play(1 / 60, 0.35, option)
+    assert.ok(s.ripples.every(v => v === 0))
+    assert.equal(s.rush, 0)
+    assert.equal(Math.abs(s.dodge), 0)
+  }
+})
+
+test('asteroids have complete faces and alternate clearances on both quality levels', () => {
+  const { positions, placements } = asteroidField()
+  assert.equal(positions.length, ROCK_COUNT * ROCK_VERTICES * 3)
+  assert.equal(placements.length, ROCK_COUNT * ROCK_VERTICES * 4)
+  assert.ok(positions.every(Number.isFinite) && placements.every(Number.isFinite))
+  for (let i = 0; i < ROCK_COUNT; i++) {
+    const start = 4 * ROCK_VERTICES * i
+    const x = placements[start], size = placements[start + 3]
+    assert.ok(Math.abs(x) > size * 1.5)
+    if (i < PASSES) {
+      assert.equal(Math.sign(x), i % 2 ? -1 : 1)
+      assert.equal(placements[start + 2], i)
+    }
+    for (let j = 1; j < ROCK_VERTICES; j++) {
+      assert.equal(placements[start + 4 * j], x)
+      assert.equal(placements[start + 4 * j + 3], size)
+    }
+  }
+})
+
+test('strong sections sustain weaving on quarter notes without qualifying another launch', () => {
+  // Quiet subdivisions may not register as distinct hits. Give both passages
+  // the same 120 BPM kick stream and let the structure engine measure the level.
+  for (const loud of [false, true]) {
+    const s = createFlight()
+    s.phase = 'recovery'
+    const level = loud ? 0.22 : 0.006
+    let sequence = 0
+    for (let i = 0; i < 26 * 60; i++) {
+      const now = i / 60
+      const v: MusicFeaturesV1 = {
+        ...base,
+        status: 'active',
+        updatedAtSeconds: now,
+        session: 1,
+        frame: i,
+        events: i % 30 === 0
+          ? [{ session: 1, sequence: ++sequence, band: 'low', timeSeconds: now, emittedAtSeconds: now, strength: 0.27 }]
+          : [],
+        sequence,
+        energy: { ...base.energy, overall: level, six: { ...base.energy.six, bass: level, lowMids: level } },
+        context: { ...base.context, activity: 0.75, intensity: level },
+      }
+      updateFlight(s, v, now, 1 / 60, 1, false, center)
+      assert.equal(s.warp, 0)
+      if (i > 6 * 60) assert.equal(s.rush > 0.6, loud)
+    }
+    assert.equal(s.phase, 'cruise')
+    assert.equal(s.region, 0)
+  }
 })

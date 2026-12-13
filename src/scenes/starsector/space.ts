@@ -14,7 +14,8 @@ export const spaceFragment = `
 varying vec2 vUv;
 uniform float resolution, aspect, clockTime, travel, bank, passage, vesper, warp, charge;
 uniform float bass, sub, mids, melody, air, glint, hue, beat, activity;
-uniform float bassPulse, thrust, waveAge, waveStrength;
+uniform float bassPulse, thrust, waveAge, waveStrength, dodge;
+uniform float ripples[8];
 uniform float glacialis, tailLight, abyss, intensity;
 uniform vec2 look;
 const float PI = 3.14159265;
@@ -71,6 +72,27 @@ vec3 stars(vec2 p) {
   vec3 tint=mix(vec3(.4,.72,1.),vec3(1.,.86,.69),noise(p*78.));
   return tint*(small*.6+medium*.85+bright)*(1.+air+glint*1.3);
 }
+// The leading edge leaves the object's limb. Older crests keep travelling
+// independently when the next kick arrives.
+float pulse(){
+  return waveStrength*(.28+.72*smoothstep(0.,.047,waveAge))*(1.-smoothstep(.05,.29,waveAge))*(1.-smoothstep(.22,.72,warp));
+}
+vec3 ripple(vec2 delta, float radius, vec3 color){
+  float r=length(delta)-radius;
+  float energy=0.;
+  for(int i=0;i<4;i++){
+    float strength=ripples[2*i+1];
+    if(strength>0.){
+      float age=ripples[2*i];
+      float d=r-.015-age*(.82+.49*age);
+      float edge=abs(d)/(.003+.007*age);
+      float crest=.84*exp(-edge)+.28*exp(-edge*.21);
+      float wake=.31*exp(-abs(d+.021+age*.056)*170.);
+      energy+=strength*(crest+wake)*(1.-smoothstep(.095,.58,age));
+    }
+  }
+  return color*energy*(1.-smoothstep(.22,.72,warp));
+}
 ${cometField}
 ${blackHole}
 vec3 moon(vec3 sky, vec2 d, float radius) {
@@ -85,6 +107,8 @@ vec3 moon(vec3 sky, vec2 d, float radius) {
 vec3 aurelia(vec2 p, vec3 sky, float width) {
   float size=mix(.154,.249,width)*(1.+.075*passage);
   vec2 center=vec2(-min(aspect*.206,.351)-passage*.024,.202-.074*width-.034*passage);
+  vec3 rings=ripple(p-center,size,vec3(1.,.72,.31));
+  size*=1.+.058*pulse();
   vec2 q=turn(-.31)*(p-center)/size;
   float r=length(q);
   float incline=.235;
@@ -92,7 +116,7 @@ vec3 aurelia(vec2 p, vec3 sky, float width) {
   float orbit=length(plane);
   vec3 sun=normalize(vec3(.92,.39,.12));
   float glow=exp(-abs(r-1.)*7.)*smoothstep(-.5,1.,dot(q,sun.xy));
-  sky+=vec3(.95,.51,.19)*glow*(.7+.5*sub+.4*beat);
+  sky+=vec3(.95,.51,.19)*glow*(.7+.32*sub+.15*beat);
   if(r<=1.) {
     vec3 n=vec3(q,sqrt(max(0.,1.-r*r)));
     float latitude=asin(clamp(dot(n,vec3(0.,.972,.235)),-1.,1.));
@@ -111,7 +135,7 @@ vec3 aurelia(vec2 p, vec3 sky, float width) {
     float t=-(n.y+incline*n.z)/(sun.y+incline*sun.z);
     float shadowRadius=length((n+sun*t).xz);
     body*=1.-.33*step(0.,t)*smoothstep(1.18,1.28,shadowRadius)*(1.-smoothstep(1.88,2.,shadowRadius));
-    body+=vec3(1.,.49,.14)*(.28*bass+.29*beat)*smoothstep(.38,.7,stripes);
+    body+=vec3(1.,.49,.14)*(.16*bass+.07*beat)*smoothstep(.38,.7,stripes);
     body+=mix(vec3(.41,.23,.58),vec3(1.,.91,.58),light)*pow(r,29.);
     sky=body;
   }
@@ -135,9 +159,11 @@ vec3 aurelia(vec2 p, vec3 sky, float width) {
   vec2 marker=vec2(min(.245,aspect*.17),.32-.10*width);
   sky+=flare(p-marker,vec3(1.,.72,.38),1.4+.3*air);
   sky=moon(sky,p-vec2(min(.38,aspect*.29),.08-passage*.07),.041);
-  return moon(sky,p-vec2(min(.29,aspect*.2),.025-passage*.03),.012);
+  return rings+moon(sky,p-vec2(min(.29,aspect*.2),.025-passage*.03),.012);
 }
 vec3 vesperSky(vec2 p, vec3 sky) {
+  vec2 origin=vec2(0.,.305);
+  vec3 rings=ripple(p-origin,.032,vec3(.92,.53,1.));
   vec2 q=p-vec2(.06,.08);
   vec2 cloud=turn(.44)*q*vec2(4.3,2.6);
   cloud.y+=clockTime*.005;
@@ -150,16 +176,16 @@ vec3 vesperSky(vec2 p, vec3 sky) {
   vec3 pink=mix(vec3(.76,.13,.45),vec3(.43,.19,.94),hue);
   sky+=violet*folds*(.51+.62*mids);
   sky+=pink*(ion+.41*gas)*(.76+.7*melody);
-  sky+=vec3(.45,.42,.82)*pow(f,4.)*(1.+2.*sub+beat);
+  sky+=vec3(.45,.42,.82)*pow(f,4.)*(1.+.84*sub+.12*beat);
   sky*=.32+.68*smoothstep(.28,.56,folds);
   sky+=stars(p*1.37+6.)*smoothstep(.38,.66,gas)*(1.+glint);
   for(int i=0;i<9;i++) {
     float j=float(i);
-    vec2 loc=vec2(sin(j*2.83)*.29,cos(j*4.92)*.16+.145);
-    float size=(i==0?2.2:.4+.4*sin(j))*(1.+.28*air+.36*glint);
+    vec2 loc=i==0?origin:vec2(sin(j*2.83)*.29,cos(j*4.92)*.16+.145);
+    float size=(i==0?2.2+2.9*pulse():.4+.4*sin(j))*(1.+.28*air+.36*glint);
     sky+=flare(p-loc, mix(vec3(1.,.39,.68),vec3(.39,.81,1.),fract(j*.36)),max(.16,size));
   }
-  return sky;
+  return sky+rings;
 }
 // Inverse radius gives depth inside a cylinder. Sample periodic coordinates
 // around the cylinder to avoid a seam along the negative x axis.
@@ -182,7 +208,7 @@ vec3 tunnel(vec2 p){
 
 void main(){
   vec2 screen=(vUv-.5)*vec2(aspect,1.);
-  vec2 p=turn(bank)*(screen-vec2(0.,.048)+look);
+  vec2 p=turn(bank)*(screen-vec2(.034*dodge,.048)+look);
   // Grow a passage from the flight axis. A soft, irregular front crosses the
   // glass over several seconds while the system recedes behind the streaks.
   float r=length(p);
