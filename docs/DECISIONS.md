@@ -781,3 +781,31 @@ A confirmed onset already carries both observation and publication timestamps. C
 ## 2026-12-12 — Nocturne existing mesh refinement
 
 The owner clarified that detail belongs on the existing elements. Retain the alley layout and separate the shaped metal cases from their current emissive faces. Share one mesh per repeated profile and batch the pipe fittings and bridge rails with their parent elements. Near vents and shutters use folded cross sections. Distant blades and slats retain the simpler geometry. No changes to the light envelopes, camera or audio pipeline.
+
+## 2026-12-13 — Starsector SS01
+
+The owner chose a first-person interceptor, a projected canopy display and a voyage that continues on quiet music. Review the two-region loop between Aurelia and Vesper before adding Glacialis or The Abyss. Use a single batched cockpit mesh, procedural skies and projected star trails. The HUD draws independently of render resolution so fine markings remain legible in Low.
+
+Keep flight inference in the scene. Repeated low or mid attacks with sustained activity qualify a groove even at steady volume. A sustained energy jump relative to the passage can charge faster. A single hit can light the cockpit without initiating a jump. Complete each jump with one destination change and a recovery period. The shared analyzer, capture and playback code stay unchanged.
+
+## 2026-12-13 — Starsector SS01 response revision
+
+The owner approved a projected drive core and an outward wave for each confirmed low hit. Start the core on measured bass energy and use the event to launch the wave. Give each instrument three adjacent measured bands with fast attacks and short releases. Retain slower atmospheric lighting. The reference showed a receding planet and growing star trails. Start showing the buildup during groove confirmation, expand the tunnel from the flight path and vary travel with the live music. This supersedes the original fixed charge durations. The destination order and audio analyzer stay unchanged.
+
+## 2026-12-13 — Starsector SS02 Glacialis
+
+Extend the SS01 loop to Aurelia → Vesper → Glacialis → Aurelia. The same destination weights drive gradual arrivals and cockpit light. Five distant procedural comets sit behind one batch of spinning ice prisms. Standard draws 104 fragments and Low draws 56, preserving the largest forms. Fade the ice away from the navigation reticle and drive core. Reuse fast high-band energy and high hits for the tails, and the drive core response and sub-bass for ice light. Flight timing and shared music analysis stay unchanged.
+
+## 2026-12-13 — Starsector SS03 and landscape visibility
+
+A sustained groove could hold the tunnel indefinitely. Keep the music-driven buildup, allow release after two seconds of full flight and force exit at four seconds. Give the destination 20 seconds without a new charge after the exit clears. Qualify the next jump from cruise. Keep bass waves and instruments live throughout. Remove the projected sphere above the center console at the owner's request. The aiming marks, speed arcs and charge indicator remain.
+
+The Abyss follows Glacialis and returns to Aurelia. A stylized shader projects a hot foreground disc and wraps its far side around the dark center. Bass brightens the gas while smoothed intensity changes the apparent bending of the stars. The effect is artistic. The quiet route retains its 90 seconds of audible playback per destination.
+
+## 2026-12-13 — Starsector busy passages
+
+The owner requested fewer jumps. A steady kick could satisfy the old activity test and volume peaks could bypass rhythm altogether. Require three seconds of sustained activity with six distinct attacks in a rolling 1.65 seconds and at least two onset bands in the last second. Group hits within 80 ms for density while preserving individual instrument responses. Rising volume can accelerate an established charge. Losing the pattern for more than 0.6 seconds cancels charging.
+
+## 2026-12-13 — Cockpit meter alignment
+
+The panel rails diverge toward the outside. Use the rail positions at each bar corner to set the full-scale shape and shorten it in the shader. This keeps the same clearance across both screens without changing audio sensitivity.

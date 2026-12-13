@@ -1,5 +1,40 @@
 # ECHO — current checkpoint
 
+## Starsector cockpit meter alignment — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
+
+- Corrected the angled meter geometry and peak height in `src/scenes/starsector/cockpit.ts`. Added a 38-bar bounds check in `tests/starsector.test.ts`. Travel guide remains a suggestion. No audio changes.
+- PASS for all 72 test files, lint, typecheck and build. Linux Playwright Chromium, software WebGL at 1920×1080 with held meter inputs verified [full](evidence/starsector/meters/bars-full.png), [mixed](evidence/starsector/meters/bars-mixed.png) and [idle](evidence/starsector/meters/bars-idle.png) levels after correcting the temporary fixture. Existing chunk-size and Three.Clock warnings remain. Real-song review pending. No commit or push.
+
+## Starsector busy passage trigger — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
+
+- Updated `src/scenes/starsector/flight.ts`, `src/components/AudioControls.tsx`, `tests/starsector.test.ts` and `DECISIONS.md`. Removed the volume shortcut and required sustained, layered hits. Shared audio, tunnel duration and recovery are unchanged.
+- PASS for 72 test files including 14 Starsector cases, typecheck, lint, production build and whitespace. In Linux Playwright Chromium 159 with software WebGL at 848×530 Low, generated 125 BPM playback stayed in cruise for the first 16 seconds of synchronized hits. Adding mid and high offbeats brought charge at about 21 seconds and tunnel at 25.7 seconds. Vesper appeared after 4 seconds of full flight. Existing chunk-size and Three.Clock warnings remain.
+- Next is owner review with real music. Device performance and real-song timing remain unverified. No SS04 work, commit or push.
+
+## Starsector SS03 The Abyss and shorter jumps — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
+
+- Added `abyss.ts` after Glacialis. Updated Starsector `flight.ts`, `space.ts`, `glacialis.ts`, `cockpit.ts`, `hud.ts`, `StarsectorScene.tsx`, Options help in `AudioControls.tsx` and `tests/starsector.test.ts`. Recorded timing and art decisions in `DECISIONS.md`. Full tunnel flight lasts 2–4 seconds, then the exit clears before 20 seconds of scenery. Removed the projected sphere and kept the flight HUD, bass waves and meters.
+- PASS for 72 test files including 13 Starsector cases, typecheck, lint, production build and [Playwright route and layout checks](evidence/starsector/ss03/README.md). Four jumps completed on continuous generated music. The regression test caught groove accumulation during exit and passed after restricting qualification to cruise. Existing chunk-size and Three.Clock warnings remain.
+- Next is owner review of busy-track pacing, the cockpit and The Abyss before SS04 polish. Real-song sync and native performance remain unverified. No shared audio changes, new dependencies, SS04 work, commit or push.
+
+## Starsector SS02 Glacialis — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
+
+- Interpreted the owner's “next step” as SS02. Added `glacialis.ts` and updated Starsector `flight.ts`, `space.ts`, `cockpit.ts`, `hud.ts`, `StarsectorScene.tsx`, Options help in `AudioControls.tsx` and `tests/starsector.test.ts`. Decision recorded in `DECISIONS.md`. No new dependencies, shared analysis changes or SS03 work.
+- PASS for 72 test files including 12 Starsector cases, typecheck, lint, production build, whitespace and [Glacialis verification](evidence/starsector/ss02/README.md). Playwright Chromium with software WebGL completed three music-driven jumps and returned to Aurelia. Existing chunk-size and Three.Clock warnings remain.
+- Next is owner review of the ice field, trail response and three-region timing. Real-song sync, prior SS01 artistic review and native performance remain unverified. The Abyss (SS03) awaits separate authorization. No commit or push.
+
+## Starsector SS01 response revision — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
+
+- Owner approved a bright drive core, waves across the cockpit, independent meters and gradual hyperdrive growth. Updated Starsector `flight.ts`, `StarsectorScene.tsx`, `cockpit.ts`, `space.ts`, `streaks.ts`, Options help in `AudioControls.tsx` and `tests/starsector.test.ts`. Recorded the decision in `DECISIONS.md`. SS02 remains unstarted.
+- PASS for 72 test files including ten Starsector cases, typecheck, lint, production build and [Playwright generated-audio review](evidence/starsector/response/README.md). Updated timing expectations after replacing the fixed charge. Existing Three.Clock and large chunk warnings remain. Compared the supplied visuals locally without inspecting the soundtrack.
+- Next is owner review of kick visibility, meter sync, tunnel growth and dynamics with permitted music. Native latency and hardware performance remain unverified. The local file player can cover part of the right meter on smaller windows. No commit or push.
+
+## Starsector SS01 — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-13
+
+- Owner approved the first flight between Aurelia and Vesper. Added the interceptor mesh, projected HUD, procedural space, flight controller and star trails under `src/scenes/starsector/`. Integrated through `scene.ts`, `App.tsx` and `AudioControls.tsx`. Added `tests/starsector.test.ts` and recorded the design in `DECISIONS.md`. No changes to shared audio, other landscapes or dependencies.
+- PASS for 72 test files, typecheck, lint and production build. Eight Starsector tests include generated spectra at 90, 125 and 155 BPM across 30, 60 and 120 Hz. A test caught and verified the fix for residual tunnel shading after exit. [Production screenshots, generated playback and limitations](evidence/starsector/ss01/README.md). Standard and Low rendered. Local playback reached Vesper and stayed active through scene switches. Existing bundle-size and Three.Clock warnings remain.
+- Next is owner review of SS01 framing, jump timing and real-song response. Native device checks remain open. Glacialis (SS02) and The Abyss (SS03) have not started. No commit or push.
+
 ## Nocturne existing mesh detail — IMPLEMENTED / OWNER REVIEW PENDING — 2026-12-12
 
 - Owner requested more 3D detail on existing elements. Changed `ArchitectureDetails.tsx` and `NocturneScene.tsx`, added `industrialGeometry.ts` and `nocturneGeometry.test.ts`. Refined sign cases, vent louvers, shutters and jambs, junction boxes, pipes, rails and support beams. Repeated shapes are instanced. Emissive surfaces, composition and music controls are unchanged.

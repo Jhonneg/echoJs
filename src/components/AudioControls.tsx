@@ -192,6 +192,7 @@ export function AudioControls(props: Props) {
               <option value="bloom">Bloom</option>
               <option value="lavender-peaks">Lavender Peaks</option>
               <option value="crimson-horizon">Crimson Horizon</option>
+              <option value="starsector">Starsector</option>
             </select>
           </div>
           <div className="source-actions">
@@ -307,6 +308,14 @@ export function AudioControls(props: Props) {
                     Travel stays steady, even in silence. Low hits pulse the
                     sun; low mids light the contours and high mids send brief
                     streaks. Move the mouse to look around.
+                  </p>
+                )}
+                {props.scene === "starsector" && (
+                  <p className="source-help">
+                    Bass sends waves across the console. Sustained layers of
+                    rapid hits trigger short jumps between Aurelia, Vesper,
+                    Glacialis and The Abyss. Highs light comet tails and
+                    bass heats the black hole’s disc. Move the mouse to look around.
                   </p>
                 )}
                 {props.scene === "nocturne" && (

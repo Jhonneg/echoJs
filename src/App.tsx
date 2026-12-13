@@ -4,6 +4,7 @@ import BloomScene from './scenes/bloom/BloomScene'
 import type NocturneSceneType from './scenes/nocturne/NocturneScene'
 import type LavenderPeaksSceneType from './scenes/lavender-peaks/LavenderPeaksScene'
 import type CrimsonHorizonSceneType from './scenes/crimson-horizon/CrimsonHorizonScene'
+import type StarsectorSceneType from './scenes/starsector/StarsectorScene'
 import { sceneNames, type SceneId } from './scenes/scene'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { afterFirstDraw, renderHealth } from './engine/renderHealth'
@@ -20,12 +21,14 @@ type LoadedScenes = {
   nocturne?: typeof NocturneSceneType
   'lavender-peaks'?: typeof LavenderPeaksSceneType
   'crimson-horizon'?: typeof CrimsonHorizonSceneType
+  starsector?: typeof StarsectorSceneType
 }
 type DeferredScene = Exclude<SceneId, 'bloom'>
 const sceneLoaders: { [K in DeferredScene]: () => Promise<{ default: NonNullable<LoadedScenes[K]> }> } = {
   nocturne: () => import('./scenes/nocturne/NocturneScene'),
   'lavender-peaks': () => import('./scenes/lavender-peaks/LavenderPeaksScene'),
   'crimson-horizon': () => import('./scenes/crimson-horizon/CrimsonHorizonScene'),
+  starsector: () => import('./scenes/starsector/StarsectorScene'),
 }
 
 export default function App() {
@@ -122,7 +125,7 @@ export default function App() {
     }
   }, [analysis])
 
-  const { nocturne: NocturneScene, 'lavender-peaks': LavenderPeaksScene, 'crimson-horizon': CrimsonHorizonScene } = loaded
+  const { nocturne: NocturneScene, 'lavender-peaks': LavenderPeaksScene, 'crimson-horizon': CrimsonHorizonScene, starsector: StarsectorScene } = loaded
 
   return (
     <>
@@ -133,9 +136,11 @@ export default function App() {
           ? <BloomScene playing={source === 'file' ? local.status === 'playing' : capture.status === 'connected' && bloomFloating} musicFeatures={analysis.musicFeatures!} onRenderTime={analysis.recordRenderTime} reactivity={reactivity} quality={quality} />
           : scene === 'lavender-peaks'
             ? LavenderPeaksScene && <LavenderPeaksScene quality={quality} musicFeatures={analysis.musicFeatures!} reactivity={reactivity} />
-            : scene === 'nocturne'
-              ? NocturneScene && <NocturneScene musicFeatures={analysis.musicFeatures!} quality={quality} lighting={nocturneLighting} lightingMode={nocturneLightingMode} reactivity={reactivity} />
-              : CrimsonHorizonScene && <CrimsonHorizonScene pilot={analysis.musicFeatures ? { reader: analysis.musicFeatures, profile: 'candidate' } : undefined} quality={quality} signal={analysis.signal} reactivity={reactivity} />}
+            : scene === 'starsector'
+              ? StarsectorScene && <StarsectorScene musicFeatures={analysis.musicFeatures!} quality={quality} reactivity={reactivity} />
+              : scene === 'nocturne'
+                ? NocturneScene && <NocturneScene musicFeatures={analysis.musicFeatures!} quality={quality} lighting={nocturneLighting} lightingMode={nocturneLightingMode} reactivity={reactivity} />
+                : CrimsonHorizonScene && <CrimsonHorizonScene pilot={analysis.musicFeatures ? { reader: analysis.musicFeatures, profile: 'candidate' } : undefined} quality={quality} signal={analysis.signal} reactivity={reactivity} />}
         </LandscapeBoundary>
         <SceneStatus pending={pending && { name: sceneNames[pending.id], status: pending.status }}
           graphicsLost={graphics.status === 'lost'} lossEpisode={graphics.episode} sceneName={sceneNames[scene]}

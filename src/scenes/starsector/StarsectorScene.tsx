@@ -1,0 +1,222 @@
+import { useEffect, useMemo, useRef, useSyncExternalStore, type RefObject } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { AdditiveBlending, DoubleSide, Vector2, type ShaderMaterial } from 'three'
+import type { MusicFeatureReader } from '../../audio/musicFeatures'
+import type { GraphicsQuality } from '../../engine/quality'
+import { LandscapeCanvas } from '../../engine/LandscapeCanvas'
+import { FLIGHT, createFlight, updateFlight, type Flight } from './flight'
+import { airframe, hullFragment, hullVertex } from './cockpit'
+import { iceField, iceFragment, iceVertex, VERTICES_PER_SHARD, ICE_COUNT } from './glacialis'
+import { screenVertex, spaceFragment } from './space'
+import { dustFragment, dustVertex, flightDust } from './streaks'
+import { projectHud } from './hud'
+import './starsector.css'
+
+type Props = { musicFeatures: MusicFeatureReader; quality: GraphicsQuality; reactivity: number }
+type ViewProps = Props & {
+  pointer: RefObject<{ x: number; y: number }>
+  hud: RefObject<HTMLCanvasElement | null>
+  reduced: boolean
+}
+
+const preference = '(prefers-reduced-motion: reduce)'
+function subscribe(change: () => void) {
+  const media = window.matchMedia(preference)
+  media.addEventListener('change', change)
+  return () => media.removeEventListener('change', change)
+}
+function motionPreference() {
+  return window.matchMedia(preference).matches
+}
+
+function uniforms() {
+  return {
+    resolution: { value: 720 },
+    aspect: { value: 1 },
+    clockTime: { value: 0 },
+    travel: { value: 0 },
+    bank: { value: 0 },
+    passage: { value: 0 },
+    vesper: { value: 0 },
+    glacialis: { value: 0 },
+    abyss: { value: 0 },
+    intensity: { value: 0 },
+    iceLight: { value: 0 },
+    tailLight: { value: 0 },
+    warp: { value: 0 },
+    charge: { value: 0 },
+    speed: { value: 0 },
+    activity: { value: 0 },
+    bass: { value: 0 },
+    sub: { value: 0 },
+    mids: { value: 0 },
+    melody: { value: 0 },
+    air: { value: 0 },
+    glint: { value: 0 },
+    hue: { value: 0.5 },
+    beat: { value: 0 },
+    bassPulse: { value: 0 },
+    meters: { value: new Float32Array(6) },
+    waveAge: { value: 1 },
+    waveStrength: { value: 0 },
+    thrust: { value: 0 },
+    alternate: { value: 0 },
+    look: { value: new Vector2() },
+  }
+}
+function applyFlight(u: ReturnType<typeof uniforms>, s: Flight, aspect: number) {
+  u.aspect.value = aspect
+  u.clockTime.value = s.clock
+  u.travel.value = s.distance
+  u.bank.value = s.bank
+  // On the return leg, dissolve into Aurelia at its opening position.
+  u.passage.value = s.region === 0 ? s.routeTime / FLIGHT.passage : 0
+  u.vesper.value = s.vesper
+  u.glacialis.value = s.glacialis
+  u.abyss.value = s.abyss
+  u.intensity.value = s.intensity
+  u.iceLight.value = s.iceLight
+  u.tailLight.value = s.tailLight
+  u.warp.value = s.warp
+  u.charge.value = s.charge
+  u.speed.value = s.speed
+  u.activity.value = s.rhythm
+  u.bass.value = s.bass
+  u.sub.value = s.sub
+  u.mids.value = s.lowMid + 0.46 * s.ping
+  u.melody.value = s.highMid + 0.55 * s.ping
+  u.air.value = s.air
+  u.glint.value = s.spark + 0.48 * s.presence
+  u.hue.value = s.color
+  u.beat.value = s.kick
+  u.bassPulse.value = s.bassPulse
+  u.meters.value = s.meters
+  u.waveAge.value = s.waveAge
+  u.waveStrength.value = s.waveStrength
+  u.thrust.value = s.thrust
+  u.alternate.value = s.detector.alternate * s.kick
+  u.look.value.set(s.lookX * 0.017, s.lookY * 0.013)
+}
+
+const fov = 58
+const halfHeight = Math.tan((fov * Math.PI) / 360)
+function Interceptor({ hud, musicFeatures, quality, reactivity, pointer, reduced }: ViewProps) {
+  const flight = useMemo(() => createFlight(), [])
+  const initial = useMemo(() => uniforms(), [])
+  const hull = useMemo(() => airframe(), [])
+  const dust = useMemo(() => flightDust(), [])
+  const ice = useMemo(() => iceField(), [])
+  const iceMaterial = useRef<ShaderMaterial>(null)
+  const skyMaterial = useRef<ShaderMaterial>(null)
+  const hullMaterial = useRef<ShaderMaterial>(null)
+  const dustMaterial = useRef<ShaderMaterial>(null)
+  useFrame(({ size, camera, gl }, delta) => {
+    updateFlight(flight, musicFeatures.read(), performance.now() / 1000, delta, reactivity, reduced, pointer.current)
+    camera.position.set(flight.lookX * 0.009, flight.lookY * 0.006, 0)
+    const field = iceMaterial.current
+    if (field) field.visible = flight.glacialis > 0 && flight.warp < 0.67
+    for (const ref of [skyMaterial, hullMaterial, dustMaterial, iceMaterial]) {
+      if (ref.current)
+        applyFlight(ref.current.uniforms as ReturnType<typeof uniforms>, flight, size.width / size.height)
+    }
+    if (skyMaterial.current) skyMaterial.current.uniforms.resolution.value = gl.domElement.height
+    if (hud.current) projectHud(hud.current, size.width, size.height, flight)
+  })
+  return (
+    <>
+      <mesh frustumCulled={false} renderOrder={1}>
+        <planeGeometry args={[2, 2]} />
+        <shaderMaterial
+          ref={skyMaterial}
+          uniforms={initial}
+          vertexShader={screenVertex}
+          fragmentShader={spaceFragment}
+          depthWrite={false}
+        />
+      </mesh>
+      <mesh frustumCulled={false}>
+        <bufferGeometry drawRange={{ start: 0, count: quality === 'low' ? 3300 : dust.length / 3 }}>
+          <bufferAttribute attach="attributes-position" args={[dust, 3]} />
+        </bufferGeometry>
+        <shaderMaterial
+          ref={dustMaterial}
+          uniforms={initial}
+          vertexShader={dustVertex}
+          fragmentShader={dustFragment}
+          blending={AdditiveBlending}
+          side={DoubleSide}
+          forceSinglePass
+          transparent
+          depthWrite={false}
+        />
+      </mesh>
+      <mesh frustumCulled={false}>
+        <bufferGeometry drawRange={{ start: 0, count: (quality === 'low' ? 56 : ICE_COUNT) * VERTICES_PER_SHARD }}>
+          <bufferAttribute attach="attributes-position" args={[ice.positions, 3]} />
+          <bufferAttribute attach="attributes-placement" args={[ice.placements, 4]} />
+        </bufferGeometry>
+        <shaderMaterial
+          ref={iceMaterial}
+          uniforms={initial}
+          vertexShader={iceVertex}
+          fragmentShader={iceFragment}
+          transparent
+          depthWrite={false}
+        />
+      </mesh>
+      <mesh frustumCulled={false} scale={[halfHeight, halfHeight, 1]}>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[hull.positions, 3]} />
+          <bufferAttribute attach="attributes-finish" args={[hull.finishes, 4]} />
+        </bufferGeometry>
+        <shaderMaterial
+          ref={hullMaterial}
+          uniforms={initial}
+          vertexShader={hullVertex}
+          fragmentShader={hullFragment}
+          side={DoubleSide}
+        />
+      </mesh>
+    </>
+  )
+}
+
+export default function StarsectorScene(props: Props) {
+  const reduced = useSyncExternalStore(subscribe, motionPreference, () => true)
+  const hud = useRef<HTMLCanvasElement>(null)
+  const pointer = useRef({ x: 0, y: 0 })
+  function reset() {
+    pointer.current.x = pointer.current.y = 0
+  }
+  useEffect(() => {
+    window.addEventListener('blur', reset)
+    return () => window.removeEventListener('blur', reset)
+  }, [])
+  return (
+    <section
+      className="starsector-stage"
+      aria-label="Starsector interceptor cockpit"
+      onPointerMove={(event) => {
+        if (event.pointerType !== 'mouse' || reduced) return
+        const rect = event.currentTarget.getBoundingClientRect()
+        pointer.current.x = ((event.clientX - rect.left) / rect.width) * 2 - 1
+        pointer.current.y = 1 - ((event.clientY - rect.top) / rect.height) * 2
+      }}
+      onPointerLeave={reset}
+    >
+      <LandscapeCanvas
+        reactivity={props.reactivity}
+        quality={props.quality}
+        reducedMotion={reduced}
+        cameraTilt={false}
+        projection="perspective"
+        camera={{ position: [0, 0, 0], fov, near: 0.05, far: 100 }}
+        fallback={<p>Starsector requires WebGL. Audio still works.</p>}
+      >
+        <Interceptor {...props} pointer={pointer} hud={hud} reduced={reduced} />
+      </LandscapeCanvas>
+      <canvas ref={hud} aria-hidden="true" />
+      <div aria-hidden="true">Starsector</div>
+    </section>
+  )
+}

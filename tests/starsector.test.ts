@@ -1,0 +1,403 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { createMusicAnalysis } from '../src/audio/music/analysis.ts'
+import { createMusicFeatureStore, type MusicFeaturesV1 } from '../src/audio/musicFeatures.ts'
+import { createFlight, FLIGHT, updateFlight } from '../src/scenes/starsector/flight.ts'
+import { airframe } from '../src/scenes/starsector/cockpit.ts'
+import { flightDust } from '../src/scenes/starsector/streaks.ts'
+import { iceField, ICE_COUNT, VERTICES_PER_SHARD } from '../src/scenes/starsector/glacialis.ts'
+
+const center = { x: 0, y: 0 }
+const base = createMusicFeatureStore().reader.read()
+
+function passage(hz = 60) {
+  const s = createFlight()
+  let frame = 0, sequence = 0
+  const phases: string[] = []
+  function play(
+    seconds: number,
+    level: number,
+    options: { busy?: boolean; session?: number; gain?: number; stale?: boolean; reduced?: boolean } = {}
+  ) {
+    for (let i = 0; i < Math.round(seconds * hz); i++) {
+      const now = ++frame / hz
+      const hit = options.busy && frame % (hz / 5) === 0
+      const band = sequence % 2 ? 'high' : 'low'
+      const v: MusicFeaturesV1 = {
+        ...base,
+        events: hit ? [{ band, session: 1, sequence: ++sequence, timeSeconds: now, emittedAtSeconds: now, strength: 0.25 }] : [],
+        sequence,
+        status: 'active',
+        updatedAtSeconds: options.stale ? now - 1 : now,
+        frame,
+        session: options.session ?? 1,
+        energy: { ...base.energy, overall: level },
+        context: { ...base.context, activity: options.busy ? 1 : 0, intensity: level },
+      }
+      const before = s.phase
+      updateFlight(s, v, now, 1 / hz, options.gain ?? 1, !!options.reduced, center)
+      if (before !== s.phase) phases.push(s.phase)
+    }
+  }
+  return { s, play, phases }
+}
+
+test('a sustained layered rhythm launches once, holds the tunnel, then reveals the next region', () => {
+  // Exercise the actual energy, event and context producers with synthetic spectra.
+  for (const hz of [30, 60, 120])
+    for (const bpm of [90, 125, 155]) {
+      const music = createMusicAnalysis()
+      const bins = new Float32Array(1024).fill(-Infinity)
+      const s = createFlight()
+      const phases = new Map<string, number>()
+      const growth = new Set<number>()
+      const power: number[] = []
+      const period = 60 / bpm
+      const label = bpm + ' BPM at ' + hz + ' Hz'
+      for (let i = 0; i < 25 * hz; i++) {
+        const t = i / hz
+        const pulse = t >= 1 && t < 13 && (((t - 1) / period + 1e-6) % 1) * period < 0.105
+        bins[4] = bins[15] = pulse ? -26 : -Infinity
+        const subdivision = period / (bpm === 90 ? 3 : 2)
+        bins[250] = t >= 1 && t < 13 && (t - 1 + 1e-6) % subdivision < 0.09 ? -26 : -Infinity
+        music.update(bins, 48000, 2048, t * 1000, true)
+        const phase = s.phase
+        updateFlight(s, music.reader.read(), t, 1 / hz, 1, false, center)
+        if (s.phase === 'charge') growth.add(Math.floor(s.warp * 10))
+        if (s.phase === 'tunnel' && t < 13) power.push(s.thrust)
+        if (phase !== s.phase) {
+          assert.ok(!phases.has(s.phase), label)
+          phases.set(s.phase, t)
+        }
+        if (t === 12) {
+          assert.equal(s.phase, 'tunnel', label)
+          assert.equal(s.warp, 1)
+          assert.equal(s.region, 0)
+        }
+      }
+      assert.deepEqual([...phases.keys()].slice(0, 5), ['charge', 'ignition', 'tunnel', 'exit', 'recovery'], label)
+      const duration = phases.get('ignition')! - phases.get('charge')!
+      assert.ok(duration > 2.5 && duration < FLIGHT.charge * 1.2, label)
+      assert.ok(growth.size >= 5, 'tunnel must grow across the canopy before ignition: ' + label)
+      assert.ok(Math.max(...power) - Math.min(...power) > 0.16, 'groove must modulate flight: ' + label)
+      assert.ok(phases.get('charge')! > 1 + FLIGHT.groove, label)
+      assert.equal(s.region, 1)
+      assert.equal(s.vesper, 1)
+      assert.equal(s.warp, 0)
+    }
+})
+
+test('flat sections, a single full-scale hit and quiet builds never launch', () => {
+  for (const hz of [30, 60, 120]) {
+    const { s, play, phases } = passage(hz)
+    play(6, 0.03)
+    play(0.22, 1)
+    play(4, 0.03)
+    for (let i = 1; i <= 8; i++) play(1, 0.03 + i * 0.008)
+    assert.ok(s.build > 0 && s.charge === 0)
+    assert.deepEqual(phases, [])
+    const steady = passage(hz)
+    steady.play(15, 0.7)
+    assert.deepEqual(steady.phases, [])
+  }
+})
+
+test('a louder section or a short flurry cannot launch on its own', () => {
+  for (const hz of [30, 60, 120]) {
+    const { s, play, phases } = passage(hz)
+    play(6, 0.04)
+    play(10, 0.55)
+    play(2.5, 0.55, { busy: true })
+    play(4, 0.55)
+    assert.deepEqual(phases, [])
+    play(5, 0.55, { busy: true })
+    assert.equal(s.phase, 'charge')
+    play(5, 0.55)
+    assert.deepEqual(phases, ['charge', 'cruise'])
+    assert.equal(s.region, 0)
+  }
+})
+
+test('steady unison beats and fast bass alone stay in cruise even with high activity', () => {
+  for (const layered of [false, true]) {
+    const music = createMusicAnalysis()
+    const bins = new Float32Array(1024).fill(-Infinity)
+    const s = createFlight()
+    for (let frame = 0; frame < 1200; frame++) {
+      const t = frame / 60
+      bins[4] = frame % (layered ? 30 : 12) < 6 ? -26 : -Infinity
+      if (layered) bins[15] = bins[250] = bins[4]
+      music.update(bins, 48000, 2048, t * 1000, true)
+      updateFlight(s, music.reader.read(), t, 1 / 60, 1, false, center)
+      assert.equal(s.phase, 'cruise')
+      assert.equal(s.charge, 0)
+    }
+    assert.ok(s.detector.lastBeat > 19)
+  }
+})
+
+test('quiet playback traverses all four regions, silence coasts in place', () => {
+  const { s, play } = passage()
+  play(87, 0.008)
+  assert.ok(Math.abs(s.vesper - 0.5) < 0.001)
+  const time = s.routeTime,
+    distance = s.distance
+  play(10, 0)
+  assert.equal(s.routeTime, time)
+  assert.ok(s.distance > distance)
+  play(3.1, 0.008)
+  assert.equal(s.vesper, 1)
+  play(86.9, 0.008)
+  assert.ok(Math.abs(s.vesper - 0.5) < 0.01 && Math.abs(s.glacialis - 0.5) < 0.01)
+  play(3.1, 0.008)
+  assert.equal(s.region, 2)
+  assert.equal(s.glacialis, 1)
+  assert.equal(s.vesper, 0)
+  play(86.9, 0.008)
+  assert.ok(Math.abs(s.glacialis - 0.5) < 0.01 && Math.abs(s.abyss - 0.5) < 0.01)
+  play(3.1, 0.008)
+  assert.equal(s.region, 3)
+  assert.equal(s.visibleRegion, 3)
+  assert.equal(s.abyss, 1)
+  play(90, 0.008)
+  assert.equal(s.region, 0)
+  assert.equal(s.abyss, 0)
+  assert.equal(s.glacialis, 0)
+})
+
+test('successive jumps reveal Vesper, Glacialis, The Abyss and Aurelia exactly once per drop', () => {
+  for (const hz of [30, 60, 120]) {
+    const { s, play, phases } = passage(hz)
+    play(8, 0.025)
+    for (const expected of [1, 2, 3, 0]) {
+      play(10, 0.45, { busy: true })
+      assert.equal(s.phase, 'tunnel')
+      play(FLIGHT.recovery + 6, 0.025)
+      assert.equal(s.region, expected)
+      assert.equal(s.visibleRegion, expected)
+      assert.equal(s.abyss, expected === 3 ? 1 : 0)
+      assert.equal(s.glacialis, expected === 2 ? 1 : 0)
+      assert.equal(s.vesper, expected === 1 ? 1 : 0)
+    }
+    assert.equal(phases.filter((p) => p === 'exit').length, 4)
+  }
+})
+
+test('unbroken busy music cannot trap the ship or preload the next jump during recovery', () => {
+  for (const hz of [30, 60, 120]) {
+    const s = createFlight()
+    let tunnelStart = 0,
+      clearStart = 0,
+      arrivals = 0,
+      activeKicks = 0
+    let sequence = 0
+    for (let frame = 0; frame < 145 * hz; frame++) {
+      const now = frame / hz
+      const pulse = frame % Math.round(hz / 3) === 0
+      const events = pulse || frame % Math.round(hz / 3) === Math.round(hz / 6)
+        ? [
+            {
+              session: 1,
+              sequence: ++sequence,
+              band: pulse ? 'low' as const : 'high' as const,
+              timeSeconds: now,
+              emittedAtSeconds: now,
+              strength: 0.31,
+            },
+          ]
+        : []
+      const v: MusicFeaturesV1 = {
+        ...base,
+        status: 'active',
+        session: 1,
+        frame,
+        updatedAtSeconds: now,
+        events,
+        sequence,
+        energy: { ...base.energy, overall: 0.35 },
+        context: { ...base.context, intensity: 0.35, activity: 1 },
+      }
+      const previous = s.phase
+      updateFlight(s, v, now, 1 / hz, 1, false, center)
+      if (s.phase === 'recovery') {
+        assert.equal(s.warp, 0)
+        assert.equal(s.charge, 0)
+        assert.equal(s.detector.grooveTime, 0)
+        if (pulse && s.waveAge === 0) activeKicks++
+      }
+      if (s.phase === previous) continue
+      if (s.phase === 'tunnel') tunnelStart = now
+      if (s.phase === 'exit') {
+        assert.ok(Math.abs(now - tunnelStart - 4) < 1.1 / hz)
+        assert.equal(s.region, ++arrivals % 4)
+      }
+      if (s.phase === 'recovery') clearStart = now
+      if (s.phase === 'charge' && arrivals) assert.ok(now - clearStart >= 20 + FLIGHT.groove - 1 / hz)
+    }
+    assert.equal(arrivals, 4)
+    assert.ok(activeKicks > 100)
+  }
+})
+
+test('Glacialis keeps its composition and stops local motion in reduced mode', () => {
+  const { s, play } = passage()
+  play(183, 0.035, { reduced: true })
+  assert.equal(s.glacialis, 1)
+  assert.equal(s.clock, 0)
+  assert.equal(s.distance, 0)
+  const field = iceField()
+  assert.deepEqual(field, iceField())
+  const count = ICE_COUNT * VERTICES_PER_SHARD
+  assert.equal(field.positions.length, count * 3)
+  assert.equal(field.placements.length, count * 4)
+  assert.ok(field.positions.every(Number.isFinite))
+  for (let i = 0; i < count; i++) {
+    const start = Math.floor(i / VERTICES_PER_SHARD) * VERTICES_PER_SHARD
+    for (let k = 0; k < 4; k++) assert.equal(field.placements[i * 4 + k], field.placements[start * 4 + k])
+  }
+})
+
+test('stale frames, disabled gain and new sources cancel an unfinished jump', () => {
+  for (const options of [{ stale: true }, { gain: 0 }, { session: 2 }]) {
+    const { s, play } = passage()
+    play(6, 0.03)
+    play(10, 0.6, { busy: true })
+    assert.equal(s.phase, 'tunnel')
+    play(4, 0.6, options)
+    assert.equal(s.phase, 'cruise')
+    assert.equal(s.region, 0)
+    assert.ok(s.warp < 0.001 && s.charge < 0.001)
+    assert.equal(s.waveStrength, 0)
+  }
+})
+
+test('reduced motion freezes travel and skips jumps but retains light and gradual destinations', () => {
+  const { s, play } = passage()
+  play(8, 0.04, { reduced: true })
+  play(79, 0.4, { reduced: true })
+  assert.equal(s.phase, 'cruise')
+  assert.ok(s.vesper > 0.45 && s.intensity > 0.5)
+  assert.deepEqual([s.clock, s.distance, s.bank, s.charge, s.warp], [0, 0, 0, 0, 0])
+})
+
+test('fresh accents hit once, with no history replay on mount or session change', () => {
+  const s = createFlight()
+  const v = {
+    ...base,
+    session: 1,
+    status: 'active' as const,
+    updatedAtSeconds: 1,
+    sequence: 3,
+    events: (['low', 'mid', 'high'] as const).map((band, i) => ({
+      session: 1,
+      band,
+      sequence: i + 1,
+      timeSeconds: 1,
+      emittedAtSeconds: 1,
+      strength: 0.25,
+    })),
+  }
+  updateFlight(s, { ...v, sequence: 0, events: [] }, 1, 1 / 60, 1, false, center)
+  updateFlight(s, v, 1.05, 0.05, 1, false, center)
+  assert.deepEqual([s.kick, s.ping, s.spark], [0.75, 0.75, 0.75])
+  assert.ok(s.bassPulse > 0.6 && s.waveStrength > 0.8)
+  assert.equal(s.waveAge, 0)
+  updateFlight(s, v, 1.1, 0.05, 1, false, center)
+  assert.ok(s.kick < 0.75 && s.ping < 0.75 && s.spark < 0.75)
+  assert.equal(s.waveAge, 0.05)
+  updateFlight(s, { ...v, session: 2 }, 1.2, 0.1, 1, false, center)
+  assert.deepEqual([s.kick, s.ping, s.spark], [0, 0, 0])
+  const mounted = createFlight()
+  updateFlight(mounted, v, 1, 0.05, 1, false, center)
+  assert.equal(mounted.kick, 0)
+})
+
+test('the airframe and streak quads have finite matching vertex attributes', () => {
+  const { positions, finishes } = airframe()
+  assert.equal(positions.length / 3, finishes.length / 4)
+  assert.equal(positions.length % 9, 0)
+  const dust = flightDust()
+  assert.equal(dust.length % 18, 0)
+  for (const data of [positions, finishes, dust]) assert.ok(data.every(Number.isFinite))
+})
+
+test('each instrument band attacks immediately and clears before another 155 BPM hit', () => {
+  const bins = new Float32Array(1024)
+  for (const hz of [30, 60, 120]) {
+    for (const [index, bin] of [2, 4, 15, 60, 180, 360].entries()) {
+      const music = createMusicAnalysis()
+      const s = createFlight()
+      const label = 'band ' + index + ' at ' + hz + ' Hz'
+      let peak = 0
+      for (let i = 0; i / hz < 1 + 60 / 155; i++) {
+        const now = i / hz
+        bins.fill(-Infinity)
+        if (now >= 1 && now < 1.105) bins[bin] = -30
+        music.update(bins, 48000, 2048, now * 1000, true)
+        updateFlight(s, music.reader.read(), now, 1 / hz, 1, false, center)
+        if (i === hz) {
+          assert.ok(s.meters[index] > 0.3, label)
+          assert.equal(s.bassPulse > 0, index < 2, label)
+          assert.equal(s.iceLight > 0, index < 2, label)
+          assert.equal(s.tailLight > 0, index >= 4, label)
+        }
+        peak = Math.max(peak, s.meters[index])
+        assert.ok(
+          s.meters.every((value, j) => j === index || value === 0),
+          label
+        )
+      }
+      assert.ok(peak > 0.6 && s.meters[index] < peak * 0.09, label)
+      assert.equal(s.waveStrength > 0, index < 2, label)
+      assert.equal(s.phase, 'cruise')
+    }
+  }
+})
+
+test('a confirmed kick starts one pulse, suppressed on pause and in reduced motion', () => {
+  const music = createMusicAnalysis()
+  const bins = new Float32Array(1024).fill(-Infinity)
+  const normal = createFlight(),
+    reduced = createFlight()
+  let fired = false
+  for (let i = 0; i < 90; i++) {
+    const now = i / 60
+    bins[4] = i >= 60 && i < 68 ? -26 : -Infinity
+    music.update(bins, 48000, 2048, now * 1000, i < 71)
+    const view = music.reader.read()
+    updateFlight(normal, view, now, 1 / 60, 1, false, center)
+    updateFlight(reduced, view, now, 1 / 60, 1, true, center)
+    if (!fired && view.events.length) {
+      assert.equal(normal.waveAge, 0)
+      assert.ok(normal.bassPulse > 0.75)
+      fired = true
+    } else if (fired) assert.ok(normal.waveAge > 0)
+    if (i >= 71) {
+      assert.equal(normal.bassPulse, 0)
+      assert.equal(normal.waveStrength, 0)
+      assert.ok(normal.meters.every((x) => x === 0))
+    }
+    assert.equal(reduced.waveStrength, 0)
+    assert.equal(reduced.kick, 0)
+  }
+  assert.ok(fired)
+})
+
+test('all 38 full-scale cockpit bars fit between the sloping screen rails', () => {
+  const { positions, finishes } = airframe()
+  const bars = new Set<number>()
+  for (let i = 0; i < positions.length / 3; i++) {
+    const lamp = finishes[i * 4 + 3]
+    if (lamp < 10) continue
+    bars.add(lamp)
+    const depth = -positions[i * 3 + 2]
+    const x = Math.abs(positions[i * 3]) / depth
+    const y = positions[i * 3 + 1] / depth
+    const t = (x - 0.358) / 0.28
+    const bottom = -0.748 + 0.061 * t
+    const top = -0.612 + 0.093 * t
+    assert.ok(t > 0 && t < 1)
+    assert.ok(y >= bottom + 0.011 && y <= top - 0.011)
+  }
+  assert.equal(bars.size, 38)
+})

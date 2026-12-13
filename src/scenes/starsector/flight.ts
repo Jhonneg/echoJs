@@ -1,0 +1,297 @@
+import { musicFeaturesFresh, type MusicFeaturesV1 } from '../../audio/musicFeatures.ts'
+
+type Phase = 'cruise' | 'charge' | 'ignition' | 'tunnel' | 'exit' | 'recovery'
+export const ROUTE = ['Aurelia', 'Vesper', 'Glacialis', 'The Abyss'] as const
+export const FLIGHT = {
+  passage: 90,
+  dissolve: 6,
+  groove: 3,
+  charge: 4,
+  hitWindow: 1.65,
+  minimumHits: 6,
+  ignition: 1.6,
+  minimumTunnel: 2,
+  maximumTunnel: 4,
+  release: 1.5,
+  exit: 2,
+  recovery: 20,
+}
+const clamp = (x: number) => (Number.isFinite(x) ? Math.max(0, Math.min(1, x)) : 0)
+const knee = (x: number) => clamp(x) / (0.14 + clamp(x))
+const ease = (x: number) => clamp(x) ** 2 * (3 - 2 * clamp(x))
+const approach = (x: number, target: number, dt: number, tau: number) => x + (target - x) * -Math.expm1(-dt / tau)
+
+function createDetector() {
+  return {
+    warm: 0,
+    quiet: 0,
+    section: 0,
+    trend: 0,
+    hits: new Float64Array(FLIGHT.minimumHits).fill(-Infinity),
+    lastHit: { low: -Infinity, mid: -Infinity, high: -Infinity },
+    grooveTime: 0,
+    lastBeat: -Infinity,
+    alternate: 1,
+    releaseTime: 0,
+  }
+}
+
+export function createFlight() {
+  return {
+    phase: 'cruise' as Phase,
+    elapsed: 0,
+    session: -1,
+    sequence: 0,
+    detector: createDetector(),
+    region: 0,
+    visibleRegion: 0,
+    routeTime: 0,
+    vesper: 0,
+    glacialis: 0,
+    abyss: 0,
+    iceLight: 0,
+    tailLight: 0,
+    charge: 0,
+    warp: 0,
+    thrust: 0,
+    build: 0,
+    sub: 0,
+    bass: 0,
+    lowMid: 0,
+    highMid: 0,
+    presence: 0,
+    air: 0,
+    meters: new Float32Array(6),
+    bassPulse: 0,
+    waveAge: 1,
+    waveStrength: 0,
+    kick: 0,
+    ping: 0,
+    spark: 0,
+    intensity: 0,
+    rhythm: 0,
+    color: 0.5,
+    speed: 0,
+    clock: 0,
+    distance: 0,
+    bank: 0,
+    lookX: 0,
+    lookY: 0,
+  }
+}
+export type Flight = ReturnType<typeof createFlight>
+
+function enter(s: Flight, phase: Phase) {
+  s.phase = phase
+  s.elapsed = 0
+}
+function arrive(s: Flight) {
+  s.region = (s.region + 1) % ROUTE.length
+  s.routeTime = 0
+  s.detector.grooveTime = 0
+}
+
+function readMusic(s: Flight, v: MusicFeaturesV1, now: number, dt: number, gain: number, reduced: boolean) {
+  const d = s.detector
+  const bands = v.energy.six
+  const measure = (x: number, energy: number) => {
+    const target = knee(energy) * gain
+    return approach(x, target, dt, reduced ? 0.9 : target > x ? 0.045 : 0.28)
+  }
+  s.sub = measure(s.sub, bands.subBass)
+  s.bass = measure(s.bass, bands.bass)
+  s.lowMid = measure(s.lowMid, bands.lowMids)
+  s.highMid = measure(s.highMid, bands.highMids)
+  s.presence = measure(s.presence, bands.presence)
+  s.air = measure(s.air, bands.air)
+  // Instrument attacks follow the live energy before onset confirmation.
+  // Keep the longer envelopes above for reflected light and celestial surfaces.
+  function meter(i: number, energy: number, reference: number) {
+    const value = clamp(energy)
+    const target = (value / (value + reference)) * gain
+    const current = s.meters[i]
+    s.meters[i] = approach(current, target, dt, reduced ? 0.9 : target > current ? 0.011 : 0.095)
+  }
+  meter(0, bands.subBass, 0.072)
+  meter(1, bands.bass, 0.085)
+  meter(2, bands.lowMids, 0.055)
+  meter(3, bands.highMids, 0.046)
+  meter(4, bands.presence, 0.032)
+  meter(5, bands.air, 0.021)
+  s.intensity = approach(s.intensity, knee(v.context.intensity) * gain, dt, reduced ? 2 : 0.7)
+  s.rhythm = approach(s.rhythm, clamp(v.context.activity) * gain, dt, reduced ? 2 : 0.4)
+  s.color = approach(s.color, gain && v.context.brightnessValid ? clamp(v.context.brightness) : 0.5, dt, 2)
+  s.kick *= Math.exp(-dt / 0.14)
+  s.waveAge = Math.min(1, s.waveAge + dt)
+  s.ping *= Math.exp(-dt / 0.42)
+  s.spark *= Math.exp(-dt / 0.22)
+  if (gain && !reduced && v.sequence > s.sequence) {
+    for (const e of v.events) {
+      if (e.session !== v.session || e.sequence <= s.sequence || now - e.timeSeconds > 0.35 || e.timeSeconds > now)
+        continue
+      const strength = clamp(e.strength * 3) * gain
+      if (e.band === 'low') {
+        s.kick = Math.max(s.kick, strength)
+        s.waveAge = 0
+        s.waveStrength = Math.sqrt(strength) * Math.sqrt(gain)
+      }
+      if (e.band === 'mid') s.ping = Math.max(s.ping, strength)
+      if (e.band === 'high') s.spark = Math.max(s.spark, strength)
+      // One broadband hit can light several instruments but adds only one rhythmic attack.
+      if (strength > 0.08) {
+        d.lastHit[e.band] = e.timeSeconds
+        if (e.timeSeconds - d.hits[0] >= 0.08) {
+          d.hits.copyWithin(1, 0, -1)
+          d.hits[0] = e.timeSeconds
+        }
+      }
+      if (e.band !== 'high' && strength > 0.08 && e.timeSeconds - d.lastBeat > 0.14) {
+        d.lastBeat = e.timeSeconds
+        d.alternate *= -1
+      }
+    }
+  }
+  s.sequence = v.sequence
+  if (reduced || !gain) s.kick = s.ping = s.spark = 0
+  s.bassPulse = clamp(0.56 * Math.max(s.meters[0], s.meters[1]) + 0.88 * s.kick)
+  s.iceLight = clamp(s.bassPulse + 0.24 * s.sub)
+  s.tailLight = clamp(0.65 * Math.max(s.meters[4], s.meters[5]) + 0.8 * s.spark)
+}
+
+// Rising loudness can speed up a charge, but only sustained rhythmic density can start one.
+function detect(s: Flight, v: MusicFeaturesV1, now: number, dt: number, audible: boolean) {
+  const d = s.detector
+  const level = audible ? clamp(v.energy.overall) : 0
+  d.quiet = audible ? 0 : d.quiet + dt
+  if (d.quiet > 1) d.warm = 0
+  if (audible && !d.warm) d.section = d.trend = level
+  if (audible) d.warm += dt
+  d.trend = approach(d.trend, level, dt, 1.5)
+  d.section = approach(d.section, level, dt, 7)
+  const rising = d.warm > 3 ? clamp((d.trend - d.section) / 0.09) : 0
+  s.build = approach(s.build, rising, dt, 0.7)
+  const { low, mid, high } = d.lastHit
+  const recent = now - 1
+  const layered = (low > recent && mid > recent) || (high > recent && (low > recent || mid > recent))
+  const dense = now - d.hits[FLIGHT.minimumHits - 1] < FLIGHT.hitWindow && now - d.hits[0] < 0.55
+  const busy = layered && dense && v.context.activity > 0.32 && v.context.intensity > 0.045 && d.quiet < 0.55
+  d.grooveTime = s.phase === 'cruise' && busy ? d.grooveTime + dt : 0
+  d.releaseTime = busy ? 0 : d.releaseTime + dt
+}
+
+function advance(s: Flight, dt: number, audible: boolean, reduced: boolean) {
+  const d = s.detector
+  s.elapsed += dt
+  switch (s.phase) {
+    case 'cruise':
+    case 'recovery': {
+      if (audible) s.routeTime += dt
+      if (s.routeTime >= FLIGHT.passage) {
+        arrive(s)
+        enter(s, 'recovery')
+      }
+      if (s.phase === 'recovery') {
+        if (s.elapsed >= FLIGHT.recovery) enter(s, 'cruise')
+        break
+      }
+      if (!reduced && s.routeTime < FLIGHT.passage - FLIGHT.dissolve && d.grooveTime >= FLIGHT.groove) {
+        enter(s, 'charge')
+      }
+      break
+    }
+    case 'charge':
+      if (d.quiet > 0.75 || d.releaseTime > 0.6) {
+        enter(s, 'cruise')
+      } else {
+        // The pickup begins during groove confirmation. Let softer beats
+        // slow the remaining climb, without losing progress between kicks.
+        const rate = 0.54 + 0.38 * s.thrust + 0.18 * s.build
+        s.charge = clamp(s.charge + (dt * rate) / FLIGHT.charge)
+        if (s.charge >= 1 && d.releaseTime === 0) enter(s, 'ignition')
+      }
+      break
+    case 'ignition':
+      if (s.elapsed >= FLIGHT.ignition) enter(s, 'tunnel')
+      break
+    case 'tunnel':
+      if (s.elapsed >= FLIGHT.maximumTunnel || (s.elapsed >= FLIGHT.minimumTunnel && d.releaseTime >= FLIGHT.release)) {
+        arrive(s)
+        enter(s, 'exit')
+      }
+      break
+    case 'exit':
+      if (s.elapsed >= FLIGHT.exit) {
+        s.charge = s.warp = 0
+        enter(s, 'recovery')
+      }
+      break
+  }
+  const mix = ease((s.routeTime - FLIGHT.passage + FLIGHT.dissolve) / FLIGHT.dissolve)
+  const next = (s.region + 1) % ROUTE.length
+  s.visibleRegion = mix >= 0.5 ? next : s.region
+  const weight = (index: number) => (s.region === index ? 1 - mix : next === index ? mix : 0)
+  s.vesper = weight(1)
+  s.glacialis = weight(2)
+  s.abyss = weight(3)
+  if (s.phase === 'cruise' || s.phase === 'recovery') {
+    const pickup = 0.38 * clamp(d.grooveTime / FLIGHT.groove)
+    const target = s.phase === 'cruise' && !reduced ? pickup : 0
+    s.charge = approach(s.charge, target, dt, 0.48)
+    s.warp = approach(s.warp, 0.72 * s.charge ** 1.4, dt, 0.28)
+  } else if (s.phase === 'charge') {
+    s.warp = 0.72 * s.charge ** 1.4
+  } else if (s.phase === 'ignition') {
+    s.warp = 0.72 + 0.28 * ease(s.elapsed / FLIGHT.ignition)
+  } else if (s.phase === 'tunnel') {
+    s.warp = 1
+  } else {
+    s.warp = 1 - ease(s.elapsed / FLIGHT.exit)
+    s.charge = s.warp
+  }
+  // Skip the tunnel shader entirely once an interrupted transition settles.
+  if (s.warp < 0.0001) s.warp = 0
+}
+
+export function updateFlight(
+  s: Flight,
+  v: MusicFeaturesV1,
+  now: number,
+  delta: number,
+  reactivity: number,
+  reduced: boolean,
+  pointer: { x: number; y: number }
+) {
+  const dt = Math.min(0.1, clamp(delta))
+  const gain = musicFeaturesFresh(v, now) ? clamp(reactivity) : 0
+  const audible = gain > 0 && v.energy.overall > 0.002
+  const newSource = v.session !== s.session
+  if (newSource || !gain || reduced) {
+    if (newSource || s.detector.warm || s.detector.hits[0] !== -Infinity) {
+      s.detector = createDetector()
+      s.session = v.session
+      s.sequence = v.sequence
+    }
+    s.kick = s.spark = s.ping = s.build = 0
+    s.waveAge = 1
+    s.waveStrength = 0
+    if (!gain || newSource) s.meters.fill(0)
+    if (s.phase === 'exit') enter(s, 'recovery')
+    else if (s.phase !== 'cruise' && s.phase !== 'recovery') enter(s, 'cruise')
+    if (reduced) s.warp = s.charge = 0
+  }
+  readMusic(s, v, now, dt, gain, reduced)
+  if (gain && !reduced) detect(s, v, now, dt, audible)
+  const demand = clamp(0.42 * s.intensity + 0.35 * s.rhythm + 0.54 * s.bassPulse + 0.24 * s.meters[3])
+  s.thrust = approach(s.thrust, demand, dt, reduced ? 1 : demand > s.thrust ? 0.055 : 0.21)
+  advance(s, dt, audible, reduced)
+  const cruise = 0.06 + s.intensity * 0.18 + s.rhythm * 0.26
+  s.speed = approach(s.speed, cruise + s.charge * 0.35 + s.warp * (0.2 + 1.45 * s.thrust), dt, 0.14)
+  if (!reduced) {
+    s.clock += dt
+    s.distance += dt * s.speed
+  }
+  const view = reduced ? 0 : 1 - s.charge * 0.8
+  s.bank = approach(s.bank, view * Math.sin(s.clock * 0.58) * (0.03 * s.rhythm + 0.022 * s.lowMid), dt, 0.65)
+  s.lookX = approach(s.lookX, view * pointer.x, dt, 0.25)
+  s.lookY = approach(s.lookY, view * pointer.y, dt, 0.25)
+}
