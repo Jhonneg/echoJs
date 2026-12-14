@@ -1,5 +1,6 @@
-// Nocturne model pilots (NB02 right side, NB03 left side): matching before/after captures,
-// light parity and render cost. Usage: node scripts/verify-nocturne-models.ts nb02|nb03 before|after
+// Nocturne model pilots (NB02 right side, NB03 left side, NB04 street end and cables): matching
+// before/after captures, light parity and render cost.
+// Usage: node scripts/verify-nocturne-models.ts nb02|nb03|nb04 before|after
 // Drives the dev server in headless Brave with the GPU. Generated scene only: no audio, no media.
 // The landscape and lights are held still (reduced motion, Manual "All on" or idle, train out of
 // sight) so the two runs differ only by the model.
@@ -18,10 +19,14 @@ const pilots: Record<string, { model: string, clips: Record<string, Clip> }> = {
     model: 'street-left-structure',
     clips: { orbit: { x: 0, y: 250, width: 900, height: 1100 }, cabinet: { x: 440, y: 780, width: 320, height: 420 } },
   },
+  nb04: {
+    model: 'street-end-structure',
+    clips: { gate: { x: 960, y: 700, width: 420, height: 400 }, cables: { x: 780, y: 600, width: 760, height: 520 } },
+  },
 }
 const [pilotName, label] = process.argv.slice(2)
 const pilot = pilots[pilotName]
-assert.ok(pilot && (label === 'before' || label === 'after'), 'usage: node scripts/verify-nocturne-models.ts nb02|nb03 before|after')
+assert.ok(pilot && (label === 'before' || label === 'after'), 'usage: node scripts/verify-nocturne-models.ts nb02|nb03|nb04 before|after')
 const out = join('docs/evidence/nocturne', pilotName, label)
 await mkdir(out, { recursive: true })
 const temporary = await mkdtemp(join(tmpdir(), 'echo-models-'))
@@ -117,8 +122,15 @@ try {
       scene.traverse(o => {
         if (o.isInstancedMesh && o.name === 'district-lamps') {
           for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); m.premultiply(o.matrixWorld); rows.push({ name: 'lamp', matrix: round(m.elements) }) }
+        } else if (o.isInstancedMesh && o.userData.nocturneSpatialIndices) {
+          // Music-stepped fixtures (cyan windows, the bridge tube): each lit instance and its step.
+          const steps = o.userData.nocturneSpatialIndices
+          for (let i = 0; i < o.count; i++) if (steps[i] !== 255) {
+            o.getMatrixAt(i, m); m.premultiply(o.matrixWorld); rows.push({ name: o.name, step: steps[i], matrix: round(m.elements) })
+          }
         } else if (o.isMesh && !o.isInstancedMesh && o.material?.emissive && o.material.emissive.getHex() !== 0) {
-          rows.push({ name: o.name || 'emissive', matrix: round(o.matrixWorld.elements) })
+          rows.push({ name: o.name || 'emissive', matrix: round(o.matrixWorld.elements),
+            emissive: o.material.emissive.getHexString(), intensity: +o.material.emissiveIntensity.toFixed(4) })
         } else if (o.isPointLight) {
           rows.push({ name: o.name || 'point', matrix: round(o.matrixWorld.elements) })
         }

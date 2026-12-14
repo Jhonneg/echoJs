@@ -1,0 +1,35 @@
+{
+ "visibility": {
+  "gate light": {
+   "before": 0.6485,
+   "after": 0.7209,
+   "after with street-end-cables": 0.7209
+  },
+  "shaft windows": {
+   "before": 0.9789,
+   "after": 1.0,
+   "after with street-end-cables": 0.9766
+  },
+  "side windows": {
+   "before": 0.883,
+   "after": 0.8982,
+   "after with street-end-cables": 0.8695
+  },
+  "side panels": {
+   "before": 1.0,
+   "after": 1.0,
+   "after with street-end-cables": 1.0
+  }
+ },
+ "meshes": {
+  "street-end-structure": {
+   "vertices": 1188,
+   "triangles": 1732
+  },
+  "street-end-cables": {
+   "vertices": 2062,
+   "triangles": 3604
+  }
+ },
+ "bytes": 341668
+}

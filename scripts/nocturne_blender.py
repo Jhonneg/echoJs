@@ -1,4 +1,4 @@
-"""Shared Blender helpers for Nocturne's baked models (NB01 crossing, NB02 and NB03 street).
+"""Shared Blender helpers for Nocturne's baked models (NB01 crossing, NB02-NB04 street).
 
 Geometry is authored in three.js coordinates (metres, Y up) with a colour per face and converted on
 output. Runs inside Blender: imported by scripts/nocturne-*.py.
@@ -336,10 +336,13 @@ def preview(scene, path, crop):
     bpy.ops.render.render(write_still=True)
 
 
-def publish(file, model, old_parts, lamp_groups, context_parts, evidence, ao_name, out=None, preview_path=None, crop=None):
+def publish(file, model, old_parts, lamp_groups, context_parts, evidence, ao_name, out=None, preview_path=None, crop=None,
+            extra=None, steps=None, ao_size=1024):
     """Check light visibility against the old boxes, then preview, or bake and export `file`.glb.
 
-    The single exported object is `file`-structure; the AO map is copied to evidence/`ao_name`."""
+    The baked object is `file`-structure; the AO map is copied to evidence/`ao_name`. `extra`, if
+    given, is a second Model exported beside it with vertex colour only (no bake, no UVs). `steps` maps
+    a lamp group to a finer sampling grid per face than the default 4 x 4. `ao_size` is the AO map's side."""
     scene = bpy.context.scene
     for obj in list(scene.objects):
         bpy.data.objects.remove(obj)
@@ -351,6 +354,7 @@ def publish(file, model, old_parts, lamp_groups, context_parts, evidence, ao_nam
     scene.collection.children.link(guides)
 
     structure = to_object(model, models)
+    loose = to_object(extra, models) if extra else None
     lamp_object = to_object(boxes('guide-lamps', [p for parts in lamp_groups.values() for p in parts], 0xff3070), guides)
     neighbours = to_object(boxes('guide-context', context_parts, 0x2a3040), guides)
     old = to_object(boxes('guide-old-structure', old_parts, 0x806020), guides)
@@ -358,13 +362,17 @@ def publish(file, model, old_parts, lamp_groups, context_parts, evidence, ao_nam
     bpy.context.view_layer.update()
 
     before, after = bvh([old, neighbours]), bvh([structure, neighbours])
+    both = bvh([structure, loose, neighbours]) if loose else None
     report = {'visibility': {}, 'meshes': {}}
     for name, parts in lamp_groups.items():
-        lamps_at = [part_matrix(*p) for p in parts]
-        report['visibility'][name] = {'before': visible_fraction(lamps_at, before, CAMERAS),
-                                      'after': visible_fraction(lamps_at, after, CAMERAS)}
-    report['meshes'][structure.name] = {'vertices': len(structure.data.vertices),
-                                        'triangles': sum(len(p.vertices) - 2 for p in structure.data.polygons)}
+        lamps_at, n = [part_matrix(*p) for p in parts], (steps or {}).get(name, 4)
+        report['visibility'][name] = {'before': visible_fraction(lamps_at, before, CAMERAS, n),
+                                      'after': visible_fraction(lamps_at, after, CAMERAS, n)}
+        if both:
+            report['visibility'][name][f'after with {loose.name}'] = visible_fraction(lamps_at, both, CAMERAS, n)
+    for obj in (structure, loose) if loose else (structure,):
+        report['meshes'][obj.name] = {'vertices': len(obj.data.vertices),
+                                      'triangles': sum(len(p.vertices) - 2 for p in obj.data.polygons)}
     print(json.dumps(report, indent=1))
 
     if preview_path:
@@ -376,13 +384,15 @@ def publish(file, model, old_parts, lamp_groups, context_parts, evidence, ao_nam
     scene.render.engine = 'CYCLES'
     scene.cycles.samples = 128
     scene.cycles.device = 'CPU'
-    image = bpy.data.images.new(f'{file}-ao', 1024, 1024, alpha=False)
+    image = bpy.data.images.new(f'{file}-ao', ao_size, ao_size, alpha=False)
     image.colorspace_settings.name = 'Non-Color'
     structure.data.materials.append(ao_material(file, image, 0.46, 0.29))
     unwrap([structure])
     bake([structure], image, 0.3, [neighbours, lamp_object])
+    if loose:
+        loose.data.materials.append(ao_material(f'{file}-plain', None, 0.8, 0.2))
     out.mkdir(parents=True, exist_ok=True)
-    select_only([structure])
+    select_only([structure, loose] if loose else [structure])
     bpy.ops.export_scene.gltf(filepath=str(out / f'{file}.glb'), export_format='GLB', use_selection=True,
                               export_apply=True, export_texcoords=True, export_normals=True,
                               export_vertex_color='MATERIAL', export_image_format='JPEG', export_jpeg_quality=72,

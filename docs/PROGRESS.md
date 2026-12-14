@@ -1,5 +1,45 @@
 # ECHO — current checkpoint
 
+## Nocturne NB04 — Street end and overhead cables — OWNER APPROVED — 2026-12-14
+
+- scripts/nocturne-street-end.py builds the end of the street and the cables in Blender 5.3. It exports public/models/nocturne/street-end.glb: 341,668 bytes, no compression, with two pieces.
+  - The structure has a 512 px baked ambient occlusion map: 1,732 triangles.
+  - The cables use vertex colour only: 3,604 triangles.
+- Lights, music behaviour and the camera are unchanged. The gate light, its haze and the cyan shaft panes stay in code. Both pieces mount in world metres, outside the stretched street group. The old boxes and tubes stay as fallbacks.
+- What was built:
+  - **Gate:** I-columns on bolted base plates, an I-beam lintel with stiffeners, and a hood on struts. Two leaves carry the old ten bars at the same spacing, slimmer, between top and bottom rails, with hinges, a meeting stile, a lock box, a drop bolt and a threshold step.
+  - **Shaft:** channel columns. Each window has a head, a sill with drip, jambs, and mullions and transoms between the panes. A ladder runs up the left side.
+  - **Wall:** a plinth, ledges, seams, three pipes on brackets and a meter box. Fog hides most of this 57 m away.
+  - **Cables:**
+    - The four old spans are rebuilt on their anchors, with wall plates, arms and insulators.
+    - Three new spans hang beyond the bridge, at z −12.4, −32.6 (two cables) and −42.6. Each anchors clear of the side windows and neon. Seen from the camera, each one's low middle falls above the shaft, in the dark bands between its windows, or between the hood and the first window.
+    - Two drop lines run into junction boxes.
+- Pipeline changes:
+  - `publish` takes an optional unbaked second object, a finer light-sampling grid per lamp group, and the AO map size. The defaults are unchanged.
+  - The verifier's light parity now also covers each lit music-stepped instance with its step (the cyan panes, the bridge tube) and the colour and strength of glowing meshes.
+- Checks:
+  - Typecheck, lint, 477 tests, build and whitespace passed. The existing bundle warning remains.
+  - Built from HEAD alone, the Nocturne chunk grows from 50.22 to 50.41 kB gzip. That is over the planned +0.1 kB, because of the fallback code for two pieces.
+- Browser run: headless Brave with GPU on GTX 1660 SUPER, reduced motion.
+  - All 1,301 light rows are identical before and after, including the shaft panes' steps and the gate light's colour.
+  - Draw calls fell from 354 to 339, because seven old meshes became two and the reflection draws each one again. Triangles rose from 296,916 to 309,588.
+  - Three Bloom ↔ Nocturne switches held at 107 geometries, 23 textures and 55 programs. No page errors.
+- Light visibility, from Blender raycasts at five camera positions. "Before" includes the old cable tubes.
+
+  | Light | Before | After | After, with the cables |
+  |---|---|---|---|
+  | Gate light | 64.9% | 72.1% | 72.1% (cables cover none of it) |
+  | Shaft panes | 97.9% | 100% | 97.7% |
+  | Side-wall windows | 88.3% | 89.8% | 87.0% |
+  | Side panels | 100% | 100% | 100% |
+
+- Evidence: [gate before](evidence/nocturne/nb04/before/gate-lit.jpg) / [after](evidence/nocturne/nb04/after/gate-lit.jpg), [idle before](evidence/nocturne/nb04/before/gate-idle.jpg) / [after](evidence/nocturne/nb04/after/gate-idle.jpg), [cables before](evidence/nocturne/nb04/before/cables-lit.jpg) / [after](evidence/nocturne/nb04/after/cables-lit.jpg), Standard 1152×720 [before](evidence/nocturne/nb04/before/standard-lit.jpg) / [after](evidence/nocturne/nb04/after/standard-lit.jpg) and [High](evidence/nocturne/nb04/after/high-lit.jpg).
+- Review fixes:
+  - The first export was 641 KB. Six-sided tubes split on export at the 60° sharp-edge limit. Chamfers on far parts, capped insulators and a 1024 map added more.
+  - Seven-sided tubes, plain far boxes and a 512 map brought the file under the 350 KB budget.
+- Not verified: native GPU frame time, and the look on the owner's display. The change is small at 1152×720, because the end sits 57 m away behind fog and haze.
+- Owner chose to keep the model.
+
 ## Nocturne NB03 — Left-side street pilot — OWNER APPROVED — 2026-12-14
 
 - Owner approved the left-side pilot. scripts/nocturne-street-left.py builds the ORBIT shop's roller shutter, its canopy and the vending cabinet in Blender 5.3 with baked ambient occlusion. It exports public/models/nocturne/street-left.glb: 480,712 bytes, one mesh, no compression. Lights, the ORBIT sign, music behaviour and the camera are unchanged. Street.tsx's shared `walls` batch now holds only the curb blocks and ledges that both sides share.

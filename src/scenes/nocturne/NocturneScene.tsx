@@ -12,7 +12,7 @@ import { createViewMotion, updateViewMotion } from '../crimson-horizon/cameraMot
 import type { MusicFeatureReader } from '../../audio/musicFeatures'
 import { LandscapeCanvas } from '../../engine/LandscapeCanvas'
 import type { GraphicsQuality } from '../../engine/quality'
-import { ArchitectureDetails, BridgeStructure } from './ArchitectureDetails'
+import { ArchitectureDetails, BridgeStructure, CableFallback, StreetEndStructure } from './ArchitectureDetails'
 import { ModelPart } from './NocturneModels'
 import { Glow } from './Glow'
 import { CITY_VIEW } from './skyline'
@@ -45,10 +45,16 @@ function Architecture() {
       })}
       <Block position={[side * 2.85, 0.12, -23]} size={[0.3, 0.24, 60]} color="#263039" />
     </group>)}
+  </>
+}
+/** NB04: the old end wall, gate and shaft, in street coordinates, until street-end.glb loads. */
+function StreetEndFallback() {
+  return <group scale={[STREET_SCALE, 1, 1]}>
     <Block position={[0, 9, -layout.depth]} size={[15, 18, 1]} color="#141e27" />
     {[-1.3, 1.3].map(x => <Block key={x} position={[x, 2, -layout.depth + 0.8]} size={[0.18, 4, 0.3]} color="#283640" />)}
     <Block position={[0, 4, -layout.depth + 0.8]} size={[2.8, 0.2, 0.3]} color="#283640" />
-  </>
+    <StreetEndStructure />
+  </group>
 }
 const motionQuery = '(prefers-reduced-motion: reduce)'
 function subscribeReducedMotion(onChange: () => void) {
@@ -107,6 +113,9 @@ export default function NocturneScene({ musicFeatures, quality, lighting, lighti
             <BridgeStructure />
           </>} />
         </group>
+        {/* NB04: modelled in world metres, outside the stretched group; the shaft's panes stay in ArchitectureDetails. */}
+        <ModelPart file="street-end" piece="structure" fallback={<StreetEndFallback />} />
+        <ModelPart file="street-end" piece="cables" fallback={<group scale={[STREET_SCALE, 1, 1]}><CableFallback /></group>} />
         <Street district={district} reducedMotion={reducedMotion} />
         <Crossing district={district} />
         <WetGround quality={quality} reducedMotion={reducedMotion} />

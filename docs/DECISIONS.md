@@ -939,3 +939,7 @@ Apply the NB01 approach to the stairs, freight door and NOVA mounting. New steel
 ## 2026-12-14 — Nocturne left-side street from Blender
 
 Apply the NB02 approach to the ORBIT shop and the vending cabinet. Keep the roller curtain shallow, because ORBIT blends additively over it and deeper slats caught the shop light in bands. Each street pilot is a build script on one shared publish step, with one verifier that takes the pilot name.
+
+## 2026-12-14 — Nocturne street end and cables from Blender
+
+Apply the NB03 approach to the end wall, gate, shaft and cables. At 57 m behind fog, only outlines against the glowing gate and haze read, so the detail goes there: gate rails, the lintel and hood, window framing and hanging cables. Far parts get no chamfers and a 512 px AO map. The cables export as a second, unbaked piece, because thin tubes waste a baked map. New spans hang where their low middle crosses the dark bands between the shaft windows, so the cyan panes stay visible.

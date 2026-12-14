@@ -38,6 +38,9 @@ const finishes: Record<Finish, { color: string, roughness: number, metalness: nu
 const parts = Object.fromEntries(Object.keys(finishes).map(key => [key, [] as Part[]])) as Record<Finish, Part[]>
 // NB01: the bridge's unlit structure, drawn only until the Blender bridge loads (NocturneModels.tsx).
 const bridgeStructure = { steel: [] as Part[], frame: [] as Part[], bridgeBeam: [] as Part[], bridgeRail: [] as Part[] }
+// NB04: the street end's gate, shaft and the cable brackets, drawn only until street-end.glb loads.
+const streetEnd = { steel: [] as Part[], frame: [] as Part[], recess: [] as Part[] }
+const cableBrackets = { steel: [] as Part[] }
 type StructureFinish = keyof typeof bridgeStructure
 let into: Partial<Record<Finish, Part[]>> = parts
 function wallProfile(side: number, finish: IndustrialProfile, depth: number, y: number, z: number) {
@@ -211,6 +214,7 @@ for (const x of [-1.5, 1.5]) {
 }
 // NT17: a thin tube along the bridge's front edge, in the same six sections.
 for (let j = 0; j < BRIDGE_SEGMENTS; j++) box(bridgeFinishes[j], [-3 + (j + .5) * 1, 4.47, -6.92], [.96, .04, .04])
+into = streetEnd
 // Slender metal gate bars retain the distant focal opening.
 for (let i = 0; i < 10; i++) box('steel', [-1.02 + i * 0.226, 1.9, -51.25], [0.075, 3.65, 0.055])
 
@@ -225,6 +229,7 @@ for (const { height, step } of GATE_WINDOWS) {
     parts.cyan.push({ position: [shaftX + dx, height + dy, -50.84], size: [0.43, 0.5, 0.06], windowStep: step })
   }
 }
+into = parts
 
 function place(mesh: InstancedMesh, items: Part[]) {
   const transform = new Object3D()
@@ -281,6 +286,7 @@ function FixtureBatch({ finish }: { finish: Finish }) {
   </instancedMesh>
 }
 // Unequal slack separates the lines against the sky. A second crossing sits beyond the bridge.
+into = cableBrackets
 const cables = [
   { left: 8.29, low: 8.12, right: 8.55, z: -1.05, radius: 0.031 },
   { left: 8.79, low: 8.44, right: 9.02, z: -1.25, radius: 0.018 },
@@ -294,17 +300,33 @@ const cables = [
   ])
   return { curve, radius }
 })
+into = parts
 /** The original bridge structure, in street coordinates. Its parts never emit light. */
 export function BridgeStructure() {
-  return <>{(Object.keys(bridgeStructure) as StructureFinish[]).map(finish => <StructureBatch key={finish} finish={finish} />)}</>
+  return <>{(Object.keys(bridgeStructure) as StructureFinish[]).map(finish =>
+    <StructureBatch key={finish} name="crossing-fallback" finish={finish} items={bridgeStructure[finish]} />)}</>
 }
-function StructureBatch({ finish }: { finish: StructureFinish }) {
+/** The street end's old gate bars and shaft, in street coordinates. Lights stay in the main batches. */
+export function StreetEndStructure() {
+  return <>{(Object.keys(streetEnd) as (keyof typeof streetEnd)[]).map(finish =>
+    <StructureBatch key={finish} name="street-end-fallback" finish={finish} items={streetEnd[finish]} />)}</>
+}
+/** The old cables: tubes and their wall brackets, in street coordinates. */
+export function CableFallback() {
+  return <>
+    <StructureBatch name="street-end-fallback" finish="steel" items={cableBrackets.steel} />
+    {cables.map(({ curve, radius }, index) => <mesh key={index}>
+      <tubeGeometry args={[curve, 20, radius, 5, false]} />
+      <meshStandardMaterial color="#0b1015" roughness={0.9} />
+    </mesh>)}
+  </>
+}
+function StructureBatch({ name, finish, items }: { name: string, finish: StructureFinish | 'recess', items: Part[] }) {
   const mesh = useRef<InstancedMesh>(null)
-  const items = bridgeStructure[finish]
   const geometry = useMemo(() => finish === 'bridgeBeam' || finish === 'bridgeRail' ? industrialProfiles[finish]() : undefined, [finish])
   useEffect(() => () => geometry?.dispose(), [geometry])
   useLayoutEffect(() => place(mesh.current!, items), [items])
-  return <instancedMesh name={`crossing-fallback-${finish}`} ref={mesh} args={[geometry, undefined, items.length]}>
+  return <instancedMesh name={`${name}-${finish}`} ref={mesh} args={[geometry, undefined, items.length]}>
     {!geometry && <boxGeometry args={[1, 1, 1]} />}
     <meshStandardMaterial {...finishes[finish]} />
   </instancedMesh>
@@ -312,9 +334,5 @@ function StructureBatch({ finish }: { finish: StructureFinish }) {
 export function ArchitectureDetails() {
   return <group name="nocturne-static-details">
     {(Object.keys(finishes) as Finish[]).filter(finish => parts[finish].length).map(finish => <FixtureBatch key={finish} finish={finish} />)}
-    {cables.map(({ curve, radius }, index) => <mesh key={index}>
-      <tubeGeometry args={[curve, 20, radius, 5, false]} />
-      <meshStandardMaterial color="#0b1015" roughness={0.9} />
-    </mesh>)}
   </group>
 }
