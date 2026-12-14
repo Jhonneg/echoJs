@@ -1,4 +1,4 @@
-"""Shared Blender helpers for Nocturne's baked models (NB01 crossing, NB02-NB04 street).
+"""Shared Blender helpers for Nocturne's baked models (NB01 crossing, NB02-NB05 street).
 
 Geometry is authored in three.js coordinates (metres, Y up) with a colour per face and converted on
 output. Runs inside Blender: imported by scripts/nocturne-*.py.
@@ -337,12 +337,16 @@ def preview(scene, path, crop):
 
 
 def publish(file, model, old_parts, lamp_groups, context_parts, evidence, ao_name, out=None, preview_path=None, crop=None,
-            extra=None, steps=None, ao_size=1024):
+            extra=None, steps=None, ao_size=1024, copies=None):
     """Check light visibility against the old boxes, then preview, or bake and export `file`.glb.
 
     The baked object is `file`-structure; the AO map is copied to evidence/`ao_name`. `extra`, if
     given, is a second Model exported beside it with vertex colour only (no bake, no UVs). `steps` maps
-    a lamp group to a finer sampling grid per face than the default 4 x 4. `ao_size` is the AO map's side."""
+    a lamp group to a finer sampling grid per face than the default 4 x 4. `ao_size` is the AO map's side.
+
+    `model` may be a list of Models sharing one material and AO map. `copies` maps a Model's name to
+    three.js placement matrices: that Model is authored around its own origin, baked at the first
+    placement, and repeated at the others as linked copies that share its mesh and AO."""
     scene = bpy.context.scene
     for obj in list(scene.objects):
         bpy.data.objects.remove(obj)
@@ -353,7 +357,12 @@ def publish(file, model, old_parts, lamp_groups, context_parts, evidence, ao_nam
     scene.collection.children.link(models)
     scene.collection.children.link(guides)
 
-    structure = to_object(model, models)
+    originals, placed = [], []
+    for unit in model if isinstance(model, list) else [model]:
+        at = (copies or {}).get(unit.name, [None])
+        source = to_object(unit, models, at[0])
+        originals.append(source)
+        placed += [source] + [to_object_copy(source, models, matrix, f'{source.name}-{k}') for k, matrix in enumerate(at[1:], 2)]
     loose = to_object(extra, models) if extra else None
     lamp_object = to_object(boxes('guide-lamps', [p for parts in lamp_groups.values() for p in parts], 0xff3070), guides)
     neighbours = to_object(boxes('guide-context', context_parts, 0x2a3040), guides)
@@ -361,8 +370,8 @@ def publish(file, model, old_parts, lamp_groups, context_parts, evidence, ao_nam
     old.hide_render = True
     bpy.context.view_layer.update()
 
-    before, after = bvh([old, neighbours]), bvh([structure, neighbours])
-    both = bvh([structure, loose, neighbours]) if loose else None
+    before, after = bvh([old, neighbours]), bvh([*placed, neighbours])
+    both = bvh([*placed, loose, neighbours]) if loose else None
     report = {'visibility': {}, 'meshes': {}}
     for name, parts in lamp_groups.items():
         lamps_at, n = [part_matrix(*p) for p in parts], (steps or {}).get(name, 4)
@@ -370,9 +379,13 @@ def publish(file, model, old_parts, lamp_groups, context_parts, evidence, ao_nam
                                       'after': visible_fraction(lamps_at, after, CAMERAS, n)}
         if both:
             report['visibility'][name][f'after with {loose.name}'] = visible_fraction(lamps_at, both, CAMERAS, n)
-    for obj in (structure, loose) if loose else (structure,):
+    for obj in originals + ([loose] if loose else []):
         report['meshes'][obj.name] = {'vertices': len(obj.data.vertices),
                                       'triangles': sum(len(p.vertices) - 2 for p in obj.data.polygons)}
+        if copies and obj.name in copies:
+            report['meshes'][obj.name]['placements'] = len(copies[obj.name])
+    if copies:
+        report['triangles placed'] = sum(sum(len(p.vertices) - 2 for p in obj.data.polygons) for obj in placed)
     print(json.dumps(report, indent=1))
 
     if preview_path:
@@ -386,13 +399,15 @@ def publish(file, model, old_parts, lamp_groups, context_parts, evidence, ao_nam
     scene.cycles.device = 'CPU'
     image = bpy.data.images.new(f'{file}-ao', ao_size, ao_size, alpha=False)
     image.colorspace_settings.name = 'Non-Color'
-    structure.data.materials.append(ao_material(file, image, 0.46, 0.29))
-    unwrap([structure])
-    bake([structure], image, 0.3, [neighbours, lamp_object])
+    material = ao_material(file, image, 0.46, 0.29)
+    for obj in originals:
+        obj.data.materials.append(material)
+    unwrap(originals)
+    bake(originals, image, 0.3, [neighbours, lamp_object])
     if loose:
         loose.data.materials.append(ao_material(f'{file}-plain', None, 0.8, 0.2))
     out.mkdir(parents=True, exist_ok=True)
-    select_only([structure, loose] if loose else [structure])
+    select_only(placed + ([loose] if loose else []))
     bpy.ops.export_scene.gltf(filepath=str(out / f'{file}.glb'), export_format='GLB', use_selection=True,
                               export_apply=True, export_texcoords=True, export_normals=True,
                               export_vertex_color='MATERIAL', export_image_format='JPEG', export_jpeg_quality=72,

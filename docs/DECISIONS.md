@@ -943,3 +943,7 @@ Apply the NB02 approach to the ORBIT shop and the vending cabinet. Keep the roll
 ## 2026-12-14 — Nocturne street end and cables from Blender
 
 Apply the NB03 approach to the end wall, gate, shaft and cables. At 57 m behind fog, only outlines against the glowing gate and haze read, so the detail goes there: gate rails, the lintel and hood, window framing and hanging cables. Far parts get no chamfers and a 512 px AO map. The cables export as a second, unbaked piece, because thin tubes waste a baked map. New spans hang where their low middle crosses the dark bands between the shaft windows, so the cyan panes stay visible.
+
+## 2026-12-14 — Nocturne mid-street ground floor from Blender
+
+Model repeating wall fixtures as a few unit meshes, placed as linked copies that share one AO map, and merge them into one draw call on load. Shared AO is approximate for copies away from the baked spot, which does not show at 17–50 m through fog. A left-hand copy is the right-hand unit turned half a turn, not mirrored, so faces keep their winding when merged. Turning also mirrors each unit's offsets along the street, so check lights on both walls. The units keep the old parts' on-screen depth, which the stretched street group had made 1.8 times their drawn depth.

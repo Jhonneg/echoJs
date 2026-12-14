@@ -246,8 +246,8 @@ def lamps():
         'shaft windows': [((SHAFT_X + dx * S, h + dy, -50.84), (.43 * S, .5, .06), None)
                           for h in WINDOWS for dx in (-.56, 0, .56) for dy in (-.62, 0, .62)],
         'side windows': side_windows,
-        'side panels': [((side * 2.62 * S, 4.75, z), (.05 * S, .5, 1.35), None)
-                        for side in (-1, 1) for z in ((-9, -19, -29, -39) if side < 0 else (-11, -21, -31, -41))],
+        'side panels': [((side * 2.62 * S, 4.75, z + 3), (.05 * S, .5, 1.35), None)  # beside each light fixture
+                        for side in (-1, 1) for z in ((-13, -29, -44) if side < 0 else (-3, -18, -34))],
     }
 
 

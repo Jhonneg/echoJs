@@ -1,6 +1,6 @@
-// Nocturne model pilots (NB02 right side, NB03 left side, NB04 street end and cables): matching
-// before/after captures, light parity and render cost.
-// Usage: node scripts/verify-nocturne-models.ts nb02|nb03|nb04 before|after
+// Nocturne model pilots (NB02 right side, NB03 left side, NB04 street end and cables, NB05 mid-street
+// walls): matching before/after captures, light parity and render cost.
+// Usage: node scripts/verify-nocturne-models.ts nb02|nb03|nb04|nb05 before|after
 // Drives the dev server in headless Brave with the GPU. Generated scene only: no audio, no media.
 // The landscape and lights are held still (reduced motion, Manual "All on" or idle, train out of
 // sight) so the two runs differ only by the model.
@@ -23,10 +23,14 @@ const pilots: Record<string, { model: string, clips: Record<string, Clip> }> = {
     model: 'street-end-structure',
     clips: { gate: { x: 960, y: 700, width: 420, height: 400 }, cables: { x: 780, y: 600, width: 760, height: 520 } },
   },
+  nb05: {
+    model: 'street-mid-structure',
+    clips: { left: { x: 560, y: 600, width: 440, height: 560 }, right: { x: 1320, y: 600, width: 440, height: 560 } },
+  },
 }
 const [pilotName, label] = process.argv.slice(2)
 const pilot = pilots[pilotName]
-assert.ok(pilot && (label === 'before' || label === 'after'), 'usage: node scripts/verify-nocturne-models.ts nb02|nb03|nb04 before|after')
+assert.ok(pilot && (label === 'before' || label === 'after'), 'usage: node scripts/verify-nocturne-models.ts nb02|nb03|nb04|nb05 before|after')
 const out = join('docs/evidence/nocturne', pilotName, label)
 await mkdir(out, { recursive: true })
 const temporary = await mkdtemp(join(tmpdir(), 'echo-models-'))
@@ -122,11 +126,13 @@ try {
       scene.traverse(o => {
         if (o.isInstancedMesh && o.name === 'district-lamps') {
           for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); m.premultiply(o.matrixWorld); rows.push({ name: 'lamp', matrix: round(m.elements) }) }
-        } else if (o.isInstancedMesh && o.userData.nocturneSpatialIndices) {
-          // Music-stepped fixtures (cyan windows, the bridge tube): each lit instance and its step.
+        } else if (o.isInstancedMesh && o.material?.emissive && o.material.emissive.getHex() !== 0) {
+          // Glowing fixture batches (neon, panels, windows): every lit instance, and its music step
+          // where it has one (the cyan windows, the bridge tube).
           const steps = o.userData.nocturneSpatialIndices
-          for (let i = 0; i < o.count; i++) if (steps[i] !== 255) {
-            o.getMatrixAt(i, m); m.premultiply(o.matrixWorld); rows.push({ name: o.name, step: steps[i], matrix: round(m.elements) })
+          for (let i = 0; i < o.count; i++) if (!steps || steps[i] !== 255) {
+            o.getMatrixAt(i, m); m.premultiply(o.matrixWorld)
+            rows.push({ name: o.name, ...(steps ? { step: steps[i] } : {}), matrix: round(m.elements) })
           }
         } else if (o.isMesh && !o.isInstancedMesh && o.material?.emissive && o.material.emissive.getHex() !== 0) {
           rows.push({ name: o.name || 'emissive', matrix: round(o.matrixWorld.elements),

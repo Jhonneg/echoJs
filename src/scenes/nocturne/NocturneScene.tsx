@@ -12,7 +12,7 @@ import { createViewMotion, updateViewMotion } from '../crimson-horizon/cameraMot
 import type { MusicFeatureReader } from '../../audio/musicFeatures'
 import { LandscapeCanvas } from '../../engine/LandscapeCanvas'
 import type { GraphicsQuality } from '../../engine/quality'
-import { ArchitectureDetails, BridgeStructure, CableFallback, StreetEndStructure } from './ArchitectureDetails'
+import { ArchitectureDetails, BridgeStructure, CableFallback, StreetEndStructure, StreetMidStructure } from './ArchitectureDetails'
 import { ModelPart } from './NocturneModels'
 import { Glow } from './Glow'
 import { CITY_VIEW } from './skyline'
@@ -35,17 +35,21 @@ function Architecture() {
     <hemisphereLight args={['#a2b1bd', '#737b81', 2.2]} />
     <directionalLight position={[-2, 12, 4]} intensity={0.9} color="#bac5cc" />
     <Block position={[0, -0.15, -23]} size={[18, 0.3, 64]} color="#12191e" />
-    {[-1, 1].map(side => <group key={side}>
-      {[0, 1, 2, 3, 4, 5].map(index => {
-        const z = 2 - index * 10
-        return <group key={index}>
-          <Block position={[side * 2.93, 4, z + 4.6]} size={[0.28, 8, 0.45]} color="#1a242c" />
-          <Block position={[side * 2.88, 7.6, z]} size={[0.3, 0.28, 9.8]} color="#1a242c" />
-        </group>
-      })}
-      <Block position={[side * 2.85, 0.12, -23]} size={[0.3, 0.24, 60]} color="#263039" />
-    </group>)}
+    {[-1, 1].map(side => <Block key={side} position={[side * 2.85, 0.12, -23]} size={[0.3, 0.24, 60]} color="#263039" />)}
   </>
+}
+/** NB05: the old pillars, wall beams and ground-floor fixtures, in street coordinates, until street-mid.glb loads. */
+function StreetMidFallback() {
+  return <group scale={[STREET_SCALE, 1, 1]}>
+    {[-1, 1].map(side => [0, 1, 2, 3, 4, 5].map(index => {
+      const z = 2 - index * 10
+      return <group key={`${side}-${index}`}>
+        <Block position={[side * 2.93, 4, z + 4.6]} size={[0.28, 8, 0.45]} color="#1a242c" />
+        <Block position={[side * 2.88, 7.6, z]} size={[0.3, 0.28, 9.8]} color="#1a242c" />
+      </group>
+    }))}
+    <StreetMidStructure />
+  </group>
 }
 /** NB04: the old end wall, gate and shaft, in street coordinates, until street-end.glb loads. */
 function StreetEndFallback() {
@@ -116,6 +120,8 @@ export default function NocturneScene({ musicFeatures, quality, lighting, lighti
         {/* NB04: modelled in world metres, outside the stretched group; the shaft's panes stay in ArchitectureDetails. */}
         <ModelPart file="street-end" piece="structure" fallback={<StreetEndFallback />} />
         <ModelPart file="street-end" piece="cables" fallback={<group scale={[STREET_SCALE, 1, 1]}><CableFallback /></group>} />
+        {/* NB05: seven repeated units, merged into one draw on load; the wall lights stay in ArchitectureDetails. */}
+        <ModelPart file="street-mid" piece="structure" fallback={<StreetMidFallback />} />
         <Street district={district} reducedMotion={reducedMotion} />
         <Crossing district={district} />
         <WetGround quality={quality} reducedMotion={reducedMotion} />

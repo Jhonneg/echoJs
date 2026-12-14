@@ -41,6 +41,9 @@ const bridgeStructure = { steel: [] as Part[], frame: [] as Part[], bridgeBeam: 
 // NB04: the street end's gate, shaft and the cable brackets, drawn only until street-end.glb loads.
 const streetEnd = { steel: [] as Part[], frame: [] as Part[], recess: [] as Part[] }
 const cableBrackets = { steel: [] as Part[] }
+// NB05: the mid-street ground floor (doors, vents, junction boxes, conduit), until street-mid.glb loads.
+const streetMid = Object.fromEntries((['steel', 'frame', 'recess', 'doorJamb', 'shutterSlat', 'ventCase', 'ventBlade', 'junctionCase'] as const)
+  .map(finish => [finish, [] as Part[]])) as Record<'steel' | 'frame' | 'recess' | 'doorJamb' | 'shutterSlat' | 'ventCase' | 'ventBlade' | 'junctionCase', Part[]>
 type StructureFinish = keyof typeof bridgeStructure
 let into: Partial<Record<Finish, Part[]>> = parts
 function wallProfile(side: number, finish: IndustrialProfile, depth: number, y: number, z: number) {
@@ -58,6 +61,7 @@ function wall(side: number, finish: Finish, depth: number, y: number, z: number,
 for (const side of [-1, 1]) {
   for (let bay = 0; bay < 5; bay++) {
     const z = -2 - bay * 10 + (side === 1 ? -2 : 0)
+    into = streetMid
     // Raised jambs and a deep, dark inset leaf create a recessed service doorway.
     wall(side, 'recess', 0.035, 1.5, z, [0.06, 3, 1.7])
     for (const edge of [-0.94, 0.94]) wallProfile(side, 'doorJamb', .19, 1.55, z + edge)
@@ -69,6 +73,7 @@ for (const side of [-1, 1]) {
       if (bay < 3) wallProfile(side, 'shutterSlat', .11, .3 + slat * .2, z)
       else wall(side, 'frame', .075, .3 + slat * .2, z, [.08, .055, 1.6])
     }
+    into = parts
     // Window matrices are offset on opposite facades.
     const y = 6.2
     const windowZ = z + (side === -1 ? 2.1 : -1.9)
@@ -78,6 +83,7 @@ for (const side of [-1, 1]) {
     }
     for (const edge of [-1.64, 1.64]) wall(side, 'steel', 0.16, y, windowZ + edge, [0.18, 2.2, 0.09])
     for (const edge of [-1.08, 1.08]) wall(side, 'steel', 0.16, y + edge, windowZ, [0.18, 0.09, 3.36])
+    into = streetMid
     // Sparse louvered vent beside each service bay.
     const ventZ = z + 3.1
     wallProfile(side, 'ventCase', .18, 1.6, ventZ)
@@ -134,6 +140,7 @@ for (const side of [-1, 1]) {
       }
     }
   }
+  into = parts
   // Large fixture bodies, panel housings and thin strip channels for N03.
   for (const z of (side === 1 ? [-3, -18, -34] : [-13, -29, -44])) {
     wallProfile(side, 'panelCase', .22, 2.75, z)
@@ -311,6 +318,11 @@ export function StreetEndStructure() {
   return <>{(Object.keys(streetEnd) as (keyof typeof streetEnd)[]).map(finish =>
     <StructureBatch key={finish} name="street-end-fallback" finish={finish} items={streetEnd[finish]} />)}</>
 }
+/** The mid-street ground floor's old boxes and profiles, in street coordinates. */
+export function StreetMidStructure() {
+  return <>{(Object.keys(streetMid) as (keyof typeof streetMid)[]).map(finish =>
+    <StructureBatch key={finish} name="street-mid-fallback" finish={finish} items={streetMid[finish]} />)}</>
+}
 /** The old cables: tubes and their wall brackets, in street coordinates. */
 export function CableFallback() {
   return <>
@@ -321,9 +333,9 @@ export function CableFallback() {
     </mesh>)}
   </>
 }
-function StructureBatch({ name, finish, items }: { name: string, finish: StructureFinish | 'recess', items: Part[] }) {
+function StructureBatch({ name, finish, items }: { name: string, finish: Finish, items: Part[] }) {
   const mesh = useRef<InstancedMesh>(null)
-  const geometry = useMemo(() => finish === 'bridgeBeam' || finish === 'bridgeRail' ? industrialProfiles[finish]() : undefined, [finish])
+  const geometry = useMemo(() => finish in industrialProfiles ? industrialProfiles[finish as IndustrialProfile]() : undefined, [finish])
   useEffect(() => () => geometry?.dispose(), [geometry])
   useLayoutEffect(() => place(mesh.current!, items), [items])
   return <instancedMesh name={`${name}-${finish}`} ref={mesh} args={[geometry, undefined, items.length]}>

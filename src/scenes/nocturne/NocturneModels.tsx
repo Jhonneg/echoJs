@@ -7,11 +7,13 @@ import { STREET_SCALE } from './district'
 
 // Unlit structure modelled and baked in Blender: NB01's bridge, track and train bodies
 // (scripts/nocturne-crossing.py), the two sides of the street (NB02 scripts/nocturne-street.py,
-// NB03 scripts/nocturne-street-left.py) and the street end with the cables (NB04
-// scripts/nocturne-street-end.py).
+// NB03 scripts/nocturne-street-left.py), the street end with the cables (NB04
+// scripts/nocturne-street-end.py) and the mid-street ground floor, pillars and beams (NB05
+// scripts/nocturne-street-mid.py).
 // Every light stays in code. Until a file loads, or if it fails, each mount point keeps its boxes.
 type Pieces = {
-  crossing: 'bridge' | 'track' | 'train', 'street-right': 'structure', 'street-left': 'structure', 'street-end': 'structure' | 'cables'
+  crossing: 'bridge' | 'track' | 'train', 'street-right': 'structure', 'street-left': 'structure', 'street-end': 'structure' | 'cables',
+  'street-mid': 'structure'
 }
 type File = keyof Pieces
 
@@ -43,7 +45,7 @@ function modelPiece(scene: Object3D, name: string) {
   const nodes = scene.children.filter(node => node.name === name || node.name.startsWith(`${name}-`)) as Mesh[]
   if (!nodes.length) throw new Error(`no ${name} in the model file`)
   const material = nodes[0].material as MeshStandardMaterial
-  // The three cars share one mesh; merged with the cab, the train draws in one call.
+  // Copies that share a mesh (the three cars, NB05's repeated wall units) merge into one draw call.
   const merged = nodes.length > 1 ? mergeGeometries(nodes.map(node => node.geometry.clone().applyMatrix4(node.matrix))) : null
   if (nodes.length > 1 && !merged) throw new Error(`${name} parts do not merge`)
   const geometry = merged ?? nodes[0].geometry

@@ -1,0 +1,75 @@
+{
+ "visibility": {
+  "wall windows": {
+   "before": 0.7488,
+   "after": 0.7488
+  },
+  "magenta panels": {
+   "before": 0.9219,
+   "after": 0.9293
+  },
+  "violet strips": {
+   "before": 0.5917,
+   "after": 0.5917
+  },
+  "violet accents": {
+   "before": 0.7222,
+   "after": 0.7319
+  },
+  "low strips": {
+   "before": 0.4368,
+   "after": 0.4944
+  },
+  "cyan details": {
+   "before": 1.0,
+   "after": 1.0
+  },
+  "ledge windows": {
+   "before": 0.3857,
+   "after": 0.3857
+  },
+  "pavement lamps": {
+   "before": 1.0,
+   "after": 1.0
+  }
+ },
+ "meshes": {
+  "street-mid-structure-shutter-door": {
+   "vertices": 378,
+   "triangles": 604,
+   "placements": 6
+  },
+  "street-mid-structure-leaf-door": {
+   "vertices": 258,
+   "triangles": 360,
+   "placements": 4
+  },
+  "street-mid-structure-vent": {
+   "vertices": 278,
+   "triangles": 408,
+   "placements": 10
+  },
+  "street-mid-structure-junction": {
+   "vertices": 72,
+   "triangles": 116,
+   "placements": 10
+  },
+  "street-mid-structure-conduit": {
+   "vertices": 104,
+   "triangles": 156,
+   "placements": 10
+  },
+  "street-mid-structure-pillar": {
+   "vertices": 80,
+   "triangles": 132,
+   "placements": 12
+  },
+  "street-mid-structure-beam": {
+   "vertices": 56,
+   "triangles": 92,
+   "placements": 12
+  }
+ },
+ "triangles placed": 14552,
+ "bytes": 321268
+}

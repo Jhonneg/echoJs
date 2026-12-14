@@ -85,3 +85,7 @@ No new visual assets or dependencies. Existing authored procedural geometry/mate
 ## NB04 Nocturne street end and cables model — 2026-12-14
 
 `public/models/nocturne/street-end.glb` (341,668 bytes) is generated from repository code by `scripts/nocturne-street-end.py` in Blender 5.3, with the shared `scripts/nocturne_blender.py`. It holds geometry, vertex colours and one baked ambient occlusion map only, with no downloaded model, texture or third-party source. Project licensing applies. The owner approved it as an NB04 pilot; visual acceptance is pending.
+
+## NB05 Nocturne mid-street ground floor model — 2026-12-14
+
+`public/models/nocturne/street-mid.glb` (321,268 bytes) is generated from repository code by `scripts/nocturne-street-mid.py` in Blender 5.3, with the shared `scripts/nocturne_blender.py`. It holds geometry, vertex colours and one baked ambient occlusion map only, with no downloaded model, texture or third-party source. Project licensing applies. The owner approved it as an NB05 pilot; visual acceptance is pending.

@@ -1,5 +1,44 @@
 # ECHO — current checkpoint
 
+## Nocturne NB05 — Mid-street walls, pass 1 — OWNER APPROVED — 2026-12-14
+
+- scripts/nocturne-street-mid.py builds seven repeating units in Blender 5.3: a shutter door, a leaf door, a louvred vent, a junction box, the conduit run, a pillar and a wall beam.
+  - Each unit is one mesh. The units share one 1024 px ambient occlusion map, each baked once at a right-hand bay inside the street.
+  - They are placed as 64 linked copies, turned half a turn for the left wall.
+  - public/models/nocturne/street-mid.glb is 321,268 bytes, no compression: 1,868 unique triangles, 14,552 placed. It loads as one merged draw call.
+- Lights, music behaviour and the camera are unchanged. The upper-storey windows, light housings, downpipes and every light stay in code. The old boxes and shapes, including the 24 pillar and beam blocks, stay as fallbacks.
+- Footprint: the old parts sat in the 1.8× stretched street group, so they stood out from the wall 1.8 times their drawn depth (vents up to 0.98 m, jambs 0.68 m). The units keep those on-screen depths. Turning a unit for the left wall mirrors its offsets along the street, so the conduit saddles are spaced to clear the violet strips on either wall.
+- Pipeline:
+  - `publish` takes a list of unit meshes with placements, and bakes and exports them as shared copies. Single-model pilots are unchanged.
+  - The verifier's light parity now covers every glowing instanced batch (neon strips, panels, accents), not only the music-stepped ones.
+- Checks:
+  - Typecheck, lint, 477 tests, build and whitespace passed. The existing bundle warning remains.
+  - Built from HEAD plus NB05's source files, the Nocturne chunk grows from 50.41 to 50.48 kB gzip.
+- Browser run: headless Brave with GPU on GTX 1660 SUPER, reduced motion.
+  - All 1,333 light rows are identical before and after.
+  - Draw calls fell from 339 to 255 and triangles from 309,588 to 264,516. The old rounded three.js shapes were heavier than the units.
+  - Three Bloom ↔ Nocturne switches held at 79 geometries, 24 textures and 55 programs. No page errors.
+- Light visibility, from Blender raycasts at five camera positions:
+
+  | Light | Before | After |
+  |---|---|---|
+  | Magenta panels | 92.2% | 92.9% |
+  | Violet strips | 59.2% | 59.2% |
+  | Violet accents | 72.2% | 73.2% |
+  | Low strips | 43.7% | 49.4% |
+  | Wall windows | 74.9% | 74.9% |
+  | Cyan details | 100% | 100% |
+  | Ledge windows | 38.6% | 38.6% |
+  | Pavement lamps | 100% | 100% |
+
+- Evidence: [left before](evidence/nocturne/nb05/before/left-lit.jpg) / [after](evidence/nocturne/nb05/after/left-lit.jpg), [right before](evidence/nocturne/nb05/before/right-lit.jpg) / [after](evidence/nocturne/nb05/after/right-lit.jpg), Standard 1152×720 [before](evidence/nocturne/nb05/before/standard-lit.jpg) / [after](evidence/nocturne/nb05/after/standard-lit.jpg) and [High](evidence/nocturne/nb05/after/high-lit.jpg).
+- The visible change is small: 0.9% of the right crop's pixels and 0.4% of the standard frame change noticeably, and the idle crop not at all. Up close, the vent seams and screws, the junction-box lid, the conduit saddles and the I-column pillars read more solidly. The conduit catches a brighter highlight than the old matte box. The main gain is render cost.
+- Review fix: turned for the left wall, a conduit saddle landed in front of the violet strip at z −35.3, and the strips dropped from 59.2% to 58.5% visible. Respacing the saddles restored them.
+- Deviation: lights are routed by switching the collecting list around the bay loop's window block. The planned change to `box` was not needed.
+- Correction to NB04: its "side panels" visibility group used the wrong positions (each door bay's z, not each light fixture's). Re-measured at the right positions, the panels are also 100% visible before and after. The cable anchors clear the panels' frames by at least 0.4 m. scripts/nocturne-street-end.py now has the right positions; NB04's committed blender-report.json keeps the old group.
+- Not verified: native GPU frame time, and the look on the owner's display.
+- Owner chose to keep the model. Pass 2 (upper-storey window frames, light housings, downpipes) would be NB06, not yet approved.
+
 ## Nocturne NB04 — Street end and overhead cables — OWNER APPROVED — 2026-12-14
 
 - scripts/nocturne-street-end.py builds the end of the street and the cables in Blender 5.3. It exports public/models/nocturne/street-end.glb: 341,668 bytes, no compression, with two pieces.
