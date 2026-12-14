@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { FLASH, LIMITS, RIVER_PULSE_SECONDS, bloomMusicOutputs, createBloomMusic, knee, updateBloomMusic } from '../src/scenes/bloom/music.ts'
+import { FLASH, LIMITS, RIVER_PULSE_SECONDS, SONG, bloomMusicOutputs, createBloomMusic, knee, updateBloomMusic } from '../src/scenes/bloom/music.ts'
 import { PARALLAX, parallaxStep, pointerTarget } from '../src/scenes/bloom/parallax.ts'
 import type { OnsetBand } from '../src/audio/musicFeatures.ts'
 import type { SixBandValues } from '../src/audio/signal.ts'
@@ -80,10 +80,12 @@ test('BR8: responses stay within their limits under sustained loud music and rep
   const f = fixture()
   for (let i = 0; i < 1800; i++) f.step({ energy: Object.fromEntries(names.map(n => [n, 1])), intensity: 1, playing: true, event: (['low', 'mid', 'high'] as const)[i % 3], strength: 1 })
   const o = bloomMusicOutputs(f.s)
-  assert.ok(o.auroraFactor <= 1 + LIMITS.aurora + LIMITS.flashCurtain + 1e-9)
+  // Song shape adds its own bounded amounts on top (a build's charge, loud sections, a drop's storm).
+  assert.ok(o.auroraFactor <= SONG.auroraCap && 1 + LIMITS.aurora + LIMITS.flashCurtain < SONG.auroraCap, 'the cap never binds without the song shape')
   assert.ok(o.flash <= 1 && o.riverWidth <= 1 + LIMITS.riverWidth + 1e-9)
   assert.ok(o.seamGain <= 1 + LIMITS.seam + LIMITS.seamAccent + 1e-9)
-  assert.ok(o.riverGain <= 1 + LIMITS.river + 1e-9)
+  assert.ok(o.riverGain <= 1 + LIMITS.river + SONG.riverCharge + 1e-9)
+  assert.ok(o.reach <= 1 + SONG.reachCharge + SONG.reachEnergy + SONG.reachStorm + 1e-9 && o.rolloff <= 1 && o.seamHalo <= 1)
   assert.ok(o.lightLift <= LIMITS.lightLift + 1e-9 && o.sparkle <= 1)
   assert.ok(o.liftFraction <= LIMITS.playLift * 1.05 + 1e-9)
   assert.ok(o.mood <= 1 && o.fog <= 1 && o.swell <= 1 && Math.abs(o.hue) <= LIMITS.hue && o.seamWarmth <= 1)
@@ -91,7 +93,7 @@ test('BR8: responses stay within their limits under sustained loud music and rep
 
 test('BR8: silence, stale audio and Reactivity 0 all settle back to the calm scene', () => {
   const loud = () => { const f = fixture(); f.run(300, { energy: Object.fromEntries(names.map(n => [n, 0.5])), intensity: 0.8 }); return f }
-  const calm = (s: ReturnType<typeof createBloomMusic>) => (['aurora', 'seam', 'river', 'shimmer', 'intensity'] as const).every(k => s[k] < 0.01)
+  const calm = (s: ReturnType<typeof createBloomMusic>) => (['aurora', 'seam', 'river', 'shimmer', 'intensity', 'charge', 'storm', 'energy'] as const).every(k => s[k] < 0.01)
   const a = loud(); a.silence(); a.run(60 * 20, { intensity: 0 }); assert.ok(calm(a.s), 'silence')
   const b = loud(); b.run(60 * 20, { fresh: false }); assert.ok(calm(b.s), 'stale')
   const c = loud(); c.run(60 * 20, { gain: 0 }); assert.ok(calm(c.s), 'reactivity 0')
@@ -150,12 +152,12 @@ test('BR8 parallax: follows the mouse within ±2.5° / ±1.2° and returns to ce
 
 const all = (v: number) => Object.fromEntries(names.map(n => [n, v]))
 
-test('Level bars: at rest the seam is fully lit and the crystals sit in place', () => {
+test('Level bars: at rest (as the landscape loads) the seam is off and the crystals sit in place', () => {
   const f = fixture(), o = bloomMusicOutputs(f.s)
-  assert.equal(o.seamFill, 1); assert.equal(o.seamPeakShow, 0); assert.deepEqual(o.crystalLift, [0, 0])
-  // Loud but not playing (e.g. paused source still analysed): no bar mode.
+  assert.equal(o.seamFill, 0); assert.equal(o.seamPeakShow, 0); assert.deepEqual(o.crystalLift, [0, 0])
+  // Loud but not playing (e.g. paused source still analysed): no bar mode, the seam stays off.
   f.run(120, { energy: all(0.5) })
-  assert.ok(bloomMusicOutputs(f.s).seamFill > 0.999)
+  assert.ok(bloomMusicOutputs(f.s).seamFill < 0.001)
 })
 
 test('Level bars: the seam fills with the overall level while playing and rises with louder music', () => {
@@ -163,9 +165,9 @@ test('Level bars: the seam fills with the overall level while playing and rises 
   const quiet = fill(0.05), loud = fill(0.5)
   assert.ok(quiet < 0.35 && loud > 0.7 && loud < 1, `quiet ${quiet.toFixed(3)}, loud ${loud.toFixed(3)}`)
   assert.ok(fill(0) < 0.01, 'silence while playing empties the bar')
-  // Paused, the seam eases back to fully lit.
+  // Paused, the seam drains back to off.
   const f = fixture(); f.run(180, { energy: all(0.1), playing: true }); f.run(300, { playing: false })
-  assert.ok(bloomMusicOutputs(f.s).seamFill > 0.999)
+  assert.ok(bloomMusicOutputs(f.s).seamFill < 0.001)
 })
 
 test('Level bars: the peak cap holds after the level drops, then falls', () => {

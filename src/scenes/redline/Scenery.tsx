@@ -1,21 +1,17 @@
 import { useMemo, useRef, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { DoubleSide, type ShaderMaterial } from 'three'
+import { LOOP, type DriveState } from './drive'
+import { addLandmarks, regionShader } from './regions'
+import { blades, meadow, meadowPeriod } from './meadow'
+import { addBendSigns } from './highway'
+import type { Lighting } from './music'
 import { Facets } from './shapes'
-import { groundFragment, groundVertex, path, skyFragment, skyVertex } from './horizon'
+import { atmosphere, groundFragment, groundVertex, path, skyFragment, skyVertex } from './horizon'
 
-function meadow(low: boolean) {
+function roadside(low: boolean) {
   const g = new Facets()
-  let seed = 83
-  const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296
-  const grass: number[] = []
   for (const side of [-1, 1]) {
-    for (let i = 0; i < (low ? 9400 : 17500); i++) {
-      g.anchor = rand() * 500
-      const x = side * (4.56 + rand() ** 2 * 37) - 1.9
-      const height = 0.24 + rand() ** 2 * 0.63
-      grass.push(x, g.anchor, height, rand())
-    }
     // Steel guard posts and weathered fence rails.
     for (let i = 0; i < 100; i++) {
       g.anchor = i * 5
@@ -35,22 +31,31 @@ function meadow(low: boolean) {
       g.box(x, 0.55, 0.09, 0.08, 0.065, 0.01, 0xffc352)
     }
   }
+  g.period = LOOP
+  addBendSigns(g)
+  for (const offset of [4500, 0, 500]) plains(g, offset)
+  const sails = addLandmarks(g, low)
+  return { ...g.buffers(), grass: meadow(low), sails }
+}
+
+function plains(g: Facets, offset: number) {
   for (let i = 0; i < 10; i++) {
     const x = -10.3
-    g.anchor = i * 50 + 24
+    g.anchor = offset + i * 50 + 24
     g.box(x, 5, 0, 0.29, 10, 0.28, 0x29192d, 0xffb16b, 0x402034)
     for (const y of [8.3, 9.42]) g.box(x, y, 0, 3.2, 0.16, 0.2, 0x31172c, 0x97432a)
     g.box(x + 0.36, 7.7, 0, 0.5, 0.94, 0.48, 0x372037, 0xbd5e33)
     for (const u of [-1.38, -0.48, 0.48, 1.38]) {
       g.box(x + u, 9.61, 0, 0.12, 0.36, 0.13, 0x331d36)
+      if (offset === 500 && i === 9) continue
       for (let j = 0; j < 20; j++) {
         const a = j / 20,
           b = (j + 1) / 20
         const y = (t: number) => 9.78 - 5.8 * t * (1 - t)
-        g.anchor = i * 50 + 24 + a * 50
+        g.anchor = offset + i * 50 + 24 + a * 50
         g.quad(0x361830, [x + u, y(a), 0], [x + u, y(b), -2.5], [x + u, y(b) - 0.038, -2.5], [x + u, y(a) - 0.038, 0])
       }
-      g.anchor = i * 50 + 24
+      g.anchor = offset + i * 50 + 24
     }
   }
   // Turbine blades are authored in hub space and rotated by the vertex shader.
@@ -64,7 +69,7 @@ function meadow(low: boolean) {
     [-85, 340],
     [62, 424],
   ]) {
-    g.anchor = s
+    g.anchor = offset + s
     g.quad(0x602f47, [x - 1.28, 0, 0], [x + 1.28, 0, 0], [x + 0.52, 28, 0], [x - 0.52, 28, 0])
     g.quad(0xffac65, [x - 1.28, 0, 0], [x - 0.95, 0, 0], [x - 0.37, 28, 0], [x - 0.52, 28, 0])
     g.box(x, 28, 0, 1.7, 1.35, 2, 0x47233e, 0xffb167)
@@ -75,61 +80,107 @@ function meadow(low: boolean) {
     }
     g.blade = 0
   }
-  return { ...g.buffers(), grass: new Float32Array(grass) }
 }
 
 const vertex = `
 ${path}
+${regionShader}
+${atmosphere}
+uniform float turbineAngle;
 #ifdef MEADOW
 attribute vec4 tuft;
 #else
-attribute vec2 link;
+attribute vec3 link;
 attribute vec3 tint;
 #endif
 varying vec3 paint;
+uniform float warmth;
+uniform float glint;
 void main(){
   #ifdef MEADOW
-  float s=mod(tuft.y-travel+60.,500.)-60.;
-  vec3 p=vec3(position.x+tuft.x,position.y*tuft.z,position.z);
-  vec3 tint=mix(vec3(.56,.19,.08),vec3(1.,.74,.24),.67*tuft.w+.33*position.y);
+  float s=mod(tuft.y-travel+16.,${meadowPeriod.toFixed(1)})-16.;
+  vec3 area=regions(travel+s);
+  float tip=max(0.,position.y);
+  float height=tuft.z*(1.-.43*area.x-.18*area.z)*(1.-area.y);
+  float distant=smoothstep(56.,82.,s);
+  height*=1.-distant;
+  // Two overlapping gusts share the windmill clock. Only the tips bend.
+  float phase=tuft.x*.56+tuft.y*${4 * 2 * Math.PI / meadowPeriod};
+  float gust=sin(phase-turbineAngle)+.45*sin(phase*2.+turbineAngle*2.);
+  float lean=.18+.145*gust+.31*(tuft.w-.5);
+  // Turn the clumps in depth while the wind stays in world space.
+  float yaw=tuft.w*6.2831853;
+  vec2 axis=vec2(cos(yaw),sin(yaw));
+  vec2 offset=mat2(axis,-axis.y,axis.x)*position.xz*(.68+.40*tuft.z);
+  height*=1.+offset.x*(tuft.w-.5)*1.4;
+  vec3 p=vec3(tuft.x+offset.x+lean*height*tip*tip,
+              position.y*height-.08*(area.y+distant),offset.y);
+  // Recessed roots, darker near faces and a backlit rim on the tips.
+  float light=clamp(.27*fract(tuft.w*13.)+.91*tip-.82*offset.y,0.,1.);
+  vec3 tint=mix(vec3(.52,.21,.08),vec3(1.16,.83,.29),light);
+  tint=mix(tint,mix(vec3(.32,.09,.13),vec3(.95,.48,.19),light),area.x);
+  tint=mix(tint,mix(vec3(.105,.07,.17),vec3(.58,.34,.43),light),area.z);
+  tint*=.62+.38*smoothstep(0.,.48,tip);
   #else
-  float s=mod(link.x-travel+60.,500.)-60.;
+  float s=mod(link.x-travel+60.,link.z)-60.;
+  if(s>440.) {
+    gl_Position=vec4(2.,2.,2.,1.);
+    return;
+  }
   vec3 p=position;
   if(link.y!=0.) {
-    float a=p.y+link.x+travel*.075398224;
+    float a=p.y+link.x+turbineAngle;
     p.xy=vec2(link.y,28.)+p.x*vec2(cos(a),sin(a));
   }
+  p.y-=smoothstep(315.,435.,s)*56.;
   #endif
   s-=p.z;
-  p.y-=smoothstep(330.,435.,s)*48.;
+  float heightAboveRoad=p.y;
   p.xy+=bend(s);
-  paint=mix(tint,vec3(1.,.49,.25),smoothstep(18.,480.,s)*.95);
+  vec3 skyArea=regions(travel);
+  float fog=.61*smoothstep(18.,395.,s)+.38*lowHaze(s,heightAboveRoad);
+  paint=mix(tint,mist(skyArea),fog);
+  paint+=vec3(.18,.096,.045)*warmth*tint.r;
+  #ifdef MEADOW
+  paint+=vec3(.42,.32,.15)*glint*position.y*smoothstep(.6,.94,tuft.w);
+  #endif
   gl_Position=projectionMatrix*viewMatrix*vec4(p.xy,-s,1.);
 }`
 const fragment = `
 varying vec3 paint;
 void main(){ gl_FragColor=vec4(paint,1.); }`
 
-// One grass clump, repeated along both shoulders in a single instanced draw.
-const blades = new Float32Array([
-  -0.035, -0.05, 0, 0.031, -0.05, 0, 0.14, 0.76, 0.02, 0.06, -0.05, 0.2, 0.115, -0.05, 0.2, 0.3, 1, 0.24, 0.2, -0.05,
-  0.07, 0.25, -0.05, 0.07, 0.41, 0.71, 0.09, 0.32, -0.05, 0.3, 0.39, -0.05, 0.3, 0.43, 0.58, 0.36,
-])
 const grassShader = { MEADOW: 1 }
 
-export function Scenery({ distance, low }: { distance: RefObject<number>; low: boolean }) {
+type Props = { drive: RefObject<DriveState>; lighting: RefObject<Lighting>; low: boolean }
+
+export function Scenery({ drive, lighting, low }: Props) {
   const sky = useRef<ShaderMaterial>(null),
     ground = useRef<ShaderMaterial>(null)
   const field = useRef<ShaderMaterial>(null),
     props = useRef<ShaderMaterial>(null)
-  const uniforms = useMemo(() => ({ travel: { value: 0 } }), [])
+  const world = useMemo(() => roadside(low), [low])
+  const groundDefines = useMemo(() => ({ SAIL_COUNT: world.sails.length / 3 }), [world])
+  const uniforms = useMemo(() => ({
+    travel: { value: 0 }, turbineAngle: { value: 0 }, speed: { value: 0 },
+    warmth: { value: 0 }, rays: { value: 0 }, glint: { value: 0 },
+    waveAge: { value: 1 }, waveStrength: { value: 0 },
+    sails: { value: world.sails },
+  }), [world])
   useFrame(() => {
-    sky.current!.uniforms.travel.value = distance.current
-    ground.current!.uniforms.travel.value = distance.current
-    field.current!.uniforms.travel.value = distance.current
-    props.current!.uniforms.travel.value = distance.current
+    const { distance, turbineAngle } = drive.current
+    const light = lighting.current
+    for (const material of [sky.current!, ground.current!, field.current!, props.current!]) {
+      material.uniforms.travel.value = distance
+      material.uniforms.warmth.value = light.warmth
+      material.uniforms.turbineAngle.value = turbineAngle
+    }
+    sky.current!.uniforms.rays.value = light.rays
+    ground.current!.uniforms.speed.value = drive.current.speed
+    ground.current!.uniforms.glint.value = field.current!.uniforms.glint.value = light.glint
+    ground.current!.uniforms.waveAge.value = light.waveAge
+    ground.current!.uniforms.waveStrength.value = light.waveStrength
   })
-  const world = useMemo(() => meadow(low), [low])
   return (
     <>
       <mesh frustumCulled={false} renderOrder={2}>
@@ -143,9 +194,10 @@ export function Scenery({ distance, low }: { distance: RefObject<number>; low: b
         />
       </mesh>
       <mesh frustumCulled={false} renderOrder={-1}>
-        <planeGeometry args={[1800, 1000, 1, 500]} />
+        <planeGeometry args={[1800, 1000, 3, 500]} />
         <shaderMaterial
           ref={ground}
+          defines={groundDefines}
           uniforms={uniforms}
           vertexShader={groundVertex}
           fragmentShader={groundFragment}
@@ -170,7 +222,7 @@ export function Scenery({ distance, low }: { distance: RefObject<number>; low: b
         <bufferGeometry key={low ? 'low' : 'standard'}>
           <bufferAttribute attach="attributes-position" args={[world.position, 3]} />
           <bufferAttribute attach="attributes-tint" args={[world.tint, 3]} />
-          <bufferAttribute attach="attributes-link" args={[world.link, 2]} />
+          <bufferAttribute attach="attributes-link" args={[world.link, 3]} />
         </bufferGeometry>
         <shaderMaterial
           ref={props}

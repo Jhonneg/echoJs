@@ -65,12 +65,13 @@ try{
  const first=(p,from=0)=>timeline.find(r=>r.t>=from&&r.phase===p)
  const charge=first('charge',14),ignition=first('ignition'),tunnel=first('tunnel'),dropAt=timeline.find(r=>r.drops>0)
  const held=timeline.filter(r=>charge&&r.t>charge.t&&r.t<29.5)
- report.events={charge:charge?.t,drop:dropAt?.t,ignition:ignition?.t,tunnel:tunnel?.t,maxHeldCharge:held.length?Math.max(...held.map(r=>r.charge)):null,finalRegion:timeline.at(-1).region}
+ report.events={charge:charge?.t,drop:dropAt?.t,fieldAtDrop:dropAt?.section,ignition:ignition?.t,fieldAtIgnition:ignition?.section,tunnel:tunnel?.t,maxHeldCharge:held.length?Math.max(...held.map(r=>r.charge)):null,finalRegion:timeline.at(-1).region}
  console.log(JSON.stringify(report.events))
  report.checks.noJumpInIntro=!timeline.some(r=>r.t<14&&r.phase!=='cruise')
  report.checks.buildCharges=!!charge&&charge.t<29.5
  report.checks.chargeHoldsForTheDrop=held.length>0&&held.every(r=>r.phase==='charge'&&r.charge<=0.9+1e-6)
- report.checks.dropLaunches=!!ignition&&!!dropAt&&ignition.t>=29.5&&ignition.t<34&&Math.abs(ignition.t-dropAt.t)<0.3
+ // A drop launches only at the hype: FIELD at or above 80%, at the drop or within 3 s after it.
+ report.checks.dropLaunchesAtHype=!!ignition&&!!dropAt&&ignition.t>=dropAt.t&&ignition.t-dropAt.t<3.2&&ignition.section>=0.8
  report.checks.arrivesAtVesper=!!tunnel&&timeline.at(-1).region===1
  // Subspace Resonance layout at other window sizes, still during the song (hidden at narrow widths).
  for(const [w,h] of [[1152,720],[1920,1080],[390,844]]){await send('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:false});await pause(700);await shot(`resonance-${w}x${h}`)}

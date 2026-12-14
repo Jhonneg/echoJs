@@ -8,13 +8,14 @@ export class Facets {
   anchors: number[] = []
   anchor = 0
   blade = 0
+  period = 500
 
   tri(color: number, ...points: [Point, Point, Point]) {
     for (const p of points) {
       this.positions.push(...p)
       if (color < 0) this.colors.push(color, 0, 0)
       else this.colors.push((color >> 16) / 255, ((color >> 8) & 255) / 255, (color & 255) / 255)
-      this.anchors.push(this.anchor, this.blade)
+      this.anchors.push(this.anchor, this.blade, this.period)
     }
   }
 

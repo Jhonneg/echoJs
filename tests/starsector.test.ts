@@ -11,6 +11,13 @@ import { createResonance, recordResonance, RESONANCE } from '../src/scenes/stars
 
 const center = { x: 0, y: 0 }
 const base = createMusicFeatureStore().reader.read()
+// Kneed structure levels (as Bloom's calibrated BR9 song) converted back to the raw six-band
+// energies Starsector reads.
+type Kneed = { bass: number; mids: number; highs: number }
+const raw = (k: number) => (0.18 * k) / (1 - k)
+const sixBands = (x: Kneed) => ({
+  subBass: 0, bass: raw(x.bass), lowMids: raw(x.mids), highMids: raw(x.mids), presence: raw(x.highs), air: raw(x.highs),
+})
 
 function passage(hz = 60) {
   const s = createFlight()
@@ -19,8 +26,9 @@ function passage(hz = 60) {
   function play(
     seconds: number,
     level: number,
-    options: { busy?: boolean; session?: number; gain?: number; stale?: boolean; reduced?: boolean } = {}
+    options: { busy?: boolean; session?: number; gain?: number; stale?: boolean; reduced?: boolean; six?: Kneed } = {}
   ) {
+    const k = options.six
     for (let i = 0; i < Math.round(seconds * hz); i++) {
       const now = ++frame / hz
       const hit = options.busy && frame % (hz / 5) === 0
@@ -33,7 +41,7 @@ function passage(hz = 60) {
         updatedAtSeconds: options.stale ? now - 1 : now,
         frame,
         session: options.session ?? 1,
-        energy: { ...base.energy, overall: level },
+        energy: { ...base.energy, overall: level, six: k ? sixBands(k) : base.energy.six },
         context: { ...base.context, activity: options.busy ? 1 : 0, intensity: level },
       }
       const before = s.phase
@@ -44,15 +52,14 @@ function passage(hz = 60) {
   return { s, play, phases }
 }
 
-test('a sustained layered rhythm launches once, holds the tunnel, then reveals the next region', () => {
+test('a sustained layered rhythm drives the flight but never charges the drive', () => {
   // Exercise the actual energy, event and context producers with synthetic spectra.
   for (const hz of [30, 60, 120])
     for (const bpm of [90, 125, 155]) {
       const music = createMusicAnalysis()
       const bins = new Float32Array(1024).fill(-Infinity)
       const s = createFlight()
-      const phases = new Map<string, number>()
-      const growth = new Set<number>()
+      const phases: string[] = []
       const power: number[] = []
       const period = 60 / bpm
       const label = bpm + ' BPM at ' + hz + ' Hz'
@@ -65,27 +72,15 @@ test('a sustained layered rhythm launches once, holds the tunnel, then reveals t
         music.update(bins, 48000, 2048, t * 1000, true)
         const phase = s.phase
         updateFlight(s, music.reader.read(), t, 1 / hz, 1, false, center)
-        if (s.phase === 'charge') growth.add(Math.floor(s.warp * 10))
-        if (s.phase === 'tunnel' && t < 13) power.push(s.thrust)
-        if (phase !== s.phase) {
-          assert.ok(!phases.has(s.phase), label)
-          phases.set(s.phase, t)
-        }
-        if (t === 12) {
-          assert.equal(s.phase, 'tunnel', label)
-          assert.equal(s.warp, 1)
-          assert.equal(s.region, 0)
-        }
+        if (phase !== s.phase) phases.push(s.phase)
+        if (t > 4 && t < 13) power.push(s.thrust)
+        // Only the structure layer's build reading (slight as the groove starts) can lift the gauge.
+        assert.ok(s.charge < 0.1 && s.warp < 0.02, label)
       }
-      assert.deepEqual([...phases.keys()].slice(0, 5), ['charge', 'ignition', 'tunnel', 'exit', 'recovery'], label)
-      const duration = phases.get('ignition')! - phases.get('charge')!
-      assert.ok(duration > 2.5 && duration < FLIGHT.charge * 1.2, label)
-      assert.ok(growth.size >= 5, 'tunnel must grow across the canopy before ignition: ' + label)
+      assert.deepEqual(phases, [], label)
       assert.ok(Math.max(...power) - Math.min(...power) > 0.16, 'groove must modulate flight: ' + label)
-      assert.ok(phases.get('charge')! > 1 + FLIGHT.groove, label)
-      assert.equal(s.region, 1)
-      assert.equal(s.vesper, 1)
-      assert.equal(s.warp, 0)
+      assert.ok(s.detector.lastBeat > 12, 'the groove was heard: ' + label)
+      assert.equal(s.region, 0)
     }
 })
 
@@ -113,9 +108,9 @@ test('a louder section or a short flurry cannot launch on its own', () => {
     play(4, 0.55)
     assert.deepEqual(phases, [])
     play(5, 0.55, { busy: true })
-    assert.equal(s.phase, 'charge')
     play(5, 0.55)
-    assert.deepEqual(phases, ['charge', 'cruise'])
+    assert.deepEqual(phases, [])
+    assert.equal(s.charge, 0)
     assert.equal(s.region, 0)
   }
 })
@@ -167,30 +162,25 @@ test('quiet playback traverses all four regions, silence coasts in place', () =>
   assert.equal(s.glacialis, 0)
 })
 
-test('successive jumps reveal Vesper, Glacialis, The Abyss and Aurelia exactly once per drop', () => {
+test('successive drops at the hype reveal Vesper, Glacialis, The Abyss and Aurelia exactly once each', () => {
   for (const hz of [30, 60, 120]) {
-    const { s, play, phases } = passage(hz)
-    play(8, 0.025)
-    for (const expected of [1, 2, 3, 0]) {
-      play(10, 0.45, { busy: true })
-      assert.equal(s.phase, 'tunnel')
-      play(FLIGHT.recovery + 6, 0.025)
-      assert.equal(s.region, expected)
-      assert.equal(s.visibleRegion, expected)
-      assert.equal(s.abyss, expected === 3 ? 1 : 0)
-      assert.equal(s.glacialis, expected === 2 ? 1 : 0)
-      assert.equal(s.vesper, expected === 1 ? 1 : 0)
-    }
-    assert.equal(phases.filter((p) => p === 'exit').length, 4)
+    // Near-silence, then a drop every 36 s that lasts 10 s.
+    const rows = structured(t => (t >= 30 && (t - 30) % 36 < 10 ? drop(t) : hush), 30 + 4 * 36, hz)
+    const entered = (phase: string) => rows.filter((r, i) => i && r.phase === phase && rows[i - 1].phase !== phase)
+    const ignitions = entered('ignition')
+    assert.equal(ignitions.length, 4, `${hz} Hz: one jump per drop`)
+    ignitions.forEach((r, i) => {
+      const at = 30 + i * 36
+      assert.ok(r.t > at && r.t < at + FLIGHT.hypeWindow + 0.5, `${hz} Hz: jump ${i} with its drop (${r.t})`)
+    })
+    assert.deepEqual(entered('recovery').map(r => r.region), [1, 2, 3, 0], `${hz} Hz: route order`)
   }
 })
 
-test('unbroken busy music cannot trap the ship or preload the next jump during recovery', () => {
+test('unbroken busy music never charges or jumps, and cannot trap the ship', () => {
   for (const hz of [30, 60, 120]) {
     const s = createFlight()
-    let tunnelStart = 0,
-      clearStart = 0,
-      arrivals = 0,
+    let arrivals = 0,
       activeKicks = 0
     let sequence = 0
     for (let frame = 0; frame < 145 * hz; frame++) {
@@ -219,25 +209,18 @@ test('unbroken busy music cannot trap the ship or preload the next jump during r
         energy: { ...base.energy, overall: 0.35 },
         context: { ...base.context, intensity: 0.35, activity: 1 },
       }
-      const previous = s.phase
+      const previous = s.phase, region = s.region
       updateFlight(s, v, now, 1 / hz, 1, false, center)
-      if (s.phase === 'recovery') {
-        assert.equal(s.warp, 0)
-        assert.equal(s.charge, 0)
-        assert.equal(s.detector.grooveTime, 0)
-        if (pulse && s.waveAge === 0) activeKicks++
-      }
-      if (s.phase === previous) continue
-      if (s.phase === 'tunnel') tunnelStart = now
-      if (s.phase === 'exit') {
-        assert.ok(Math.abs(now - tunnelStart - 4) < 1.1 / hz)
-        assert.equal(s.region, ++arrivals % 4)
-      }
-      if (s.phase === 'recovery') clearStart = now
-      if (s.phase === 'charge' && arrivals) assert.ok(now - clearStart >= 20 + FLIGHT.groove - 1 / hz)
+      assert.equal(s.charge, 0)
+      assert.equal(s.warp, 0)
+      if (s.region !== region) arrivals++
+      if (pulse && s.waveAge === 0) activeKicks++
+      if (s.phase !== previous) assert.ok(s.phase === 'cruise' || s.phase === 'recovery', s.phase)
     }
-    assert.equal(arrivals, 4)
-    assert.ok(activeKicks > 100)
+    // The route arrives on schedule.
+    assert.equal(arrivals, 1)
+    assert.equal(s.region, 1)
+    assert.ok(activeKicks > 300)
   }
 })
 
@@ -262,10 +245,10 @@ test('Glacialis keeps its composition and stops local motion in reduced mode', (
 test('stale frames, disabled gain and new sources cancel an unfinished jump', () => {
   for (const options of [{ stale: true }, { gain: 0 }, { session: 2 }]) {
     const { s, play } = passage()
-    play(6, 0.03)
-    play(10, 0.6, { busy: true })
+    play(30, 0.03, { six: hush })
+    play(5, 0.6, { six: drop(0) })
     assert.equal(s.phase, 'tunnel')
-    play(4, 0.6, options)
+    play(4, 0.6, { ...options, six: drop(0) })
     assert.equal(s.phase, 'cruise')
     assert.equal(s.region, 0)
     assert.ok(s.warp < 0.001 && s.charge < 0.001)
@@ -458,12 +441,11 @@ test('route marker tracks cruise, waits for commitment and reaches the next stop
 
 // Song structure. Kneed levels from Bloom's calibrated BR9 song, converted back to the raw
 // six-band energies Starsector reads. No onset events and no activity: the groove path stays idle.
-function structured(levels: (t: number) => { bass: number; mids: number; highs: number }, seconds: number) {
+function structured(levels: (t: number) => Kneed, seconds: number, hz = 60) {
   const s = createFlight()
-  const raw = (k: number) => (0.18 * k) / (1 - k)
-  const rows: { t: number; phase: string; charge: number; warp: number; region: number }[] = []
-  for (let frame = 1; frame <= seconds * 60; frame++) {
-    const now = frame / 60, x = levels(now)
+  const rows: { t: number; phase: string; charge: number; warp: number; region: number; field: number; drops: number }[] = []
+  for (let frame = 1; frame <= seconds * hz; frame++) {
+    const now = frame / hz, x = levels(now)
     const v: MusicFeaturesV1 = {
       ...base,
       status: 'active',
@@ -473,12 +455,12 @@ function structured(levels: (t: number) => { bass: number; mids: number; highs: 
       energy: {
         ...base.energy,
         overall: 0.05,
-        six: { subBass: 0, bass: raw(x.bass), lowMids: raw(x.mids), highMids: raw(x.mids), presence: raw(x.highs), air: raw(x.highs) },
+        six: sixBands(x),
       },
       context: { ...base.context, intensity: 0.05 },
     }
-    updateFlight(s, v, now, 1 / 60, 1, false, center)
-    rows.push({ t: now, phase: s.phase, charge: s.charge, warp: s.warp, region: s.region })
+    updateFlight(s, v, now, 1 / hz, 1, false, center)
+    rows.push({ t: now, phase: s.phase, charge: s.charge, warp: s.warp, region: s.region, field: s.structure.section, drops: s.structure.drops })
   }
   return rows
 }
@@ -486,6 +468,7 @@ const pulse = (t: number, level: number) => level * (0.91 + 0.09 * Math.cos(2 * 
 const intro = { bass: 0.23, mids: 0.12, highs: 0 }
 const riser = (t: number) => ({ bass: 0.24, mids: 0.12 + (0.05 * (t - 14)) / 16, highs: (0.25 * (t - 14)) / 16 })
 const drop = (t: number) => ({ bass: pulse(t, 0.41), mids: 0.15, highs: 0.08 })
+const hush = { bass: 0.1, mids: 0.1, highs: 0 }
 
 test('a build charges the drive and holds it until the drop launches the jump', () => {
   const rows = structured(t => (t < 14 ? intro : t < 30 ? riser(t) : drop(t)), 40)
@@ -494,21 +477,24 @@ test('a build charges the drive and holds it until the drop launches the jump', 
   assert.ok(charge && charge.t > 14 && charge.t < 30, `the build starts a charge (${charge?.t})`)
   assert.ok(ignition && ignition.t >= 30 && ignition.t < 31.5, `the drop launches (${ignition?.t})`)
   const held = rows.filter(r => r.t > charge.t && r.t < 30)
-  assert.ok(held.every(r => r.phase === 'charge' && r.charge <= FLIGHT.buildCap + 1e-9), 'the charge holds short of full')
+  assert.ok(held.every(r => r.phase === 'charge' && r.charge <= FLIGHT.chargeCap + 1e-9), 'the charge holds short of full')
   assert.ok(Math.max(...held.map(r => r.charge)) > 0.85, 'the charge reaches the hold')
   assert.ok(tunnel && tunnel.t - ignition.t >= FLIGHT.ignition - 0.02, 'ignition runs its full length')
   const launch = rows.filter(r => r.t >= ignition.t - 0.1 && r.t <= tunnel.t)
   assert.ok(launch.slice(1).every((r, i) => Math.abs(r.charge - launch[i].charge) < 0.03), 'the charge climbs from the hold to full')
-  assert.ok(held.every(r => r.warp <= FLIGHT.buildWarp + 1e-9), `the tunnel stays mostly closed while the build holds (${Math.max(...held.map(r => r.warp))})`)
+  assert.ok(held.every(r => r.warp <= FLIGHT.heldWarp + 1e-9), `the tunnel stays mostly closed while the build holds (${Math.max(...held.map(r => r.warp))})`)
   assert.ok(launch.slice(1).every((r, i) => Math.abs(r.warp - launch[i].warp) < 0.03), 'the drop opens the tunnel without a jump cut')
   assert.equal(tunnel.warp, 1, 'fully open in the tunnel')
   assert.equal(rows.at(-1)!.region, 1, 'the jump arrives at Vesper')
 })
 
-test('a drop alone launches smoothly from cruise, and a build without a drop lets go', () => {
-  const sudden = structured(t => (t < 14 ? { bass: 0.1, mids: 0.1, highs: 0 } : drop(t)), 18)
+test('a drop alone launches smoothly from cruise once FIELD reaches the hype, and a build without a drop lets go', () => {
+  const sudden = structured(t => (t < 30 ? hush : drop(t)), 36)
   const ignition = sudden.find(r => r.phase === 'ignition')
-  assert.ok(ignition && ignition.t >= 14 && ignition.t < 15.5, `the drop launches (${ignition?.t})`)
+  const dropped = sudden.find(r => r.drops)
+  assert.ok(dropped && dropped.t >= 30 && dropped.field < FLIGHT.hype, `the drop comes before the hype (${dropped?.field})`)
+  assert.ok(ignition && ignition.t - dropped.t < FLIGHT.hypeWindow, `the jump waits for the hype (${ignition?.t})`)
+  assert.ok(ignition.field >= FLIGHT.hype && sudden[sudden.indexOf(ignition) - 1].field < FLIGHT.hype, 'launching as FIELD reaches it')
   assert.ok(!sudden.some(r => r.t < ignition.t && r.phase === 'charge'), 'no build, so no charge first')
   const steps = (key: 'warp' | 'charge') => Math.max(...sudden.slice(1).map((r, i) => Math.abs(r[key] - sudden[i][key])))
   assert.ok(steps('warp') < 0.03, 'the tunnel grows from the current view without a jump cut')
@@ -520,6 +506,26 @@ test('a drop alone launches smoothly from cruise, and a build without a drop let
   assert.ok(!fade.some(r => r.phase === 'ignition'), 'no drop, no jump')
   assert.equal(fade.at(-1)!.phase, 'cruise', 'the charge is released')
   assert.ok(fade.at(-1)!.charge < 0.05, 'and drains away')
+})
+
+test('only a drop at the hype jumps: not an early drop, nor a bass entrance at low FIELD', () => {
+  // A drop 8 s in: FIELD is still measured against the starting reference and needs over 5 s to
+  // reach the hype, past the window.
+  const early = structured(t => (t < 8 ? intro : drop(t)), 20)
+  assert.ok(early.some(r => r.drops), 'the early drop is detected')
+  assert.ok(!early.some(r => r.phase === 'ignition'), 'but does not jump')
+  // Intro, build, drop at 30 s, breakdown from 46 s, a second build from 62 s whose bass entrance
+  // reads as a drop at low FIELD, and the real second drop at 78 s.
+  const song = (t: number) =>
+    t < 14 ? intro : t < 30 ? riser(t) : t < 46 ? drop(t) : t < 62 ? { bass: 0.12, mids: 0.12, highs: 0.03 } : t < 78 ? riser(t - 48) : drop(t)
+  for (const hz of [30, 60, 120]) {
+    const rows = structured(song, 94, hz)
+    const drops = rows.filter((r, i) => i && r.drops > rows[i - 1].drops)
+    assert.ok(drops.some(r => r.t > 62 && r.t < 66 && r.field < 0.2), `${hz} Hz: the second build's bass entrance reads as a drop`)
+    const ignitions = rows.filter((r, i) => i && r.phase === 'ignition' && rows[i - 1].phase !== 'ignition')
+    assert.deepEqual(ignitions.map(r => Math.floor(r.t / 16)), [1, 4], `${hz} Hz: jumps at 30 s and 78 s only (${ignitions.map(r => r.t)})`)
+    assert.ok(ignitions.every(r => r.field >= FLIGHT.hype))
+  }
 })
 
 test('the resonance trace samples at a fixed rate, marks each drop once and clears for a new source', () => {

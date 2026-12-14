@@ -21,7 +21,8 @@ import { parallaxStep, pointerTarget } from './parallax'
 // whose light also falls on the ranges; BR4 added the stone monolith and crystals; BR5 added
 // the reflective lake; BR6 added glowing rivers; BR7 adaptive framing; BR8 added the music
 // response (music.ts) and mouse parallax (parallax.ts); BR9 adds song structure (night mood,
-// build fog, drop swell and ring burst), the warm bass seam and the aurora hue shift.
+// build fog, drop swell and ring burst), the warm bass seam and the aurora hue shift. The song
+// shape (music.ts SONG) lets a build charge the aurora and a drop release it as a storm.
 
 const SKY_RADIUS = 450
 const SKY_TOP = '#3d3a68'
@@ -42,9 +43,12 @@ const MUSIC = {
   // BR9
   uMood: { value: 0 }, uFog: { value: 0 }, uSwell: { value: 0 }, uSeamWarmth: { value: 0 },
   uRingBurst: { value: new Vector2(99, 0) },
-  // Level bars (seam fill and peak; 1 = fully lit) and the crystals' 0–1 levels
-  uSeamFill: { value: 1 }, uSeamPeak: { value: 1 }, uSeamPeakShow: { value: 0 },
+  // Level bars (seam fill and peak; 0 = off, the resting look) and the crystals' 0–1 levels
+  uSeamFill: { value: 0 }, uSeamPeak: { value: 0 }, uSeamPeakShow: { value: 0 },
   liftFraction: 0, crystalLift: [0, 0],
+  // Song shape: build charge, curtain height, drop storm, sky highlight roll-off, seam halo, river surge
+  uCharge: { value: 0 }, uReach: { value: 1 }, uStorm: { value: 0 }, uRolloff: { value: 0 }, uSeamHalo: { value: 0 },
+  uRiverSurge: { value: new Vector2(99, 0) },
 }
 // Aurora colours (BR9: hue-shifted with the music each frame), shared by the sky curtains and
 // the aurora light on the ranges, monolith and crystals. AURORA_BASE holds the approved colours.
@@ -115,6 +119,7 @@ function Sky({ quality, aurora }: { quality: GraphicsQuality, aurora: AuroraUnif
       uEdge: { value: CURTAINS.map(c => new Vector4(c.x0, c.y0, c.x1, c.y1)) },
       uShape: { value: CURTAINS.map(c => [c.height, c.strength]).flat() },
       uPhase: aurora.uPhase, uGain: aurora.uAuroraGain, uMood: MUSIC.uMood, uSwell: MUSIC.uSwell,
+      uCharge: MUSIC.uCharge, uReach: MUSIC.uReach, uStorm: MUSIC.uStorm, uRolloff: MUSIC.uRolloff,
     },
   }), [quality, aurora])
   useEffect(() => () => material.dispose(), [material])
@@ -131,7 +136,7 @@ const riverUniforms = () => ({
   uRiverPhase: RIVER_PHASE,
   uRiverBox: { value: RIVERS.map(r => new Vector4(...riverBox(r))) },
   uRiverGain: MUSIC.uRiverGain, uRiverPulse: MUSIC.uRiverPulse,
-  uRiverWidth: MUSIC.uRiverWidth, uRiverFlash: MUSIC.uAuroraFlash,
+  uRiverWidth: MUSIC.uRiverWidth, uRiverFlash: MUSIC.uAuroraFlash, uRiverSurge: MUSIC.uRiverSurge,
 })
 
 // Per-range material with that range's snow line and mist depth. Identical shader source, so
@@ -148,7 +153,7 @@ function useRangeMaterial(quality: GraphicsQuality, snowLine: number, mistHeight
       uSnowLine: { value: snowLine }, uHazeNear: { value: 45 }, uHazeFar: { value: 230 }, uHazeMax: { value: 0.5 }, uMistHeight: { value: mistHeight },
       ...AURORA_LIGHT,
       uAuroraGain: aurora.uAuroraGain, uLightLift: MUSIC.uLightLift, uMood: MUSIC.uMood, uFog: MUSIC.uFog,
-      uAuroraFlash: MUSIC.uAuroraFlash, uSparkle: MUSIC.uSparkle,
+      uAuroraFlash: MUSIC.uAuroraFlash, uSparkle: MUSIC.uSparkle, uStorm: MUSIC.uStorm,
       ...riverUniforms(),
     },
   }), [quality, snowLine, mistHeight, aurora])
@@ -187,7 +192,7 @@ function Monolith({ quality, reducedMotion }: { quality: GraphicsQuality, reduce
       uAmbient: { value: new Color('#8a80a3') }, uSeam: { value: new Color('#ffe0ef') },
       uSeamGain: MUSIC.uSeamGain, uLightLift: MUSIC.uLightLift,
       uSeamWarm: { value: new Color('#ffcfa8') }, uSeamWarmth: MUSIC.uSeamWarmth, uMood: MUSIC.uMood,
-      uSeamFill: MUSIC.uSeamFill, uSeamPeak: MUSIC.uSeamPeak, uSeamPeakShow: MUSIC.uSeamPeakShow,
+      uSeamFill: MUSIC.uSeamFill, uSeamPeak: MUSIC.uSeamPeak, uSeamPeakShow: MUSIC.uSeamPeakShow, uSeamHalo: MUSIC.uSeamHalo,
       ...auroraLight(),
     },
   }), [quality])
@@ -291,6 +296,12 @@ function Composition({ onRenderTime, quality, reducedMotion, musicFeatures, reac
     MUSIC.uSeamPeak.value = out.seamPeak
     MUSIC.uSeamPeakShow.value = out.seamPeakShow
     MUSIC.crystalLift = out.crystalLift
+    MUSIC.uCharge.value = out.charge
+    MUSIC.uReach.value = out.reach
+    MUSIC.uStorm.value = out.storm
+    MUSIC.uRolloff.value = out.rolloff
+    MUSIC.uSeamHalo.value = out.seamHalo
+    MUSIC.uRiverSurge.value.set(Math.min(out.surge.along, 99), out.surge.strength)
     applyHue(out.hue)
     onRenderTime(now)
   })

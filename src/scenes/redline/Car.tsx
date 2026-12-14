@@ -1,11 +1,11 @@
 import { useMemo, useRef, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Color, DoubleSide, type Group, type ShaderMaterial } from 'three'
+import { AdditiveBlending, Color, DoubleSide, type Group, type ShaderMaterial } from 'three'
 import { Facets, type Point } from './shapes'
-import { chassisPose, RADIUS } from './drive'
+import { addCoachwork, wheelBuffers } from './coachwork'
+import { chassisPose, fullThrottle, type DriveState, RADIUS } from './drive'
 
 const ink = 0x110e20,
-  rubber = 0x0f0d17,
   steel = 0x53445a,
   chrome = 0xffc08a
 const g = new Facets()
@@ -30,7 +30,7 @@ for (const side of [-1, 1]) {
       [side * (w - 0.16), h, z],
       [side * (w - 0.046), h - 0.022, z],
       [side * w, h - 0.085, z],
-      [side * w, 0.716, z],
+      [side * w, z > 0.7 ? 0.783 : 0.716, z],
     ]
   }
   for (let i = 1; i < stations.length; i++) {
@@ -41,13 +41,20 @@ for (const side of [-1, 1]) {
   // Flared wheel wells, with the sill cut around each tyre.
   function edge(z: number): Point {
     const dist = Math.min(...axles.map((a) => Math.abs(z - a)))
-    const y = dist > 0.375 ? 0.302 : 0.34 + Math.sqrt(0.375 ** 2 - dist ** 2)
-    return [side * (z > 0.7 ? 1.026 : 0.954), y, z]
+    // Tyres retain their circular profile when the painted shell is compressed.
+    const y = dist > 0.375 ? 0.302 : 0.34 + Math.sqrt(0.375 ** 2 - dist ** 2) / 0.86
+    const width = z > 0.7 ? 1.026 : 0.954
+    return [side * (width + (dist < 0.42 ? 0.026 : 0)), y, z]
+  }
+  function arch(p: Point): Point {
+    return [p[0] - side * 0.012, p[1] + 0.026, p[2]]
   }
   for (let k = 0; k < 110; k++) {
     const a = edge(-2.26 + 0.04 * k),
       b = edge(-2.26 + 0.04 * (k + 1))
-    g.quad(-0.55, a, b, [b[0], 0.72, b[2]], [a[0], 0.72, a[2]])
+    const h = a[2] > 0.7 ? 0.8 : 0.72
+    g.quad(-0.87, a, b, arch(b), arch(a))
+    g.quad(-0.55, arch(a), arch(b), [b[0], h, b[2]], [a[0], h, a[2]])
   }
   g.box(side * 0.96, 0.22, 0, 0.12, 0.115, 1.91, -0.45, -1, -0.64)
   g.box(side * 0.962, 0.48, 0.04, 0.025, 0.38, 1.69, ink)
@@ -69,17 +76,14 @@ g.box(0, 0.512, 1.97, 1.97, 0.365, 0.24, -0.48)
 g.box(0, 1.24, 0.135, 1.28, 0.048, 0.845, -1.05, -1.6)
 g.quad(0xd57658, [-0.86, 0.8, -1.08], [0.86, 0.8, -1.08], [0.63, 1.24, -0.27], [-0.63, 1.24, -0.27])
 g.quad(ink, [-0.64, 1.22, 0.56], [0.64, 1.22, 0.56], [0.755, 0.937, 1.75], [-0.755, 0.937, 1.75])
-for (let i = 0; i < 9; i++) {
-  g.box(
-    0,
-    1.215 - i * 0.032,
-    0.625 + i * 0.133,
-    1.24 + i * 0.025,
-    0.029,
-    0.128,
-    0x1c1327,
-    i < 2 ? 0x935062 : 0x644155
-  )
+// Fold the louvres over the dark rear glass, leaving a slim reflected edge.
+for (let i = 0; i < 8; i++) {
+  const w = 0.619 + i * 0.016
+  const y = 1.23 - i * 0.036
+  const z = 0.59 + i * 0.148
+  g.quad(i < 2 ? 0x83445b : 0x4b324c,
+    [-w, y, z], [w, y, z], [w + 0.011, y - 0.012, z + 0.107], [-w - 0.011, y - 0.012, z + 0.107])
+  g.box(0, y - 0.022, z + 0.107, 2 * w + 0.022, 0.025, 0.014, ink, 0x965566)
 }
 g.box(0, 1.256, 0.55, 1.29, 0.024, 0.043, 0xff9859)
 g.box(0, 1.215, 0.699, 0.37, 0.017, 0.02, 0xff3827)
@@ -98,47 +102,13 @@ g.box(0, 0.262, 2.2, 1.47, 0.022, 0.034, -0.32)
 for (const side of [-1, 1]) {
   g.box(side * 0.963, 0.69, 2.122, 0.095, 0.348, 0.135, -0.83, -1.41, -0.53)
   g.box(side * 0.987, 0.63, 2.037, 0.077, 0.398, 0.15, -1, -1.65, -0.47)
-  for (const x of [0.473, 0.752]) {
-    g.box(side * x, 0.675, 2.203, 0.266, 0.204, 0.023, 0x9b1027)
-    g.box(side * x, 0.684, 2.219, 0.246, 0.162, 0.012, 0xff2d22)
-    g.box(side * x, 0.704, 2.228, 0.221, 0.094, 0.01, 0xff8161)
-    g.box(side * x, 0.713, 2.234, 0.208, 0.026, 0.008, 0xffdd90)
-  }
-  for (let j = 0; j < 6; j++) g.box(side * 0.615, 0.554 + j * 0.046, 2.246, 0.584, 0.014, 0.018, 0x351021)
+  // Smoked surround beneath the lenses and a black recess behind each pair of pipes.
+  g.box(side * 0.615, 0.675, 2.196, 0.587, 0.245, 0.021, 0x180c1c)
   g.box(side * 0.853, 0.331, 2.196, 0.164, 0.032, 0.014, 0xe82726)
-  // Dark valance surrounds the twin rolled exhaust tips on each side.
-  g.box(side * 0.557, 0.249, 2.201, 0.38, 0.158, 0.056, ink)
-  for (const x of [0.476, 0.635]) {
-    for (let i = 0; i < 18; i++) {
-      const point = (k: number, r: number, z: number): Point => [
-        side * x + r * Math.cos((k * Math.PI) / 9),
-        0.248 + r * Math.sin((k * Math.PI) / 9),
-        z,
-      ]
-      g.quad(
-        i < 9 ? 0x976359 : steel,
-        point(i, 0.068, 2.22),
-        point(i + 1, 0.068, 2.22),
-        point(i + 1, 0.068, 2.32),
-        point(i, 0.068, 2.32)
-      )
-      g.quad(
-        i < 9 ? 0xffdaae : 0xa8888e,
-        point(i, 0.068, 2.32),
-        point(i + 1, 0.068, 2.32),
-        point(i + 1, 0.052, 2.32),
-        point(i, 0.052, 2.32)
-      )
-      g.tri(0x0a0812, point(i, 0.052, 2.32), point(i + 1, 0.052, 2.32), [side * x, 0.248, 2.32])
-    }
-  }
-  for (let j = 0; j < 3; j++) g.box(side * (0.106 + j * 0.134), 0.191, 2.196, 0.025, 0.103, 0.104, 0x423042)
+  g.box(side * 0.557, 0.249, 2.201, 0.38, 0.16, 0.056, ink)
 }
-// Ducktail with a thin sunlit lip.
-g.box(0, 0.885, 2.09, 1.963, 0.058, 0.168, -0.78)
-g.box(0, 0.934, 2.151, 2.036, 0.057, 0.142, -1.16, -1.9)
-g.box(0, 0.962, 2.213, 2.009, 0.008, 0.029, 0xffba71)
-g.box(0, 0.858, 2.188, 1.943, 0.021, 0.025, ink)
+g.box(0, 0.865, 2.179, 1.94, 0.078, 0.072, -0.7)
+g.box(0, 0.86, 2.216, 1.87, 0.025, 0.008, ink)
 // Embossed plate lettering.
 g.box(0, 0.35, 2.239, 0.546, 0.169, 0.035, ink)
 g.box(0, 0.35, 2.26, 0.513, 0.134, 0.014, 0xefbc86)
@@ -169,79 +139,143 @@ for (const side of [-1, 1]) {
 }
 g.box(0, 0.45, 2.242, 0.556, 0.019, 0.082, -0.25, -0.5)
 g.box(0, 0.434, 2.261, 0.38, 0.009, 0.018, 0xffce8e)
+const firstWingVertex = addCoachwork(g)
 const shell = g.buffers()
+const travel = new Float32Array(shell.position.length / 3)
+for (let i = firstWingVertex; i < travel.length; i++) {
+  if (shell.position[i * 3 + 1] > 1.3) travel[i] = 0.5
+}
 const vertex = `
 attribute vec3 tint;
-uniform vec3 enamel;
-uniform float distanceAlong;
+attribute float travel;
+uniform float deployment;
 varying vec3 rgb;
+varying vec3 surface;
 void main(){
-  float facing = normalize(cameraPosition - (modelMatrix*vec4(position,1.)).xyz).x;
-  float highlight=smoothstep(.72,.99,abs(position.x+.18*facing));
-  float value=-tint.r;
-  vec3 body=mix(vec3(.075,.038,.112),enamel,min(value*.93,1.));
-  body+=max(0.,value-1.)*vec3(1.,.71,.36);
-  body+=highlight*vec3(.32,.086,.033)*value;
-  rgb=tint.r<0.?body:tint;
+  rgb=tint;
   vec3 p=position;
   // The glass slopes in above the shoulders. Roll the outer corners
   // of the bumper forward to catch a narrow band of reflected sky.
-  p.y=.34+(position.y-.34)*.86;
+  p.y=.34+(position.y-.34-travel*(1.-deployment))*.86;
   p.z-=.09*smoothstep(.89,1.04,abs(p.x))*smoothstep(1.97,2.14,p.z);
-  if(tint.r<0.){
-    float shine=1.-smoothstep(.01,.14,abs(position.x-.48*sin(distanceAlong*.020106193)-.41*facing));
-    rgb+=vec3(.26,.12,.044)*shine*value;
-    rgb*=.72+.28*smoothstep(.26,.77,p.y);
-    rgb+=vec3(.45,.15,.055)*smoothstep(.92,1.,abs(p.x))*smoothstep(.41,.8,p.y);
-  }
+  surface=p;
   gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
 }`
-const fragment = `varying vec3 rgb; void main(){ gl_FragColor=vec4(rgb,1.); }`
+const fragment = `
+varying vec3 rgb;
+varying vec3 surface;
+uniform vec3 enamel;
+uniform float distanceAlong;
+void main(){
+  vec3 p=surface;
+  vec3 color=rgb;
+  if(rgb.r<0.){
+    float value=-rgb.r;
+    float shoulder=smoothstep(.77,1.04,abs(p.x));
+    float sky=smoothstep(.55,1.16,p.y);
+    // The sunset slides across the clear coat as the road curves.
+    float sun=.48*sin(distanceAlong*.020106193)+.055*cameraPosition.x;
+    float band=abs(p.x-sun+.125*p.z);
+    float glint=1.-smoothstep(.015,.29,band);
+    color=mix(vec3(.07,.038,.115),enamel,min(value*.9,1.));
+    color*=.63+.37*smoothstep(.25,.82,p.y);
+    color+=vec3(.22,.073,.04)*value*shoulder;
+    color+=vec3(.68,.4,.23)*max(0.,value-1.);
+    color+=vec3(.34,.12,.065)*glint*value*(.17+.83*sky);
+    color+=vec3(.23,.092,.075)*sky*shoulder;
+    color+=vec3(.22,.09,.13)*sky*smoothstep(.21,.61,abs(p.x));
+  }
+  // Lamp spill on the recess and bumper stays attached to the chassis.
+  if(p.z>2.12){
+    float d=length(vec2(max(0.,abs(abs(p.x)-.612)-.19),p.y-.63));
+    color+=vec3(.24,.022,.009)*(1.-smoothstep(.02,.195,d));
+  }
+  gl_FragColor=vec4(color,1.);
+}`
+
+// Two ribbons in one draw, one at the lamps and one at the exhaust tips.
+// X and Y are shell coordinates after compression, Z is distance along the ribbon.
+const ribbons = new Float32Array([0.66, 0.261].flatMap(y => [
+  -1.15, y, 0, -1.15, y, 1, 1.15, y, 1,
+  -1.15, y, 0, 1.15, y, 1, 1.15, y, 0,
+]))
+const trailVertex = `
+uniform float strength;
+uniform float turbo;
+varying vec3 ribbon;
+void main(){
+  ribbon=position;
+  float z=position.y>.5
+    ? 2.26+position.z*strength*(3.35+1.05*turbo)
+    : 2.32+position.z*turbo*1.65;
+  gl_Position=projectionMatrix*modelViewMatrix*vec4(position.xy,z,1.);
+}`
+const trailFragment = `
+uniform float strength;
+uniform float turbo;
+varying vec3 ribbon;
+void main(){
+  float x=abs(ribbon.x);
+  float fade=1.-ribbon.z;
+  if(ribbon.y>.5){
+    float d=min(abs(x-.473),abs(x-.752));
+    float core=1.-smoothstep(.018,.106,d);
+    float halo=1.-smoothstep(.0,.255,d);
+    vec3 light=vec3(.87,.095,.052)*core+vec3(.38,.026,.032)*halo;
+    light+=turbo*vec3(.45,.23,.09)*core;
+    gl_FragColor=vec4(light,strength*fade*smoothstep(0.,.38,fade));
+  }else{
+    float d=min(abs(x-.476),abs(x-.635));
+    float jet=1.-smoothstep(.005,.069,d/(.22+.78*fade));
+    float glow=1.-smoothstep(.0,.19,d);
+    vec3 flame=mix(vec3(1.,.16,.015),vec3(1.,.88,.51),fade*fade);
+    gl_FragColor=vec4(flame*jet+vec3(.76,.16,.025)*glow,turbo*fade);
+  }
+}`
+
+const wheel = wheelBuffers()
+const wheelVertex = `
+attribute vec3 tint;
+varying vec3 rgb;
+void main(){
+  vec3 p=(modelMatrix*vec4(position,1.)).xyz;
+  rgb=tint*(.5+.5*smoothstep(.02,.57,p.y));
+  gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+}`
+const wheelFragment = `varying vec3 rgb; void main(){ gl_FragColor=vec4(rgb,1.); }`
 
 function Wheel({ side, z }: { side: number; z: number }) {
   return (
-    <group position={[side * (z > 0 ? 0.847 : 0.803), RADIUS, z]}>
-      <mesh rotation={[0, 0, Math.PI / 2]}>
-        <cylinderGeometry args={[RADIUS, RADIUS, 0.375, 40]} />
-        <meshBasicMaterial color={rubber} />
-      </mesh>
-      {[-0.09, 0, 0.09].map((x) => (
-        <mesh key={x} position={[x, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
-          <torusGeometry args={[RADIUS, 0.004, 4, 40]} />
-          <meshBasicMaterial color="#0a0911" />
-        </mesh>
-      ))}
-      <group position={[side * 0.19, 0, 0]}>
-        <mesh rotation={[0, Math.PI / 2, 0]}>
-          <torusGeometry args={[0.229, 0.019, 6, 32]} />
-          <meshBasicMaterial color={chrome} />
-        </mesh>
-        {[0, 1, 2, 3, 4].map((i) => (
-          <mesh key={i} rotation={[(i * Math.PI) / 5, 0, 0]}>
-            <boxGeometry args={[0.022, 0.44, 0.038]} />
-            <meshBasicMaterial color={steel} />
-          </mesh>
-        ))}
-      </group>
-    </group>
+    <mesh position={[side * (z > 0 ? 0.847 : 0.803), RADIUS, z]} scale={[side, 1, 1]}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[wheel.position, 3]} />
+        <bufferAttribute attach="attributes-tint" args={[wheel.tint, 3]} />
+      </bufferGeometry>
+      <shaderMaterial vertexShader={wheelVertex} fragmentShader={wheelFragment} side={DoubleSide} />
+    </mesh>
   )
 }
 
-export function Car({ paint, distance }: { paint: string; distance: RefObject<number> }) {
+export function Car({ paint, drive }: { paint: string; drive: RefObject<DriveState> }) {
   const chassis = useRef<Group>(null),
     wheels = useRef<Group>(null)
   const finish = useRef<ShaderMaterial>(null)
+  const trails = useRef<ShaderMaterial>(null)
+  const trailUniforms = useMemo(() => ({ strength: { value: 0 }, turbo: { value: 0 } }), [])
   const uniforms = useMemo(
-    () => ({ enamel: { value: new Color(paint).convertLinearToSRGB() }, distanceAlong: { value: 0 } }),
+    () => ({ enamel: { value: new Color(paint).convertLinearToSRGB() }, distanceAlong: { value: 0 }, deployment: { value: 0 } }),
     [paint]
   )
   useFrame(() => {
-    const s = distance.current
-    finish.current!.uniforms.distanceAlong.value = s
-    const pose = chassisPose(s)
+    finish.current!.uniforms.distanceAlong.value = drive.current.distance
+    const effect = fullThrottle(drive.current.speed, drive.current.sustain, drive.current.actionSeconds)
+    finish.current!.uniforms.deployment.value = effect.wing
+    trails.current!.uniforms.strength.value = effect.trails
+    trails.current!.uniforms.turbo.value = drive.current.turbo
+    const pose = chassisPose(drive.current)
     chassis.current!.position.y = pose.heave
     chassis.current!.rotation.x = pose.pitch
-    chassis.current!.rotation.z = 0.006 * pose.turn
+    chassis.current!.rotation.z = pose.roll
     for (const wheel of wheels.current!.children) wheel.rotation.x = pose.wheel
   })
   return (
@@ -250,6 +284,7 @@ export function Car({ paint, distance }: { paint: string; distance: RefObject<nu
         <mesh>
           <bufferGeometry>
             <bufferAttribute attach="attributes-position" args={[shell.position, 3]} />
+            <bufferAttribute attach="attributes-travel" args={[travel, 1]} />
             <bufferAttribute attach="attributes-tint" args={[shell.tint, 3]} />
           </bufferGeometry>
           <shaderMaterial
@@ -258,6 +293,20 @@ export function Car({ paint, distance }: { paint: string; distance: RefObject<nu
             vertexShader={vertex}
             fragmentShader={fragment}
             side={DoubleSide}
+          />
+        </mesh>
+        <mesh>
+          <bufferGeometry>
+            <bufferAttribute attach="attributes-position" args={[ribbons, 3]} />
+          </bufferGeometry>
+          <shaderMaterial
+            ref={trails}
+            uniforms={trailUniforms}
+            vertexShader={trailVertex}
+            fragmentShader={trailFragment}
+            transparent
+            blending={AdditiveBlending}
+            depthWrite={false}
           />
         </mesh>
       </group>

@@ -295,8 +295,10 @@ export function AudioControls(props: Props) {
                     The monolith floats while audio plays and settles when it
                     stops. Bass fills the sky with aurora light, high mids
                     brighten the stone's seam and mids send light down the
-                    mountains. Low hits ripple the lake. Move the mouse to shift
-                    the view slightly.
+                    mountains. Low hits ripple the lake. A build-up quickens and
+                    stretches the aurora, darkens the sky and lifts the mist, and
+                    the drop breaks into an aurora storm over the land and the
+                    lake. Move the mouse to shift the view slightly.
                   </p>
                 )}
                 {props.scene === "lavender-peaks" && (
@@ -322,11 +324,11 @@ export function AudioControls(props: Props) {
                     past the cockpit between jumps. Trails speed up and multiply
                     as FIELD rises, surging once it holds above 60% for two
                     seconds and easing below 50%.
-                    A build-up charges
-                    the drive and the drop launches a short jump between
-                    Aurelia, Vesper, Glacialis and The Abyss; sustained layers
-                    of rapid hits can also launch one. Highs light comet tails and
-                    bass heats the black hole’s disc. Move the mouse to look around.
+                    A build-up charges the drive,
+                    and only a drop with FIELD at 80% or more launches a short
+                    jump between Aurelia, Vesper, Glacialis and The Abyss.
+                    Highs light comet tails and bass heats the black hole’s
+                    disc. Move the mouse to look around.
                   </p>
                 )}
                 {props.scene === "nocturne" && (
@@ -366,7 +368,7 @@ export function AudioControls(props: Props) {
                       <input type="color" value={props.paint}
                         onChange={event => props.onPaint(event.target.value)} />
                     </label>
-                    <p className="source-help">Golden Plains preview · Steady cruise. Move the mouse to look around the car.</p>
+                    <p className="source-help">Drops trigger turbo and tail light trails. After 12 seconds the effects fade while the car stays fast. Move the mouse to look around the car.</p>
                   </fieldset>
                 )}
                 <div className="quality-control">

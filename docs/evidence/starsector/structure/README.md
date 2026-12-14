@@ -30,3 +30,9 @@ After the owner review, a build-up holding the charge for its drop now keeps the
 [Build warp comparison](build-warp-comparison.jpg): top row before, bottom row after; left is the held charge at 29 s, right is ignition at 31 s. Before, the held charge already showed most of the tunnel. After, Aurelia stays in view with streaks and a small core, and the drop opens the tunnel.
 
 [FIELD line comparison](field-line-comparison.jpg) at 1920×1080 after arrival at Vesper, before above and after below: the FIELD trace is drawn 2.2 px wide over a 4 px dark outline (was 1.4 px with no outline) and its fill is slightly stronger. PRESSURE and RUPTURE are unchanged. The other screenshots and the capture in this folder are from this rerun.
+
+## Jumps only on a drop at the hype — 2026-12-13
+
+At the owner's request a jump now needs a drop with FIELD at 80% or more, at the drop or within 3 s after it; grooves and builds only charge the drive. The `dropLaunches` check became `dropLaunchesAtHype`: ignition within 3.2 s of the drop with FIELD at 0.8 or more. In the rerun all five checks passed. The charge started at 25.10 s and held at 0.90, the drop came at 30.20 s with FIELD at 0.69, and ignition followed at 30.71 s as FIELD reached 0.82 (about half a second after the drop, against the same frame before). The tunnel opened at 32.29 s and the ship arrived at Vesper. The screenshots and capture in this folder are from this rerun; the two comparison images are from the earlier change.
+
+Follow-up the same day: grooves no longer charge the drive; only a build-up does. Rerun with all five checks passing: the charge started at 25.16 s and held at 0.90, the drop came at 30.17 s with FIELD at 0.67, ignition followed at 30.67 s with FIELD at 0.81, the tunnel opened at 32.34 s and the ship arrived at Vesper. The screenshots and capture are from this rerun.

@@ -48,6 +48,16 @@ export function hueShift(hue: number) {
 // NIGHT.swell, fading out higher up so the aurora stays visible.
 export const NIGHT = { sky: 0.8, auroraSaturation: 0.5, auroraBoost: 0.3, swell: 0.35 }
 
+// Song shape (music.ts SONG). A build's charge darkens the sky behind the curtains by up to
+// `dark`, so the brightening aurora stands out. uReach stretches every curtain's rays upward, to
+// at most `reachMax` of the screen height (a taller curtain keeps its own): stretched further,
+// the tall right-hand curtains lose their falloff and turn into flat walls of colour. A drop's
+// storm lights the sky around each curtain with its colour (halo: brightness, and spread as a
+// multiple of the curtain's height). A brighter aurora rolls its highlights off toward full
+// brightness, keeping their hue, instead of clipping to white: from `start`, fully on at
+// uRolloff 1. At idle (charge 0, reach 1, storm 0, roll-off 0) the sky is the approved one.
+export const SONG_SKY = { dark: 0.4, reachMax: 0.5, halo: 0.2, spread: 1.8, start: 0.7 }
+
 // Shader constants derived from the camera, so the dome lines up with the layout.
 export const SKY_DEFINES = {
   TAN_HALF_FOV: Math.tan((FOV_DEGREES * Math.PI) / 360).toFixed(6),
@@ -73,6 +83,7 @@ uniform vec2 uShape[4]; // height, strength
 uniform vec4 uPhase;
 uniform float uGain;
 uniform float uMood, uSwell; // BR9: night mood (0 = approved look), drop swell
+uniform float uCharge, uReach, uStorm, uRolloff; // song shape: build charge, curtain height, drop storm, highlight roll-off
 varying vec3 vWorld;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
@@ -84,13 +95,14 @@ float fbm(vec2 p) {
   for (int i = 0; i < RAY_OCTAVES; i++) { sum += amp * noise(p); p *= 2.1; amp *= 0.5; }
   return sum;
 }
+float reach(int i) { return min(uShape[i].x * uReach, max(uShape[i].x, ${SONG_SKY.reachMax.toFixed(2)})); }
 float curtain(vec2 f, int i, float phase) {
   vec4 e = uEdge[i];
   float along = clamp((f.x - e.x) / (e.z - e.x), 0.0, 1.0);
   // Folds: large slow S-curves plus small ripples along the lower edge.
   float edge = mix(e.y, e.w, along) + 0.045 * sin(along * 6.2 + phase) + 0.012 * sin(f.x * 29.0 - phase * 2.0);
   float above = edge - f.y; // > 0 above the lower edge
-  float fade = above > 0.0 ? exp(-above / uShape[i].x * 2.6) : exp(above * 70.0);
+  float fade = above > 0.0 ? exp(-above / reach(i) * 2.6) : exp(above * 70.0);
   float ends = smoothstep(0.0, 0.15, along) * smoothstep(1.0, 0.8, along);
   // Fine streaks leaning with the fold, drifting on a circle in noise space (seamless loop).
   vec2 drift = vec2(cos(phase), sin(phase)) * 0.28; // small circle: gentle shimmer
@@ -99,6 +111,14 @@ float curtain(vec2 f, int i, float phase) {
   float soft = fbm(vec2(slant * 18.0, above * 1.5) - drift);
   rays = smoothstep(0.35, 0.8, rays) * 0.3 + smoothstep(0.38, 0.68, soft) * 0.7;
   return fade * ends * (0.12 + 1.15 * rays) * uShape[i].y;
+}
+// A storm's light in the sky around a curtain: soft, wide, no streaks.
+float halo(vec2 f, int i) {
+  vec4 e = uEdge[i];
+  float along = clamp((f.x - e.x) / (e.z - e.x), 0.0, 1.0);
+  float above = mix(e.y, e.w, along) - f.y;
+  float v = above > 0.0 ? exp(-above / (reach(i) * ${SONG_SKY.spread.toFixed(2)})) : exp(above * 12.0);
+  return v * smoothstep(0.0, 0.3, along) * smoothstep(1.0, 0.7, along) * uShape[i].y;
 }
 void main() {
   vec3 d = normalize(vWorld - cameraPosition);
@@ -115,13 +135,19 @@ void main() {
   vec3 glow = vec3(0.0);
   for (int i = 0; i < 4; i++) {
     glow += uColor[i] * curtain(f, i, uPhase[i]);
+    if (uStorm > 0.0) glow += uColor[i] * halo(f, i) * uStorm * ${SONG_SKY.halo.toFixed(2)};
   }
   // BR9: loud sections and builds deepen the sky toward night; the aurora grows richer.
   sky = mix(sky, sky * vec3(0.3, 0.26, 0.52), uMood * ${NIGHT.sky.toFixed(2)});
+  sky *= 1.0 - ${SONG_SKY.dark.toFixed(2)} * uCharge;
   float lum = dot(glow, vec3(0.299, 0.587, 0.114));
   glow = mix(vec3(lum), glow, 1.0 + ${NIGHT.auroraSaturation.toFixed(2)} * uMood) * (1.0 + ${NIGHT.auroraBoost.toFixed(2)} * uMood);
   // A drop: one soft swell of light low in the sky (not a strobe; it rises and fades smoothly).
   sky += uHorizon * uSwell * ${NIGHT.swell.toFixed(2)} * exp(-elevation * 3.0);
-  gl_FragColor = vec4(sky + max(glow, 0.0) * uGain * 0.85, 1.0);
+  vec3 color = sky + max(glow, 0.0) * uGain * 0.85;
+  float peak = max(max(color.r, color.g), color.b), start = ${SONG_SKY.start.toFixed(2)};
+  float rolled = peak > start ? start + (1.0 - start) * (1.0 - exp(-(peak - start) / (1.0 - start))) : peak;
+  color = mix(color, color * (rolled / max(peak, 1e-4)), uRolloff);
+  gl_FragColor = vec4(color, 1.0);
   #include <colorspace_fragment>
 }`

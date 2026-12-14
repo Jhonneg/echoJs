@@ -884,6 +884,16 @@ The owner saw brief FIELD spikes fire the trail surge (the "dash") for moments a
 
 Any silent frame used to restart the shared structure layer. In a chopped or gated intro the next frame, often part-silent, then re-seeded the averages, so FIELD jumped up to 0.58 in one frame, and the 8 s drop warm-up restarted. A drop right after a dramatic pause was never detected. Silence shorter than 1.5 s while music is live now pauses the structure. Averages, warm-up, section and build hold, and only the drop envelope keeps fading. Longer silence and input that is not live (paused, stale, Reactivity 0) still settle and restart as before. This applies to Bloom, Starsector, Nocturne and Crimson Horizon. It narrows the earlier known limitation to silences of 1.5 s or more.
 
+## 2026-12-13 — Bloom's song structure drives the aurora itself
+
+Bloom's first structure response darkened the scene toward night, thickened the fog and sent a swell and a ring burst at a drop. The owner found that almost nothing changed and asked for something bold. Measured on the generated song, a late build read darker than the intro, and the drop's sky swell sat behind the mountains. The aurora, Bloom's hero, did not answer the structure at all. It now does, as light only, so the 2026-11-26 rule (no music-driven movement of the monolith, crystals, camera, mountains or water) holds.
+
+A build's charge quickens the aurora's drift up to 3× and stretches its curtains by up to 50%, and darkens the sky behind them by up to 40%. It also lifts the build mist up the slopes, speeds and brightens the rivers, and gathers a halo round the seam. Loud sections get their own slow envelope, which is held back during a build so the drop keeps its payoff. A drop sets off a storm that swells over about 0.15 s, not as a strobe, then follows the drop's 2.6 s decay. The curtains flare, grow and drift up to 6× faster, the sky round them takes their colour, the land catches their light, and a surge runs down every river. Curtains reach at most half the screen height, because stretched further the tall right-hand curtains became flat walls of colour. The sky rolls highlights off with their hue kept, instead of clipping them to white. Total aurora brightness is capped at 2.5. The bass flash and the storm both add to the land as it was before either, after a kick during the storm turned the snow nearly white. Reduced motion keeps the slow charge and loud-section brightening as light only: no storm, surge or stretched curtains. At rest every new response is off, and idle frames match the committed code pixel for pixel.
+
+## 2026-12-13 — Bloom's seam is off at rest
+
+The owner asked for the beam in the middle (the monolith's seam) to be off when the landscape loads. This replaces the 2026-11-28 rule that the seam is fully lit at rest. At rest (loading, paused, stale, Reactivity 0) the seam is now an empty level bar, a faint carved groove at 12% of its light, and its reflection in the lake goes with it. While music plays it fills with the overall level as before, and when the music stops it drains back to off over about 0.6 s. The bass warmth, hit flash and song-shape halo are unchanged and still zero at rest.
+
 ## 2026-12-13 — Nocturne railway and reactor slice
 
 Widen the existing facade layout for a single elevated track. Use the existing drop count for one dispatch per event and defer scheduled trains during builds. Discard calls while the track is occupied or recovering so a train cannot replay a missed drop. Preserve independent neon channels. Route the first accepted ripple to the foreground and use the same hit for spray and steam.
@@ -912,9 +922,17 @@ Keep ambient motion on the district clock so the neighbourhood stays active duri
 
 Use the street's perspective to show the direction of a build and its release. Share one bass pulse clock across the bridges, curb strips and tower floors so they stay together. Require both onset activity and section energy for the groove. Compare current energy to the preceding section to release the chase promptly when activity lingers after a fall. This also keeps steady quiet music from constantly triggering a breakdown. Reduced motion retains slow changes in colour and build level and suppresses the drop wave and rhythmic chases.
 
+## 2026-12-13 — Starsector jumps only on a drop at the hype
+
+The owner found hypertravel too frequent and sometimes early, and asked that only 80% of the hype trigger it. Three paths used to launch a jump: about 3 s of a busy groove (in any section) followed by a full charge, a build-up that faded before its drop and then finished charging, and any detected drop, including a bass entrance at low FIELD. Now only a drop launches, and only when FIELD (section loudness) is at 80% or more at the drop or within 3 s after it. FIELD lags a new section, so in the generated song it was 0.69 at the drop and reached 0.8 half a second later. Grooves and builds still charge the drive but hold at 90% with the tunnel mostly closed. The owner accepted that songs without a sharp drop no longer jump; the route still advances every 90 s. The route now also advances during a charge, so a long groove cannot hold the ship in place. Early drops (first ~20 s) bring FIELD up more slowly and may not reach 80% within the window.
+
 ## 2026-12-13 — Nocturne railway signals
 
 The owner wants rain and smoke to read as weather. Keep precipitation at a constant pace, let only passing trains bend the steam and ease the indirect light on both effects over 850 ms. A paired railway signal gives the existing accepted bass onset a fixed origin and a visible direction. Its 240 ms sweep starts at the centre on the attack frame. Builds progressively fill the same housings in amber. Keep the groove, drop and skyline mappings and leave the shared audio analysis unchanged.
+
+## 2026-12-13 — Grooves no longer charge Starsector's drive
+
+Once only a drop at the hype could jump, a busy groove still filled the DRIVE gauge and then sat at 90%, through a whole chorus when FIELD stayed high and no drop came. The owner chose to stop grooves charging rather than release on FIELD or a timer. Only a build-up charges the drive, and the charge lets go once the build falls below its hold level, whatever the rhythm is doing. The gauge rising therefore always means a build, which may end in a drop. Rhythm still drives debris, trails, speed and how long the tunnel holds. This replaces the groove part of the 2026-12-13 rule above.
 
 ## 2026-12-13 — Nocturne sleeping giants
 
@@ -928,9 +946,71 @@ Treat the raised pavement and railway deck as the two endpoints for a steep indu
 
 Keep the vehicle near the origin. Measure travel in metres and express the bending roadway and recycled scenery in a frame tangent to the road at the car. The 5 km route closes on full cycles of the bends, suspension and wheels. The preview uses repeated 500 m roadside scenery with instanced grass and batched infrastructure. Keep the paint in App state so it survives a landscape switch within the session. The owner chose a steady Golden Plains review before developing music-driven speed or adding other regions.
 
+## 2026-12-14 — Redline driving dynamics
+
+Use the shared slow intensity envelope for speed so isolated hits have little influence. Keep 55 km/h as the quiet cruise and try 155 km/h as the upper limit for owner review. Limit acceleration to 5 m/s² and coasting deceleration to 4 m/s². Integrate speed once for the wheels and landscape. Let acceleration pitch the body and speed widen the chase view by moving the camera back up to 42 cm with the approved lens unchanged. Wind turbines run on elapsed time to keep the wind independent of the throttle. Reserve beat and section choreography for later.
+
+## 2026-12-14 — Redline route regions
+
+Keep the original 5 km loop and place Golden Plains across the seam. Repeat small roadside details every 500 m while landmarks use full-loop positions in the same draw. Terrain samples the region at its own road coordinate so the next landscape comes into view ahead of the car. Sky colours and ridges follow the car through 220 m blends. Low removes the outer pine stand to preserve the foreground silhouettes. The lake uses procedural highlights to suggest reflected sunset light.
+
+## 2026-12-14 — Redline composition and highway detail
+
+The owner approved the scenery and wanted more of it visible. Move the chase camera back and up to reveal the road ahead while preserving the lens, horizon, physical car dimensions and speed response. Use the bend direction to place chevrons in the existing roadside batch. Fade small road details with their projected size to limit shimmer.
+
+## 2026-12-14 — Redline musical lighting
+
+The owner asked for greater emphasis on the scenery after RL04. Reduce the desktop and portrait width targets to 18% and 35%. Put rhythmic movement on the highway edges, treble highlights in the landscape and the longer song changes in the sunset. Reuse the existing song structure detector, keep the camera free of beat motion and disable the added lighting in reduced motion.
+
+## 2026-12-14 — Redline Full Throttle
+
+Use actual speed for both effects so the existing acceleration and coasting limits smooth the response and reduced motion retracts the wing. Try a 100–138 km/h deployment range and introduce trails from 120 to 155 km/h. Batch the Blender mesh into the existing car geometry to share its paint and shading. Draw the four fading trails on one transparent plane attached to the chassis.
+
+## 2026-12-14 — Redline road stability and drop response
+
+Half-metre shoulder cuts reversed contrast nearly every frame at 55 km/h and 60 Hz. Use a continuous worn strip, screen-space fine grain and speed-filtered paint edges. Keep the musical edge reflections.
+
+Trigger turbo once per detected drop, independently of sustained speed. Try a 90 ms attack, 1.4 s hold from ignition and two-second release. Double available acceleration from 5 to 10 m/s² at peak boost within the 155 km/h limit. Let speed maintain the wing and trails as boost fades. Reserve the exhaust glow for turbo so a drop remains visible even at the speed limit.
+
+## 2026-12-14 — Hold Redline turbo through the drop
+
+The fixed release could end a boost during a sustained drop. Let a detected drop start turbo and renew a 1.4 s hold while smoothed bass and energy reach 55% and 65% of their respective peaks in that drop. Brief gaps can use the remaining hold. Silence cannot renew it. Let the boost ease out on a breakdown and cancel quickly on stale playback. A new launch still requires a new drop.
+
+## 2026-12-14 — Separate drop launch from sustained speed
+
+Keep the initial 1.4 s turbo burst, then fade the extra acceleration, exhaust glow and tail light trails together. Sustained energy renews the speed target and keeps the wing up. Speed alone no longer produces trails. Require the speed hold to end before another drop can relaunch the burst.
+
+## 2026-12-14 — Preserve ordinary drops and fade on long runs
+
+The owner chose 12 seconds of continuous action. Restore the full drop response and the speed-driven trails above 120 km/h. Fade turbo and trails from 12 to 14 seconds while maintaining the speed target and wing. Count brief musical gaps within the same run. A fresh drop after the hold ends starts a new run.
+
+## 2026-12-14 — Redline car refinement
+
+Keep the wedge, wing and chase framing. Model the rear shoulders, lip, recessed lamp lenses, exhaust tips, diffuser and wheel components as reusable parts in Blender. Export millimetre coordinates with the existing paint swatches and assemble the mirrored parts locally. Batch fixed details with the shell. Each wheel uses a single mesh and keeps its existing axle and rolling radius. Use a moving sunset reflection in the paint shader and keep the lamps aligned with the trail origins.
+
+## 2026-12-14 — Redline weathered asphalt
+
+Anchor tyre wear, paint scuffs and staggered repairs to the road, with a 5 km repeat. Keep fine aggregate in screen space and filter the intermediate grain by speed and pixel footprint to limit shimmer. Preserve the continuous shoulder and musical reflections.
+
+## 2026-12-14 — Redline road stability
+
+Keep the travelling bass reflection. With audio off, the road coordinates jumped sideways on the wide landscape triangles. Use a 16 m centre strip for the road and two wide outer strips for the fields. Lengthen moving aggregate along the road and fade the fastest detail with speed while retaining fine static grit.
+
 ## 2026-12-14 — Nocturne crossing models from Blender
 
 Build static structure in Blender and keep anything that reacts to music in code. Bake only ambient occlusion, since the lights change with the music, and export plain GLB with no Draco or meshopt. The generator fits the steel around the code-driven emitters. A browser check confirms they keep their pre-NB01 matrices. The old boxes stay as the fallback while the model loads or if it fails. Leaving the scene disposes the GPU copies and keeps the parsed file in the loader cache.
+
+## 2026-12-14 — Redline roadside vegetation
+
+Concentrate six-triangle clumps near the highway and shorten the grass by the shoulder. Recycle the field 32 times per loop, fading distant stems into the terrain before they wrap. Generate the same root positions for both quality presets and omit a subset on Low. Use the turbine angle for wind so acceleration cannot speed up the gusts and reduced motion freezes the field.
+
+## 2026-12-14 — Redline grass depth and terrain
+
+Use ten triangles per grass clump for curved blades, crossing silhouettes and a raised base. Recycle at 100 m and vary orientation to keep the field within 140,000 Standard and 75,200 Low triangles. In the canyon, carve the existing outlines and use the same random sequence to preserve later landmarks. Keep nearby sandstone in the scenery mesh and distant alpine ranges in the sky shader. Offset the ridges at different rates and frame the sunset through a lower central valley.
+
+## 2026-12-14 — Redline lake reflections
+
+Reuse the ground shader and mirror the view direction into the sunset. Approximate each reflected sail with a tapered silhouette projected from the boat's existing anchor and mast height. Keep broad swells tied to the lake and animate small ripples in reflected sky coordinates using the turbine clock. This keeps the highlights readable at speed and freezes the water in reduced motion without another rendering pass.
 
 ## 2026-12-14 — Nocturne right-side street from Blender
 

@@ -65,6 +65,12 @@ export function riverPhases(seconds: number, reducedMotion: boolean) {
   return RIVERS.map(r => ((t % r.period + r.period) % r.period) / r.period * TAU)
 }
 
+// Song shape: a drop sends one surge down every river at once, a bright head (half-width
+// `head` of the river's length) trailing a longer tail (`tail`): `gain` times the river's glow,
+// plus a soft halo `wide` times the river's width, `halo` bright, so it reads past the core.
+// The halo is no wider than the river's outer glow, so it fades out inside the river's box.
+export const RIVER_SURGE = { head: 0.05, tail: 0.3, gain: 2, wide: 3.2, halo: 1.2 }
+
 // GLSL added to the mountain shader: glow for the terrain fragment at screen position f.
 // Bright core plus soft halo, soft pulses drifting downstream, faded at both ends.
 export const riverGlsl = /* glsl */`
@@ -76,6 +82,7 @@ uniform vec4 uRiverBox[${RIVERS.length}];
 uniform float uRiverGain; // BR8: brighter with the mids
 uniform vec2 uRiverPulse; // BR8 mid hit: position along the rivers (0 source … 1 mouth), strength
 uniform float uRiverWidth, uRiverFlash; // halo widening with the mids (1–2); bass flash (0–1)
+uniform vec2 uRiverSurge; // song shape: a drop's surge, position along the rivers and strength
 vec3 riverGlow(vec2 f) {
   vec3 glowSum = vec3(0.0);
   for (int r = 0; r < RIVER_COUNT; r++) {
@@ -98,6 +105,10 @@ vec3 riverGlow(vec2 f) {
     float ends = smoothstep(0.0, 0.08, along) * smoothstep(1.0, 0.8, along);
     float pd = (along - uRiverPulse.x) / 0.08;
     float pulse = exp(-pd * pd) * uRiverPulse.y * core * 3.5;
+    float sd = along - uRiverSurge.x;
+    sd /= sd > 0.0 ? ${RIVER_SURGE.head.toFixed(2)} : ${RIVER_SURGE.tail.toFixed(2)};
+    float halo = exp(-pow(best / (w * ${RIVER_SURGE.wide.toFixed(1)}), 2.0));
+    pulse += exp(-sd * sd) * uRiverSurge.y * (glow * ${RIVER_SURGE.gain.toFixed(1)} + halo * ${RIVER_SURGE.halo.toFixed(1)});
     glowSum += uRiverColor[r] * (glow * (flow * uRiverGain + 2.0 * uRiverFlash) + pulse) * ends * uRiverStrength[r];
   }
   return glowSum;

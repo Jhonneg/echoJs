@@ -1,11 +1,13 @@
 import { useEffect, useRef, useSyncExternalStore, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { PerspectiveCamera } from 'three'
+import type { MusicFeatureReader } from '../../audio/musicFeatures'
 import { LandscapeCanvas } from '../../engine/LandscapeCanvas'
 import type { GraphicsQuality } from '../../engine/quality'
 import { Car } from './Car'
 import { Scenery } from './Scenery'
-import { advance, chassisPose, framing } from './drive'
+import { advance, chassisPose, createDrive, framing, targetSpeed } from './drive'
+import { createLighting, updateLighting } from './music'
 import './redline.css'
 
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
@@ -13,20 +15,27 @@ function subscribe(change: () => void) {
   motion.addEventListener('change', change)
   return () => motion.removeEventListener('change', change)
 }
-type Props = { paint: string; quality: GraphicsQuality }
+type Props = { paint: string; quality: GraphicsQuality; musicFeatures: MusicFeatureReader; reactivity: number }
 function Drive({
   paint,
   quality,
+  musicFeatures,
+  reactivity,
   target,
   reduced,
 }: Props & { target: RefObject<{ x: number; y: number }>; reduced: boolean }) {
-  const distance = useRef(0)
+  const drive = useRef(createDrive())
+  const lighting = useRef(createLighting())
   const view = useRef({ x: 0, y: 0 })
   useFrame(({ camera, size }, dt) => {
     if (!(camera instanceof PerspectiveCamera)) return
-    if (!reduced) distance.current = advance(distance.current, dt)
+    const now = performance.now() / 1000
+    const features = musicFeatures.read()
+    updateLighting(lighting.current, features, now, dt, reactivity, reduced)
+    const targetVelocity = targetSpeed(features, now, reactivity)
+    advance(drive.current, dt, targetVelocity, reduced, lighting.current.sustain)
     if (!size.width || !size.height) return
-    const { fov, z, height } = framing(size.width / size.height)
+    const { fov, z, height } = framing(size.width / size.height, drive.current.speed)
     if (camera.fov !== fov) {
       camera.fov = fov
       camera.updateProjectionMatrix()
@@ -35,15 +44,15 @@ function Drive({
     const follow = 1 - Math.exp(-dt * 5)
     v.x = reduced ? 0 : v.x + (target.current.x - v.x) * follow
     v.y = reduced ? 0 : v.y + (target.current.y - v.y) * follow
-    const turn = chassisPose(distance.current).turn
+    const turn = chassisPose(drive.current).turn
     const x = v.x * 0.88 + 0.24 * turn
     camera.position.set(x, height - 0.17 * v.y, z)
     camera.rotation.set(-0.075 + 0.024 * v.y, x / (z - 1), -0.008 * turn, 'YXZ')
   }, -2)
   return (
     <>
-      <Scenery distance={distance} low={quality === 'low'} />
-      <Car paint={paint} distance={distance} />
+      <Scenery drive={drive} lighting={lighting} low={quality === 'low'} />
+      <Car paint={paint} drive={drive} />
     </>
   )
 }
@@ -61,7 +70,7 @@ export default function RedlineScene(props: Props) {
   return (
     <section
       className="redline-stage"
-      aria-label="Redline — Golden Plains"
+      aria-label="Redline — sunset highway"
       onPointerLeave={reset}
       onPointerMove={(event) => {
         if (event.pointerType !== 'mouse' || reduced) return
@@ -74,7 +83,7 @@ export default function RedlineScene(props: Props) {
         quality={props.quality}
         reducedMotion={reduced}
         cameraTilt={false}
-        reactivity={0}
+        reactivity={props.reactivity}
         projection="perspective"
         camera={{ near: 0.1, far: 800, position: [0, 1.3, 5.5] }}
         fallback={<p>Redline needs WebGL. Audio remains available.</p>}

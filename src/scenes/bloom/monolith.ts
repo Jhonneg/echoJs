@@ -43,6 +43,10 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * world;
 }`
 
+// Song shape: the seam's halo (world units across the 1.37-wide face): its falloff starts at
+// `width` and widens by `spread` at full strength; `gain` is its brightness at the seam.
+export const SEAM_HALO = { width: 0.05, spread: 0.12, gain: 0.45 }
+
 // Dark varied stone with fine cracks, one long diagonal crack on the right face and worn,
 // lighter edges. The seam is drawn here with derivative antialiasing and a soft glow.
 export const monolithFragmentShader = /* glsl */`
@@ -51,7 +55,8 @@ uniform vec3 uStoneDark, uStoneLight, uKeyColor, uKeyDir, uAmbient, uSeam, uAuro
 uniform float uAuroraGain;
 uniform float uSeamGain, uLightLift; // BR8 seam brightness (BR9: follows the bass); scene light lift
 uniform vec3 uSeamWarm; uniform float uSeamWarmth, uMood; // BR9: warm throbbing seam; night mood
-uniform float uSeamFill, uSeamPeak, uSeamPeakShow; // level bar: lit height and peak cap (0–1); 1 = fully lit
+uniform float uSeamFill, uSeamPeak, uSeamPeakShow; // level bar: lit height and peak cap (0–1); 0 = off (rest)
+uniform float uSeamHalo; // song shape: a halo gathering round the seam through a build, flaring on a drop
 varying vec3 vLocal;
 varying vec3 vLocalNormal;
 varying vec3 vNormal;
@@ -105,7 +110,7 @@ void main() {
     float glow = exp(-abs(d) / 0.045);
     float ends = smoothstep(SEAM_TOP, SEAM_TOP + 0.02, uv.y) * smoothstep(SEAM_BOTTOM, SEAM_BOTTOM - 0.02, uv.y);
     // Level bar: lit from the bottom up to the fill height, with a soft top; above it the
-    // seam is a dim groove. A fill of 1 puts the top past the faded end (the approved look).
+    // seam is a dim groove. A fill of 0 (at rest) leaves the whole seam a groove; 1 lights it all.
     float span = SEAM_BOTTOM - SEAM_TOP + 0.03;
     float fillY = SEAM_TOP + uSeamFill * span;
     float lit = 1.0 - smoothstep(fillY - 0.012, fillY + 0.012, uv.y);
@@ -114,6 +119,9 @@ void main() {
     vec3 seam = mix(uSeam, uSeamWarm, uSeamWarmth);
     color += seam * (core * 1.6 + glow * 0.2 * uSeamGain) * ends * mix(1.0, uSeamGain, 0.6) * mix(0.12, 1.0, lit);
     color += seam * core * 1.6 * cap * ends * (1.0 - lit);
+    // Song shape: the halo spreads across the face as it grows; independent of the level bar.
+    float halo = exp(-abs(d) / (${SEAM_HALO.width.toFixed(2)} + ${SEAM_HALO.spread.toFixed(2)} * uSeamHalo));
+    color += seam * halo * uSeamHalo * ${SEAM_HALO.gain.toFixed(2)} * ends;
   }
   gl_FragColor = vec4(color, 1.0);
   #include <colorspace_fragment>

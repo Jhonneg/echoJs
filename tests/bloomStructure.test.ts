@@ -2,8 +2,11 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { STRUCTURE, createStructure, updateStructure } from '../src/audio/music/structure.ts'
 import { BURST, HUE_CENTRE, LIMITS, bloomMusicOutputs, createBloomMusic, updateBloomMusic } from '../src/scenes/bloom/music.ts'
-import { HUE_SHIFT, hueShift } from '../src/scenes/bloom/sky.ts'
+import { CURTAINS, HUE_SHIFT, SONG_SKY, hueShift, skyFragmentShader } from '../src/scenes/bloom/sky.ts'
 import { waterFragmentShader } from '../src/scenes/bloom/water.ts'
+import { rangeFragmentShader } from '../src/scenes/bloom/ranges.ts'
+import { monolithFragmentShader } from '../src/scenes/bloom/monolith.ts'
+import { RIVER_BOX_MARGIN, RIVER_SURGE, riverGlsl } from '../src/scenes/bloom/rivers.ts'
 
 const DT = 1 / 60
 type Levels = { bass?: number, mids?: number, highs?: number, live?: boolean }
@@ -185,4 +188,86 @@ test('BR9 aurora hue: brighter music leans pink, duller green, within limits; id
   assert.equal(hueShift(1).toward, HUE_SHIFT.pink); assert.equal(hueShift(-1).toward, HUE_SHIFT.green)
   for (const h of [-5, -1, 0.5, 5, Number.NaN]) assert.ok(hueShift(h).mix <= HUE_SHIFT.amount + 1e-12 && hueShift(h).mix >= 0)
   assert.ok(HUE_SHIFT.amount < 0.5, 'each side keeps its own colour'); assert.equal(LIMITS.hue, 1)
+})
+
+// Song shape (owner, 2026-12-13: "be bold"): the structure drives the aurora itself.
+const frame = (f: ReturnType<typeof fixture>, o = {}) => f.play(1 / 60, o, rawSong)
+
+test('Song shape: a build charges the aurora, a drop releases a storm well past it, loud sections stay brighter than the intro', () => {
+  const f = fixture()
+  const idle = bloomMusicOutputs(f.s)
+  assert.deepEqual([idle.charge, idle.storm, idle.energy, idle.reach, idle.rolloff, idle.seamHalo, idle.surge.strength], [0, 0, 0, 1, 0, 0, 0], 'idle is the approved look')
+  const intro = f.play(12, {}, rawSong)
+  assert.ok(intro.charge < 0.02 && intro.storm === 0 && intro.energy < 0.1 && intro.reach < 1.05, 'a steady intro stays calm')
+  const build = f.play(17.5, {}, rawSong) // 29.5 s, just before the drop
+  assert.ok(build.charge > 0.5 && build.storm === 0, `the build charges (${build.charge})`)
+  assert.ok(build.reach > 1.25 && build.seamHalo > 0.4 && build.auroraFactor > intro.auroraFactor + 0.2, 'the curtains reach higher and brighten, and a halo gathers round the seam')
+  let peak = build
+  for (let i = 0; i < 150; i++) { const o = frame(f); if (o.storm > peak.storm) peak = o }
+  assert.equal(f.s.drops, 1)
+  assert.ok(peak.storm > 0.6 && peak.seamHalo === 1, `the drop releases a storm (${peak.storm})`)
+  assert.ok(peak.auroraFactor > build.auroraFactor + 0.5 && peak.reach > build.reach + 0.3, 'the storm goes well past the build')
+  assert.ok(peak.surge.strength > 0.5 && peak.surge.along < 1, 'and a surge runs down the rivers')
+  const loud = f.play(12, {}, rawSong) // ~44 s
+  assert.ok(loud.storm < 0.05 && loud.energy > 0.8, `the storm passes; the loud section holds (${loud.energy})`)
+  assert.ok(loud.auroraFactor > intro.auroraFactor + 0.4 && loud.reach > intro.reach + 0.2 && loud.auroraFactor < peak.auroraFactor, 'loud sections keep a brighter, taller aurora than the intro, short of the storm')
+  const after = f.play(40, { fresh: false }, rawSong)
+  assert.ok(after.charge < 0.01 && after.storm < 0.01 && after.energy < 0.01 && after.reach < 1.01 && after.rolloff < 0.02, 'everything settles when the music stops')
+})
+
+test('Song shape: the storm swells over a few tenths of a second (no strobe), once, then fades with the drop', () => {
+  const f = fixture(); f.play(29.5, {}, rawSong)
+  const storms = Array.from({ length: 60 * 8 }, () => frame(f).storm)
+  const start = storms.findIndex(v => v > 0), peakAt = storms.indexOf(Math.max(...storms))
+  const steps = storms.slice(1).map((v, i) => v - storms[i])
+  assert.ok(Math.max(...steps) < 0.12, `no frame jumps by more than 0.12 (${Math.max(...steps)})`)
+  assert.ok((peakAt - start) / 60 >= 0.2, `it swells for a few tenths of a second (${(peakAt - start) / 60} s)`)
+  assert.ok(steps.slice(peakAt).every(d => d <= 1e-12), 'then only fades')
+  assert.ok(storms.at(-1)! < 0.1, 'and is nearly gone 8 s later')
+})
+
+test('Song shape: the aurora drifts faster through a build and races in the storm', () => {
+  const f = fixture()
+  const rate = () => { const c = f.s.auroraClock; f.play(1, {}, rawSong); return f.s.auroraClock - c }
+  f.play(10, {}, rawSong); const intro = rate()
+  f.play(18, {}, rawSong); const build = rate(), storm = rate() // 29–30 s, 30–31 s
+  assert.ok(intro < 1.2, `calm in the intro (${intro})`)
+  assert.ok(build > intro * 2, `faster through the build (${build})`)
+  assert.ok(storm > build * 1.4, `racing in the storm (${storm})`)
+})
+
+test('Song shape: reduced motion keeps the slow charge and energy as light only: no storm, surge or taller curtains', () => {
+  const f = fixture()
+  let charge = 0
+  for (let i = 0; i < 60 * 46; i++) {
+    const o = frame(f, { reduced: true }); charge = Math.max(charge, o.charge)
+    assert.ok(o.storm === 0 && o.reach === 1 && o.surge.strength === 0)
+  }
+  assert.equal(f.s.drops, 1, 'the drop is still detected')
+  assert.ok(charge > 0.5, 'the build still charges the light')
+  const o = bloomMusicOutputs(f.s)
+  assert.ok(o.energy > 0.8 && o.auroraFactor > 1.4, 'the loud section still brightens the aurora')
+})
+
+test('Song shape: Reactivity scales it, and 0 leaves the approved look', () => {
+  const run = (gain: number) => {
+    const f = fixture(); let storm = 0, charge = 0
+    for (let i = 0; i < 60 * 34; i++) { const o = frame(f, { gain }); storm = Math.max(storm, o.storm); charge = Math.max(charge, o.charge) }
+    return { storm, charge, out: bloomMusicOutputs(f.s) }
+  }
+  const full = run(1), half = run(0.5), off = run(0)
+  assert.ok(full.storm > 0.6 && Math.abs(half.storm - full.storm / 2) < 1e-6 && Math.abs(half.charge - full.charge / 2) < 1e-6, 'half Reactivity, half the response')
+  for (const k of ['charge', 'storm', 'energy', 'rolloff', 'seamHalo'] as const) assert.equal(off.out[k], 0, k)
+  assert.equal(off.out.reach, 1); assert.equal(off.out.surge.strength, 0)
+})
+
+test('Song shape: the shaders take the new light, and the surge halo fades inside each river box', () => {
+  for (const u of ['uCharge', 'uReach', 'uStorm', 'uRolloff']) assert.match(skyFragmentShader, new RegExp(`uniform float [^;]*\\b${u}\\b`), u)
+  // Every curtain is shorter than the reach cap, so at rest (reach 1) the cap changes nothing.
+  for (const c of CURTAINS) assert.ok(c.height < SONG_SKY.reachMax)
+  assert.match(rangeFragmentShader, /uniform float uStorm;/)
+  assert.match(monolithFragmentShader, /uniform float uSeamHalo;/)
+  assert.match(riverGlsl, /uniform vec2 uRiverSurge;/)
+  // Widest river: 0.0048 of the screen height at the mouth.
+  assert.ok(Math.exp(-((RIVER_BOX_MARGIN / (0.0048 * RIVER_SURGE.wide)) ** 2)) * RIVER_SURGE.halo < 0.01)
 })

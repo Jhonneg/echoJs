@@ -120,10 +120,15 @@ void main() {
 
 // BR9: night mood darkens the land toward deep indigo (aurora light and rivers are added after,
 // so they stay bright against it); build fog adds haze and thickens the mist.
-export const NIGHT_LAND = { amount: 0.85, fogHaze: 0.45, fogMist: 0.25 }
+// Song shape: build fog also lifts the mist up the slopes (its height grows by up to `mistClimb`).
+export const NIGHT_LAND = { amount: 0.85, fogHaze: 0.45, fogMist: 0.4, mistClimb: 1.2 }
 // Bass flash on the land (linear light, at a full-strength flash): lift multiplies what is
 // already there, tint adds the aurora colour on top.
 export const LAND_FLASH = { lift: 0.9, tint: 0.25 }
+// Song shape: a drop's storm floods the land with aurora light the same way, for seconds
+// rather than a beat: mostly the aurora's colour, strongest on the snow and the mist. Both add
+// to the land as it was before either, so a bass hit during the storm does not compound it.
+export const LAND_STORM = { lift: 0.2, tint: 0.15, snow: 0.35, mist: 0.22 }
 
 // Snow on high, gentle ground and ridge lines; violet rock on steep faces; key light from the
 // upper right with a lavender sky/ground fill; haze grows with distance and near the water.
@@ -135,6 +140,7 @@ uniform float uAuroraGain;
 uniform float uLightLift; // BR8: the scene's light lifts gently as music builds
 uniform float uMood, uFog; // BR9: night mood and build fog (0 = approved look)
 uniform float uAuroraFlash; // bass flash: aurora light over the whole landscape (0 at rest)
+uniform float uStorm; // song shape: a drop's aurora storm (0 at rest)
 ${riverGlsl}
 varying vec3 vNormal;
 varying vec3 vWorld;
@@ -175,7 +181,7 @@ void main() {
   // Pool mist at a common elevation within each range, breaking it into banks.
   // The last foothills stay dark near the lake and fade gently into the central valley.
   float haze = smoothstep(uHazeNear, uHazeFar, dist) * (uHazeMax + ${NIGHT_LAND.fogHaze.toFixed(2)} * uFog);
-  float height = slope.y / uMistHeight + (cloud - 0.5) * 0.92;
+  float height = slope.y / (uMistHeight * (1.0 + ${NIGHT_LAND.mistClimb.toFixed(2)} * uFog)) + (cloud - 0.5) * 0.92;
   float mist = 1.0 - smoothstep(0.45, 1.72, height);
   vec3 hazed = mix(color, uHaze, haze);
   vec3 lit = mix(hazed, uHaze, mist * (0.23 + haze * 0.45 + ${NIGHT_LAND.fogMist.toFixed(2)} * uFog));
@@ -190,7 +196,10 @@ void main() {
   lit += aurora * frost * uSparkle * 0.8;
   // Bass flash: every surface (rock, snow, mist) brightens and takes the aurora's tint; faces
   // turned to the sky catch a little more, so it reads as light from above.
-  lit += (lit * ${LAND_FLASH.lift.toFixed(2)} + aurora * ${LAND_FLASH.tint.toFixed(2)}) * uAuroraFlash * (0.75 + 0.25 * max(n.y, 0.0));
+  vec3 unlit = lit;
+  lit += (unlit * ${LAND_FLASH.lift.toFixed(2)} + aurora * ${LAND_FLASH.tint.toFixed(2)}) * uAuroraFlash * (0.75 + 0.25 * max(n.y, 0.0));
+  lit += (unlit * ${LAND_STORM.lift.toFixed(2)} + aurora * (${LAND_STORM.tint.toFixed(2)} + ${LAND_STORM.snow.toFixed(2)} * snow + ${LAND_STORM.mist.toFixed(2)} * mist))
+    * uStorm * (0.7 + 0.3 * max(n.y, 0.0));
   lit *= 1.0 + uLightLift;
   // Rivers (BR6): screen position from world position with the fixed camera, so the mirrored
   // pass puts them on the same terrain. They glow through the mist, a little dimmed.

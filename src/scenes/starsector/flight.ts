@@ -8,7 +8,6 @@ export const ROUTE = ['Aurelia', 'Vesper', 'Glacialis', 'The Abyss'] as const
 export const FLIGHT = {
   passage: 90,
   dissolve: 6,
-  groove: 3,
   charge: 4,
   hitWindow: 1.65,
   minimumHits: 6,
@@ -18,14 +17,20 @@ export const FLIGHT = {
   release: 1.5,
   exit: 2,
   recovery: 20,
-  // Song structure: a build this strong starts a charge, and the charge holds short of full
-  // while the build stays above the hold level, waiting for the drop to launch the jump.
+  // Song structure: only a build this strong starts a charge, and the charge lets go once the
+  // build falls below the hold level. A groove never charges the drive, so the gauge rising
+  // always means a build. The charge never fills past the cap.
   buildCharge: 0.45,
   buildHold: 0.3,
-  buildCap: 0.9,
-  // While a build holds the charge for its drop, the tunnel stays mostly closed (this much warp
-  // at full charge, against 0.72 for a groove charge) so the drop itself opens it.
-  buildWarp: 0.28,
+  chargeCap: 0.9,
+  // Until the jump commits, the tunnel stays mostly closed (this much warp at full charge), so the
+  // jump itself opens it.
+  heldWarp: 0.28,
+  // Only a drop at the song's hype launches the jump: FIELD (section loudness) at or above
+  // `hype`, either at the drop or within `hypeWindow` seconds after it, since FIELD catches up
+  // with a new section over a second or so. Builds only charge the drive.
+  hype: 0.8,
+  hypeWindow: 3,
 }
 const clamp = (x: number) => (Number.isFinite(x) ? Math.max(0, Math.min(1, x)) : 0)
 const knee = (x: number) => clamp(x) / (0.14 + clamp(x))
@@ -42,7 +47,6 @@ function createDetector() {
     trend: 0,
     hits: new Float64Array(FLIGHT.minimumHits).fill(-Infinity),
     lastHit: { low: -Infinity, mid: -Infinity, high: -Infinity },
-    grooveTime: 0,
     lastBeat: -Infinity,
     alternate: 1,
     releaseTime: 0,
@@ -60,6 +64,7 @@ export function createFlight() {
     trails: createTrails(),
     launch: 0, // warp when ignition began
     launchCharge: 0, // charge when ignition began
+    armed: 0, // seconds left after a drop for FIELD to reach the hype and launch
     region: 0,
     visibleRegion: 0,
     routeTime: 0,
@@ -116,7 +121,6 @@ function arrive(s: Flight) {
   s.region = (s.region + 1) % ROUTE.length
   s.routeTime = 0
   s.regionDistance = 0
-  s.detector.grooveTime = 0
 }
 
 function readMusic(s: Flight, v: MusicFeaturesV1, now: number, dt: number, gain: number, reduced: boolean) {
@@ -186,7 +190,7 @@ function readMusic(s: Flight, v: MusicFeaturesV1, now: number, dt: number, gain:
   s.tailLight = clamp(0.65 * Math.max(s.meters[4], s.meters[5]) + 0.8 * s.spark)
 }
 
-// Rising loudness can speed up a charge, but only sustained rhythmic density can start one.
+// Busy rhythm keeps the tunnel open; once it eases, the tunnel releases.
 function detect(s: Flight, v: MusicFeaturesV1, now: number, dt: number, audible: boolean) {
   const d = s.detector
   const level = audible ? clamp(v.energy.overall) : 0
@@ -203,13 +207,14 @@ function detect(s: Flight, v: MusicFeaturesV1, now: number, dt: number, audible:
   const layered = (low > recent && mid > recent) || (high > recent && (low > recent || mid > recent))
   const dense = now - d.hits[FLIGHT.minimumHits - 1] < FLIGHT.hitWindow && now - d.hits[0] < 0.55
   const busy = layered && dense && v.context.activity > 0.32 && v.context.intensity > 0.045 && d.quiet < 0.55
-  d.grooveTime = s.phase === 'cruise' && busy ? d.grooveTime + dt : 0
   d.releaseTime = busy ? 0 : d.releaseTime + dt
 }
 
 function advance(s: Flight, dt: number, audible: boolean, reduced: boolean, dropped: boolean) {
   const d = s.detector
   const holding = s.structure.build >= FLIGHT.buildHold
+  if (dropped) s.armed = FLIGHT.hypeWindow
+  const jump = s.armed > 0 && s.structure.section >= FLIGHT.hype
   s.elapsed += dt
   switch (s.phase) {
     case 'cruise':
@@ -224,25 +229,25 @@ function advance(s: Flight, dt: number, audible: boolean, reduced: boolean, drop
         break
       }
       if (!reduced && s.routeTime < FLIGHT.passage - FLIGHT.dissolve) {
-        if (dropped) launch(s)
-        else if (d.grooveTime >= FLIGHT.groove || s.structure.build >= FLIGHT.buildCharge) enter(s, 'charge')
+        if (jump) launch(s)
+        else if (s.structure.build >= FLIGHT.buildCharge) enter(s, 'charge')
       }
       break
     }
     case 'charge':
-      if (dropped) {
+      // The route keeps moving while a build holds the charge, and the charge lets go before the
+      // next destination dissolves in.
+      if (audible) s.routeTime += dt
+      if (jump) {
         launch(s)
-      } else if (d.quiet > 0.75 || (d.releaseTime > 0.6 && !holding)) {
+      } else if (d.quiet > 0.75 || !holding || s.routeTime >= FLIGHT.passage - FLIGHT.dissolve) {
         enter(s, 'cruise')
       } else {
-        // The pickup begins during groove confirmation. Let softer beats
-        // slow the remaining climb, without losing progress between kicks.
-        // During a build, hold short of full and leave the launch to the drop;
-        // if the build fades without one, a busy groove can still launch.
+        // The pickup begins as the build rises. Let softer beats slow the
+        // remaining climb, without losing progress between kicks.
+        // Hold short of full and leave the launch to a drop at the hype.
         const rate = 0.54 + 0.38 * s.thrust + 0.18 * s.build
-        const cap = holding ? FLIGHT.buildCap : 1
-        s.charge = Math.max(s.charge, Math.min(cap, clamp(s.charge + (dt * rate) / FLIGHT.charge)))
-        if (s.charge >= 1 && d.releaseTime === 0 && !holding) launch(s)
+        s.charge = Math.max(s.charge, Math.min(FLIGHT.chargeCap, clamp(s.charge + (dt * rate) / FLIGHT.charge)))
       }
       break
     case 'ignition':
@@ -269,14 +274,15 @@ function advance(s: Flight, dt: number, audible: boolean, reduced: boolean, drop
   s.glacialis = weight(2)
   s.abyss = weight(3)
   if (s.phase === 'cruise' || s.phase === 'recovery') {
-    // A rising build shows from its start, like groove confirmation.
-    const pickup = 0.38 * Math.max(clamp(d.grooveTime / FLIGHT.groove), clamp(s.structure.build / FLIGHT.buildCharge))
-    const target = s.phase === 'cruise' && !reduced ? pickup : 0
+    // A rising build shows from its start.
+    const pickup = 0.38 * clamp(s.structure.build / FLIGHT.buildCharge)
+    // No pickup once the next destination is dissolving in: no charge can start then.
+    const open = s.phase === 'cruise' && !reduced && s.routeTime < FLIGHT.passage - FLIGHT.dissolve
+    const target = open ? pickup : 0
     s.charge = approach(s.charge, target, dt, 0.48)
-    s.warp = approach(s.warp, 0.72 * s.charge ** 1.4, dt, 0.28)
+    s.warp = approach(s.warp, FLIGHT.heldWarp * s.charge ** 1.4, dt, 0.28)
   } else if (s.phase === 'charge') {
-    const strength = s.structure.build >= FLIGHT.buildHold ? FLIGHT.buildWarp : 0.72
-    s.warp = approach(s.warp, strength * s.charge ** 1.4, dt, 0.28)
+    s.warp = approach(s.warp, FLIGHT.heldWarp * s.charge ** 1.4, dt, 0.28)
   } else if (s.phase === 'ignition') {
     const rise = ease(s.elapsed / FLIGHT.ignition)
     s.warp = s.launch + (1 - s.launch) * rise
@@ -289,6 +295,7 @@ function advance(s: Flight, dt: number, audible: boolean, reduced: boolean, drop
   }
   // Skip the tunnel shader entirely once an interrupted transition settles.
   if (s.warp < 0.0001) s.warp = 0
+  s.armed = s.phase === 'ignition' ? 0 : Math.max(0, s.armed - dt)
 }
 
 export const rockInView = (depth: number) => depth > 0
@@ -342,6 +349,7 @@ export function updateFlight(
     s.waveAge = 1
     s.waveStrength = 0
     s.rush = 0
+    s.armed = 0
     s.rockDepths.fill(0)
     if (!gain || newSource) s.meters.fill(0)
     if (s.phase === 'exit') enter(s, 'recovery')
@@ -350,7 +358,7 @@ export function updateFlight(
   }
   readMusic(s, v, now, dt, gain, reduced)
   if (gain && !reduced) detect(s, v, now, dt, audible)
-  // Song structure over seconds: builds charge the drive, drops launch it.
+  // Song structure over seconds: builds charge the drive, drops at the hype launch it.
   const six = v.energy.six
   const drops = s.structure.drops
   updateStructure(

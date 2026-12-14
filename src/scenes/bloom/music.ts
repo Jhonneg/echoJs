@@ -8,9 +8,12 @@
 // brightness.
 // Level bars (owner request, 2026-11-28): while music plays, the seam fills from the bottom
 // with the overall level, with a peak cap, and the crystals rise with the bass (left) and the
-// highs (right). At rest the seam is fully lit and the crystals sit in place, the approved look.
+// highs (right). At rest the crystals sit in place. The seam was fully lit at rest until the owner
+// asked for it off when the landscape loads (2026-12-13): at rest it is now an empty bar.
 // Bass flash (owner request, 2026-11-28): each fresh bass hit floods the whole landscape and the
 // rivers with aurora light for about half a second; the rivers also follow the mids much more.
+// Song shape (owner request, 2026-12-13: "be bold"): BR9's mood, fog and swell were too subtle
+// to see, so the structure now drives the aurora itself (SONG below).
 import { musicFeaturesFresh, type MusicFeaturesV1 } from '../../audio/musicFeatures.ts'
 import { createStructure, resetStructure, updateStructure } from '../../audio/music/structure.ts'
 
@@ -46,6 +49,27 @@ export const RIVER_PULSE_SECONDS = 2.5 // a mid hit's pulse runs source → mout
 // Detected hit strengths run low (a solid generated kick reads ~0.35), so the flash doubles them.
 export const FLASH = { rise: 0.04, decay: 0.3, sensitivity: 2 }
 export const BAR = { rise: 0.03, fall: 0.25, slowRise: 0.8, slowFall: 2.5, mode: 0.6, peakHold: 0.6, peakFall: 0.5, reducedCrystal: 1 / 3 }
+// Song shape. A build charges the scene: the aurora quickens and reaches higher, the valley mist
+// climbs, the rivers race and a halo gathers round the seam. A drop releases it as an aurora
+// storm: the curtains flare, grow and race, the sky and the land catch their light, a surge runs
+// down the rivers and the fog clears. Loud sections keep a brighter, taller, quicker aurora than
+// quiet ones, but not during a build, so the drop keeps its payoff. All light, no movement
+// (2026-11-26); every value is 0 at idle, so the calm scene is the approved look.
+// Envelopes in seconds: the storm rises over ~0.15 s (a swell, not a strobe) and then follows
+// the drop's own 2.6 s decay. Amounts are extra multiples of the calm aurora, curtain height,
+// drift speed and river brightness and flow.
+export const SONG = {
+  chargeUp: 0.8, chargeDown: 0.3, stormUp: 0.15, stormDown: 0.4, energyUp: 2, energyDown: 2.5,
+  auroraCharge: 0.4, auroraEnergy: 0.8, auroraStorm: 1,
+  reachCharge: 0.5, reachEnergy: 0.4, reachStorm: 0.8,
+  speedCharge: 2, speedEnergy: 1, speedStorm: 5,
+  riverCharge: 1.5, riverSpeedCharge: 2, riverSpeedStorm: 3,
+  surgeSeconds: 1.8, // a drop's surge runs down the rivers, source to mouth, in this time
+  rolloff: 0.5, // extra aurora brightness at which the sky's highlight roll-off is fully on
+  // Total aurora brightness cap, so a bass flash on top of the storm cannot push the sky to
+  // white. Without the song shape the aurora reaches 1.8 at most, so this never binds there.
+  auroraCap: 2.5,
+}
 const EVENT_MAX_AGE = 0.5 // ignore hits older than this (seconds) — no replays after a gap
 
 export function createBloomMusic() {
@@ -61,10 +85,13 @@ export function createBloomMusic() {
     mood: 0, fog: 0, swell: 0, hue: 0, // night mood, build fog, drop sky swell, aurora hue
     burstAge: Infinity, burstStrength: 0, // a drop's ring burst
     drops: 0,
-    barMode: 0, // 0 = seam fully lit (rest), 1 = seam shows the level bar
+    barMode: 0, // 0 = seam off (rest), 1 = seam shows the level bar
     barLevel: 0, peak: 0, peakHeld: 0, // seam bar fill, its peak cap and how long the cap has held
     crystalLevels: [0, 0], // left: bass, right: highs
     flashKick: 0, bassFlash: 0, // bass flash: the latest hit's fading strength, and the light it gives
+    charge: 0, storm: 0, energy: 0, // song shape: build charge, drop storm, loud-section energy
+    still: false, // reduced motion: the curtains keep their height (only their light changes)
+    surgeAlong: Infinity, surgeStrength: 0, // a drop's surge down the rivers
   }
 }
 export type BloomMusic = ReturnType<typeof createBloomMusic>
@@ -79,6 +106,7 @@ export function updateBloomMusic(s: BloomMusic, view: MusicFeaturesV1, nowSecond
     s.session = view.session; s.lastSequence = view.sequence
     s.seamAccent = 0; s.flashKick = 0; s.bassFlash = 0; s.ringAge = Infinity; s.ringStrength = 0; s.pulseAlong = Infinity; s.pulseStrength = 0
     resetStructure(s.structure); s.burstAge = Infinity; s.burstStrength = 0; s.drops = 0
+    s.surgeAlong = Infinity; s.surgeStrength = 0
   }
   const six = view.energy.six
   // Hits: only fresh, new, same-session events; none at all under reduced motion.
@@ -114,7 +142,7 @@ export function updateBloomMusic(s: BloomMusic, view: MusicFeaturesV1, nowSecond
   s.ringAge += dt
   s.pulseAlong += dt / RIVER_PULSE_SECONDS
   if (s.pulseAlong > 1.3) s.pulseStrength = 0
-  // Level bars. The seam shows a bar only while music plays; otherwise it eases back to fully lit.
+  // Level bars. The seam shows a bar only while music plays; otherwise it drains back to off.
   // Overall level, weighted toward the loudest band so a strong beat reaches high on the bar.
   const bands = [six.subBass, six.bass, six.lowMids, six.highMids, six.presence, six.air]
   const overall = 0.6 * Math.max(...bands) + 0.4 * bands.reduce((sum, v) => sum + v, 0) / bands.length
@@ -131,19 +159,29 @@ export function updateBloomMusic(s: BloomMusic, view: MusicFeaturesV1, nowSecond
   const accel = omega * omega * (target - s.lift) - 2 * omega * s.liftVelocity
   s.liftVelocity += accel * dt; s.lift += s.liftVelocity * dt
   if (reducedMotion) { s.lift = 0; s.liftVelocity = 0 }
-  // Clocks: aurora shimmer and river flow run a little faster with the music.
-  s.auroraClock += dt * (1 + LIMITS.shimmer * s.shimmer)
-  s.riverClock += dt * (1 + LIMITS.riverFlow * s.river)
 
   // BR9 song structure: sections, builds and drops, from the same kneed levels.
   const st = s.structure
   updateStructure(st, knee(bassLevel), knee((six.lowMids + six.highMids) / 2), knee((six.presence + six.air) / 2), live, dt, nowSeconds)
   if (st.drops !== s.drops) {
     s.drops = st.drops
-    if (!reducedMotion) { s.burstAge = 0; s.burstStrength = st.drop * gain }
+    if (!reducedMotion) { s.burstAge = 0; s.burstStrength = st.drop * gain; s.surgeAlong = 0; s.surgeStrength = st.drop * gain }
   }
   s.burstAge += dt
   if (s.burstAge > 8) s.burstStrength = 0
+  s.surgeAlong += dt / SONG.surgeSeconds
+  if (s.surgeAlong > 1.6) s.surgeStrength = 0
+  // Song shape. Reduced motion keeps the slow charge and energy as light only: no storm, and
+  // the curtains keep their height.
+  const scale = live ? gain : 0
+  s.still = reducedMotion
+  s.charge = approach(s.charge, st.build * scale, dt, SONG.chargeUp, SONG.chargeDown)
+  s.storm = reducedMotion ? 0 : approach(s.storm, st.drop * scale, dt, SONG.stormUp, SONG.stormDown)
+  s.energy = approach(s.energy, st.section * (1 - st.build) * scale, dt, SONG.energyUp, SONG.energyDown)
+  // Clocks: the aurora drifts and the rivers flow faster with the highs and mids, faster still
+  // through a build, and race in a drop's storm. Reduced motion holds both still (sky.ts, rivers.ts).
+  s.auroraClock += dt * (1 + LIMITS.shimmer * s.shimmer + SONG.speedCharge * s.charge + SONG.speedEnergy * s.energy + SONG.speedStorm * s.storm)
+  s.riverClock += dt * (1 + LIMITS.riverFlow * s.river + SONG.riverSpeedCharge * s.charge + SONG.riverSpeedStorm * s.storm)
   const T = MOOD_TIMES
   s.mood = approach(s.mood, Math.min(1, 0.75 * st.section + 0.5 * st.build) * gain, dt, T.moodUp, T.moodDown)
   s.fog = approach(s.fog, st.build * gain * (1 - Math.min(1, st.drop * 2)), dt, T.fogUp, T.fogDown)
@@ -155,10 +193,12 @@ export function updateBloomMusic(s: BloomMusic, view: MusicFeaturesV1, nowSecond
 
 // Shader-facing values derived from the controller.
 export function bloomMusicOutputs(s: BloomMusic) {
+  const charge = clamp01(s.charge), storm = clamp01(s.storm), energy = clamp01(s.energy)
+  const songAurora = SONG.auroraCharge * charge + SONG.auroraEnergy * energy + SONG.auroraStorm * storm
   return {
-    auroraFactor: 1 + LIMITS.aurora * s.aurora + LIMITS.flashCurtain * clamp01(s.bassFlash),
+    auroraFactor: Math.min(SONG.auroraCap, 1 + LIMITS.aurora * s.aurora + LIMITS.flashCurtain * clamp01(s.bassFlash) + songAurora),
     seamGain: 1 + LIMITS.seam * s.seam + LIMITS.seamAccent * s.seamAccent,
-    riverGain: 1 + LIMITS.river * s.river,
+    riverGain: 1 + LIMITS.river * s.river + SONG.riverCharge * charge,
     riverWidth: 1 + LIMITS.riverWidth * clamp01(s.river),
     flash: clamp01(s.bassFlash), // bass flash on the land and rivers (0 at rest)
     lightLift: LIMITS.lightLift * s.intensity,
@@ -170,10 +210,16 @@ export function bloomMusicOutputs(s: BloomMusic) {
     seamWarmth: Math.min(1, s.seam * 1.2),
     mood: clamp01(s.mood), fog: clamp01(s.fog), swell: clamp01(s.swell), hue: Math.max(-LIMITS.hue, Math.min(LIMITS.hue, s.hue)),
     burst: { age: s.burstAge, strength: s.burstStrength },
-    // Level bars: at rest (barMode 0) the fill is 1, so the seam keeps its approved look.
-    seamFill: 1 + (clamp01(s.barLevel) - 1) * clamp01(s.barMode),
-    seamPeak: 1 + (clamp01(s.peak) - 1) * clamp01(s.barMode),
+    // Level bars: at rest (barMode 0) the fill is 0, so the seam is off when the landscape loads.
+    seamFill: clamp01(s.barLevel) * clamp01(s.barMode),
+    seamPeak: clamp01(s.peak),
     seamPeakShow: s.peak > 0 ? clamp01(s.barMode) : 0,
     crystalLift: s.crystalLevels.map(clamp01),
+    // Song shape (all 0, reach 1, at idle).
+    charge, storm, energy,
+    reach: s.still ? 1 : 1 + SONG.reachCharge * charge + SONG.reachEnergy * energy + SONG.reachStorm * storm,
+    rolloff: clamp01(songAurora / SONG.rolloff), // the sky rolls off highlights instead of clipping
+    seamHalo: clamp01(0.8 * charge + storm),
+    surge: { along: s.surgeAlong, strength: s.surgeStrength },
   }
 }

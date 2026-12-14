@@ -59,7 +59,7 @@ try{
  // 1. Idle, then the song; pause at 26 s (silence) and watch the seam refill.
  await open();await shot('idle')
  const idle=await ev(sample);report.idle=round(idle)
- report.checks.idleFullyLit=idle.fill===1&&idle.peakShow===0&&idle.left===0&&idle.right===0
+ report.checks.idleOff=idle.fill===0&&idle.peakShow===0&&idle.left===0&&idle.right===0
  await loadTrack();await wait(`!!document.querySelector('.scene-player button')`);await play()
  const tl=await record(30,{5:'quiet-5s',12:'loud-12s',12.3:'loud-12_3s',18.15:'loud-18s',24.4:'drop-off-24_4s',29.5:'paused-29s'},{26:()=>play()})
  report.timeline=tl.map(round)
@@ -72,7 +72,7 @@ try{
  report.checks.peakCapAboveFill=S.loud.some(r=>r.peak>r.fill+0.03)
  report.checks.crystalsRiseInLoud=sec.loud.left.max>0.4&&sec.loud.right.max>0.2&&sec.quiet.left.max<0.2
  report.checks.silenceEmptiesWhilePlaying=sec.silent.fill.min<0.1&&sec.silent.left.min<0.05
- report.checks.pauseRestoresFullSeam=sec.paused.fill.min>0.98&&sec.paused.left.max<0.01&&sec.paused.right.max<0.01
+ report.checks.pauseTurnsSeamOff=sec.paused.fill.max<0.02&&sec.paused.left.max<0.01&&sec.paused.right.max<0.01
  // 2. Reduced motion: slow bar, no cap, small crystal travel (checked in unit tests).
  await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]})
  await open();await loadTrack();await wait(`!!document.querySelector('.scene-player button')`);await play()
