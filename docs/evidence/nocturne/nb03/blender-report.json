@@ -1,0 +1,27 @@
+{
+ "visibility": {
+  "canopy strips": {
+   "before": 0.7486,
+   "after": 0.7708
+  },
+  "ORBIT sign": {
+   "before": 1.0,
+   "after": 1.0
+  },
+  "cabinet lights": {
+   "before": 0.9546,
+   "after": 0.9661
+  },
+  "pavement lamps": {
+   "before": 0.9583,
+   "after": 0.9583
+  }
+ },
+ "meshes": {
+  "street-left-structure": {
+   "vertices": 2661,
+   "triangles": 4810
+  }
+ },
+ "bytes": 480712
+}

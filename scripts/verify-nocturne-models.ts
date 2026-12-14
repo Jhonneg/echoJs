@@ -1,5 +1,5 @@
-// NB02 right-side street pilot: matching before/after captures, light parity and render cost.
-// Usage: node scripts/verify-nocturne-nb02.ts before|after
+// Nocturne model pilots (NB02 right side, NB03 left side): matching before/after captures,
+// light parity and render cost. Usage: node scripts/verify-nocturne-models.ts nb02|nb03 before|after
 // Drives the dev server in headless Brave with the GPU. Generated scene only: no audio, no media.
 // The landscape and lights are held still (reduced motion, Manual "All on" or idle, train out of
 // sight) so the two runs differ only by the model.
@@ -10,11 +10,21 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
 
-const label = process.argv[2]
-assert.ok(label === 'before' || label === 'after', 'usage: node scripts/verify-nocturne-nb02.ts before|after')
-const out = join('docs/evidence/nocturne/nb02', label)
+type Clip = { x: number, y: number, width: number, height: number }
+// Close crops in a 2304×1440 frame, captured lit and idle.
+const pilots: Record<string, { model: string, clips: Record<string, Clip> }> = {
+  nb02: { model: 'street-right-structure', clips: { detail: { x: 1400, y: 160, width: 904, height: 1240 } } },
+  nb03: {
+    model: 'street-left-structure',
+    clips: { orbit: { x: 0, y: 250, width: 900, height: 1100 }, cabinet: { x: 440, y: 780, width: 320, height: 420 } },
+  },
+}
+const [pilotName, label] = process.argv.slice(2)
+const pilot = pilots[pilotName]
+assert.ok(pilot && (label === 'before' || label === 'after'), 'usage: node scripts/verify-nocturne-models.ts nb02|nb03 before|after')
+const out = join('docs/evidence/nocturne', pilotName, label)
 await mkdir(out, { recursive: true })
-const temporary = await mkdtemp(join(tmpdir(), 'echo-nb02-'))
+const temporary = await mkdtemp(join(tmpdir(), 'echo-models-'))
 const freePort = () => new Promise<number>(resolve => { const s = createServer(); s.listen(0, '127.0.0.1', () => { const p = (s.address() as { port: number }).port; s.close(() => resolve(p)) }) })
 const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 const [port, debugPort] = await Promise.all([freePort(), freePort()])
@@ -117,17 +127,19 @@ try {
     },
   }`
 
-  const detail = { x: 1400, y: 160, width: 904, height: 1240 }  // stairs, NOVA, freight door and their reflection
-  const cases = [
+  type Case = { name: string, width: number, height: number, quality: string, manual: boolean, train: null, clip?: Clip }
+  const cases: Case[] = [
     { name: 'standard-idle', width: 1152, height: 720, quality: 'standard', manual: false, train: null },
     { name: 'standard-lit', width: 1152, height: 720, quality: 'standard', manual: true, train: null },
     { name: 'high-lit', width: 1152, height: 720, quality: 'high', manual: true, train: null },
     { name: 'low-portrait-idle', width: 390, height: 844, quality: 'low', manual: false, train: null },
-    { name: 'detail-lit', width: 2304, height: 1440, quality: 'standard', manual: true, train: null, clip: detail },
-    { name: 'detail-idle', width: 2304, height: 1440, quality: 'standard', manual: false, train: null, clip: detail },
-  ] as const
+    ...Object.entries(pilot.clips).flatMap(([name, clip]) => [
+      { name: `${name}-lit`, width: 2304, height: 1440, quality: 'standard', manual: true, train: null, clip },
+      { name: `${name}-idle`, width: 2304, height: 1440, quality: 'standard', manual: false, train: null, clip },
+    ]),
+  ]
   const url = `http://127.0.0.1:${port}/`
-  const openNocturne = async (c: typeof cases[number]) => {
+  const openNocturne = async (c: Case) => {
     await send('Emulation.setDeviceMetricsOverride', { width: c.width, height: c.height, deviceScaleFactor: 1, mobile: false })
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
     await send('Page.navigate', { url })
@@ -137,7 +149,7 @@ try {
     await evaluate(`__nb01.choose('select:has(option[value="nocturne"])', 'nocturne')`)
     await waitFor('!!document.querySelector(".nocturne-stage canvas")')
     await evaluate('__nb01.root().then(store => { __nb01.store = store; return true })')
-    if (label === 'after') await waitFor('!!__nb01.store.getState().scene.getObjectByName("street-right-structure")')
+    if (label === 'after') await waitFor(`!!__nb01.store.getState().scene.getObjectByName(${JSON.stringify(pilot.model)})`)
     if (c.manual) {
       await evaluate('document.querySelectorAll("details").forEach(d => d.open = true); true')
       await waitFor('!!document.querySelector("#nocturne-lighting-mode")')
@@ -152,7 +164,7 @@ try {
     await openNocturne(c)
     const quality = await evaluate(`document.querySelector('#graphics-quality')?.value`)
     const mode = await evaluate(`document.querySelector('#nocturne-lighting-mode')?.value ?? 'audio'`)
-    const shot = await send('Page.captureScreenshot', { format: 'jpeg', quality: 90, ...('clip' in c ? { clip: { ...c.clip, scale: 1 } } : {}) })
+    const shot = await send('Page.captureScreenshot', { format: 'jpeg', quality: 90, ...(c.clip ? { clip: { ...c.clip, scale: 1 } } : {}) })
     await writeFile(join(out, c.name + '.jpg'), Buffer.from(shot.data, 'base64'))
     const cost = await evaluate('__nb01.frameCost(30)')
     report.cases.push({ name: c.name, viewport: [c.width, c.height], quality, mode, train: c.train, cost, memory: await evaluate('__nb01.memory()') })
@@ -160,10 +172,10 @@ try {
     console.log(c.name, quality, mode, JSON.stringify(cost))
   }
 
-  // Every light must sit exactly where it did before NB02.
+  // Every light must sit exactly where it did before the pilot.
   report.parity = { lights: report.lights.length, lamps: report.lights.filter((d: any) => d.name === 'lamp').length }
   if (label === 'after') {
-    const before = JSON.parse(await readFile('docs/evidence/nocturne/nb02/before/report.json', 'utf8'))
+    const before = JSON.parse(await readFile(join('docs/evidence/nocturne', pilotName, 'before/report.json'), 'utf8'))
     report.parity.identicalToBefore = JSON.stringify(before.lights) === JSON.stringify(report.lights)
   }
 
@@ -177,7 +189,7 @@ try {
     await evaluate(`__nb01.choose('select:has(option[value="nocturne"])', 'nocturne')`)
     await waitFor('!!document.querySelector(".nocturne-stage canvas")')
     await evaluate('__nb01.root().then(store => { __nb01.store = store; return true })')
-    if (label === 'after') await waitFor('!!__nb01.store.getState().scene.getObjectByName("street-right-structure")')
+    if (label === 'after') await waitFor(`!!__nb01.store.getState().scene.getObjectByName(${JSON.stringify(pilot.model)})`)
     await pause(2500)
   }
   switching.push(await evaluate('__nb01.memory()'))

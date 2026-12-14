@@ -77,3 +77,7 @@ No new visual assets or dependencies. Existing authored procedural geometry/mate
 ## NB02 Nocturne right-side street model — 2026-12-14
 
 `public/models/nocturne/street-right.glb` (573,560 bytes) is generated from repository code by `scripts/nocturne-street.py` in Blender 5.3. It uses shared helpers in `scripts/nocturne_blender.py`. It holds geometry, vertex colours and one baked ambient occlusion map only, with no downloaded model, texture or third-party source. Project licensing applies. The owner approved it as an NB02 pilot; visual acceptance is pending.
+
+## NB03 Nocturne left-side street model — 2026-12-14
+
+`public/models/nocturne/street-left.glb` (480,712 bytes) is generated from repository code by `scripts/nocturne-street-left.py` in Blender 5.3, with the shared `scripts/nocturne_blender.py`. It holds geometry, vertex colours and one baked ambient occlusion map only, with no downloaded model, texture or third-party source. Project licensing applies. The owner approved it as an NB03 pilot; visual acceptance is pending.

@@ -935,3 +935,7 @@ Build static structure in Blender and keep anything that reacts to music in code
 ## 2026-12-14 — Nocturne right-side street from Blender
 
 Apply the NB01 approach to the stairs, freight door and NOVA mounting. New steel stays inside the old boxes' footprints so clearances near the lights hold. Nocturne's Blender scripts share helpers, and one loader serves each model file. Light parity now compares every lamp instance, emissive mesh and point light with the previous run, so no hand-made light list is needed.
+
+## 2026-12-14 — Nocturne left-side street from Blender
+
+Apply the NB02 approach to the ORBIT shop and the vending cabinet. Keep the roller curtain shallow, because ORBIT blends additively over it and deeper slats caught the shop light in bands. Each street pilot is a build script on one shared publish step, with one verifier that takes the pilot name.

@@ -19,16 +19,17 @@ const cyan = '#23eafa',
   amber = '#ffab56'
 const walls: Parts = [],
   lights: Parts = [],
-  // NB02: the right side's unlit structure, drawn only until its Blender model loads (NocturneModels.tsx).
-  right: Parts = []
+  // NB02 and NB03: each side's unlit structure, drawn only until its Blender model loads (NocturneModels.tsx).
+  right: Parts = [],
+  left: Parts = []
 // Shutter and canopy at the near left. Dimensions are in street metres.
-walls.push(
+left.push(
   { at: [-4.58, 1.82, -1.18], size: [0.39, 3.46, 4.6], color: dark },
   { at: [-4.12, 3.64, -1.18], size: [1.98, 0.23, 5.06], color: steel, rotation: [0, 0, -0.16] },
   { at: [-3.18, 3.35, -1.18], size: [0.17, 0.29, 5.18], color: dark }
 )
 for (let i = 0; i < 29; i++) {
-  walls.push({
+  left.push({
     at: [-4.34, 0.35 + i * 0.103, -1.18],
     size: [0.085, 0.098, 4.08],
     rotation: [0, 0, -0.23],
@@ -36,14 +37,14 @@ for (let i = 0; i < 29; i++) {
   })
 }
 for (let i = 0; i < 22; i++)
-  walls.push({
+  left.push({
     at: [-4.1, 3.76, 1.14 - i * 0.22],
     size: [1.98, 0.058, 0.05],
     color: trim,
     rotation: [0, 0, -0.16],
   })
 for (const z of [0.98, -3.34]) {
-  walls.push(
+  left.push(
     { at: [-4.3, 1.77, z], size: [0.32, 3.3, 0.16], color: trim },
     { at: [-3.93, 2.92, z], size: [1.52, 0.085, 0.12], color: steel, rotation: [0, 0, 0.73] }
   )
@@ -56,7 +57,7 @@ lights.push(
 
 // The cabinet sits flush with the shop return and opens onto the pavement.
 const cabinetZ = -4.42
-walls.push(
+left.push(
   { at: [-4.84, 1.35, cabinetZ], size: [1.06, 2.1, 1.47], color: dark },
   { at: [-4.29, 1.61, cabinetZ], size: [.05, 1.18, 1.18], color: black },
   { at: [-4.27, .77, cabinetZ], size: [.1, .28, .77], color: black },
@@ -65,11 +66,11 @@ walls.push(
   { at: [-4.23, .39, cabinetZ], size: [.17, .18, 1.48], color: steel }
 )
 for (const side of [-1, 1]) {
-  walls.push({ at: [-4.25, 1.42, cabinetZ + side * .68], size: [.14, 1.92, .1], color: steel })
+  left.push({ at: [-4.25, 1.42, cabinetZ + side * .68], size: [.14, 1.92, .1], color: steel })
 }
 for (let i = 0; i < 3; i++) {
   const y = 1.14 + i * .34
-  walls.push({ at: [-4.22, y, cabinetZ], size: [.14, .05, 1.18], color: trim })
+  left.push({ at: [-4.22, y, cabinetZ], size: [.14, .05, 1.18], color: trim })
   for (let j = 0; j < 6; j++) {
     const z = cabinetZ + (j - 2.5) * .18
     lights.push({
@@ -77,7 +78,7 @@ for (let i = 0; i < 3; i++) {
       size: [.1, .16, .088],
       color: ['#477b90', '#be7753', '#539ba1', '#8a4359'][(Math.floor(j / 2) + i) % 4],
     })
-    walls.push({ at: [-4.22, y + .23, z], size: [.085, .04, .08], color: trim })
+    left.push({ at: [-4.22, y + .23, z], size: [.085, .04, .08], color: trim })
   }
 }
 lights.push(
@@ -220,6 +221,7 @@ export function Street({ district, reducedMotion }: { district: RefObject<Distri
       <SignSparks district={district} reduced={reducedMotion} />
       <Batch parts={walls} />
       <ModelPart file="street-right" piece="structure" fallback={<Batch parts={right} />} />
+      <ModelPart file="street-left" piece="structure" fallback={<Batch parts={left} />} />
       <Batch parts={lights} lit />
       <mesh name="district-blade" position={[bladeX, bladeY, bladeZ + .163]}>
         <boxGeometry args={[0.71, 3.39, 0.025]} />

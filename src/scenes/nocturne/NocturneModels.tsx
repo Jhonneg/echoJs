@@ -6,9 +6,10 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { STREET_SCALE } from './district'
 
 // Unlit structure modelled and baked in Blender: NB01's bridge, track and train bodies
-// (scripts/nocturne-crossing.py) and NB02's right side of the street (scripts/nocturne-street.py).
+// (scripts/nocturne-crossing.py) and the two sides of the street (NB02 scripts/nocturne-street.py,
+// NB03 scripts/nocturne-street-left.py).
 // Every light stays in code. Until a file loads, or if it fails, each mount point keeps its boxes.
-type Pieces = { crossing: 'bridge' | 'track' | 'train', 'street-right': 'structure' }
+type Pieces = { crossing: 'bridge' | 'track' | 'train', 'street-right': 'structure', 'street-left': 'structure' }
 type File = keyof Pieces
 
 class KeepFallback extends Component<{ fallback: ReactNode, children: ReactNode }, { failed: boolean }> {

@@ -12,17 +12,15 @@ Bake and export from the repo:
 
 Everything is in three.js world metres (Y up): Street.tsx sits outside the stretched street group.
 """
-import bpy
-import json
 import sys
 from math import atan2, cos, hypot, pi, sin
 from pathlib import Path
-from mathutils import Matrix, Vector
+from mathutils import Vector
 
 ROOT = Path(globals().get('NB_ROOT') or Path(__file__).resolve().parents[1])
 sys.path.insert(0, str(ROOT / 'scripts'))
-from nocturne_blender import (CONV, Model, ao_material, bake, bvh, euler, select_only,  # noqa: E402
-                              to_object, unwrap, visible_fraction)
+sys.dont_write_bytecode = True  # keep scripts/ free of __pycache__
+from nocturne_blender import Model, bar, c_section, i_section, publish  # noqa: E402
 ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 OUT = Path(ARGS[ARGS.index('--out') + 1]) if '--out' in ARGS else None
 PREVIEW = Path(ARGS[ARGS.index('--preview') + 1]) if '--preview' in ARGS else None
@@ -37,28 +35,6 @@ SLOPE = atan2(RISE, RUN)
 STAIR = hypot(DECK - .3, FOOT - LANDING)
 UP = Vector((0, sin(SLOPE), -cos(SLOPE)))  # along the stairs, foot to landing
 WALL = 5.4  # inner face of the right-hand buildings: 3 m inside the 1.8x street group
-CAMERA_PITCH, CAMERA_FOV = 0.261, 66
-
-
-# ---------------------------------------------------------------- sections
-
-def i_section(depth, width, flange=.012, web=.008):
-    """(depth, width) outline of an I beam, centred."""
-    d, w, t = depth / 2, width / 2, web / 2
-    return [(-d, -w), (-d, w), (-d + flange, w), (-d + flange, t), (d - flange, t), (d - flange, w), (d, w), (d, -w),
-            (d - flange, -w), (d - flange, -t), (-d + flange, -t), (-d + flange, -w)]
-
-
-def c_section(depth, width, flange=.012, web=.012):
-    """(depth, out) outline of a channel: the web at out = 0, flanges reaching out to `width`."""
-    d = depth / 2
-    return [(-d, 0), (d, 0), (d, width), (d - flange, width), (d - flange, web), (-d + flange, web), (-d + flange, width),
-            (-d, width)]
-
-
-def bar(m, section, centre, length, rotation, color):
-    """Extrude a (local y, local z) section along local x, centred on `centre`, turned by `rotation`."""
-    m.prism(section, -length / 2, length / 2, color, matrix=Matrix.Translation(centre) @ euler(rotation))
 
 
 def underside(color, below=BLACK):
@@ -241,110 +217,5 @@ def context():
             ((0, 4.77, -6.625), (9.7, .36, .65), None)]
 
 
-def matrix(at, size, rotation):
-    return Matrix.Translation(at) @ (euler(rotation) if rotation else Matrix()) @ Matrix.Diagonal((*size, 1))
-
-
-def boxes(name, parts, color):
-    m = Model(name)
-    for at, size, rotation in parts:
-        m.box(at, size, color, 0.0, rotation)
-    return m
-
-
-# ---------------------------------------------------------------- Blender
-
-def app_camera(scene, width, height):
-    data = bpy.data.cameras.new('nb02-app-camera')
-    data.sensor_fit, data.angle_y = 'VERTICAL', CAMERA_FOV * pi / 180
-    camera = bpy.data.objects.new('nb02-app-camera', data)
-    scene.collection.objects.link(camera)
-    # Blender cameras look down local -Z with +Y up, as three.js cameras do.
-    camera.matrix_world = CONV @ Matrix.Translation((0, 1.2, 5)) @ euler((CAMERA_PITCH, 0, 0))
-    scene.camera = camera
-    scene.render.resolution_x, scene.render.resolution_y = width, height
-    return camera
-
-
-def preview(scene, path):
-    """Workbench frames from the app camera: the whole view and the right-hand detail crop."""
-    scene.render.engine = 'BLENDER_WORKBENCH'
-    shading = scene.display.shading
-    shading.light = 'STUDIO'
-    choices = [i.identifier for i in shading.bl_rna.properties['color_type'].enum_items]
-    shading.color_type = next(c for c in ('VERTEX', 'ATTRIBUTE') if c in choices)
-    shading.show_cavity = True
-    scene.render.film_transparent = False
-    scene.world.color = (0.02, 0.025, 0.05)
-    app_camera(scene, 2304, 1440)
-    scene.render.use_border = True
-    scene.render.use_crop_to_border = True
-    scene.render.border_min_x, scene.render.border_max_x = 1400 / 2304, 1.0
-    scene.render.border_min_y, scene.render.border_max_y = 1 - 1400 / 1440, 1 - 160 / 1440
-    scene.render.filepath = str(path)
-    bpy.ops.render.render(write_still=True)
-
-
-def main():
-    scene = bpy.context.scene
-    for obj in list(scene.objects):
-        bpy.data.objects.remove(obj)
-    if scene.world is None:
-        scene.world = bpy.data.worlds.new('NB02')
-    models = bpy.data.collections.new('nb02-models')
-    guides = bpy.data.collections.new('nb02-guides')
-    scene.collection.children.link(models)
-    scene.collection.children.link(guides)
-
-    structure = to_object(build(), models)
-    groups = lamps()
-    lamp_object = to_object(boxes('guide-lamps', [p for parts in groups.values() for p in parts], 0xff3070), guides)
-    neighbours = to_object(boxes('guide-context', context(), 0x2a3040), guides)
-    old = to_object(boxes('guide-old-structure', old_parts(), 0x806020), guides)
-    old.hide_render = True
-    bpy.context.view_layer.update()
-
-    cameras = [Vector((x, 1.2 + y, 5)) for x, y in ((0, 0), (-0.4, 0), (0.4, 0), (0, -0.21), (0, 0.21))]
-    before, after = bvh([old, neighbours]), bvh([structure, neighbours])
-    report = {'visibility': {}, 'meshes': {}}
-    for name, parts in groups.items():
-        boxes_at = [matrix(*p) for p in parts]
-        report['visibility'][name] = {'before': visible_fraction(boxes_at, before, cameras),
-                                      'after': visible_fraction(boxes_at, after, cameras)}
-    report['meshes'][structure.name] = {'vertices': len(structure.data.vertices),
-                                        'triangles': sum(len(p.vertices) - 2 for p in structure.data.polygons)}
-    print(json.dumps(report, indent=1))
-
-    if PREVIEW:
-        preview(scene, PREVIEW)
-        return report
-    if not OUT:
-        return report
-    bpy.data.objects.remove(old)
-    scene.render.engine = 'CYCLES'
-    scene.cycles.samples = 128
-    scene.cycles.device = 'CPU'
-    image = bpy.data.images.new('street-right-ao', 1024, 1024, alpha=False)
-    image.colorspace_settings.name = 'Non-Color'
-    structure.data.materials.append(ao_material('street-right', image, 0.46, 0.29))
-    unwrap([structure])
-    bake([structure], image, 0.3, [neighbours, lamp_object])
-    OUT.mkdir(parents=True, exist_ok=True)
-    select_only([structure])
-    bpy.ops.export_scene.gltf(filepath=str(OUT / 'street-right.glb'), export_format='GLB', use_selection=True,
-                              export_apply=True, export_texcoords=True, export_normals=True,
-                              export_vertex_color='MATERIAL', export_image_format='JPEG', export_jpeg_quality=72,
-                              export_yup=True, export_materials='EXPORT', export_animations=False,
-                              export_cameras=False, export_lights=False, export_extras=False)
-    report['bytes'] = (OUT / 'street-right.glb').stat().st_size
-    evidence = ROOT / 'docs/evidence/nocturne/nb02'
-    evidence.mkdir(parents=True, exist_ok=True)
-    (evidence / 'blender-report.json').write_text(json.dumps(report, indent=1) + '\n')
-    image.filepath_raw = str(evidence / 'ao-street.jpg')
-    image.file_format = 'JPEG'
-    image.save(quality=88)
-    print('NB02 exported', report['bytes'], 'bytes')
-    return report
-
-
-main()
+publish('street-right', build(), old_parts(), lamps(), context(), ROOT / 'docs/evidence/nocturne/nb02', 'ao-street.jpg',
+        OUT, PREVIEW, (1400, 160, 904, 1240))

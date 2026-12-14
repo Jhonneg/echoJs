@@ -19,6 +19,7 @@ from mathutils import Matrix, Vector
 
 ROOT = Path(globals().get('NB_ROOT') or Path(__file__).resolve().parents[1])
 sys.path.insert(0, str(ROOT / 'scripts'))
+sys.dont_write_bytecode = True  # keep scripts/ free of __pycache__
 from nocturne_blender import (CONV, Model, ao_material, bake, box_matrix, boxes_object, bvh, euler,  # noqa: E402
                               select_only, three_matrix, to_object, to_object_copy, unwrap, visible_fraction)
 ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []

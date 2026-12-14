@@ -1,5 +1,24 @@
 # ECHO — current checkpoint
 
+## Nocturne NB03 — Left-side street pilot — OWNER APPROVED — 2026-12-14
+
+- Owner approved the left-side pilot. scripts/nocturne-street-left.py builds the ORBIT shop's roller shutter, its canopy and the vending cabinet in Blender 5.3 with baked ambient occlusion. It exports public/models/nocturne/street-left.glb: 480,712 bytes, one mesh, no compression. Lights, the ORBIT sign, music behaviour and the camera are unchanged. Street.tsx's shared `walls` batch now holds only the curb blocks and ledges that both sides share.
+- Each part keeps its old footprint:
+  - **Shutter:** a 29-slat curtain behind the ORBIT plane, with guide rails, a bottom bar with handles and lock, and a shutter box carrying the underside strip.
+  - **Canopy:** a sheet roof on rafters, with standing seams over a channel fascia, a gutter and outlet, and a wall ledger. Bolted tube posts carry a header beam. The braces land under rafters placed on their lines.
+  - **Cabinet:** a bezel and a header behind the cyan strip, shelves with price rails, a delivery bay with flap, a keypad around the amber light, plinth vents, side louvres and a wall feed.
+- Pipeline:
+  - The street scripts share preview, light check, bake and export through `publish` in scripts/nocturne_blender.py. Regenerating NB02 that way gave the same triangles.
+  - scripts/verify-nocturne-models.ts replaces verify-nocturne-nb02.ts and takes the pilot name.
+  - The Blender scripts no longer write `__pycache__` into scripts/.
+- Typecheck, lint, 80 test files, build and whitespace passed. Existing bundle warning remains. The Nocturne chunk grows from 50.20 to 50.22 kB gzip.
+- Headless Brave with GPU on GTX 1660 SUPER, reduced motion. All 1134 code-driven lights are identical before and after. Draw calls rose from 351 to 354 and triangles from 285,618 to 296,916. Three Bloom ↔ Nocturne switches held at 113 geometries, 22 textures and 53 programs. No page errors. Low portrait 390×844 is pixel-identical, since this side is out of frame.
+- Blender raycasts from five camera positions: canopy strips went from 74.9% to 77.1% visible, the ORBIT sign stayed at 100%, the cabinet lights went from 95.5% to 96.6%, and the pavement lamps stayed at 95.8%.
+- [ORBIT before](evidence/nocturne/nb03/before/orbit-lit.jpg) / [after](evidence/nocturne/nb03/after/orbit-lit.jpg), [idle](evidence/nocturne/nb03/after/orbit-idle.jpg), [cabinet before](evidence/nocturne/nb03/before/cabinet-lit.jpg) / [after](evidence/nocturne/nb03/after/cabinet-lit.jpg), Standard 1152×720 [before](evidence/nocturne/nb03/before/standard-lit.jpg) / [after](evidence/nocturne/nb03/after/standard-lit.jpg) and [High](evidence/nocturne/nb03/after/high-lit.jpg).
+- Review fix: the first curtain profile caught the shop light in bright bands behind ORBIT. Halving its depth brought it close to the old tone. The curtain still reads more defined than the old slats.
+- Deviation: no downpipe. The shop's near end falls outside the frame, and a pipe at the far end would cross the cabinet.
+- Owner chose to keep the model. Native GPU frame time remains unmeasured.
+
 ## Nocturne NB02 — Right-side street pilot — OWNER APPROVED — 2026-12-14
 
 - Owner approved the right-side pilot. scripts/nocturne-street.py builds three parts in Blender 5.3 with baked ambient occlusion: the service stairs and landing; the freight door, louvre and canopy; and the NOVA case with its wall brackets. It exports public/models/nocturne/street-right.glb: 573,560 bytes, one mesh, no compression. Lights, music behaviour, camera and the left side are unchanged.
