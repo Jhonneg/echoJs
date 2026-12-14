@@ -1,8 +1,8 @@
 // Crimson's constellations: four small original figures drawn in the sky shader. Points are sky
 // directions as (x, y) of the unit view ray, the same plane the sky's star grid uses. They sit
 // above the ridges (y ≥ 0.18; side ridges reach about 0.14) and clear of the sun (centred near
-// (0, 0.03) with a radius of about 0.105). At a song peak the lines draw from star to star in
-// order; at rest only the stars show, as faint as the others.
+// (0, 0.03) with a radius of about 0.105). The lines draw in order, one per beat
+// (constellationBeats.ts); at rest only the stars show, as faint as the others.
 type Figure = { stars: [number, number][]; lines: [number, number][] }
 
 export const CONSTELLATIONS: Figure[] = [
@@ -20,16 +20,12 @@ export const CONSTELLATIONS: Figure[] = [
     lines: [[0, 1], [1, 2], [2, 3], [3, 4]] },
 ]
 
-/**
- * Packs the figures for the sky shader: star points (vec2), line ends (vec4: from, to) and each
- * line's drawing window within the shared progress 0..1 (vec2: start, end), in figure order.
- */
+/** Packs the figures for the sky shader: star points (vec2) and line ends (vec4: from, to), in drawing order. */
 export function packConstellations(figures: Figure[] = CONSTELLATIONS) {
   const stars = figures.flatMap(figure => figure.stars.flat())
   const lines = figures.flatMap(figure => figure.lines.flatMap(([a, b]) => [...figure.stars[a], ...figure.stars[b]]))
-  const windows = figures.flatMap(figure => figure.lines.flatMap((_, k) => [k / figure.lines.length, (k + 1) / figure.lines.length]))
   return {
-    stars: new Float32Array(stars), lines: new Float32Array(lines), windows: new Float32Array(windows),
+    stars: new Float32Array(stars), lines: new Float32Array(lines),
     starCount: stars.length / 2, lineCount: lines.length / 4,
   }
 }

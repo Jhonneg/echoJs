@@ -1035,3 +1035,7 @@ Rebuild only the cockpit's unlit hull in Blender, from the same calls the code a
 ## 2026-12-14 — Crimson's stars follow the song's peaks
 
 The owner tried a fuller night sky (layered stars, a galactic band, sunset strata) and withdrew it in favour of the existing sparse pink stars, made three times as many and tied to the song: they brighten with the build and flare with the drop, from the song-structure values that already drive the rims, haze and sun halo. The sky stays the plain nightshade gradient, so the sun and the crimson rims remain the focus. Four small original constellations form among the stars at the same peaks, drawing their lines in order and retracting as the music settles; they are fixed figures in the sky shader rather than links between the random grid stars, which would need a neighbour search per pixel and would look like a grid.
+
+## 2026-12-14 — Crimson's constellations draw one line per beat
+
+Following the song structure (build and drop) made the constellations creep out at an even pace and barely appear on songs without a clear build and drop, so they did not read as in sync. Each low-band onset now draws the next line; the 16 lines span four bars, a complete sky holds one bar and starts over, a drop completes it, and silence fades it. Low onsets are the kick and bass hits the sun pulse already uses; close double triggers count once.

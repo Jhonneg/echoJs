@@ -12,13 +12,14 @@ test('every constellation star sits above the ridges and clear of the sun', () =
   }
 })
 
-test('packing keeps lines in order, each drawing within its figure share of the progress', () => {
+test('packing keeps the figures and their lines in drawing order', () => {
   const packed = packConstellations()
   const lines = CONSTELLATIONS.reduce((n, figure) => n + figure.lines.length, 0)
   assert.equal(packed.lineCount, lines)
   assert.equal(packed.starCount, CONSTELLATIONS.reduce((n, figure) => n + figure.stars.length, 0))
   const [first] = CONSTELLATIONS
   assert.deepEqual(Array.from(packed.lines.subarray(0, 4)), [...first.stars[0], ...first.stars[1]].map(Math.fround))
-  // The first figure's lines split the progress evenly and end at 1.
-  assert.deepEqual(Array.from(packed.windows.subarray(0, 10)), [0, 0.2, 0.2, 0.4, 0.4, 0.6, 0.6, 0.8, 0.8, 1].map(Math.fround))
+  const [, second] = CONSTELLATIONS
+  assert.deepEqual(Array.from(packed.lines.subarray(first.lines.length * 4, first.lines.length * 4 + 4)),
+    [...second.stars[0], ...second.stars[1]].map(Math.fround))
 })

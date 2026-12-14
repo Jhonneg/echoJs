@@ -14,6 +14,7 @@ import { createTerrainStream, chunkIndexAt, localCameraZ, chunkRenderZ, type Ter
 import { terrainVertex, terrainFragment, nightshade } from './material'
 import { createViewMotion, updateViewMotion } from './cameraMotion'
 import { packConstellations } from './constellations'
+import { createConstellationBeats, updateConstellationBeats } from './constellationBeats'
 import './crimson-horizon.css'
 
 const sunVertex = `varying vec3 vLocal;
@@ -52,7 +53,7 @@ void main() {
   #include <colorspace_fragment>
 }`
 // The sky dithers its output (three.js's built-in dithering), so the dark gradient doesn't band.
-// Constellations (CS01) draw their lines from star to star as the song peaks; see constellations.ts.
+// Constellations (CS01) draw one line per beat; see constellations.ts and constellationBeats.ts.
 const figures = packConstellations()
 const skyFragment = `uniform float atmosphereDensity;
 uniform float atmosphereWarmth;
@@ -60,7 +61,10 @@ uniform float airAccent;
 uniform float songPeak;
 uniform vec2 constellationStars[${figures.starCount}];
 uniform vec4 constellationLines[${figures.lineCount}];
-uniform vec2 constellationWindows[${figures.lineCount}];
+uniform float constellationDrawn;
+uniform float constellationLeaving;
+uniform float constellationLevel;
+uniform float constellationPulse;
 uniform float detailDensity;
 varying vec3 vLocal;
 #include <common>
@@ -74,8 +78,9 @@ void main() {
   float speck = exp(-dot(fract(coordinate) - .5, fract(coordinate) - .5) * 55.0);
   float band = smoothstep(-.02, .04, ray.y) * (1.0 - smoothstep(.22, .4, ray.y));
   float starLevel = .018 + airAccent * 2.5 + songPeak * .6;
-  // Constellation stars look like the grid's; their lines draw in order as the peak grows, with a
-  // small gap at each star, about a pixel wide at any resolution.
+  // Constellation stars look like the grid's and brighten on each beat while their sky is lit. Line
+  // i draws along its length as constellationDrawn passes i; a sky being replaced fades out. Lines
+  // keep a small gap at each star and are about a pixel wide at any resolution.
   vec2 q = ray.xy;
   float figureStars = 0.0;
   for (int i = 0; i < ${figures.starCount}; i++) {
@@ -84,21 +89,22 @@ void main() {
   }
   float lines = 0.0;
   // Half the peak value completes the figures: a strong build draws most of each, a drop the rest.
-  float progress = clamp(songPeak / .5, 0.0, 1.0);
   float pixel = length(fwidth(q));
-  if (progress > 0.0) for (int i = 0; i < ${figures.lineCount}; i++) {
-    vec2 window = constellationWindows[i];
-    float drawn = clamp((progress - window.x) / (window.y - window.x), 0.0, 1.0);
-    if (drawn <= 0.0) continue;
+  if (constellationLevel > 0.0) for (int i = 0; i < ${figures.lineCount}; i++) {
+    float drawn = clamp(constellationDrawn - float(i), 0.0, 1.0);
+    float alpha = drawn > 0.0 ? 1.0 : constellationLeaving;
+    if (alpha <= 0.0) continue;
+    float reach = drawn > 0.0 ? drawn : 1.0;
     vec2 a = constellationLines[i].xy, ab = constellationLines[i].zw - a;
     float span = length(ab);
     float t = clamp(dot(q - a, ab) / (span * span), 0.0, 1.0);
     float along = t * span;
-    float inside = step(.006, along) * step(along, min(span * drawn, span - .006));
-    lines = max(lines, inside * (1.0 - smoothstep(.5 * pixel, 1.5 * pixel, length(q - a - ab * t))));
+    float inside = step(.006, along) * step(along, min(span * reach, span - .006));
+    lines = max(lines, alpha * inside * (1.0 - smoothstep(.5 * pixel, 1.5 * pixel, length(q - a - ab * t))));
   }
-  vec3 stars = vec3(.7, .22, .45) * (speck * step(1.0-detailDensity, pick) + figureStars) * band * starLevel;
-  vec3 figureLines = vec3(.55, .2, .42) * lines * .09 * smoothstep(.05, .3, songPeak);
+  float beat = constellationPulse * constellationLevel;
+  vec3 stars = vec3(.7, .22, .45) * (speck * step(1.0-detailDensity, pick) * starLevel + figureStars * (starLevel + beat * .35)) * band;
+  vec3 figureLines = vec3(.55, .2, .42) * lines * (.08 + .07 * beat) * constellationLevel;
   gl_FragColor = vec4(atmosphericNight(ray, atmosphereDensity, atmosphereWarmth) + stars + figureLines, 1.0);
   #include <colorspace_fragment>
   #include <dithering_fragment>
@@ -152,7 +158,8 @@ function Composition({ quality, target, reducedMotion, signal, reactivity, attem
   const sunUniforms = useMemo(() => ({ activity: { value: 0 }, pulse: { value: 0 } }), [])
   const glowUniforms = useMemo(() => ({ airAccent: { value: 0 }, corona: { value: 0 }, coronaRadius: { value: 10.35 }, glowActivity: { value: 0 }, pulse: { value: 0 } }), [])
   const skyUniforms = useMemo(() => ({ atmosphereDensity: { value: 0 }, atmosphereWarmth: { value: 0 }, airAccent: { value: 0 }, songPeak: { value: 0 }, detailDensity: { value: .03 },
-    constellationStars: { value: figures.stars }, constellationLines: { value: figures.lines }, constellationWindows: { value: figures.windows } }), [])
+    constellationStars: { value: figures.stars }, constellationLines: { value: figures.lines },
+    constellationDrawn: { value: 0 }, constellationLeaving: { value: 0 }, constellationLevel: { value: 0 }, constellationPulse: { value: 0 } }), [])
   const skyMaterial = useRef<ShaderMaterial>(null)
   const started = useRef(false)
   const reported = useRef<SceneStatus>('loading')
@@ -179,6 +186,7 @@ function Composition({ quality, target, reducedMotion, signal, reactivity, attem
   }, [attempt, report])
   const valley = useRef(createValley())
   const song = useRef(createSongShape())
+  const beats = useRef(createConstellationBeats())
   useFrame(({ camera, scene, gl }, delta) => {
     const state = journey.current
     const limit = stream.current?.distanceLimit(state.distance) ?? state.distance
@@ -188,6 +196,8 @@ function Composition({ quality, target, reducedMotion, signal, reactivity, attem
     if (pilot) {
       updateSongShape(song.current, pilot.reader.read(), delta, now / 1000, reactivity, reducedMotion, pilot.profile === 'candidate')
       if (song.current.wave > 0) launchValleyWave(valley.current, state.distance, now / 1000, song.current.wave)
+      updateConstellationBeats(beats.current, pilot.reader.read(), now / 1000, delta, figures.lineCount, reactivity, reducedMotion,
+        song.current.wave > 0)
     }
     const response = pilot ? music.current : undefined
     const shape = song.current
@@ -236,6 +246,11 @@ function Composition({ quality, target, reducedMotion, signal, reactivity, attem
       // Stars brighten as a build rises and flare when a drop lands (CS01).
       skyMaterial.current.uniforms.songPeak.value = Math.min(1, shape.build * .5 + shape.surge)
       skyMaterial.current.uniforms.detailDensity.value = quality === 'low' ? .0135 : .03
+      const sky = skyMaterial.current.uniforms, sketch = beats.current
+      sky.constellationDrawn.value = sketch.drawn
+      sky.constellationLeaving.value = sketch.leaving
+      sky.constellationLevel.value = sketch.level
+      sky.constellationPulse.value = sketch.pulse
     }
     if (glowMaterial.current) {
       glowMaterial.current.uniforms.airAccent.value = airAccent

@@ -85,7 +85,7 @@ Crimson foreground (2026-11-27): owner chose clear leading lines. The valley flo
 
 Crimson mountain layers (2026-11-27): owner chose pronounced layering. The nearest mountains are darkest (about 13 luma), the middle ranges about 18 and the far ranges about 23, still darker than the sky. Each farther range reads a step lighter, and nearer ridges stand out as silhouettes with crimson rims.
 
-Crimson song-peak stars (2026-12-14): owner chose the existing pink sky specks over a fuller night sky. Three times as many, still confined to the band above the ridges, faint at rest; they brighten as a build rises and flare at a drop with the rims and halo. Four small original constellations draw faint lines between their stars at the same peaks (most of each figure during a strong build, complete at the drop) and fade at rest. No galactic band or clouds.
+Crimson song-peak stars (2026-12-14): owner chose the existing pink sky specks over a fuller night sky. Three times as many, still confined to the band above the ridges, faint at rest; they brighten as a build rises and flare at a drop with the rims and halo. Four small original constellations draw faint lines between their stars, one line per kick or bass hit, figure after figure over four bars; the drop completes them, each beat brightens them briefly, and they fade after a few quiet seconds. No galactic band or clouds.
 
 ## Nocturne — Industrial Crossing N01
 

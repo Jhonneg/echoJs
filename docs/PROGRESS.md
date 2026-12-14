@@ -1,5 +1,15 @@
 # ECHO — current checkpoint
 
+## Crimson Horizon CS01 follow-up — Constellations on the beat — OWNER APPROVED — 2026-12-14
+
+- Owner: "the constellations don't sync with the music". They followed the slow build value and the drop's fading flare, so they crept out at an even pace and, on songs without a clear build and drop, barely appeared. Owner chose one line per beat.
+- src/scenes/crimson-horizon/constellationBeats.ts: each low-band onset (kick or bass hit) snaps the next line in over 0.12 s; hits closer than 0.18 s count once. The 16 lines take four bars of four beats. A complete sky holds for one more bar, then clears (fading over 0.5 s) and starts over. A drop completes everything at once. Each beat briefly brightens the drawn lines and the figures' stars. After 3 s without hits the lines fade out over 1 s and reset. Reduced motion, zero reactivity and stale or paused input draw nothing.
+- The sky shader now draws line i once the drawn count passes i; the per-line progress windows are gone. Star brightening at song peaks is unchanged.
+- Checks: typecheck, lint, 487 tests (five new for the beat logic) and build passed. The Crimson chunk is 12.30 kB gzip (from 11.75).
+- Browser: a generated 120 bpm kick from 1 s, dev server at 1920×1080. Lines drawn: 7 at 3 s, 11 at 5.5 s, all 16 at 8.6 s, and the first figure again at 12.3 s after the hold. That is one per kick after the start; the count runs one or two ahead from the opening, most likely the track's first transient registering as a low hit.
+- Evidence: [beat sequence](evidence/crimson/song-stars/beat-sequence.jpg) (3, 5.5, 8.6, 12.3 s), [5.5 s](evidence/crimson/song-stars/beat-5s.jpg), [complete](evidence/crimson/song-stars/beat-8s-complete.jpg).
+- Not verified: real songs (how often their kicks register as low onsets), other screen sizes, and the feel in motion on the owner's display.
+
 ## Crimson Horizon CS01 — Song-peak stars and constellations — OWNER APPROVED — 2026-12-14
 
 - The approved CS01 plan (stars, a galactic band and sunset strata in the sky shader) was drafted and shown to the owner, who withdrew it: "remove it, have the stars we had before shine brighter when the song peaks and increase their amount." The draft is fully removed.
