@@ -13,6 +13,7 @@ import { SONG_SHAPE, createSongShape, updateSongShape } from './songShape'
 import { createTerrainStream, chunkIndexAt, localCameraZ, chunkRenderZ, type TerrainEntry, type TerrainSnapshot } from './terrainStream'
 import { terrainVertex, terrainFragment, nightshade } from './material'
 import { createViewMotion, updateViewMotion } from './cameraMotion'
+import { packConstellations } from './constellations'
 import './crimson-horizon.css'
 
 const sunVertex = `varying vec3 vLocal;
@@ -51,9 +52,15 @@ void main() {
   #include <colorspace_fragment>
 }`
 // The sky dithers its output (three.js's built-in dithering), so the dark gradient doesn't band.
+// Constellations (CS01) draw their lines from star to star as the song peaks; see constellations.ts.
+const figures = packConstellations()
 const skyFragment = `uniform float atmosphereDensity;
 uniform float atmosphereWarmth;
 uniform float airAccent;
+uniform float songPeak;
+uniform vec2 constellationStars[${figures.starCount}];
+uniform vec4 constellationLines[${figures.lineCount}];
+uniform vec2 constellationWindows[${figures.lineCount}];
 uniform float detailDensity;
 varying vec3 vLocal;
 #include <common>
@@ -66,7 +73,33 @@ void main() {
   float pick = fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
   float speck = exp(-dot(fract(coordinate) - .5, fract(coordinate) - .5) * 55.0);
   float band = smoothstep(-.02, .04, ray.y) * (1.0 - smoothstep(.22, .4, ray.y));
-  gl_FragColor = vec4(atmosphericNight(ray, atmosphereDensity, atmosphereWarmth) + vec3(.7, .22, .45) * speck * step(1.0-detailDensity, pick) * band * (.018 + airAccent * 2.5), 1.0);
+  float starLevel = .018 + airAccent * 2.5 + songPeak * .6;
+  // Constellation stars look like the grid's; their lines draw in order as the peak grows, with a
+  // small gap at each star, about a pixel wide at any resolution.
+  vec2 q = ray.xy;
+  float figureStars = 0.0;
+  for (int i = 0; i < ${figures.starCount}; i++) {
+    vec2 d = (q - constellationStars[i]) * 95.0;
+    figureStars += exp(-dot(d, d) * 55.0);
+  }
+  float lines = 0.0;
+  // Half the peak value completes the figures: a strong build draws most of each, a drop the rest.
+  float progress = clamp(songPeak / .5, 0.0, 1.0);
+  float pixel = length(fwidth(q));
+  if (progress > 0.0) for (int i = 0; i < ${figures.lineCount}; i++) {
+    vec2 window = constellationWindows[i];
+    float drawn = clamp((progress - window.x) / (window.y - window.x), 0.0, 1.0);
+    if (drawn <= 0.0) continue;
+    vec2 a = constellationLines[i].xy, ab = constellationLines[i].zw - a;
+    float span = length(ab);
+    float t = clamp(dot(q - a, ab) / (span * span), 0.0, 1.0);
+    float along = t * span;
+    float inside = step(.006, along) * step(along, min(span * drawn, span - .006));
+    lines = max(lines, inside * (1.0 - smoothstep(.5 * pixel, 1.5 * pixel, length(q - a - ab * t))));
+  }
+  vec3 stars = vec3(.7, .22, .45) * (speck * step(1.0-detailDensity, pick) + figureStars) * band * starLevel;
+  vec3 figureLines = vec3(.55, .2, .42) * lines * .09 * smoothstep(.05, .3, songPeak);
+  gl_FragColor = vec4(atmosphericNight(ray, atmosphereDensity, atmosphereWarmth) + stars + figureLines, 1.0);
   #include <colorspace_fragment>
   #include <dithering_fragment>
 }`
@@ -118,7 +151,8 @@ function Composition({ quality, target, reducedMotion, signal, reactivity, attem
   const sunMaterial = useRef<ShaderMaterial>(null), glowMaterial = useRef<ShaderMaterial>(null)
   const sunUniforms = useMemo(() => ({ activity: { value: 0 }, pulse: { value: 0 } }), [])
   const glowUniforms = useMemo(() => ({ airAccent: { value: 0 }, corona: { value: 0 }, coronaRadius: { value: 10.35 }, glowActivity: { value: 0 }, pulse: { value: 0 } }), [])
-  const skyUniforms = useMemo(() => ({ atmosphereDensity: { value: 0 }, atmosphereWarmth: { value: 0 }, airAccent: { value: 0 }, detailDensity: { value: .01 } }), [])
+  const skyUniforms = useMemo(() => ({ atmosphereDensity: { value: 0 }, atmosphereWarmth: { value: 0 }, airAccent: { value: 0 }, songPeak: { value: 0 }, detailDensity: { value: .03 },
+    constellationStars: { value: figures.stars }, constellationLines: { value: figures.lines }, constellationWindows: { value: figures.windows } }), [])
   const skyMaterial = useRef<ShaderMaterial>(null)
   const started = useRef(false)
   const reported = useRef<SceneStatus>('loading')
@@ -199,7 +233,9 @@ function Composition({ quality, target, reducedMotion, signal, reactivity, attem
       skyMaterial.current.uniforms.atmosphereDensity.value = Math.min(1, (response?.atmosphere.density ?? 0) * (response?.weight ?? 0) + shape.haze)
       skyMaterial.current.uniforms.atmosphereWarmth.value = Math.min(1, (response?.atmosphere.warmth ?? 0) * (response?.weight ?? 0) + shape.warmth)
       skyMaterial.current.uniforms.airAccent.value = airAccent
-      skyMaterial.current.uniforms.detailDensity.value = quality === 'low' ? .0045 : .01
+      // Stars brighten as a build rises and flare when a drop lands (CS01).
+      skyMaterial.current.uniforms.songPeak.value = Math.min(1, shape.build * .5 + shape.surge)
+      skyMaterial.current.uniforms.detailDensity.value = quality === 'low' ? .0135 : .03
     }
     if (glowMaterial.current) {
       glowMaterial.current.uniforms.airAccent.value = airAccent

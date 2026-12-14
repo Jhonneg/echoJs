@@ -1,5 +1,16 @@
 # ECHO — current checkpoint
 
+## Crimson Horizon CS01 — Song-peak stars and constellations — OWNER APPROVED — 2026-12-14
+
+- The approved CS01 plan (stars, a galactic band and sunset strata in the sky shader) was drafted and shown to the owner, who withdrew it: "remove it, have the stars we had before shine brighter when the song peaks and increase their amount." The draft is fully removed.
+- Now: the existing pink sky specks are three times as many (1% → 3% of sky cells at Standard, 0.45% → 1.35% at Low), still only in the band above the ridges. They brighten with the song structure Crimson already reads: half the build level as a build rises, plus the drop surge when a drop lands (capped at 1). The same values already drive the rims, haze and sun halo, so the stars peak with them. The existing high-frequency glint is unchanged. Reduced motion keeps the slow build part and drops the surge, as for the halo.
+- Constellations (owner follow-up: "have constellations form in the stars"): src/scenes/crimson-horizon/constellations.ts defines four small original figures (a kite, a chain, a triangle with a tail, a W) above the ridges and clear of the sun. Their stars look like the others at rest. As the peak value rises their lines draw from star to star in order, with a gap at each star and about a pixel wide; half the peak value completes them, so a strong build draws most of each figure and the drop the rest. They retract and fade as the music settles.
+- Everything is drawn in the existing sky shader (star points and lines as uniforms): no new meshes, textures or draw calls; the terrain, sun and horizon are untouched. The Crimson chunk grows from 10.94 to 11.75 kB gzip.
+- Checks: typecheck, lint, 482 tests (two new for the constellation layout and packing), build and whitespace passed. Generated test song (intro, build from 14 s, drop at 30 s) in the dev server at 1920×1080: stars faint at idle with no lines; late in the build the stars are lit and most of each figure is drawn; at the drop all four figures are complete.
+- Evidence: [sky comparison](evidence/crimson/song-stars/sky-comparison.jpg) (before, idle, build, drop), [before](evidence/crimson/song-stars/before-idle.jpg), [idle](evidence/crimson/song-stars/after-idle.jpg), [build 27 s](evidence/crimson/song-stars/after-build-27s.jpg), [drop 32 s](evidence/crimson/song-stars/after-drop-32s.jpg).
+- Not verified: real songs, other screen sizes (on portrait only the chain is in view), and the look on the owner's display.
+- Owner approved and asked for the commit.
+
 ## Starsector SC01 — Cockpit hull from Blender — OWNER APPROVED — 2026-12-14
 
 - scripts/starsector-cockpit.py rebuilds the cockpit's unlit hull in Blender 5.3 from the calls `airframe()` makes. `airframe(record)` reports each plate, wall and beam without changing its output; a test checks this.
