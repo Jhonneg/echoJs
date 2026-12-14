@@ -36,14 +36,18 @@ const finishes: Record<Finish, { color: string, roughness: number, metalness: nu
 }
 // Each finish draws one batch. Formed parts have their own profile in local metres.
 const parts = Object.fromEntries(Object.keys(finishes).map(key => [key, [] as Part[]])) as Record<Finish, Part[]>
+// NB01: the bridge's unlit structure, drawn only until the Blender bridge loads (CrossingModels.tsx).
+const bridgeStructure = { steel: [] as Part[], frame: [] as Part[], bridgeBeam: [] as Part[], bridgeRail: [] as Part[] }
+type StructureFinish = keyof typeof bridgeStructure
+let into: Partial<Record<Finish, Part[]>> = parts
 function wallProfile(side: number, finish: IndustrialProfile, depth: number, y: number, z: number) {
   profile(finish, [side * (3 - depth), y, z], [0, side === 1 ? 0 : Math.PI, 0])
 }
 function profile(finish: IndustrialProfile, position: Triple, rotation?: Triple) {
-  parts[finish].push({ position, size: [1, 1, 1], rotation })
+  into[finish]!.push({ position, size: [1, 1, 1], rotation })
 }
 function box(finish: Finish, position: Triple, size: Triple, rotation?: Triple) {
-  parts[finish].push({ position, size, rotation })
+  into[finish]!.push({ position, size, rotation })
 }
 function wall(side: number, finish: Finish, depth: number, y: number, z: number, size: Triple) {
   box(finish, [side * (3 - depth), y, z], size)
@@ -175,11 +179,12 @@ for (const side of [-1, 1]) for (let i = 0; i < 9; i++) {
   box('recess', [side * (2.3 + Math.sin(i * 2.1) * 0.08), 0.009, z], [0.022, 0.008, 1.15], [0, side * (0.08 + Math.sin(i) * 0.1), 0])
   if (i % 3 === 0) box('asphalt', [side * 2.15, 0.01, z - 0.35], [0.44, 0.006, 0.025], [0, side * 0.6, 0])
 }
+// Bridge underside ribs, fasteners and unlit luminaire housings.
+for (let i = 0; i < 9; i++) box('steel', [-2.8 + i * 0.7, 4.39, -8], [0.09, 0.22, 1.8])
+into = bridgeStructure
 // These profiles are in bridge coordinates and span the alley.
 for (const z of [-8.7, -8, -7.3]) profile('bridgeBeam', [0, 4.38, z])
 for (const z of [-8.96, -7.04]) profile('bridgeRail', [0, 4.5, z])
-// Bridge underside ribs, fasteners and unlit luminaire housings.
-for (let i = 0; i < 9; i++) box('steel', [-2.8 + i * 0.7, 4.39, -8], [0.09, 0.22, 1.8])
 // Flanged front beam, bolted splice plates and rail footings. Keep the six light segments clear.
 for (const y of [4.59, 4.92]) box('steel', [0, y, -6.93], [6.15, 0.045, 0.11])
 for (const x of [-2.8, -1.4, 0, 1.4, 2.8]) {
@@ -196,6 +201,7 @@ for (const side of [-1, 1]) {
   box('frame', [side * 2.88, 4.2, -8], [0.24, 0.4, 1.6])
   for (const z of [-8.6, -7.4]) wall(side, 'steel', 0.26, 4.2, z, [0.055, 0.09, 0.09])
 }
+into = parts
 // NT17: the two diffusers are longer (2.6 m each, were 1.15 m), still split into thirds so the
 // bridge travel runs left to right as before.
 for (const x of [-1.5, 1.5]) {
@@ -218,6 +224,20 @@ for (const { height, step } of GATE_WINDOWS) {
   for (const dx of [-0.56, 0, 0.56]) for (const dy of [-0.62, 0, 0.62]) {
     parts.cyan.push({ position: [shaftX + dx, height + dy, -50.84], size: [0.43, 0.5, 0.06], windowStep: step })
   }
+}
+
+function place(mesh: InstancedMesh, items: Part[]) {
+  const transform = new Object3D()
+  items.forEach((part, index) => {
+    transform.position.set(...part.position)
+    transform.scale.set(...part.size)
+    transform.rotation.set(...(part.rotation ?? [0, 0, 0]))
+    transform.updateMatrix()
+    mesh.setMatrixAt(index, transform.matrix)
+  })
+  mesh.instanceMatrix.needsUpdate = true
+  mesh.computeBoundingBox()
+  mesh.computeBoundingSphere()
 }
 
 // Preserve each authored instance/matrix and material; vary emission with one float.
@@ -249,17 +269,7 @@ function FixtureBatch({ finish }: { finish: Finish }) {
       mesh.current.userData.nocturneSpatialIndices = indices
       mesh.current.geometry.setAttribute('nocturneLevel', new InstancedBufferAttribute(new Float32Array(items.length), 1).setUsage(DynamicDrawUsage))
     }
-    const transform = new Object3D()
-    items.forEach((part, index) => {
-      transform.position.set(...part.position)
-      transform.scale.set(...part.size)
-      transform.rotation.set(...(part.rotation ?? [0, 0, 0]))
-      transform.updateMatrix()
-      mesh.current!.setMatrixAt(index, transform.matrix)
-    })
-    mesh.current.instanceMatrix.needsUpdate = true
-    mesh.current.computeBoundingBox()
-    mesh.current.computeBoundingSphere()
+    place(mesh.current, items)
   }, [items, spatial, finish])
   // NT18: window panes are black under their glow, so magenta spill no longer tints them pink.
   const group = finish === 'magenta' || finish === 'cyan' || finish === 'violet' ? finish : finish === 'cyanPanel' || finish === 'cyanDetails' ? 'cyan' : finish === 'magentaSecondary' || bridgeFinishes.some(name => name === finish) ? 'magenta' : finish === 'violetSecondary' || finish === 'violetFlicker' ? 'violet' : null
@@ -284,9 +294,24 @@ const cables = [
   ])
   return { curve, radius }
 })
+/** The original bridge structure, in street coordinates. Its parts never emit light. */
+export function BridgeStructure() {
+  return <>{(Object.keys(bridgeStructure) as StructureFinish[]).map(finish => <StructureBatch key={finish} finish={finish} />)}</>
+}
+function StructureBatch({ finish }: { finish: StructureFinish }) {
+  const mesh = useRef<InstancedMesh>(null)
+  const items = bridgeStructure[finish]
+  const geometry = useMemo(() => finish === 'bridgeBeam' || finish === 'bridgeRail' ? industrialProfiles[finish]() : undefined, [finish])
+  useEffect(() => () => geometry?.dispose(), [geometry])
+  useLayoutEffect(() => place(mesh.current!, items), [items])
+  return <instancedMesh name={`crossing-fallback-${finish}`} ref={mesh} args={[geometry, undefined, items.length]}>
+    {!geometry && <boxGeometry args={[1, 1, 1]} />}
+    <meshStandardMaterial {...finishes[finish]} />
+  </instancedMesh>
+}
 export function ArchitectureDetails() {
   return <group name="nocturne-static-details">
-    {(Object.keys(finishes) as Finish[]).map(finish => <FixtureBatch key={finish} finish={finish} />)}
+    {(Object.keys(finishes) as Finish[]).filter(finish => parts[finish].length).map(finish => <FixtureBatch key={finish} finish={finish} />)}
     {cables.map(({ curve, radius }, index) => <mesh key={index}>
       <tubeGeometry args={[curve, 20, radius, 5, false]} />
       <meshStandardMaterial color="#0b1015" roughness={0.9} />

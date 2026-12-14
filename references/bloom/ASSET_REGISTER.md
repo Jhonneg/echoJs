@@ -69,3 +69,7 @@ Original repository-authored terrain triangle interpolation, two bounded world-s
 ## BL06 Music Intelligence integration — 2026-11-23
 
 No new visual assets or dependencies. Existing authored procedural geometry/materials now receive scene-local MusicFeaturesV1 controls and matching analytic reflections. Controlled tone spectra and a locally generated WAV provide test input; no captured/owner media is inspected, recorded or shipped. New scalar histories retain only calibrated six-band values/times/rises, never media. Supplied monolith reference remains conceptual and is not loaded at runtime.
+
+## NB01 Nocturne crossing models — 2026-12-14
+
+`public/models/nocturne/crossing.glb` (1,434,348 bytes) is generated from repository code by `scripts/nocturne-crossing.py` in Blender 5.3. It holds geometry, vertex colours and baked ambient occlusion maps only, with no downloaded model, texture or third-party source. Project licensing applies. The owner approved it as an NB01 pilot; visual acceptance is pending.

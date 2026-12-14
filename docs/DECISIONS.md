@@ -927,3 +927,7 @@ Treat the raised pavement and railway deck as the two endpoints for a steep indu
 ## 2026-12-13 — Redline first drive
 
 Keep the vehicle near the origin. Measure travel in metres and express the bending roadway and recycled scenery in a frame tangent to the road at the car. The 5 km route closes on full cycles of the bends, suspension and wheels. The preview uses repeated 500 m roadside scenery with instanced grass and batched infrastructure. Keep the paint in App state so it survives a landscape switch within the session. The owner chose a steady Golden Plains review before developing music-driven speed or adding other regions.
+
+## 2026-12-14 — Nocturne crossing models from Blender
+
+Build static structure in Blender and keep anything that reacts to music in code. Bake only ambient occlusion, since the lights change with the music, and export plain GLB with no Draco or meshopt. The generator fits the steel around the code-driven emitters. A browser check confirms they keep their pre-NB01 matrices. The old boxes stay as the fallback while the model loads or if it fails. Leaving the scene disposes the GPU copies and keeps the parsed file in the loader cache.

@@ -12,7 +12,8 @@ import { createViewMotion, updateViewMotion } from '../crimson-horizon/cameraMot
 import type { MusicFeatureReader } from '../../audio/musicFeatures'
 import { LandscapeCanvas } from '../../engine/LandscapeCanvas'
 import type { GraphicsQuality } from '../../engine/quality'
-import { ArchitectureDetails } from './ArchitectureDetails'
+import { ArchitectureDetails, BridgeStructure } from './ArchitectureDetails'
+import { CrossingPart } from './CrossingModels'
 import { Glow } from './Glow'
 import { CITY_VIEW } from './skyline'
 import { Skyline } from './Skyline'
@@ -44,9 +45,6 @@ function Architecture() {
       })}
       <Block position={[side * 2.85, 0.12, -23]} size={[0.3, 0.24, 60]} color="#263039" />
     </group>)}
-    <group position={[0, layout.clearance, layout.bridgeZ]}>
-      <Block position={[0, 0.22, 0]} size={[layout.width + 0.4, 0.44, 2.1]} color="#26313a" />
-    </group>
     <Block position={[0, 9, -layout.depth]} size={[15, 18, 1]} color="#141e27" />
     {[-1.3, 1.3].map(x => <Block key={x} position={[x, 2, -layout.depth + 0.8]} size={[0.18, 4, 0.3]} color="#283640" />)}
     <Block position={[0, 4, -layout.depth + 0.8]} size={[2.8, 0.2, 0.3]} color="#283640" />
@@ -104,6 +102,10 @@ export default function NocturneScene({ musicFeatures, quality, lighting, lighti
         <group scale={[STREET_SCALE, 1, 1]}>
           <Architecture />
           <ArchitectureDetails />
+          <CrossingPart piece="bridge" fallback={<>
+            <Block position={[0, layout.clearance + 0.22, layout.bridgeZ]} size={[layout.width + 0.4, 0.44, 2.1]} color="#26313a" />
+            <BridgeStructure />
+          </>} />
         </group>
         <Street district={district} reducedMotion={reducedMotion} />
         <Crossing district={district} />

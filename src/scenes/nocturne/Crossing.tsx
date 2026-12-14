@@ -3,6 +3,7 @@ import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Color, type Group, type InstancedMesh, type PointLight } from 'three'
 import { Batch, type Parts } from './DistrictParts'
+import { CrossingPart } from './CrossingModels'
 import { signalLevel, type District } from './district'
 
 const metal = '#405374',
@@ -94,7 +95,8 @@ function RailwaySignals({ district }: { district: RefObject<District> }) {
   })
   return (
     <>
-      <Batch parts={housing} />
+      {/* The modelled bridge girder carries the chevrons once it loads. */}
+      <CrossingPart piece={null} fallback={<Batch parts={housing} />} />
       <Batch parts={signals} lit meshRef={lights} />
     </>
   )
@@ -117,9 +119,9 @@ export function Crossing({ district }: { district: RefObject<District> }) {
     <>
       <RailwaySignals district={district} />
       <group position={[0, 4.97, -8.22]} rotation={[0, -0.105, 0]}>
-        <Batch parts={track} />
+        <CrossingPart piece="track" fallback={<Batch parts={track} />} />
         <group ref={body} visible={false} name="district-train">
-          <Batch parts={train} />
+          <CrossingPart piece="train" fallback={<Batch parts={train} />} />
           <Batch parts={windows} lit />
         </group>
         <pointLight name="district-headlamp" ref={beam} position={[0, 1.22, 1.8]} color="#ffad54" distance={10} intensity={0} />

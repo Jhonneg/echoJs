@@ -1,0 +1,39 @@
+{
+ "visibility": {
+  "ribs": {
+   "before": 0.3187,
+   "after": 0.3509
+  },
+  "bridge segments": {
+   "before": 0.8913,
+   "after": 0.9105
+  },
+  "chevrons": {
+   "before": 1.0,
+   "after": 1.0
+  },
+  "train lamps": {
+   "before": 0.2347,
+   "after": 0.278
+  }
+ },
+ "meshes": {
+  "crossing-bridge": {
+   "vertices": 6339,
+   "triangles": 9462
+  },
+  "crossing-track": {
+   "vertices": 1423,
+   "triangles": 2114
+  },
+  "crossing-train-car": {
+   "vertices": 2728,
+   "triangles": 5116
+  },
+  "crossing-train-cab": {
+   "vertices": 384,
+   "triangles": 720
+  }
+ },
+ "bytes": 1434348
+}
