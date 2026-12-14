@@ -14,3 +14,4 @@ input[type="file"] { min-width: 0; max-width: 100%; font: inherit; }
 .crimson-preview-controls label { display:flex; align-items:center; gap:.5rem; }
 #crimson-viewport { position:relative; width:100%; aspect-ratio:16/9; min-height:300px; --scene-gutter:1rem; }
 @media(max-width:600px) { #crimson-viewport { aspect-ratio:390/844; } }
+.voice { display:flex; flex-wrap:wrap; gap:16px; align-items:flex-start; } .voice > div { flex:1; min-width:0; } #voice-mouth { width:220px; flex:none; }

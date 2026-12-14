@@ -1,5 +1,90 @@
 # ECHO — current checkpoint
 
+## VC01b — Voice estimate under a trap beat — AWAITING OWNER REVIEW — 2026-12-14
+
+- Owner review of VC01 on a trap song (shared tab): "it rises with the singer alone, sometimes picks up with instrumentals alone, during agitated parts it barely picks up."
+- Analysis of the owner's screen recording (frames and audio, local only; nothing kept in the repo), with an offline replay of the detector that reproduced the panel:
+  - The intro is a rhythmic synth that read as voice 0.4–0.7.
+  - In the drop, a loud 808 and hi-hats took the pitch track, so the centred rap read about 0.05.
+  - The lab showed "not stereo" although the song is stereo (side about −16 dB). A stereo file does enable the centre cue, so the tab most likely arrived as mono.
+- Changes in src/audio/music/voice.ts:
+  - **Vocal band.** Pitch salience, lead level and centre now use only harmonics in 250 Hz–5 kHz, so 808s and bass no longer take the pitch track.
+  - **Valley peakiness.** Peaks are measured against their nearest valleys (±70 Hz), not a local mean. Low voices' closely spaced harmonics no longer average into each other. Rap alone: clarity 5.3 → 11.6 dB, pitch correct 28% → 80%.
+  - **Bounded vowel cue.** A count of formant peaks with at least 6 dB prominence: 1–3 counts as a vowel, 4 half, 5 or more none. This replaces the open-ended rise sum that read 50–100 dB on dense mixes.
+  - **Syllable rhythm.** Measured whenever there is a weak harmonic lead (clarity ≥ 0.2), over 3–10 Hz (rap and fast speech), instead of 3–8 Hz.
+  - **Held clarity.** The voice score is gated by clarity held for 0.3 s, so consonant gaps between syllables don't drop it.
+- Lab:
+  - The Vowel row shows formant peaks.
+  - The Centre row shows the capture track's channel count.
+  - Two new generated fixtures: voice-rap-808 (speech-like rap at about 7.6 syllables/s over a saturated 808 with glides, 16th hats with rolls, and a clap) and voice-trap-beat (the beat alone).
+- Results (tests at 48 kHz/2048 → browser at 96 kHz/4096). Targets were set before measuring:
+
+  | Fixture | Before | After (tests / browser) | Target | Status |
+  |---|---|---|---|---|
+  | rap over 808 | 0.00 | 0.34 / 0.32 | ≥ 0.4 | **known miss**, `todo` |
+  | sung over band | 0.20 | 0.43 / 0.39 | ≥ 0.45 | **known miss**, `todo` |
+  | trap beat alone | 0.00 | 0.04 / 0.04 | ≤ 0.2 | pass |
+  | solo sung | 0.66 | 0.73 / 0.66 | ≥ 0.6 | pass |
+  | pad | 0.07 | 0.20 / 0.19 | ≤ 0.2, p90 ≤ 0.35 | **regression**: passes at the limit (p90 0.346); its detuned chorus beating now reads as syllable rhythm |
+  | drums | 0.00 | 0.01 | ≤ 0.2 | pass |
+  | piano | 0.03 | 0.04 | ≤ 0.2 | pass |
+  | saw lead | 0.06 | 0.06 | not asserted | unchanged |
+
+  - Solo pitch: 99.5% of frames within a quarter semitone. Melody lag: 42 ms.
+- Not done or not verified:
+  - The owner's song after these changes (needs a new listening pass).
+  - Whether Chrome tab capture really delivers mono; the panel now shows it.
+  - The intro-synth false positive has no generated fixture.
+- Checks:
+  - typecheck and lint passed;
+  - 494 tests passed, plus 2 todo (the known misses);
+  - build passed;
+  - `node scripts/verify-voice-lab.ts` passed with 8 fixtures;
+  - whitespace and doc links passed.
+- Evidence: [browser values](evidence/vc01/browser-voice.json).
+- Owner listening pass on the same trap song: "it captures the singing much better now." Capture channel count was not reported.
+- Next: owner approval to commit VC01 + VC01b; the character/scene step is not approved.
+
+## VC01 — Voice estimate prototype (audio lab) — AWAITING OWNER REVIEW — 2026-12-14
+
+- Goal: find out whether code alone can tell "a voice is singing" and give a melody envelope for a future singing character. This is lab only; no scene or production contract changes.
+- src/audio/music/voice.ts reads the analyser spectrum the app already computes. It outputs `voice` (0–1 confidence), `melody` (lead harmonic envelope), `pitchHz` with confidence, and the cues behind them:
+  - clarity (harmonic peakiness);
+  - syllable rhythm (3–8 Hz level modulation);
+  - vowel shape;
+  - pitch movement (vibrato or glides);
+  - centre panning (stereo sources only).
+- Lab: a new VC01 panel in /audio-lab.html shows a test mouth that opens with melody × voice, a cue table, pitch with note name, and a 10 s plot. Six generated fixtures are in the Fixture list. The centre cue uses a lab-only mid/side analyser tap that `createAnalysis` attaches through the DEV observer.
+- Generated results (tests at 48 kHz/2048; the browser at 96 kHz/4096 through the real analyser agrees):
+
+  | Fixture | Voice |
+  |---|---|
+  | sung line | 0.66 (0.61 in browser) |
+  | pad | 0.07 |
+  | drums | 0.00 |
+  | piano | 0.03 |
+  | stepped saw lead | 0.06 (recorded as a possible confusion; not confused) |
+  | **sung over mono band bed** | **0.20 (0.22 in browser)** |
+
+  - Pitch on the solo line: 100% of loud frames within a quarter semitone, median error 1.4 cents.
+  - Melody lags the syllables by 42 ms (correlation 0.94).
+  - Centre cue: a voice over a panned pad reads 0.87; a panned lead reads 0.46; mono reads as not stereo.
+- **Known miss:** sung over a mono band bed reaches 0.20, against the ≥ 0.45 target set before measuring. Its low phrases (110–165 Hz, under the pad and bass) lose the pitch track; the high phrases keep it about two thirds of the time. It is kept as a `todo` test, not tuned away. Over a panned bed the centre cue lifts the voice to about 0.6.
+- Changes made during the work, each reasoned, not threshold tuning:
+  - Rests are left out of the syllable measure.
+  - The depth range now reads a standard deviation (1.5–4.5 dB).
+  - The sung fixture adds lip radiation (1/h overall, not the plan's 1/h²), which real voices have.
+  - The centre test uses a panned pad, because a louder panned saw captured the pitch track.
+  - Tried and dropped: more harmonics, slower weights, and an octave-below preference. None helped the band case.
+- Checks:
+  - typecheck and lint passed;
+  - 493 tests passed, plus 1 todo (the band miss);
+  - build passed;
+  - `node scripts/verify-voice-lab.ts` passed: real-analyser values, mono never stereo, stop resets, no overflow at 390/1440 px, no page errors, no VC01 code in dist.
+- Evidence: [browser values](evidence/vc01/browser-voice.json), [lab panel](evidence/vc01/lab-voice-panel.png).
+- Owner check pending: play real songs (local file or shared tab) in the lab and judge whether voice rises with the singer, falls in instrumental parts, and whether the test mouth looks like singing. Nothing is recorded or exported.
+- Next: owner listening review. The character and scene step is not approved.
+
 ## Crimson Horizon CS01 follow-up — Constellations on the beat — OWNER APPROVED — 2026-12-14
 
 - Owner: "the constellations don't sync with the music". They followed the slow build value and the drop's fading flare, so they crept out at an even pace and, on songs without a clear build and drop, barely appeared. Owner chose one line per beat.

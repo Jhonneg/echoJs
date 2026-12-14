@@ -33,6 +33,7 @@ export function createAnalysis(options?: { diagnostics?: DiagnosticSink; musicIn
     }
     cancelAnimationFrame(frame)
     frame = 0
+    observer?.detach()
     source?.disconnect()
     analyser?.disconnect()
     source = undefined
@@ -95,6 +96,7 @@ export function createAnalysis(options?: { diagnostics?: DiagnosticSink; musicIn
       analyser.smoothingTimeConstant = 0
       source = makeSource(current)
       source.connect(analyser)
+      observer?.attach(source, analyser)
       if ((observer || music) && element) {
         const seeking = () => {
           const quiet = (analyser?.fftSize ?? 0) / current.sampleRate

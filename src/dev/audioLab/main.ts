@@ -13,6 +13,8 @@ import {onsetFixtures,compareOnsets,assessOnsets,type OnsetFixture,type OnsetRow
 import {ONSET_BANDS,ONSET_SETTINGS,type OnsetBand} from './onsets'
 import {contextFixtures,compareContext,assessContext,type ContextFixture,type ContextRow} from './contextComparison'
 import {createReviewRenderer,type ReviewMode} from './review'
+import { VOICE_FIXTURE_IDS, generateVoiceFixture, type VoiceFixtureId } from './voiceFixtures'
+import { VOICE_SETTINGS } from '../../audio/music/voice'
 import './style.css'
 
 const labFixtures = [...fixtures, ...rangeFixtures, ...onsetFixtures.filter(f=>f.phaseSeconds===0), ...contextFixtures.filter(f=>f.phaseSeconds===0)]
@@ -25,7 +27,7 @@ root.innerHTML = `<h1>ECHO · Audio lab</h1><p>Development only · live tab diag
 <section aria-label="Local review audio"><label>Choose local review audio <input id="review-file" type="file" accept="audio/*,.wav,.mp3"></label><button id="file-play" disabled>Play / resume local audio</button></section><p id="file-state">No review file selected. Selecting audio does not start playback.</p>
 <section aria-label="Tab capture controls"><button id="share-tab">Share a tab</button><button id="disconnect-tab" disabled>Disconnect tab</button><button id="resume-tab" disabled>Resume analysis</button></section>
 <p id="tab-help">Choose a browser tab and enable Share tab audio. Sound stays in the source tab. Cancelling here does not close the native picker.</p>
-<section aria-label="Fixture controls"><label>Fixture <select id="fixture">${labFixtures.map(f => `<option>${f.id}</option>`).join('')}</select></label>
+<section aria-label="Fixture controls"><label>Fixture <select id="fixture">${[...labFixtures.map(f => f.id), ...VOICE_FIXTURE_IDS].map(id => `<option>${id}</option>`).join('')}</select></label>
 <label>Generated source rate <select id="rate"><option>44100</option><option selected>48000</option><option>96000</option></select> Hz</label>
 <button id="play">Play synthetic fixture</button><button id="pause">Pause</button><button id="stop">Stop / reset</button><label>Local input / output volume <input id="volume" type="range" min="0" max="1" step="0.05" value="0.25"></label></section>
 <p id="status" role="status">Ready</p><p id="review-input"></p>
@@ -58,6 +60,9 @@ root.innerHTML = `<h1>ECHO · Audio lab</h1><p>Development only · live tab diag
 <canvas id="context-brightness-plot" width="1100" height="120" aria-label="Last 30 seconds of spectral brightness"></canvas>
 <canvas id="context-activity-plot" width="1100" height="120" aria-label="Last 30 seconds of onset activity"></canvas><p>Intensity orange · brightness cyan · activity violet; dim lines show targets. Scale 0–1. Brightness fades to zero below confidence floor; activity inherits onset misses.</p>
 <p id="context-assessment" role="status">MI04 context criteria have not been measured.</p>
+<h2>VC01 · Voice estimate (experiment)</h2><p>Development-only guess at “a singing voice is leading”, from the same spectrum. Not source separation: vibrato instruments, syllable-like rhythms and vowel-like timbres can be confused with voice; low voices under a band are often missed. Melody is the lead harmonic envelope for a test mouth. Nothing here is recorded or exported.</p>
+<div class="voice"><canvas id="voice-mouth" width="220" height="160" aria-label="Test mouth opening with melody × voice"></canvas><div><p id="voice-pitch">Pitch —</p><div class="scroll"><table><thead><tr><th>Cue</th><th>Value</th><th>Measurement</th></tr></thead><tbody id="voice-meters"></tbody></table></div></div></div>
+<canvas id="voice-plot" width="1100" height="120" aria-label="Last 10 seconds of voice and melody"></canvas><p>Voice violet · melody cyan · clarity dim white. Scale 0–1. Generated fixtures: voice-sung, voice-band, voice-pad, voice-saw-lead, voice-drums, voice-piano, voice-rap-808, voice-trap-beat.</p>
 <section><button id="context-baseline">Run context comparison</button><button id="onset-baseline">Run onset comparison</button><button id="range-baseline">Run range/noise comparison</button><button id="energy-baseline">Run energy comparison</button><button id="baseline">Run all offline baselines</button><button id="cancel" disabled>Cancel after current fixture</button><button id="json" disabled>Export synthetic JSON</button><button id="csv" disabled>Export synthetic CSV</button></section>
 <p id="progress" role="status">Offline: 44.1/48/96 kHz × 30/60/120 updates/s. No audible output.</p><pre id="results"></pre>`
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
@@ -114,9 +119,10 @@ el('disconnect-tab').onclick = () => sources.stop()
 el('resume-tab').onclick = () => sources.resume()
 el('play').onclick = async () => {
   if (running) return
-  const fixture = labFixtures.find(f => f.id === el<HTMLSelectElement>('fixture').value)!
+  const id = el<HTMLSelectElement>('fixture').value
   const rate = Number(el<HTMLSelectElement>('rate').value)
-  await sources.play(wav(generateFixture(fixture, rate), rate))
+  const voiceId = VOICE_FIXTURE_IDS.find(v => v === id) as VoiceFixtureId | undefined
+  await sources.play(wav(voiceId ? generateVoiceFixture(voiceId, rate) : generateFixture(labFixtures.find(f => f.id === id)!, rate), rate))
 }
 el('review-file').onchange=()=>{const file=el<HTMLInputElement>('review-file').files?.[0];if(file&&!running)sources.selectFile(file)}
 el('file-play').onclick=()=>{if(!running)void sources.playFile()}
@@ -280,8 +286,30 @@ el('csv').onclick = () => {
   const lines = rows.flatMap(r => BAND_NAMES.map(b => [r.fixture, r.rate, r.fft, r.cadence, b, r.rawPeak[b], r.levelPeak[b], r.fastPeak[b], r.transientPeak[b], r.fluxPeak[b], r.saturationPercent[b], r.excursions[b]].join(',')))
   download([header.join(','), ...lines].join('\n'), 'csv')
 }
+const voiceHistory: { time: number; voice: number; melody: number; clarity: number }[] = []
+const NOTE_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B']
+const noteName = (hz: number) => { const midi = 69 + 12 * Math.log2(hz / 440), note = Math.round(midi); return `${NOTE_NAMES[(note % 12 + 12) % 12]}${Math.floor(note / 12) - 1} ${(100 * (midi - note) >= 0 ? '+' : '')}${(100 * (midi - note)).toFixed(0)}¢` }
+function paintVoice(now: number) {
+  const v = latest.voice
+  voiceHistory.push({ time: now, voice: v.voice, melody: v.melody, clarity: v.clarity })
+  while (voiceHistory.length && voiceHistory[0].time < now - 10000) voiceHistory.shift()
+  const mouth = el<HTMLCanvasElement>('voice-mouth'), m = mouth.getContext('2d')!
+  const open = v.melody * v.voice
+  m.fillStyle = '#120d1c'; m.fillRect(0, 0, mouth.width, mouth.height)
+  m.fillStyle = '#ffb0c8'; m.beginPath(); m.ellipse(mouth.width / 2, mouth.height / 2, 70, 4 + 56 * open, 0, 0, 2 * Math.PI); m.fill()
+  m.fillStyle = '#3a0f24'; m.beginPath(); m.ellipse(mouth.width / 2, mouth.height / 2, 60, 1 + 50 * open, 0, 0, 2 * Math.PI); m.fill()
+  const plot = el<HTMLCanvasElement>('voice-plot'), p = plot.getContext('2d')!
+  p.clearRect(0, 0, plot.width, plot.height)
+  for (const [key, color, alpha] of [['clarity', '#ffffff', .3], ['melody', '#3ffff4', 1], ['voice', '#b27aff', 1]] as const) {
+    p.strokeStyle = color; p.globalAlpha = alpha; p.beginPath()
+    voiceHistory.forEach((point, j) => { const x = plot.width * (1 - (now - point.time) / 10000), y = plot.height * (1 - point[key]); if (j) p.lineTo(x, y); else p.moveTo(x, y) })
+    p.stroke()
+  }
+  p.globalAlpha = 1
+}
 function paint(now: number) {
   review.draw(latest,now/1000,reducedMotion.matches)
+  paintVoice(now)
   if (now - lastPaint >= 200) {
     lastPaint = now
     el('review-input').textContent=`${sourceState.mode} · context ${latest.sampleRate||'—'} Hz / FFT ${latest.fftSize||'—'} · ${sourceState.mode==='tab'?'gain controlled in source tab':`local input volume ${Number(el<HTMLInputElement>('volume').value).toFixed(2)}`}`
@@ -310,6 +338,9 @@ function paint(now: number) {
     }
     onsetCtx.strokeStyle='#b27aff'
     for(const event of onsets.events)if(event.band===selected){const x=onsetCanvas.width*(1-(now-event.emittedAtSeconds*1000)/30000);onsetCtx.beginPath();onsetCtx.moveTo(x,onsetCanvas.height);onsetCtx.lineTo(x,0);onsetCtx.stroke()}
+    const v=latest.voice,d=v.debug,S=VOICE_SETTINGS
+    el('voice-pitch').textContent=v.pitchHz>0?`Pitch ${v.pitchHz.toFixed(1)} Hz · ${noteName(v.pitchHz)} · confidence ${v.pitchConfidence.toFixed(2)}`:`Pitch — · confidence ${v.pitchConfidence.toFixed(2)}`
+    el('voice-meters').innerHTML=([['Voice',v.voice,`weights ${S.weights.syllable}/${S.weights.vowel}/${S.weights.movement}/${v.stereo?S.weights.centre:'—'} × clarity`],['Melody',v.melody,`lead ${v.leadDb.toFixed(1)} dB`],['Clarity',v.clarity,`${d.clarityDb.toFixed(1)} dB harmonic peakiness`],['Syllable',v.syllable,`3–8 Hz share ${d.syllableRatio.toFixed(2)} · depth ${d.depthDb.toFixed(1)} dB`],['Vowel',v.vowel,`${d.formantPeaks} formant peaks · 1–4 kHz ${d.voiceShare.toFixed(2)}`],['Movement',v.movement,`${d.centsStd.toFixed(1)} cents spread`],['Centre',v.centre,`${v.stereo?`side ${d.sideDb.toFixed(1)} dB`:'not stereo · cue off'} · capture channels ${latest.inputChannels??'— (file/fixture)'}`]] as const).map(([name,value,note])=>`<tr><th>${name}</th><td>${value.toFixed(3)}</td><td>${note}</td></tr>`).join('')
     const c=latest.context
     el('context-state').textContent=`Session ${c.session} · ${c.state} · ${c.eventCount}/256 band events in 4 s · ${c.countRate.toFixed(3)} events/s · ${c.strengthRate.toFixed(5)} strength-units/s · overflow ${c.overflow}`
     el('context-meters').innerHTML=`<tr><th>Intensity</th><td>${n(c.intensity)}</td><td>${n(c.intensityTarget)}</td><td>RMS ${n(c.broadRms)}</td></tr><tr><th>Brightness</th><td>${n(c.brightness)}</td><td>${n(c.brightnessTarget)}</td><td>${c.brightnessValid?`${c.centroidHz!.toFixed(1)} Hz`:'invalid / below confidence floor'}</td></tr><tr><th>Activity</th><td>${n(c.activity)}</td><td>${n(c.activityTarget)}</td><td>${c.strengthRate.toFixed(5)} strength-units/s</td></tr>`

@@ -1039,3 +1039,11 @@ The owner tried a fuller night sky (layered stars, a galactic band, sunset strat
 ## 2026-12-14 — Crimson's constellations draw one line per beat
 
 Following the song structure (build and drop) made the constellations creep out at an even pace and barely appear on songs without a clear build and drop, so they did not read as in sync. Each low-band onset now draws the next line; the 16 lines span four bars, a complete sky holds one bar and starts over, a drop completes it, and silence fades it. Low onsets are the kick and bass hits the sun pulse already uses; close double triggers count once.
+
+## 2026-12-14 — Voice estimate from the existing spectrum, lab only
+
+Estimate "a singing voice is leading" in code from the analyser spectrum already computed, with no separation model, backend or new dependency (D06). Combine weak cues (syllable-rate level modulation, pitch movement, vowel-like harmonic shape, centre panning when stereo) gated by harmonic clarity, and expose a melody envelope for a future lip flap. Keep it in the DEV lab until the owner has heard it on real songs; no production contract or scene change. Generated fixtures showed a solo voice separates clearly from pad, drums, piano and a plain saw lead, while a low voice under a mono band bed mostly loses the pitch track. That miss is recorded, not tuned away.
+
+## 2026-12-14 — Voice estimate searches the vocal band and measures peaks against valleys
+
+On a trap song the 808 and hi-hats took the pitch track and the rap went unseen. The rap also failed alone: at 100–130 Hz, harmonics a few bins apart were averaged into each other. The detector now looks only at harmonics in 250 Hz–5 kHz, measures peaks against their nearest valleys, counts formant peaks (bounded) instead of summing rises, and holds clarity across syllable gaps. The rap target (≥ 0.4) and the band target (≥ 0.45) are still missed and stay recorded. The pad rose to its limit and is reported as a regression rather than tuned away.

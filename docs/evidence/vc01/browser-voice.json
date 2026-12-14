@@ -1,0 +1,98 @@
+{
+  "voice-sung": {
+    "voice": 0.658,
+    "melody": 0.73,
+    "clarity": 0.87,
+    "syllable": 0.673,
+    "vowel": 0.476,
+    "movement": 0.837,
+    "centre": 0,
+    "stereoRows": 0,
+    "format": "fixture / running · context 96000 Hz / FFT 4096 · window 42.67 ms",
+    "notes": "B3 +47¢ C4 -47¢ D4 -23¢ D4 +25¢ D4 +41¢ confidence 0.00"
+  },
+  "voice-band": {
+    "voice": 0.393,
+    "melody": 0.681,
+    "clarity": 0.876,
+    "syllable": 0.255,
+    "vowel": 0.492,
+    "movement": 0.407,
+    "centre": 0,
+    "stereoRows": 0,
+    "format": "fixture / running · context 96000 Hz / FFT 4096 · window 42.67 ms",
+    "notes": "C3 +8¢ E4 -1¢ D4 -40¢ D4 -13¢ D3 -0¢ confidence 0.38"
+  },
+  "voice-pad": {
+    "voice": 0.192,
+    "melody": 0.83,
+    "clarity": 0.917,
+    "syllable": 0.161,
+    "vowel": 0.441,
+    "movement": 0,
+    "centre": 0,
+    "stereoRows": 0,
+    "format": "fixture / running · context 96000 Hz / FFT 4096 · window 42.67 ms",
+    "notes": "E4 +0¢ E5 +1¢ A3 -1¢ E5 -2¢ E4 -1¢ E5 +0¢"
+  },
+  "voice-saw-lead": {
+    "voice": 0.055,
+    "melody": 0.996,
+    "clarity": 0.994,
+    "syllable": 0,
+    "vowel": 0.208,
+    "movement": 0,
+    "centre": 0,
+    "stereoRows": 0,
+    "format": "fixture / running · context 96000 Hz / FFT 4096 · window 42.67 ms",
+    "notes": "C5 -1¢ B4 -0¢ A4 +0¢ A4 -0¢ G4 -1¢ A4 +1¢"
+  },
+  "voice-drums": {
+    "voice": 0.006,
+    "melody": 0.049,
+    "clarity": 0.11,
+    "syllable": 0,
+    "vowel": 0.042,
+    "movement": 0,
+    "centre": 0,
+    "stereoRows": 0,
+    "format": "fixture / running · context 96000 Hz / FFT 4096 · window 42.67 ms",
+    "notes": "confidence 0.00 confidence 0.35 confidence 0.34 confidence 0.12 confidence 0.02 A5 +3¢"
+  },
+  "voice-piano": {
+    "voice": 0.042,
+    "melody": 0.873,
+    "clarity": 0.995,
+    "syllable": 0.005,
+    "vowel": 0.136,
+    "movement": 0,
+    "centre": 0,
+    "stereoRows": 0,
+    "format": "fixture / running · context 96000 Hz / FFT 4096 · window 42.67 ms",
+    "notes": "C5 -1¢ F4 -1¢ A4 -1¢ A4 +1¢ F5 -1¢ D4 +0¢"
+  },
+  "voice-rap-808": {
+    "voice": 0.315,
+    "melody": 0.516,
+    "clarity": 0.436,
+    "syllable": 0.51,
+    "vowel": 0.334,
+    "movement": 0.071,
+    "centre": 0,
+    "stereoRows": 0,
+    "format": "fixture / running · context 96000 Hz / FFT 4096 · window 42.67 ms",
+    "notes": "G2 -5¢ A♯2 -12¢ B2 +49¢ G♯2 +45¢ A♯2 +21¢ confidence 0.08"
+  },
+  "voice-trap-beat": {
+    "voice": 0.036,
+    "melody": 0.169,
+    "clarity": 0.17,
+    "syllable": 0.134,
+    "vowel": 0.102,
+    "movement": 0,
+    "centre": 0,
+    "stereoRows": 0,
+    "format": "fixture / running · context 96000 Hz / FFT 4096 · window 42.67 ms",
+    "notes": "confidence 0.00 confidence 0.07 confidence 0.05 confidence 0.18 confidence 0.06 confidence 0.19"
+  }
+}
