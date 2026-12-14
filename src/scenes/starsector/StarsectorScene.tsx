@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useRef, useSyncExternalStore, type RefObject } from 'react'
-import { useFrame } from '@react-three/fiber'
-import { AdditiveBlending, DoubleSide, Vector2, type BufferGeometry, type ShaderMaterial } from 'three'
+import { Component, Suspense, useEffect, useMemo, useRef, useSyncExternalStore, type ReactNode, type RefObject } from 'react'
+import { useFrame, useLoader, useThree } from '@react-three/fiber'
+import { AdditiveBlending, DoubleSide, Vector2, type BufferGeometry, type Mesh, type ShaderMaterial } from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import type { MusicFeatureReader } from '../../audio/musicFeatures'
 import type { GraphicsQuality } from '../../engine/quality'
 import { LandscapeCanvas } from '../../engine/LandscapeCanvas'
 import { createFlight, rockInView, updateFlight, type Flight } from './flight'
 import { asteroidField, LOW_ROCK_COUNT, ROCK_COUNT, ROCK_VERTICES, rockVertex, rockFragment } from './asteroids'
-import { airframe, cockpitView, hullFragment, hullVertex } from './cockpit'
+import { airframe, airframeLights, cockpitView, hullFragment, hullVertex, modelAirframe, type Airframe } from './cockpit'
 import { iceField, iceFragment, iceVertex, VERTICES_PER_SHARD, ICE_COUNT } from './glacialis'
 import { screenVertex, spaceFragment } from './space'
 import { dustFragment, dustVertex, flightDust, trailCount } from './streaks'
@@ -197,20 +198,59 @@ function Interceptor({ hud, musicFeatures, quality, reactivity, pointer, reduced
         </bufferGeometry>
         <shaderMaterial ref={rockMaterial} uniforms={initial} vertexShader={rockVertex} fragmentShader={rockFragment} />
       </mesh>
-      <mesh frustumCulled={false} scale={[halfHeight, halfHeight, 1]}>
-        <bufferGeometry>
-          <bufferAttribute attach="attributes-position" args={[hull.positions, 3]} />
-          <bufferAttribute attach="attributes-finish" args={[hull.finishes, 4]} />
-        </bufferGeometry>
-        <shaderMaterial
-          ref={hullMaterial}
-          uniforms={initial}
-          vertexShader={hullVertex}
-          fragmentShader={hullFragment}
-          side={DoubleSide}
-        />
-      </mesh>
+      <CockpitHull frame={hull} shared={initial} material={hullMaterial} />
     </>
+  )
+}
+
+type HullProps = { shared: ReturnType<typeof uniforms>; material: RefObject<ShaderMaterial | null> }
+
+class KeepFallback extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children
+  }
+}
+
+// SC01: wide screens draw the hull modelled and baked in Blender (scripts/starsector-cockpit.py).
+// Portrait keeps the code airframe, which also shows while the file loads or if it fails. Every
+// light and the glass stay in code either way.
+function CockpitHull({ frame, ...props }: HullProps & { frame: Airframe }) {
+  const portrait = useThree(state => state.size.width < state.size.height)
+  const code = <Hull data={frame} {...props} />
+  if (portrait) return code
+  return (
+    <KeepFallback fallback={code}>
+      <Suspense fallback={code}>
+        <ModelHull frame={frame} {...props} />
+      </Suspense>
+    </KeepFallback>
+  )
+}
+
+function ModelHull({ frame, ...props }: HullProps & { frame: Airframe }) {
+  const { scene } = useLoader(GLTFLoader, `${import.meta.env.BASE_URL}models/starsector/cockpit.glb`)
+  const data = useMemo(() => {
+    const { geometry } = scene.getObjectByName('cockpit-hull') as Mesh
+    const { position, color } = geometry.attributes
+    const index = geometry.index?.array ?? Array.from({ length: position.count }, (_, i) => i)
+    return modelAirframe(position, color, index, airframeLights(frame))
+  }, [scene, frame])
+  return <Hull data={data} {...props} />
+}
+
+function Hull({ data, shared, material }: HullProps & { data: Airframe }) {
+  return (
+    <mesh frustumCulled={false} scale={[halfHeight, halfHeight, 1]}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[data.positions, 3]} />
+        <bufferAttribute attach="attributes-finish" args={[data.finishes, 4]} />
+      </bufferGeometry>
+      <shaderMaterial ref={material} uniforms={shared} vertexShader={hullVertex} fragmentShader={hullFragment} side={DoubleSide} />
+    </mesh>
   )
 }
 

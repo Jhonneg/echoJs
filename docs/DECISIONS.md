@@ -1027,3 +1027,7 @@ Apply the NB03 approach to the end wall, gate, shaft and cables. At 57 m behind 
 ## 2026-12-14 — Nocturne mid-street ground floor from Blender
 
 Model repeating wall fixtures as a few unit meshes, placed as linked copies that share one AO map, and merge them into one draw call on load. Shared AO is approximate for copies away from the baked spot, which does not show at 17–50 m through fog. A left-hand copy is the right-hand unit turned half a turn, not mirrored, so faces keep their winding when merged. Turning also mirrors each unit's offsets along the street, so check lights on both walls. The units keep the old parts' on-screen depth, which the stretched street group had made 1.8 times their drawn depth.
+
+## 2026-12-14 — Starsector cockpit hull from Blender
+
+Rebuild only the cockpit's unlit hull in Blender, from the same calls the code airframe makes, and keep every light, meter, screen and the glass in code, drawn in the same mesh and shader. The model is exported in unstretched frame space so the existing shader still fits it to the screen width; small round details survive the stretch from 4:3 to 21:9. Contact shading is baked into vertex colours (no texture), on edges split to 0.15 screen half-heights, with 512 samples and two neighbour-averaging passes. Without the shading the chamfers are barely visible. Portrait keeps the code airframe and never downloads the file, which also serves as the fallback while loading or on failure.

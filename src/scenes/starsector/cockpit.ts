@@ -37,14 +37,26 @@ function rail(x: number, row: number) {
   return (innerFloor + row * 0.034) * (1 - t) + (outerFloor + row * 0.042) * t
 }
 
-export function airframe() {
+/**
+ * One drawing call, in the order made. scripts/starsector-cockpit.py rebuilds the hull from these
+ * (SC01); `part` names the helper a plate or wall was drawn by: a stripe, a rocker, or none.
+ */
+export type CockpitCall =
+  | { kind: 'plate'; depth: number; color: number; points: Point[]; lamp: number; part: string }
+  | { kind: 'walls'; a: Point[]; z0: number; b: Point[]; z1: number; color: number; part: string }
+  | { kind: 'beam'; start: Point; end: Point; z0: number; z1: number; width: number }
+export type Airframe = { positions: Float32Array; finishes: Float32Array }
+
+export function airframe(record?: (call: CockpitCall) => void): Airframe {
   const positions: number[] = [],
     finishes: number[] = []
+  let part = ''
   function vertex([x, y]: Point, depth: number, color: number, lamp: number) {
     positions.push(x * depth, y * depth, -depth)
     finishes.push((color >> 16) / 255, ((color >> 8) & 255) / 255, (color & 255) / 255, lamp)
   }
   function plate(depth: number, color: number, points: Point[], lamp = 0) {
+    record?.({ kind: 'plate', depth, color, points, lamp, part })
     for (let i = 2; i < points.length; i++) {
       for (const p of [points[0], points[i - 1], points[i]]) vertex(p, depth, color, lamp)
     }
@@ -52,6 +64,7 @@ export function airframe() {
   // Connect corresponding edges in perspective. A decreasing depth makes
   // a raised lip, an increasing depth returns into an instrument well.
   function walls(a: Point[], z0: number, b: Point[], z1: number, color: number) {
+    record?.({ kind: 'walls', a, z0, b, z1, color, part })
     for (let i = 0; i < a.length; i++) {
       const j = (i + 1) % a.length
       vertex(a[i], z0, color, 0)
@@ -66,6 +79,7 @@ export function airframe() {
   // Chamfered rocker switches with a dark socket, a sloping shoulder and
   // a luminous inlay. Local axes follow the angle of each bank of keys.
   function rocker(x: number, y: number, w: number, h: number, slope: number, z: number, color: number) {
+    part = 'rocker'
     const point = (u: number, v: number): Point => [x + u - slope * v, y + v + slope * u]
     function rim(scale: number, rise: number) {
       const a = w * scale,
@@ -90,11 +104,13 @@ export function airframe() {
     walls(shoulder, z - 0.044, cap, z - 0.057, edge)
     plate(z - 0.057, steel, cap)
     stripe(point(-w * 0.48, h * 0.45), point(w * 0.48, h * 0.45), Math.min(h * 0.2, 0.005), z - 0.06, color, 3)
+    part = ''
   }
 
   // Four longitudinal strips form each beam, with a raised crown and
   // recessed side faces. Adjacent stations run from nose to pilot.
   function beam(start: Point, end: Point, z0: number, z1: number, width: number) {
+    record?.({ kind: 'beam', start, end, z0, z1, width })
     const [x, y] = start,
       [u, v] = end
     const inv = width / Math.hypot(u - x, v - y)
@@ -115,6 +131,8 @@ export function airframe() {
     const inv = thickness / Math.hypot(u - x, v - y),
       dx = (v - y) * inv,
       dy = (x - u) * inv
+    const outer = part
+    part = 'stripe'
     plate(
       z,
       c,
@@ -126,6 +144,7 @@ export function airframe() {
       ],
       lamp
     )
+    part = outer
   }
 
   // Lower sill and forward nose.
@@ -338,6 +357,37 @@ export function airframe() {
   stripe([-0.109, -0.473], [0.109, -0.473], 0.019, 0.813, black)
   stripe([-0.094, -0.473], [0.094, -0.473], 0.005, 0.808, cyan, 1)
   return { positions: new Float32Array(positions), finishes: new Float32Array(finishes) }
+}
+
+/** The triangles that glow or reflect (lamp ≠ 0). They stay in code when the Blender hull is drawn. */
+export function airframeLights({ positions, finishes }: Airframe): Airframe {
+  const keep: number[] = []
+  for (let v = 0; v < finishes.length / 4; v += 3) if (finishes[v * 4 + 3] !== 0) keep.push(v, v + 1, v + 2)
+  return {
+    positions: Float32Array.from(keep.flatMap(v => [positions[v * 3], positions[v * 3 + 1], positions[v * 3 + 2]])),
+    finishes: Float32Array.from(keep.flatMap(v => [0, 1, 2, 3].map(k => finishes[v * 4 + k]))),
+  }
+}
+
+/** A vertex attribute read one component at a time (three's BufferAttribute denormalizes). */
+type Attribute = { getX(i: number): number; getY(i: number): number; getZ(i: number): number }
+
+/**
+ * The Blender hull (public/models/starsector/cockpit.glb, scripts/starsector-cockpit.py) as a
+ * triangle soup in the airframe's layout: baked rgb with lamp 0, then the code lights after it.
+ */
+export function modelAirframe(position: Attribute, color: Attribute, index: ArrayLike<number>, lights: Airframe): Airframe {
+  const hull = index.length
+  const positions = new Float32Array(hull * 3 + lights.positions.length)
+  const finishes = new Float32Array(hull * 4 + lights.finishes.length)
+  for (let i = 0; i < hull; i++) {
+    const v = index[i]
+    positions.set([position.getX(v), position.getY(v), position.getZ(v)], i * 3)
+    finishes.set([color.getX(v), color.getY(v), color.getZ(v), 0], i * 4)
+  }
+  positions.set(lights.positions, hull * 3)
+  finishes.set(lights.finishes, hull * 4)
+  return { positions, finishes }
 }
 
 export const hullVertex = `

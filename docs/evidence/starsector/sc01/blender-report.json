@@ -1,0 +1,14 @@
+{
+ "footprint": 0.0,
+ "lights visible": {
+  "before": 0.9981,
+  "after": 0.9981
+ },
+ "triangles": {
+  "before": 1394,
+  "after": 2030,
+  "exported": 13438
+ },
+ "vertices exported": 8208,
+ "bytes": 262060
+}

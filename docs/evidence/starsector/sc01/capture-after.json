@@ -1,0 +1,97 @@
+{
+  "source": "Throwaway build (after); headless Brave with GPU; clock frozen, then 120 frames of 1/60 s; generated audio only for the playing capture.",
+  "errors": [],
+  "frames": {
+    "1152x720": {
+      "calls": 3,
+      "triangles": 14506,
+      "geometries": 5,
+      "textures": 0,
+      "programs": 3
+    },
+    "1920x1080": {
+      "calls": 3,
+      "triangles": 14506,
+      "geometries": 5,
+      "textures": 0,
+      "programs": 3
+    },
+    "2560x1080": {
+      "calls": 3,
+      "triangles": 14506,
+      "geometries": 5,
+      "textures": 0,
+      "programs": 3
+    },
+    "1280x1024": {
+      "calls": 3,
+      "triangles": 14506,
+      "geometries": 5,
+      "textures": 0,
+      "programs": 3
+    },
+    "390x844": {
+      "calls": 3,
+      "triangles": 2462,
+      "geometries": 5,
+      "textures": 0,
+      "programs": 3
+    }
+  },
+  "switching": [
+    {
+      "calls": 3,
+      "triangles": 14506,
+      "geometries": 5,
+      "textures": 0,
+      "programs": 3
+    },
+    {
+      "calls": 3,
+      "triangles": 14506,
+      "geometries": 5,
+      "textures": 0,
+      "programs": 3
+    },
+    {
+      "calls": 3,
+      "triangles": 14506,
+      "geometries": 5,
+      "textures": 0,
+      "programs": 3
+    }
+  ],
+  "comparison": {
+    "1152x720": {
+      "changedOver8": 12.54,
+      "anyDifference": 222543,
+      "largestDifference": 132
+    },
+    "1920x1080": {
+      "changedOver8": 13.6,
+      "anyDifference": 577431,
+      "largestDifference": 132
+    },
+    "2560x1080": {
+      "changedOver8": 13.81,
+      "anyDifference": 778486,
+      "largestDifference": 132
+    },
+    "1280x1024": {
+      "changedOver8": 13.05,
+      "anyDifference": 364113,
+      "largestDifference": 132
+    },
+    "390x844": {
+      "changedOver8": 0,
+      "anyDifference": 535,
+      "largestDifference": 1
+    }
+  },
+  "checks": {
+    "portraitUnchanged": true,
+    "portraitSameFrame": true,
+    "sameDrawCalls": true,
+    "switchingStable": true
+  }
+}

@@ -1,5 +1,28 @@
 # ECHO — current checkpoint
 
+## Starsector SC01 — Cockpit hull from Blender — OWNER APPROVED — 2026-12-14
+
+- scripts/starsector-cockpit.py rebuilds the cockpit's unlit hull in Blender 5.3 from the calls `airframe()` makes. `airframe(record)` reports each plate, wall and beam without changing its output; a test checks this.
+  - Plain plates get a chamfered rim. Beams get bolts along their steel strip, and the strut-joint collars get a bolt in each corner.
+  - Contact shading is baked into the vertex colours. Edges longer than 0.15 screen half-heights are split first, so big panels carry enough vertices. The bake uses 512 samples, and each vertex is averaged with its neighbours twice to remove blotchy triangles.
+  - public/models/starsector/cockpit.glb is 262,060 bytes, no compression: 13,438 triangles, positions and colours only, in the airframe's frame space.
+- Every light, meter, screen and the glass stay in code (`airframeLights`). On wide screens the scene draws the model hull followed by those lights, in the same single mesh and shader. Portrait keeps the code airframe and never fetches the file. The code airframe also shows while the model loads or if it fails.
+- Footprint and lights, from Blender raycasts at five eye positions: the new hull stays inside the old on-screen outline (0 overshoot), and 99.81% of the light area is visible before and after.
+- Checks:
+  - Typecheck, lint, 480 tests, build, whitespace and doc links passed. The existing bundle warning remains.
+  - The Starsector chunk grows from 20.31 to 21.02 kB gzip (+0.71). The plan said about +0.5. The GLTF loader now sits in a shared 14.32 kB gzip chunk that Starsector fetches on wide screens; Nocturne's chunk drops from 50.48 to 36.19 kB by the same amount.
+- Browser run: `node scripts/verify-starsector-cockpit.ts <scratch> before|after`. It uses headless Brave with GPU, with the page clock frozen, then exactly 120 frames of 1/60 s, so both runs show the same moment.
+  - Draw calls are 3 before and after at every size. Triangles go from 2,462 to 14,506 on wide screens.
+  - Three Lavender Peaks ↔ Starsector switches held at 5 geometries, 0 textures and 3 programs. No page errors.
+  - Portrait 390×844 matches before: no pixel differs by more than one level. The few one-level differences are in the 2D HUD canvas.
+  - At 1152×720, 1920×1080, 2560×1080 and 1280×1024, 12.5–13.8% of pixels change by more than 8 levels: chamfer highlights, bolts and the darker baked shading.
+  - A generated 120 bpm loop played through the file adapter; the meters and lights drew over the model as before (checked by eye).
+- Evidence: [console before/after](evidence/starsector/sc01/console-before-after-1920.jpg), [strut joint before/after](evidence/starsector/sc01/joint-before-after-1920.jpg), 21:9 [before](evidence/starsector/sc01/before-2560x1080.jpg) / [after](evidence/starsector/sc01/after-2560x1080.jpg), 5:4 [before](evidence/starsector/sc01/before-1280x1024.jpg) / [after](evidence/starsector/sc01/after-1280x1024.jpg), portrait [before](evidence/starsector/sc01/before-390x844.jpg) / [after](evidence/starsector/sc01/after-390x844.jpg), [playing](evidence/starsector/sc01/after-playing-1920x1080.jpg), [Blender report](evidence/starsector/sc01/blender-report.json).
+- Checkpoint: at 4:3, 16:10 and 21:9 the bolts kept their shape under the screen stretch. Without baked shading the hull looked almost identical to the old one; the shading is what makes the change visible. The owner liked the result ("reflects light from the outside, making it a bit more immersive").
+- Deviations: the whole hull was built before the stretch checkpoint, not the left strut alone. The planned seams, vents, binnacle bolts and sill hatch were not added: the owner liked the hull as checked, so they wait for an owner decision.
+- Not verified: native GPU frame time, and the look on the owner's display.
+- Owner chose to keep the model. More surface detail (seams, vents, binnacle bolts, sill hatch) would be a new task, not yet approved.
+
 ## Nocturne NB05 — Mid-street walls, pass 1 — OWNER APPROVED — 2026-12-14
 
 - scripts/nocturne-street-mid.py builds seven repeating units in Blender 5.3: a shutter door, a leaf door, a louvred vent, a junction box, the conduit run, a pillar and a wall beam.
