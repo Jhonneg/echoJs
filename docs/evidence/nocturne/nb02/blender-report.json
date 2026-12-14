@@ -1,0 +1,31 @@
+{
+ "visibility": {
+  "stair lamps": {
+   "before": 0.6667,
+   "after": 1.0
+  },
+  "door lamp": {
+   "before": 1.0,
+   "after": 1.0
+  },
+  "NOVA face": {
+   "before": 1.0,
+   "after": 1.0
+  },
+  "NOVA strips": {
+   "before": 1.0,
+   "after": 1.0
+  },
+  "pavement lamps": {
+   "before": 0.9974,
+   "after": 0.999
+  }
+ },
+ "meshes": {
+  "street-right-structure": {
+   "vertices": 3382,
+   "triangles": 5816
+  }
+ },
+ "bytes": 573560
+}

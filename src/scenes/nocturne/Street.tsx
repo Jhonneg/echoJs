@@ -8,6 +8,7 @@ import { signPower, faultAge } from './cityMotion'
 import { SignSparks } from './CityLife'
 import { NeonAds, bladeX, bladeY, bladeZ } from './NeonAds'
 import { CURB } from './grid'
+import { ModelPart } from './NocturneModels'
 
 const steel = '#374968',
   dark = '#101729',
@@ -17,7 +18,9 @@ const cyan = '#23eafa',
   rose = '#ff145b',
   amber = '#ffab56'
 const walls: Parts = [],
-  lights: Parts = []
+  lights: Parts = [],
+  // NB02: the right side's unlit structure, drawn only until its Blender model loads (NocturneModels.tsx).
+  right: Parts = []
 // Shutter and canopy at the near left. Dimensions are in street metres.
 walls.push(
   { at: [-4.58, 1.82, -1.18], size: [0.39, 3.46, 4.6], color: dark },
@@ -83,7 +86,7 @@ lights.push(
 )
 
 // Freight entrance, fire escape and finned neon blade.
-walls.push(
+right.push(
   { at: [4.64, 1.74, -0.12], size: [0.49, 3.32, 2.47], color: steel },
   { at: [4.37, 1.53, -0.12], size: [0.09, 2.83, 1.83], color: dark },
   { at: [4.18, 3.21, 0.09], size: [0.76, 0.18, 2.17], color: black },
@@ -91,13 +94,13 @@ walls.push(
 )
 // Cantilever the sign clear of the stair entrance.
 for (const y of [2.86, 5.51]) {
-  walls.push({ at: [4.74, y, bladeZ], size: [1.22, .13, .15], color: steel })
+  right.push({ at: [4.74, y, bladeZ], size: [1.22, .13, .15], color: steel })
 }
 for (const z of [-1.08, 0.84]) {
-  walls.push({ at: [4.28, 1.56, z], size: [0.21, 2.93, 0.15], color: trim })
+  right.push({ at: [4.28, 1.56, z], size: [0.21, 2.93, 0.15], color: trim })
 }
 for (let i = 0; i < 9; i++)
-  walls.push({
+  right.push({
     at: [4.27, 1.25 + i * 0.1, -0.48],
     size: [0.08, 0.055, 0.64],
     color: steel,
@@ -123,24 +126,24 @@ const slope = Math.atan2(rise, run)
 for (let i = 0; i < steps; i++) {
   const z = foot - (i + .5) * run
   const y = .3 + (i + 1) * rise
-  walls.push(
+  right.push(
     { at: [4.55, y - .04, z], size: [.92, .08, run + .07], color: steel },
     { at: [4.55, y - rise / 2, z + run / 2], size: [.9, rise, .04], color: dark }
   )
   if (i % 4 === 0) {
-    walls.push({ at: [4.1, y + .34, z], size: [.06, 1.14, .06], color: steel })
+    right.push({ at: [4.1, y + .34, z], size: [.06, 1.14, .06], color: steel })
     lights.push({ at: [4.055, y - .07, z], size: [.04, .06, .11], color: '#cf7544' })
   }
 }
 for (const offset of [-.06, .5, 1]) {
-  walls.push({
+  right.push({
     at: [4.1, (deck + .3) / 2 + offset, (foot + landing) / 2],
     size: [.09, offset < 0 ? .27 : .065, Math.hypot(deck - .3, foot - landing)],
     rotation: [slope, 0, 0],
     color: offset === 1 ? trim : steel,
   })
 }
-walls.push(
+right.push(
   { at: [4.67, deck - .12, -6.16], size: [1.29, .24, .42], color: steel },
   { at: [4.67, deck - .015, -6.69], size: [1.29, .03, .68], color: steel },
   { at: [5.06, deck - .12, -6.7], size: [.42, .24, .68], color: steel },
@@ -216,6 +219,7 @@ export function Street({ district, reducedMotion }: { district: RefObject<Distri
       <NeonAds district={district} reduced={reducedMotion} />
       <SignSparks district={district} reduced={reducedMotion} />
       <Batch parts={walls} />
+      <ModelPart file="street-right" piece="structure" fallback={<Batch parts={right} />} />
       <Batch parts={lights} lit />
       <mesh name="district-blade" position={[bladeX, bladeY, bladeZ + .163]}>
         <boxGeometry args={[0.71, 3.39, 0.025]} />

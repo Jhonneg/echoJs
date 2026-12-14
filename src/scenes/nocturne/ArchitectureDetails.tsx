@@ -36,7 +36,7 @@ const finishes: Record<Finish, { color: string, roughness: number, metalness: nu
 }
 // Each finish draws one batch. Formed parts have their own profile in local metres.
 const parts = Object.fromEntries(Object.keys(finishes).map(key => [key, [] as Part[]])) as Record<Finish, Part[]>
-// NB01: the bridge's unlit structure, drawn only until the Blender bridge loads (CrossingModels.tsx).
+// NB01: the bridge's unlit structure, drawn only until the Blender bridge loads (NocturneModels.tsx).
 const bridgeStructure = { steel: [] as Part[], frame: [] as Part[], bridgeBeam: [] as Part[], bridgeRail: [] as Part[] }
 type StructureFinish = keyof typeof bridgeStructure
 let into: Partial<Record<Finish, Part[]>> = parts

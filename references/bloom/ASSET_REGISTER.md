@@ -73,3 +73,7 @@ No new visual assets or dependencies. Existing authored procedural geometry/mate
 ## NB01 Nocturne crossing models — 2026-12-14
 
 `public/models/nocturne/crossing.glb` (1,434,348 bytes) is generated from repository code by `scripts/nocturne-crossing.py` in Blender 5.3. It holds geometry, vertex colours and baked ambient occlusion maps only, with no downloaded model, texture or third-party source. Project licensing applies. The owner approved it as an NB01 pilot; visual acceptance is pending.
+
+## NB02 Nocturne right-side street model — 2026-12-14
+
+`public/models/nocturne/street-right.glb` (573,560 bytes) is generated from repository code by `scripts/nocturne-street.py` in Blender 5.3. It uses shared helpers in `scripts/nocturne_blender.py`. It holds geometry, vertex colours and one baked ambient occlusion map only, with no downloaded model, texture or third-party source. Project licensing applies. The owner approved it as an NB02 pilot; visual acceptance is pending.

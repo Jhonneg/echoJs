@@ -931,3 +931,7 @@ Keep the vehicle near the origin. Measure travel in metres and express the bendi
 ## 2026-12-14 — Nocturne crossing models from Blender
 
 Build static structure in Blender and keep anything that reacts to music in code. Bake only ambient occlusion, since the lights change with the music, and export plain GLB with no Draco or meshopt. The generator fits the steel around the code-driven emitters. A browser check confirms they keep their pre-NB01 matrices. The old boxes stay as the fallback while the model loads or if it fails. Leaving the scene disposes the GPU copies and keeps the parsed file in the loader cache.
+
+## 2026-12-14 — Nocturne right-side street from Blender
+
+Apply the NB01 approach to the stairs, freight door and NOVA mounting. New steel stays inside the old boxes' footprints so clearances near the lights hold. Nocturne's Blender scripts share helpers, and one loader serves each model file. Light parity now compares every lamp instance, emissive mesh and point light with the previous run, so no hand-made light list is needed.

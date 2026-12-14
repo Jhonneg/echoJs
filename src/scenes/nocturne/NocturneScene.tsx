@@ -13,7 +13,7 @@ import type { MusicFeatureReader } from '../../audio/musicFeatures'
 import { LandscapeCanvas } from '../../engine/LandscapeCanvas'
 import type { GraphicsQuality } from '../../engine/quality'
 import { ArchitectureDetails, BridgeStructure } from './ArchitectureDetails'
-import { CrossingPart } from './CrossingModels'
+import { ModelPart } from './NocturneModels'
 import { Glow } from './Glow'
 import { CITY_VIEW } from './skyline'
 import { Skyline } from './Skyline'
@@ -102,7 +102,7 @@ export default function NocturneScene({ musicFeatures, quality, lighting, lighti
         <group scale={[STREET_SCALE, 1, 1]}>
           <Architecture />
           <ArchitectureDetails />
-          <CrossingPart piece="bridge" fallback={<>
+          <ModelPart file="crossing" piece="bridge" fallback={<>
             <Block position={[0, layout.clearance + 0.22, layout.bridgeZ]} size={[layout.width + 0.4, 0.44, 2.1]} color="#26313a" />
             <BridgeStructure />
           </>} />
