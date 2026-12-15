@@ -1,8 +1,6 @@
 # ECHO
 
-**Your music. Another world.**
-
-ECHO is a music visualizer that runs entirely in your browser. You play a song, and the whole window becomes a hand-crafted landscape that moves with it. Bass swells the sun, melodies light up the mountains, and a drop sends a burst through the scene.
+ECHO is a music visualizer that runs entirely in your browser. You play a song, and the whole window becomes a hand-crafted world that moves with it. Bass swells the sun, melodies light up the mountains, a build-up gathers tension, and the drop releases it across the whole scene.
 
 There is nothing to sign up for and no server. Your audio is analysed on your own machine and is never recorded, uploaded or stored.
 
@@ -10,14 +8,15 @@ There is nothing to sign up for and no server. Your audio is analysed on your ow
 
 ## Landscapes
 
-Pick a landscape from the toolbar at the bottom of the screen. You can switch while music plays without interrupting it.
+Pick one of the six landscapes from the toolbar at the bottom of the screen. You can switch while music plays without interrupting it. Every landscape follows the shape of a song as well as its sound: build-ups and drops look clearly different from verses and quiet passages.
 
 | | |
 |---|---|
 | ![Bloom](docs/images/bloom.jpg) | ![Nocturne](docs/images/nocturne.jpg) |
-| **Bloom.** A cracked monolith with a glowing seam stands over a mirror-still lake. Snow-capped ranges rise behind it under green and pink aurora, with glowing rivers in the valleys. It follows the structure of a song: the mood darkens in quiet parts, fog builds before a drop, and the drop sets off a swell and a ring burst. | **Nocturne.** A rainy neon alley at night, with magenta, cyan and violet lights that answer to different parts of the music. |
+| **Bloom.** A cracked monolith with a glowing seam floats over a mirror-still lake. Snow-capped ranges rise behind it under green and pink aurora, with glowing rivers in the valleys. Bass fills the sky with aurora light and low hits ripple the lake. A build-up quickens the aurora, darkens the sky and lifts the mist, and the drop breaks into an aurora storm over the land and the lake. | **Nocturne.** A rainy industrial crossing at night under a railway bridge, with distant towers. Magenta, cyan and violet lights each answer to a different part of the music. Builds light the street toward you, drops call an express train across the bridge, and the towers slowly fill with light over a whole section. |
 | ![Lavender Peaks](docs/images/lavender-peaks.jpg) | ![Crimson Horizon](docs/images/crimson-horizon.jpg) |
-| **Lavender Peaks.** Six misty ridges in soft lavender, one for each frequency band from deep bass at the back to high treble at the front. They slide sideways with the music beneath a warm sun that pulses with the bass. | **Crimson Horizon.** An endless 3D valley that you travel through at a steady pace under a pink sun and a nightshade sky. The sun follows the energy of the music and flares on strong bass hits, and your mouse moves the viewpoint gently. |
+| **Lavender Peaks.** Six misty ridges in soft lavender, one for each frequency band, from the highest sounds on the farthest ridge to deep bass on the nearest. They drift sideways beneath a warm sun whose corona glows with the bass, and sharp hits leave traces of light. | **Crimson Horizon.** An endless 3D valley that you travel through at a steady pace under a pink sun and a nightshade sky. Low hits pulse the sun and a build-up brightens the crimson rims. Stars brighten at the song's peaks, and constellations draw one line per beat. The drop sends a great wave down the valley. |
+| **Starsector.** The view from an interceptor's cockpit, flying between four destinations: Aurelia, Vesper, Glacialis and The Abyss. Fast rhythms send debris and star trails rushing past, and the dashboard meters follow the music. A build-up charges the hyperdrive, and a big enough drop launches a jump to the next destination. | **Redline.** A chase view behind a wedge-shaped sports car on an endless drive at sunset, through golden plains, sandstone mesas, a lake causeway and a pine pass. The car speeds up with the intensity of the music. Bass lights the horizon and expands the sun, and a drop kicks in turbo, a rear wing and taillight trails. You can choose the car's paint. |
 
 ## Videos 
 
@@ -42,10 +41,18 @@ ECHO is a companion to your music, not a player or a streaming service. It does 
 
 ### Controls
 
-- **Landscape selector:** switch between Bloom, Nocturne, Lavender Peaks and Crimson Horizon.
+- **Landscape selector:** switch between Nocturne, Bloom, Lavender Peaks, Crimson Horizon, Starsector and Redline.
 - **Share a tab:** in the browser's picker, choose a tab and turn on *Share tab audio*. Keep playing in that tab. The browser also asks for video; ECHO does not read or show it.
 - **Open audio file:** pick a local file. A small player appears on the scene with Play/Pause/Replay and a volume slider.
-- **Options:** status, *Disconnect* / *Cancel sharing*, and graphics quality. *Standard* is full resolution; *Low* is softer and renders fewer pixels for slower machines.
+- **Options:** status, *Disconnect* / *Cancel sharing*, a short description of how the current landscape responds, and graphics quality:
+  - *High* renders at up to twice the resolution on high-density screens. Nocturne also uses it for richer rain, reflections and steam.
+  - *Standard* is the default.
+  - *Low* is softer and renders fewer pixels for slower machines.
+- **Landscape options:**
+  - *Bloom:* pause or resume the monolith's floating while sharing a tab.
+  - *Nocturne:* switch the lighting from *Audio* to *Manual preview* and set each light group yourself.
+  - *Redline:* pick a body paint or a custom colour.
+- In most landscapes, moving the mouse shifts the view slightly.
 - Everything works from the keyboard. Reduced-motion preferences are respected, and silence is handled gracefully (the scenes settle rather than freezing or flashing).
 
 ### Browser support
@@ -59,11 +66,12 @@ Built and tested on **desktop Chrome on Linux**. Tab-audio sharing needs a Chrom
 | Language | [TypeScript](https://www.typescriptlang.org/) 7 |
 | UI | [React](https://react.dev/) 19 |
 | Graphics | [three.js](https://threejs.org/) with [React Three Fiber](https://r3f.docs.pmnd.rs/), plus custom GLSL shaders |
-| Audio | Web Audio API for analysis, with local analysis code for bands, onsets and music context |
+| Audio | Web Audio API for analysis, with local analysis code for bands, onsets, music context and song structure (build-ups and drops) |
+| 3D models | [Blender](https://www.blender.org/) 5.3, driven by Python scripts, for Nocturne's street, Starsector's cockpit hull and Redline's car body and wing |
 | Build | [Vite](https://vite.dev/) 8 |
 | Lint / tests | [oxlint](https://oxc.rs/docs/guide/usage/linter), Node's built-in test runner |
 
-There is no backend, no database and no analytics. The runtime dependencies are `react`, `react-dom`, `three` and `@react-three/fiber`.
+There is no backend, no database and no analytics. The runtime dependencies are `react`, `react-dom`, `three` and `@react-three/fiber`. Blender is only needed to rebuild the models. The exported models are already in the repository, in `public/models/` and `src/scenes/redline/`.
 
 ## Getting started
 
@@ -89,19 +97,24 @@ Open the address Vite prints (normally <http://127.0.0.1:5173/>), choose a lands
 | `npm run typecheck` | TypeScript check only |
 | `npm run lint` | Lint with oxlint (warnings fail) |
 | `npm test` | Run the unit tests |
+| `npm run fixture` | Generate a synthetic test WAV (add `-- --long` for 45 seconds) |
+
+While the dev server runs, a development-only audio lab is at `/audio-lab.html`. It plays generated test signals through the analysis and shows its values, including an experimental estimate of whether a voice is singing. The lab is not part of the production build.
 
 ## Project layout
 
 ```
 src/
   App.tsx          application shell, toolbar and source controls
-  audio/           tab capture, local files, frequency bands, onsets, music context
+  audio/           tab capture, local files, frequency bands, onsets, music context, song structure
   engine/          shared canvas, camera tilt, quality and performance
   components/      toolbar, player, status and settings UI
   scenes/
-    bloom/  nocturne/  lavender-peaks/  crimson-horizon/
+    bloom/  nocturne/  lavender-peaks/  crimson-horizon/  starsector/  redline/
+  dev/             development-only audio lab
+public/models/     3D models exported from Blender
 tests/             unit tests for audio maths and scene logic
-scripts/           browser verification and evidence scripts
+scripts/           browser verification and evidence scripts, Blender model scripts (*.py)
 docs/              vision, architecture, art direction, decisions, progress
 references/        art references for each landscape
 ```

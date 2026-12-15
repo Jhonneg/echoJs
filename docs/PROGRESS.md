@@ -1,5 +1,11 @@
 # ECHO — current checkpoint
 
+## README refresh — COMMITTED — 2026-12-15
+
+- Owner request: README reflects the current project. Added Starsector and Redline. Rewrote Nocturne (3.0 crossing), Bloom (song shape) and Crimson (stars and constellations) to match the in-app help. Fixed the Lavender Peaks ridge order (treble far, bass near). Added the High quality option and the per-landscape options, plus Blender, `npm run fixture`, the dev audio lab and the new folders. The owner's removal of the tagline is kept.
+- No new screenshots: Starsector and Redline have text only, and docs/images/nocturne.jpg predates Nocturne 3.0.
+- Checks: doc links (0 missing) and whitespace passed. Documentation only.
+
 ## VC01b — Voice estimate under a trap beat — AWAITING OWNER REVIEW — 2026-12-14
 
 - Owner review of VC01 on a trap song (shared tab): "it rises with the singer alone, sometimes picks up with instrumentals alone, during agitated parts it barely picks up."
