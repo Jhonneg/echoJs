@@ -1,15 +1,21 @@
-import { musicFeaturesFresh, type MusicFeaturesV1 } from '../../audio/musicFeatures.ts'
+import { crimsonVisualDrive, onsetEnvelope } from '../crimson-horizon/musicPilot.ts'
+import { crimsonLowAccentDrive } from '../crimson-horizon/response.ts'
+import { musicFeaturesFresh, type MusicFeaturesV1, type OnsetEvent } from '../../audio/musicFeatures.ts'
 import { createStructure, resetStructure, updateStructure } from '../../audio/music/structure.ts'
 
 const clamp = (x: number) => Number.isFinite(x) ? Math.max(0, Math.min(1, x)) : 0
 // Match the six-band compression used to calibrate the shared structure detector.
 const knee = (x: number) => clamp(x) / (clamp(x) + 0.18)
 const follow = (from: number, to: number, dt: number, tau: number) => from + (to - from) * -Math.expm1(-dt / tau)
+const accent = (level: number, target: number, dt: number, attack: number, release: number) =>
+  follow(level, target, dt, target > level ? attack : release)
 
 export function createLighting() {
   return {
     structure: createStructure(), session: -1, sequence: 0,
-    warmth: 0, rays: 0, glint: 0, waveAge: 1, waveStrength: 0,
+    warmth: 0, rays: 0, glint: 0, sunPulse: 0, waveAge: 1, waveStrength: 0,
+    sunBody: 0, sunHits: [] as OnsetEvent[],
+    horizonGlow: 0, terrainLight: 0, terrainPhase: 0, markerLight: 0,
     sustain: 0, holdUntil: -Infinity, dropBass: 0, dropEnergy: 0,
   }
 }
@@ -51,6 +57,9 @@ export function updateLighting(
     light.session = session
     light.sequence = features.sequence
     light.waveAge = 1
+    light.sunBody = light.sunPulse = 0
+    light.sunHits.length = 0
+    light.horizonGlow = light.terrainLight = light.terrainPhase = light.markerLight = 0
     light.holdUntil = -Infinity
     light.sustain = 0
     light.waveStrength = light.warmth = light.rays = light.glint = 0
@@ -69,21 +78,45 @@ export function updateLighting(
   updateTurbo(light, light.structure.drops > drops, strength, now, dt)
   light.warmth = follow(light.warmth, strength * clamp(section * 0.68 + mids * 0.6), dt, 0.48)
   light.rays = follow(light.rays, strength * clamp(build * 0.8 + drop), dt, 0.22)
-  light.glint = follow(light.glint, strength * clamp(highs * 2.4), dt, 0.11)
+  // Use the narrow bands for sustained notes as well as percussive onsets.
+  light.horizonGlow = accent(light.horizonGlow, strength * clamp(1.7 * knee(bands.subBass)), dt, .085, .32)
+  light.terrainLight = accent(light.terrainLight, strength * clamp(1.9 * knee(bands.lowMids)), dt, .055, .28)
+  light.markerLight = accent(light.markerLight, strength * clamp(2.1 * knee(bands.highMids)), dt, .025, .13)
+  light.glint = accent(light.glint, strength * clamp(2.4 * knee(Math.max(bands.presence, bands.air))), dt, .012, .075)
+  light.terrainPhase = (light.terrainPhase + dt * light.terrainLight * 5) % (2 * Math.PI)
 
-  // One travelling reflection per low onset. Ignore history on scene entry,
-  // and let each sweep leave the foreground before accepting another.
+  // Match Crimson Horizon's sustained bass response. Let overlapping attacks
+  // share one small accent instead of restarting the whole expansion.
+  const body = live ? crimsonVisualDrive(bands.bass) * gain : 0
+  light.sunBody = accent(light.sunBody, body, Math.min(dt, .05), .18, .65)
+  if (!body && light.sunBody < .0001) light.sunBody = 0
+  if (!live) light.sunHits.length = 0
+
   light.waveAge = Math.min(1, light.waveAge + dt)
   if (light.waveAge === 1) light.waveStrength = 0
   else if (!live) light.waveStrength *= Math.exp(-dt / 0.12)
-  if (live && light.waveAge >= 0.28 && features.sequence > light.sequence) {
+  if (live && features.sequence > light.sequence) {
     for (const event of features.events) {
-      if (event.session !== light.session || event.sequence <= light.sequence || event.band !== 'low') continue
+      if (event.session !== light.session || event.sequence <= light.sequence) continue
+      if (event.band === 'low' && now - event.emittedAtSeconds <= .25) {
+        light.sunHits.push(event)
+      }
       const age = now - event.timeSeconds
       if (age < 0 || age > 0.25 || event.strength <= 0) continue
-      light.waveAge = age
-      light.waveStrength = gain * Math.sqrt(clamp(event.strength * 3))
+      if (event.band === 'mid' && light.waveAge >= 0.28) {
+        light.waveAge = age
+        light.waveStrength = gain * Math.sqrt(clamp(event.strength * 3))
+      }
     }
   }
+  let hit = 0
+  for (let i = light.sunHits.length - 1; i >= 0; i--) {
+    const event = light.sunHits[i]
+    const age = now - event.emittedAtSeconds
+    if (age > 2) light.sunHits.splice(i, 1)
+    else hit = Math.max(hit, crimsonLowAccentDrive(event.strength) * onsetEnvelope(age) * gain)
+  }
+  // Crimson mixes 15% body with 5% attack. Keep that ratio within Redline's 15% cap.
+  light.sunPulse = .75 * light.sunBody + .25 * hit
   light.sequence = features.sequence
 }

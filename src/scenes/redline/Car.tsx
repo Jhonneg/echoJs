@@ -2,8 +2,10 @@ import { useMemo, useRef, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { AdditiveBlending, Color, DoubleSide, type Group, type ShaderMaterial } from 'three'
 import { Facets, type Point } from './shapes'
-import { addCoachwork, wheelBuffers } from './coachwork'
+import { addCoachwork, axles, lampOffsets, wheelBuffers } from './coachwork'
 import { chassisPose, fullThrottle, type DriveState, RADIUS } from './drive'
+import { regionShader } from './regions'
+import { grading, sunPosition } from './horizon'
 
 const ink = 0x110e20,
   steel = 0x53445a,
@@ -22,7 +24,6 @@ const stations = [
   [2.02, 1.03, 0.93],
   [2.15, 0.974, 0.89],
 ]
-const axles = [-1.34, 1.64]
 for (const side of [-1, 1]) {
   function section([z, w, h]: number[]): Point[] {
     return [
@@ -40,7 +41,7 @@ for (const side of [-1, 1]) {
   }
   // Flared wheel wells, with the sill cut around each tyre.
   function edge(z: number): Point {
-    const dist = Math.min(...axles.map((a) => Math.abs(z - a)))
+    const dist = Math.min(...axles.map((a) => Math.abs(z - a.z)))
     // Tyres retain their circular profile when the painted shell is compressed.
     const y = dist > 0.375 ? 0.302 : 0.34 + Math.sqrt(0.375 ** 2 - dist ** 2) / 0.86
     const width = z > 0.7 ? 1.026 : 0.954
@@ -151,6 +152,7 @@ attribute float travel;
 uniform float deployment;
 varying vec3 rgb;
 varying vec3 surface;
+varying vec3 world;
 void main(){
   rgb=tint;
   vec3 p=position;
@@ -159,38 +161,64 @@ void main(){
   p.y=.34+(position.y-.34-travel*(1.-deployment))*.86;
   p.z-=.09*smoothstep(.89,1.04,abs(p.x))*smoothstep(1.97,2.14,p.z);
   surface=p;
+  world=(modelMatrix*vec4(p,1.)).xyz;
   gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
 }`
 const fragment = `
+${grading}
+${regionShader}
+${sunPosition}
 varying vec3 rgb;
 varying vec3 surface;
+varying vec3 world;
 uniform vec3 enamel;
 uniform float distanceAlong;
+
+// Approximate the environment as broad bands in the reflected view.
+// Preserve the hand-painted facets beneath a lighter clear coat.
+vec3 clearCoat(vec3 base,vec3 normal,vec3 area){
+  vec3 eye=normalize(cameraPosition-world);
+  vec3 ray=reflect(-eye,normal);
+  float grazing=1.-abs(dot(normal,eye));
+  float cool=area.y+area.z;
+  vec3 ground=mix(vec3(.84,.39,.10),vec3(.54,.12,.09),area.x);
+  ground=mix(ground,vec3(.84,.39,.72),area.y);
+  ground=mix(ground,vec3(.27,.17,.40),area.z);
+  vec3 rim=mix(vec3(1.,.66,.32),vec3(1.,.61,.86),cool);
+  vec3 sky=mix(rim,vec3(.32,.16,.50),smoothstep(.13,.66,ray.y));
+  vec3 light=mix(ground,sky,smoothstep(-.12,.12,ray.y));
+  float horizon=1.-smoothstep(.02,.17,abs(ray.y-.08));
+  float shine=1.-smoothstep(.005,.16,length(ray-normalize(vec3(sun,-1.))));
+  float coat=.09+.28*grazing*grazing+.1*horizon;
+  return mix(base,light,coat)+rim*(.12*horizon+.58*shine);
+}
+
 void main(){
   vec3 p=surface;
   vec3 color=rgb;
+  // Derive the visible face after suspension, wing and bumper deformation.
+  vec3 normal=normalize(cross(dFdx(world),dFdy(world)));
   if(rgb.r<0.){
     float value=-rgb.r;
     float shoulder=smoothstep(.77,1.04,abs(p.x));
-    float sky=smoothstep(.55,1.16,p.y);
-    // The sunset slides across the clear coat as the road curves.
-    float sun=.48*sin(distanceAlong*.020106193)+.055*cameraPosition.x;
-    float band=abs(p.x-sun+.125*p.z);
-    float glint=1.-smoothstep(.015,.29,band);
+    vec3 area=regions(distanceAlong);
     color=mix(vec3(.07,.038,.115),enamel,min(value*.9,1.));
     color*=.63+.37*smoothstep(.25,.82,p.y);
-    color+=vec3(.22,.073,.04)*value*shoulder;
-    color+=vec3(.68,.4,.23)*max(0.,value-1.);
-    color+=vec3(.34,.12,.065)*glint*value*(.17+.83*sky);
-    color+=vec3(.23,.092,.075)*sky*shoulder;
-    color+=vec3(.22,.09,.13)*sky*smoothstep(.21,.61,abs(p.x));
+    color+=vec3(.42,.24,.16)*max(0.,value-1.);
+    // A shallow crown across the top panels rolls the highlight off the edges.
+    normal=normalize(normal+vec3(.48*p.x*max(0.,normal.y),0.,0.));
+    color=clearCoat(color,normal,area);
+    color+=mix(vec3(.2,.095,.035),vec3(.14,.085,.23),area.y+area.z)*shoulder*value;
   }
   // Lamp spill on the recess and bumper stays attached to the chassis.
   if(p.z>2.12){
-    float d=length(vec2(max(0.,abs(abs(p.x)-.612)-.19),p.y-.63));
-    color+=vec3(.24,.022,.009)*(1.-smoothstep(.02,.195,d));
+    float x=abs(p.x);
+    float dx=min(abs(x-${lampOffsets[0]}),abs(x-${lampOffsets[1]}));
+    float d=length(max(vec2(dx,abs(p.y-.63))-vec2(.10,.06),0.));
+    color+=vec3(.31,.034,.015)*exp(-14.*d);
+    color+=vec3(.095,.009,.005)*exp(-5.*d);
   }
-  gl_FragColor=vec4(color,1.);
+  gl_FragColor=vec4(grade(color),1.);
 }`
 
 // Two ribbons in one draw, one at the lamps and one at the exhaust tips.
@@ -218,7 +246,7 @@ void main(){
   float x=abs(ribbon.x);
   float fade=1.-ribbon.z;
   if(ribbon.y>.5){
-    float d=min(abs(x-.473),abs(x-.752));
+    float d=min(abs(x-${lampOffsets[0]}),abs(x-${lampOffsets[1]}));
     float core=1.-smoothstep(.018,.106,d);
     float halo=1.-smoothstep(.0,.255,d);
     vec3 light=vec3(.87,.095,.052)*core+vec3(.38,.026,.032)*halo;
@@ -244,9 +272,9 @@ void main(){
 }`
 const wheelFragment = `varying vec3 rgb; void main(){ gl_FragColor=vec4(rgb,1.); }`
 
-function Wheel({ side, z }: { side: number; z: number }) {
+function Wheel({ side, x, z }: { side: number; x: number; z: number }) {
   return (
-    <mesh position={[side * (z > 0 ? 0.847 : 0.803), RADIUS, z]} scale={[side, 1, 1]}>
+    <mesh position={[side * x, RADIUS, z]} scale={[side, 1, 1]}>
       <bufferGeometry>
         <bufferAttribute attach="attributes-position" args={[wheel.position, 3]} />
         <bufferAttribute attach="attributes-tint" args={[wheel.tint, 3]} />
@@ -311,7 +339,7 @@ export function Car({ paint, drive }: { paint: string; drive: RefObject<DriveSta
         </mesh>
       </group>
       <group ref={wheels}>
-        {axles.map((z) => [-1, 1].map((side) => <Wheel key={side + ':' + z} side={side} z={z} />))}
+        {axles.map(({ x, z }) => [-1, 1].map((side) => <Wheel key={side + ':' + z} side={side} x={x} z={z} />))}
       </group>
     </>
   )

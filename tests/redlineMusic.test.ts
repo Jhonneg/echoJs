@@ -1,3 +1,5 @@
+import { createMusicPilot, updateMusicPilot } from '../src/scenes/crimson-horizon/musicPilot.ts'
+import { sunScale } from '../src/scenes/redline/sun.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createMusicAnalysis } from '../src/audio/music/analysis.ts'
@@ -11,18 +13,23 @@ function frame(now: number, bass: number, mids: number, highs: number): MusicFea
   return { ...quiet, session: 1, status: 'active', updatedAtSeconds: now, energy: { ...quiet.energy, six } }
 }
 
-test('A single bass hit through shared analysis sends one reflection down the road', () => {
+test('Bass expands the sun and a separate midrange hit sends one road sweep', () => {
   for (const hz of [30, 60, 120]) {
     const music = createMusicAnalysis()
     const bins = new Float32Array(1024).fill(-Infinity)
     const light = createLighting()
-    let sweeps = 0
-    for (let i = 0; i < hz * 3; i++) {
+    let sweeps = 0, peak = 0
+    for (let i = 0; i < hz * 4; i++) {
       const now = i / hz
       bins[4] = now >= 1 && now < 1.13 ? -26 : -Infinity
+      bins[40] = now >= 2 && now < 2.13 ? -26 : -Infinity
       music.update(bins, 48000, 2048, now * 1000, true)
       const previous = light.waveAge
       updateLighting(light, music.reader.read(), now, 1 / hz, 1, false)
+      if (now < 2) {
+        peak = Math.max(peak, light.sunPulse)
+        assert.equal(light.waveStrength, 0)
+      } else assert.ok(light.sunPulse < peak * .25)
       if (light.waveAge < previous) {
         sweeps++
         assert.ok(light.waveStrength > 0)
@@ -30,6 +37,7 @@ test('A single bass hit through shared analysis sends one reflection down the ro
       assert.equal(light.glint, 0)
       assert.equal(light.rays, 0)
     }
+    assert.ok(peak > .1 && peak <= 1)
     assert.equal(sweeps, 1)
     assert.equal(light.waveStrength, 0)
   }
@@ -63,18 +71,21 @@ test('Source changes, stale input, zero reactivity and reduced motion cannot rep
   const light = createLighting()
   const song = frame(3, 0.2, 0.2, 0.2)
   const hit: MusicFeaturesV1 = {
-    ...song, sequence: 1,
-    events: [{ session: 1, sequence: 1, band: 'low', strength: 0.8, timeSeconds: 3, emittedAtSeconds: 3 }],
+    ...song, sequence: 2,
+    events: [
+      { session: 1, sequence: 1, band: 'mid', strength: 0.8, timeSeconds: 3, emittedAtSeconds: 3 },
+      { session: 1, sequence: 2, band: 'low', strength: 0.8, timeSeconds: 3, emittedAtSeconds: 3 },
+    ],
   }
   updateLighting(light, song, 3, 0.05, 1, false)
   updateLighting(light, hit, 3, 0.05, 1, false)
-  assert.ok(light.waveStrength > 0 && light.glint > 0)
+  assert.ok(light.sunPulse > 0 && light.waveStrength > 0 && light.glint > 0)
   for (let i = 0; i < 60; i++) updateLighting(light, hit, 4 + i / 20, 0.05, 1, false)
   assert.equal(light.waveStrength, 0)
-  assert.ok(light.warmth < 0.001 && light.glint < 0.001)
+  assert.ok(light.sunPulse < .002 && light.warmth < 0.001 && light.glint < 0.001)
   for (const [gain, reduced] of [[0, false], [1, true]] as const) {
     updateLighting(light, hit, 3, 0.05, gain, reduced)
-    assert.deepEqual([light.warmth, light.glint, light.rays, light.waveStrength], [0, 0, 0, 0])
+    assert.deepEqual([light.warmth, light.glint, light.rays, light.waveStrength, light.sunPulse], [0, 0, 0, 0, 0])
     updateLighting(light, hit, 3, 0.05, 1, false)
     assert.equal(light.waveStrength, 0)
   }
@@ -172,4 +183,71 @@ test('Stale playback cancels ignition and a source switch or reduced motion clea
     updateLighting(light, frame(now, 0.5, 0.1, 0.05), now, 0.05, 1, false)
   }
   assert.equal(light.sustain, 0)
+})
+
+test('Narrow bands light distinct landmarks and release on silence across frame rates', () => {
+  const cues = ['horizonGlow', 'sunPulse', 'terrainLight', 'markerLight', 'glint'] as const
+  for (const hz of [30, 60, 120]) {
+    for (const [index, bin] of [2, 4, 20, 60, 300].entries()) {
+      const music = createMusicAnalysis()
+      const bins = new Float32Array(1024).fill(-Infinity)
+      const light = createLighting()
+      const cue = cues[index]
+      let peak = 0
+      for (let i = 0; i < hz * 4; i++) {
+        const now = i / hz
+        bins[bin] = now >= 1 && now < 1.2 ? -26 : -Infinity
+        music.update(bins, 48000, 2048, now * 1000, true)
+        updateLighting(light, music.reader.read(), now, 1 / hz, 1, false)
+        peak = Math.max(peak, light[cue])
+        for (const other of cues) {
+          // Sub-bass also belongs to the shared low onset channel.
+          if (other !== cue && !(bin === 2 && other === 'sunPulse')) assert.equal(light[other], 0)
+        }
+      }
+      assert.ok(peak > (cue === 'sunPulse' ? .4 : .55) && peak <= 1, cue + ' peak ' + peak + ' at ' + hz + ' Hz')
+      assert.ok(light[cue] < (cue === 'sunPulse' ? .01 : .001))
+      if (cue === 'terrainLight') assert.ok(light.terrainPhase > 0)
+    }
+  }
+})
+
+test('Combined music lights the scenery together and reduced motion clears it immediately', () => {
+  const light = createLighting()
+  const song = frame(1, .15, .12, .1)
+  const mix = { ...song, energy: { ...song.energy, six: { ...song.energy.six, subBass: .2 } } }
+  for (let i = 0; i < 12; i++) updateLighting(light, mix, 1 + i / 60, 1 / 60, .6, false)
+  const values = () => [light.horizonGlow, light.terrainLight, light.markerLight, light.glint]
+  assert.ok(values().every(x => x > .2 && x <= .6))
+  updateLighting(light, mix, 1.2, 1 / 60, 1, true)
+  assert.ok(values().every(x => x === 0))
+  assert.equal(light.terrainPhase, 0)
+})
+
+test('Redline matches Crimson Horizon’s expansion curve on rapid kicks and held bass', () => {
+  assert.equal(sunScale(1), 1.15)
+  for (const hz of [30, 60, 120]) {
+    const music = createMusicAnalysis()
+    const light = createLighting()
+    const crimson = createMusicPilot()
+    const bins = new Float32Array(1024).fill(-Infinity)
+    let peak = 0
+    for (let i = 0; i < 4 * hz; i++) {
+      const now = i / hz
+      const kicks = now >= 1 && now < 2 && now % .2 < .09
+      bins[4] = kicks || (now >= 2 && now < 3) ? -26 : -Infinity
+      music.update(bins, 48000, 2048, now * 1000, true)
+      updateMusicPilot(crimson, music.reader, 'candidate', 1 / hz, now, 1, false)
+      updateLighting(light, music.reader.read(), now, 1 / hz, 1, false)
+      const expected = 1 + .75 * (.15 * crimson.body + .05 * crimson.low)
+      assert.ok(Math.abs(sunScale(light.sunPulse) - expected) < 1e-8)
+      peak = Math.max(peak, light.sunPulse)
+      if (now >= 3 && now < 3.25) assert.ok(light.sunPulse > .3)
+      assert.equal(light.rays, 0)
+    }
+    assert.ok(peak > .5)
+    updateLighting(light, music.reader.read(), 4, 1 / hz, 1, true)
+    assert.equal(sunScale(light.sunPulse), 1)
+    assert.equal(light.sunHits.length, 0)
+  }
 })

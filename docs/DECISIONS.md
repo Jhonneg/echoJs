@@ -1012,6 +1012,44 @@ Use ten triangles per grass clump for curved blades, crossing silhouettes and a 
 
 Reuse the ground shader and mirror the view direction into the sunset. Approximate each reflected sail with a tapered silhouette projected from the boat's existing anchor and mast height. Keep broad swells tied to the lake and animate small ripples in reflected sky coordinates using the turbine clock. This keeps the highlights readable at speed and freezes the water in reduced motion without another rendering pass.
 
+## 2026-12-14 — Redline atmospheric lighting and clouds
+
+Use the same regional mist colour for the hills, ground and roadside objects. Let the haze thin with height so distant peaks and turbine blades stay distinct. In the sky shader, compare cloud density with a sample toward the sun to light the edges. Vary the rays with cloud cover and the existing build and drop signal. This puts the strongest musical changes outside the sun's disc and keeps the effect in the existing rendering passes.
+
+## 2026-12-14 — Redline car lighting
+
+Derive the visible surface angle from the deformed car so the clear coat follows the suspension and wing. Reflect a simplified sky, horizon and regional ground palette using the sunset direction from the sky shader. A slight curvature across upward-facing panels narrows the roof highlight. Project shadows and red spill directly onto the existing pavement using the wheel and lens mounts from the car. This keeps the response local to Redline with no extra scene render or new audio input.
+
+## 2026-12-14 — Redline speed and musical accents
+
+Sample the rendered frame along the direction of travel at the sides of the viewport. Keep the central 38% sharp. Blur follows speed above 85 km/h while the radial stretch follows the existing turbo envelope. The extra draw and framebuffer copy are skipped when both effects are inactive. Drive the small camera offset from acceleration and distance so the vibration follows the route and stops when acceleration ends.
+
+The owner moved bass from the road to the sky. Use low onsets for a soft pulse in the sky and clouds, and midrange onsets for the travelling road-edge light. The midrange is a proxy for accents such as snare hits. Keep separate timing so the strip's 280 ms interval never suppresses a bass hit.
+
+## 2026-12-14 — Redline landscape response
+
+The owner could see the road sweep but had trouble seeing the other accents. Keep the midrange sweep and give the surrounding landscape independent responses to sustained band energy. Start the sky pulse at confirmation so detector latency no longer consumes part of its decay. Brighten the cloud edges and extend the rays while holding the disc steady. Give sub-bass a slower horizon glow. Use low mids to move light along the field and ridge contours, high mids to light blades and reflectors, and fast treble accents to pick out grass tips and water crests. These ranges overlap the broad onset channels, so a single sound can drive several surfaces.
+
+## 2026-12-14 — Redline sunbeams on bass hits
+
+Use a separate 115 ms exponential decay for sunbeam length and brightness. Sustained bass can keep the clouds lit while the rays recede between kicks.
+
+## 2026-12-14 — Redline sun geometry
+
+Position a 3D sphere 620 metres ahead of the chase camera along the existing sunset direction. Scale the mesh on the same bass envelope as the rays. Use its surface normals for the sunset gradient and share foreground cloud and ridge calculations with the sky so the mountains still obscure the lower edge. The existing lake shader reflects the changing angular size without rendering another scene.
+
+## 2026-12-14 — Redline sun intensity
+
+The strongest beams blended into a white patch in the owner's canyon preview. Reduce the bass contribution to beam brightness and reach and cap sphere expansion at 15%. Keep the timing and resting scene intact.
+
+## 2026-12-14 — Redline bass hits change sun size only
+
+The owner removed the brightness reaction. Keep the low onset envelope for sphere scale and reflected size. Leave the ambient rays, build and drop lighting, and separate sub-bass horizon glow in place.
+
+## 2026-12-14 — Redline follows Crimson Horizon's sun timing
+
+The owner found Redline's repeated jumps too frequent. Match Crimson Horizon's production response with a 180 ms rise and 650 ms release for sustained bass. Reuse its onset envelope and take the strongest overlapping low accent. Preserve Crimson's three-to-one balance between sustained bass and attacks, scaled to Redline's existing 15% expansion limit. No new brightness response or change to hit detection.
+
 ## 2026-12-14 — Nocturne right-side street from Blender
 
 Apply the NB01 approach to the stairs, freight door and NOVA mounting. New steel stays inside the old boxes' footprints so clearances near the lights hold. Nocturne's Blender scripts share helpers, and one loader serves each model file. Light parity now compares every lamp instance, emissive mesh and point light with the previous run, so no hand-made light list is needed.

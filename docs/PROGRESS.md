@@ -239,6 +239,78 @@
 - The first capture showed the handrail 0.8 m off its posts. Fixed by placing the rails on the old lines. Removed canopy tie rods that would have ended above the surround, before export. Deviation: the canopy hangs without visible supports.
 - Owner chose to keep the model. Native GPU frame time remains unmeasured.
 
+## Redline RL07 — Final review and performance — 2026-12-15
+
+- The owner approved the final real-music review. This supersedes the earlier Redline review requests through RL07. No further scene changes are planned.
+- Verified the production build on Linux with Playwright and headless Brave 159.0.8154.59. ANGLE reported NVIDIA GeForce GTX 1660 SUPER over OpenGL. Viewport 1440×810, device DPR 1. Each run had 5 seconds of warm-up and 30 seconds of sampling. Playback used the generated 45-second WAV from `npm run fixture -- --long`.
+- Measured intervals between WebGL clears on the Redline canvas. These measure frame submission cadence. GPU execution time, headed presentation, High quality and sustained turbo under real music were outside this benchmark.
+
+  | Quality | Render DPR | Buffer | Source | Frames | FPS | p95 interval | Longest interval |
+  |---|---|---|---|---:|---:|---:|---:|
+  | Standard | 1 | 1440×810 | Disconnected | 1800 | 60.0 | 17.0 ms | 23.0 ms |
+  | Standard | 1 | 1440×810 | Generated WAV | 1800 | 60.0 | 17.0 ms | 18.3 ms |
+  | Low | 0.75 | 1080×607 | Disconnected | 1800 | 60.0 | 16.8 ms | 17.2 ms |
+  | Low | 0.75 | 1080×607 | Generated WAV | 1800 | 60.0 | 17.0 ms | 20.2 ms |
+
+- Both playback samples advanced from about 5 to 35 seconds. No page errors, console errors, context loss or visibility interruptions observed. The benchmark did not take screenshots, so the earlier screenshot interruptions remain unexplained.
+- Typecheck, lint, 84 test files, production build, whitespace and all 109 Redline evidence links passed. The shared bundle size warning remains. RedlineScene JS measured 96.71 kB (31.62 kB gzip). The implementation, tests and evidence are listed in the RL07 entries below. Redline is closed.
+
+## Redline RL07 — Crimson Horizon sun timing — OWNER REVIEW PENDING — 2026-12-14
+
+- Updated Redline music.ts and tests/redlineMusic.test.ts. Rapid kicks and sustained bass matched the normalized Crimson production curve frame by frame at 30, 60 and 120 Hz. Redline retains the 15% cap and no bass flash.
+- Playwright Chromium with SwiftShader, 512×288 at 55 km/h. The resting frame matched. The synthetic 94 Hz [attack](evidence/redline/rl07/sun/curve-hit.png) measured 2.6% growth and [sustain](evidence/redline/rl07/sun/curve-held.png) measured 7.4%. No WebGL errors. Typecheck, lint, 84 test files, build and whitespace passed. Existing clock and bundle warnings remain. Review with real music.
+
+## Redline RL07 — Sun expansion without bass flash — OWNER REVIEW PENDING — 2026-12-14
+
+- Updated music.ts, Scenery.tsx, horizon.ts, AudioControls.tsx and redlineMusic.test.ts. Removed bass-hit brightness from the sky, cloud rims, halo and beams. Kept the 15% scale cap, reflection sizing and independent landscape cues.
+- Playwright Chromium with SwiftShader, 512×288 at 55 km/h. [Rest](evidence/redline/rl07/sun/rest.png) matched exactly. The synthetic 94 Hz [hit](evidence/redline/rl07/sun/steady-hit.png) still gave 13.2% growth and [sustain](evidence/redline/rl07/sun/steady-held.png) gave 0.4%. No WebGL errors. Typecheck, lint, 84 test files, build and whitespace passed. Existing clock and bundle warnings remain. Review with real music.
+
+## Redline RL07 — Softer sun pulse — OWNER REVIEW PENDING — 2026-12-14
+
+- Owner liked the direction and requested a lighter touch. Updated sun.ts, horizon.ts and redlineMusic.test.ts. Maximum growth is now 15%. Shortened the bass rays and reduced their peak brightness. Timing is unchanged.
+- Playwright Chromium with SwiftShader, 512×288 at 55 km/h. The same synthetic 94 Hz hit produced [13.2% growth](evidence/redline/rl07/sun/softer-hit.png) versus [17.6% before](evidence/redline/rl07/sun/hit.png), then [0.4% during sustain](evidence/redline/rl07/sun/softer-held.png). The resting frame matched exactly. Typecheck, lint, 84 test files, build and whitespace passed. No WebGL errors. Existing clock and bundle warnings remain. Review the revised peak with real music.
+
+## Redline RL07 — 3D sun — OWNER REVIEW PENDING — 2026-12-14
+
+- Replaced the painted disc with a sphere in Scenery.tsx. Added sun.ts, updated horizon.ts, AudioControls.tsx and tests/redlineMusic.test.ts. Bass hits expand the sphere by up to 20%. Its glow, beam origins and lake reflection follow the same scale.
+- Playwright Chromium with SwiftShader at 512×288 and 55 km/h. A synthetic 94 Hz attack drove the measured SphereGeometry scale from [1.000](evidence/redline/rl07/sun/lake-rest.png) to [1.176](evidence/redline/rl07/sun/lake-hit.png) and back to [1.005](evidence/redline/rl07/sun/lake-held.png) during the held note. Also checked the plains [at rest](evidence/redline/rl07/sun/rest.png), [on attack](evidence/redline/rl07/sun/hit.png) and [during sustain](evidence/redline/rl07/sun/held.png).
+- Typecheck, lint, 84 test files, build and whitespace passed. No WebGL errors. Existing clock and bundle warnings remain. Next, review pulse timing with real music and native performance.
+
+## Redline RL07 — Bass-driven sunbeams — OWNER REVIEW PENDING — 2026-12-14
+
+- Updated music.ts, Scenery.tsx, horizon.ts and AudioControls.tsx. Each confirmed low hit lengthens and brightens the rays independently of the cloud glow. The existing build and drop response remains.
+- Playwright Chromium with SwiftShader at 512×288 and 55 km/h. Compared [rest](evidence/redline/rl07/beams/rest.png), [attack](evidence/redline/rl07/beams/hit.png) and [held bass](evidence/redline/rl07/beams/held.png) using analyser values from a synthetic 94 Hz tone. No WebGL errors. tests/redlineMusic.test.ts verifies repeat hits, decay and reduced motion at 30/60/120 Hz.
+- Typecheck, lint, 84 test files, build and whitespace passed. Existing clock and bundle warnings remain. Next, review the pulse with real music on native hardware.
+
+## Redline RL07 — Landscape response — OWNER REVIEW PENDING — 2026-12-14
+
+- Owner reported that the road edges were the only clearly visible response. Updated Redline music.ts, Scenery.tsx and horizon.ts plus AudioControls.tsx help and tests/redlineMusic.test.ts. Kept the road sweep, driving, car, turbo and shared analyser unchanged.
+- Playwright Chromium with SwiftShader on Linux. Used lighting values from the shared analyser and Redline lighting at 60 Hz, sampled eight frames into isolated and combined synthetic hits at −26 dB. Held the drive at 55 km/h. Compare Standard 512×288 [rest](evidence/redline/rl07/accents/quiet.png), [low mids](evidence/redline/rl07/accents/terrain.png), [upper mids](evidence/redline/rl07/accents/markers.png), [treble](evidence/redline/rl07/accents/high.png) and [combined](evidence/redline/rl07/accents/mixed.png). Low [sub-bass](evidence/redline/rl07/accents/sub.png), [bass](evidence/redline/rl07/accents/bass.png), [lake at rest](evidence/redline/rl07/accents/lake.png), [lake treble](evidence/redline/rl07/accents/water.png) and [390×844 pass](evidence/redline/rl07/accents/pass.png). Two reduced-motion frames matched exactly.
+- Typecheck, lint, build, whitespace and 84 test files passed. The first suite run was interrupted and the first reduced-motion probe had a missing fixture name. Both passed on rerun. Checked isolated signals at 30/60/120 Hz and combined signals with reduced motion. No WebGL errors. Existing clock and bundle warnings remain. Next, review visibility and timing with real music at speed on native hardware.
+
+## Redline RL07 — Speed effects and musical accents — OWNER REVIEW PENDING — 2026-12-14
+
+- Added SpeedEffects.tsx and updated RedlineScene.tsx and drive.ts. Peripheral blur follows speed, turbo stretches the edges and acceleration moves the camera vertically by at most 8 mm. Updated music.ts, Scenery.tsx, horizon.ts and AudioControls.tsx to pulse the sky on bass and send midrange hits along the highway edges. Shared analysis and drive speeds are unchanged.
+- Playwright Chromium with SwiftShader, held positions. At Standard 1280×720 the 55 km/h plains frame matched the previous one byte for byte. The middle 486 columns matched during [forced turbo at 155 km/h](evidence/redline/rl07/speed/turbo.jpg). Compare [burst](evidence/redline/rl07/speed/burst.jpg) and [after 16 seconds at speed](evidence/redline/rl07/speed/held.jpg). Low [portrait after resize](evidence/redline/rl07/speed/portrait.jpg) rendered with white paint. Two reduced-motion frames matched exactly.
+- In tests/redlineMusic.test.ts, isolated synthetic hits through shared analysis triggered the two responses independently at 30, 60 and 120 Hz. At 896×504, compared with [quiet](evidence/redline/rl07/speed/quiet.jpg), forcing the [bass pulse](evidence/redline/rl07/speed/bass.jpg) changed rows 0–186 and the [midrange sweep](evidence/redline/rl07/speed/mid.jpg) changed rows 270–391. These are separate shader checks.
+- tests/redline.test.ts covers speed thresholds, vibration, the loop and reduced motion. Typecheck, lint, all 84 test files, build and whitespace passed. No WebGL errors observed. Existing clock and bundle warnings remain. Review timing, camera feel and the extra framebuffer copy's cost with real music on native hardware before further polish.
+
+## Redline RL07 — Car lighting — OWNER REVIEW PENDING — 2026-12-14
+
+- Updated `Car.tsx`, `coachwork.ts` and `horizon.ts`. Paint reflects the sunset and a simplified regional palette. Both axles now cast contact shadows, the long shadow softens with distance and the tail lamps light the asphalt. No changes to camera, driving, audio analysis or turbo behavior. Added mount and clearance checks in `tests/redlineCar.test.ts`.
+- Playwright Chromium with SwiftShader on Linux, held positions. Standard 1280×720 [plains at 55 km/h](evidence/redline/rl07/lighting/plains.jpg) and [lake with forced turbo at 155 km/h](evidence/redline/rl07/lighting/turbo.jpg). Low 390×844 [Alpine white on the pass](evidence/redline/rl07/lighting/portrait.jpg). Reduced-motion frames 1.1 seconds apart matched byte for byte. At 384×216 the largest RGB channel change in the car and road sample (x 157–226, y 130–199) between 0 and 5000 m was 1 out of 255.
+- Temporary inspection camera only, 896×504. Compare the plains [before](evidence/redline/rl07/lighting/before.jpg) and [after](evidence/redline/rl07/lighting/detail-plains.jpg), [the same paint at the lake](evidence/redline/rl07/lighting/detail-lake.jpg) and [Electric blue in the canyon](evidence/redline/rl07/lighting/detail-canyon.jpg).
+- Typecheck, lint, all 84 test files, build and whitespace passed. No shader or page errors. Existing Three.Clock and bundle warnings remain. Native GPU performance and motion with real music need owner review. Stop before the proposed speed effects pass.
+
+## Redline RL07 — Atmospheric lighting and clouds — OWNER REVIEW PENDING — 2026-12-14
+
+- Resumed verification of the lighting already in `src/scenes/redline/horizon.ts` and `Scenery.tsx` at `3939a35`. Cloud edges catch the sunset, cloud cover softens the sunbeams and low mist links the hills to the road. The existing warmth and ray controls still drive the lighting. No further scene, driving or audio changes in this checkpoint.
+- Saved the earlier Playwright previews from headless Brave. Compare the plains at 55 km/h [before](evidence/redline/rl07/atmosphere/before.jpg), [after](evidence/redline/rl07/atmosphere/plains.jpg) and [with rays forced to full strength](evidence/redline/rl07/atmosphere/rays.jpg). Standard 1280×720 also shows the [canyon](evidence/redline/rl07/atmosphere/canyon.jpg), [lake at 155 km/h](evidence/redline/rl07/atmosphere/lake.jpg) and [pass](evidence/redline/rl07/atmosphere/pass.jpg). [Low portrait](evidence/redline/rl07/atmosphere/portrait.jpg) shows the pass at 390×844 with turbo and lighting forced on.
+- Compared the original lossless frames at 55 km/h. The foreground road and car sample (x 412–769, y 425–719) matched the baseline in all four regions. At the same plains position, forcing rays or warmth changed the sky while the sampled centre of the sun stayed unchanged. Two reduced-motion frames 1.1 seconds apart matched exactly.
+- Rechecked with Playwright and Chromium SwiftShader on Linux using held positions at 55 and 155 km/h. Covered all four regions at 384×216, plains, canyon and lake at 1280×720, and Low portrait at 390×844. The reduced-motion portrait pair matched byte for byte. At 384×216 the 0 and 5000 m frames differed by 0.050 on average per RGB channel (0–255). Forced rays and warmth each changed the sky.
+- Three browser sessions closed during screenshots at different points. Short runs completed the remaining checks, including the full-size 155 km/h lake view. Cause unresolved. No shader errors reported. Existing Three.Clock and shared bundle warnings remain.
+- Typecheck, lint, all 84 test files, build, evidence links and whitespace checks passed. Next, review the lighting in motion with real music on the owner's display and watch for interruptions. Native frame time remains unmeasured.
+
 ## Redline RL07 — Lake reflections — OWNER REVIEW PENDING — 2026-12-14
 
 - Updated horizon.ts, Scenery.tsx and regions.ts. The lake reflects the sunset, clouds, distant ridge and sailboats. Small ripples follow wind time and treble brightens individual highlights. No changes to driving, asphalt or audio analysis. Added reflection alignment checks to redlineRegions.test.ts.

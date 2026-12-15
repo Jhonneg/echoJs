@@ -1,6 +1,21 @@
 import { regionShader } from './regions'
+import { sun } from './sun'
+import { axles, lampOffsets } from './coachwork'
 
 // Palettes in these unlit shaders are authored in display RGB.
+// Cool the shadows and roll off bright channels before they clip. Apply
+// this in the existing draws so cruising needs no full-frame texture copy.
+export const grading = `
+vec3 grade(vec3 color){
+  float luma=dot(color,vec3(.213,.715,.072));
+  float shade=1.-smoothstep(.07,.56,luma);
+  color+=shade*vec3(-.012,.002,.027);
+  color+=vec3(.034,.014,-.009)*smoothstep(.35,.85,luma);
+  vec3 hot=max(color-.84,0.);
+  return color-hot+hot/(1.+5.*hot);
+}
+`
+
 const noise = `
 float hash(vec2 p) {
   vec3 q = fract(p.xyx * vec3(.1031,.1030,.0973));
@@ -24,9 +39,11 @@ float fbm(vec2 p) {
 }
 `
 
-// Share the sky's angular coordinates with its reflection in the lake.
+// Keep the sky, lake, paint reflections and cast shadow aligned.
+export const sunPosition = `const vec2 sun=vec2(${sun.x},${sun.y});`
 const sunset = `
-const vec2 sun=vec2(.035,.115);
+${sunPosition}
+uniform float sunScale;
 vec2 cloudUV(vec2 p,float drift){
   return vec2(p.x*3.8+drift*.39,(p.y-.18+.13*abs(p.x))*13.);
 }
@@ -50,11 +67,29 @@ void main(){
   gl_Position=vec4(position.xy,1.,1.);
 }`
 
+export const sunVertex = `
+varying vec3 ray;
+varying vec3 surfaceNormal;
+void main(){
+  vec4 world=modelMatrix*vec4(position,1.);
+  ray=world.xyz-cameraPosition;
+  surfaceNormal=normal;
+  gl_Position=projectionMatrix*viewMatrix*world;
+}`
+
+// Both materials share the foreground wisps, atmospheric tint and ridges.
 export const skyFragment = `
+${grading}
+#ifdef SUN_SURFACE
+varying vec3 surfaceNormal;
+#endif
 varying vec3 ray;
 uniform float travel;
 uniform float warmth;
 uniform float rays;
+uniform float horizonGlow;
+uniform float terrainLight;
+uniform float terrainPhase;
 ${regionShader}
 ${noise}
 ${sunset}
@@ -76,7 +111,8 @@ vec3 cloudLight(vec3 sky,vec2 p,float drift,float halo,vec2 direction,out float 
   vec3 light=mix(vec3(.84,.23,.29),vec3(1.15,.56,.23),halo);
   vec3 cloud=mix(light,shadow,depth*.72+.28*(1.-edge));
   cloud+=vec3(.31,.16,.11)*billows+vec3(.18,.08,.01)*warmth;
-  cloud+=vec3(.73,.48,.19)*(rim+.37*edge*edge)*(.47+halo);
+  cloud*=.89;
+  cloud+=vec3(.73,.48,.19)*(rim+.37*edge*edge)*(.38+halo);
   return mix(sky,cloud,cover);
 }
 
@@ -113,30 +149,49 @@ void main(){
   vec2 d=p-sun;
   float r=length(d);
   float drift=sin(travel*.00125663706);
+  float radius=${sun.radius}*sunScale;
   float halo=exp(-3.7*r);
+  vec2 direction=d/max(r,.001);
+  float reachRays=.28+.14*rays;
+  float beam=shafts(direction,drift)*smoothstep(radius,radius+.047,r)*exp(-2.4*r);
+  beam*=1.-smoothstep(.17,reachRays,r);
+  vec3 scattering=vec3(1.,.67,.34)*beam*(.42+.72*rays);
+  #ifdef SUN_SURFACE
+  vec3 faceNormal=normalize(surfaceNormal);
+  float height=smoothstep(-.90,.81,faceNormal.y);
+  vec3 c=mix(vec3(1.,.48,.07),vec3(1.,1.,.78),height);
+  float facing=max(0.,dot(faceNormal,-normalize(ray)));
+  c+=vec3(.15,.14,.075)*(1.-facing);
+  #else
   vec3 c=mix(vec3(1.,.49,.205),vec3(.85,.205,.335),smoothstep(.025,.265,p.y));
   c=mix(c,vec3(.185,.095,.34),smoothstep(.14,.433,p.y));
   c+=vec3(.55,.39,.08)*halo;
-  vec2 direction=d/max(r,.001);
   float cover;
   c=cloudLight(c,p,drift,halo,direction,cover);
-  float beam=shafts(direction,drift)*smoothstep(.1,.147,r)*exp(-3.15*r);
-  vec3 scattering=vec3(1.,.67,.34)*beam*(.75+.94*rays);
   c+=scattering*(1.-.81*cover);
   c+=vec3(.16,.074,.027)*warmth*halo;
   c+=vec3(.9,.61,.23)*exp(-17.*r);
-  vec3 disc=mix(vec3(1.,.48,.07),vec3(1.,1.,.78),smoothstep(.025,.196,p.y));
-  c=mix(c,disc,1.-smoothstep(.099,.101,r));
+  // A thin amber streak through the open sky. Keep the intensity independent
+  // of bass so the sphere can expand without a corresponding flash.
+  float streakLight=exp(-abs(d.y)*145.)*exp(-abs(d.x)*3.6);
+  c+=vec3(.82,.48,.21)*streakLight*(1.-.76*cover);
+  #endif
   // Thin, high streaks cross the disc independently of the cloud banks.
   float streak=fbm(p*vec2(6.,83.)+vec2(drift*.44,30.));
   vec3 wisps=mix(vec3(.92,.28,.28),vec3(1.,.74,.45),halo);
   c=mix(c,wisps,smoothstep(.565,.69,streak)*.63);
-  c+=vec3(.36,.24,.04)*exp(-abs(r-.1)*100.);
+  float rimDistance=abs(r-radius);
+  c+=vec3(.36,.24,.04)*exp(-rimDistance*100.);
+  c+=vec3(.15,.08,.035)*exp(-rimDistance*28.);
   // Keep the sun in place as the light cools over the lake and the pass.
   c=mix(c,c*vec3(.81,.82,1.18)+vec3(.04,.035,.18),area.y);
   c=mix(c,c*vec3(.74,.8,1.16)+vec3(.04,.01,.12),area.z);
   float mistLine=.012+.024*n(vec2(10.*p.x+drift,14.));
   float veil=1.-smoothstep(-.012,mistLine+.023,p.y);
+  // Spread a rose-gold ribbon along the horizon, underneath the sun.
+  float reach=1.-smoothstep(.04,.19+.79*horizonGlow,abs(d.x));
+  vec3 glow=vec3(.61,.29,.21)*horizonGlow*reach*exp(-12.*abs(p.y-mistLine));
+  c+=glow;
   // Distant hills give way to stepped sandstone or snow-covered ridges.
   for(int i=0;i<3;i++){
     float k=float(i);
@@ -176,9 +231,13 @@ void main(){
     float valley=(1.-smoothstep(-.02,.085,p.y-mistLine))*(.56-.10*k);
     hill=mix(hill,mist(area),mix(valley,.78,veil));
     hill+=scattering*(.20-.075*k);
+    float crestLight=1.-smoothstep(0.,.048,ridge-p.y);
+    float wave=sin(17.*abs(d.x)+7.*p.y+k*.72-terrainPhase);
+    hill+=vec3(.84,.42,.32)*terrainLight*crestLight*smoothstep(-.3,.98,wave);
+    hill+=glow*(.68+.16*k);
     c=mix(c,hill,1.-smoothstep(ridge-.001,ridge+.001,p.y));
   }
-  gl_FragColor=vec4(c+(hash(gl_FragCoord.xy)-.5)*.033,1.);
+  gl_FragColor=vec4(grade(c)+(hash(gl_FragCoord.xy)-.5)*.033,1.);
 }`
 
 // Express the road in a tangent frame at the rear axle. Side scenery and
@@ -211,6 +270,7 @@ void main(){
 }`
 
 export const groundFragment = `
+${grading}
 ${noise}
 ${sunset}
 varying vec3 waterRay;
@@ -272,7 +332,7 @@ vec3 lakeSurface(vec2 p,float blur,float bank){
   vec3 water=mix(vec3(.9,.4,.58),vec3(.135,.13,.38),smoothstep(.015,.28,sky.y));
   water=mix(water,vec3(.33,.17,.46),.55*smoothstep(.43,.66,clouds));
   water+=vec3(.57,.245,.115)*halo;
-  water+=vec3(.42,.41,.19)*(1.-smoothstep(.075,.14,r));
+  water+=vec3(.42,.41,.19)*(1.-smoothstep(.075,.14,r/sunScale));
 
   // Mirror the nearest hill line with a broken edge at the horizon.
   float h=fbm(vec2(sky.x*9.+drift*.56,52.));
@@ -281,7 +341,8 @@ vec3 lakeSurface(vec2 p,float blur,float bank){
   water=mix(hill,water,smoothstep(ridge-.027,ridge+.03,sky.y));
   water=reflectedSails(water,view,chop);
   float sparkle=smoothstep(.29,.55,crest+.66*fine+.27*wave);
-  water+=vec3(1.,.72,.43)*sparkle*(.31+.88*halo+.42*glint);
+  water+=vec3(1.,.72,.43)*sparkle*(.22+.79*halo);
+  water+=vec3(.93,1.,.95)*glint*smoothstep(.12,.46,crest+.66*fine+.27*wave);
   water+=vec3(.16,.14,.2)*(fine+.46*swell+.42*crest);
   return water*(.61+.39*smoothstep(1.8,4.2,bank));
 }
@@ -293,6 +354,33 @@ float stripe(float x,float w,float aa){
 // The two ends of the route share the same noise samples at the join.
 float pavement(vec2 p,vec2 scale,float join){
   return mix(n(p*scale),n((p-vec2(0.,5000.))*scale),join)-.5;
+}
+
+// Project the chassis footprint in world space. Positive Z is behind the car.
+vec3 carLighting(vec3 asphalt,vec2 at,float grit,float grain){
+  float behind=max(0.,at.y-2.15);
+  float penumbra=.09+.095*behind;
+  float shadow=stripe(at.x+sun.x*at.y,1.02,penumbra)*smoothstep(-2.4,-1.9,at.y);
+  asphalt*=1.-.41*shadow;
+  if(abs(at.x)>1.7 || at.y< -2.8 || at.y>4.5) return asphalt;
+
+  // Soft occlusion below the floor pan, tight patches where each tyre sits.
+  vec2 p=vec2(abs(at.x),at.y);
+  float body=length(max(abs(p)-vec2(.77,1.82),0.));
+  vec2 front=p-vec2(${axles[0].x},${axles[0].z});
+  vec2 rear=p-vec2(${axles[1].x},${axles[1].z});
+  vec2 scale=vec2(1.35,1.);
+  float tyre=min(length(front*scale),length(rear*scale));
+  asphalt*=.22+.78*smoothstep(.04,.69,body);
+  asphalt*=.14+.86*smoothstep(.16,.53,tyre);
+
+  // Two pools of red diffuse light. Break them up with the same filtered
+  // pavement detail as the road so no extra noise races past at speed.
+  float width=.19+.18*behind;
+  float lamp=min(abs(p.x-${lampOffsets[0]}),abs(p.x-${lampOffsets[1]}));
+  float spill=(1.-smoothstep(.01,width,lamp))*smoothstep(2.1,2.46,at.y);
+  spill*=1.-smoothstep(.35,2.18,behind);
+  return asphalt+vec3(.19,.018,.014)*spill*(.84+.44*grain+.32*grit);
 }
 void main(){
   float s=road.y, x=road.x+1.9;
@@ -393,11 +481,6 @@ void main(){
     water=mix(water,haze,.38*smoothstep(80.,380.,dist));
     c=mix(c,water,smoothstep(.38,.95,area.y)*smoothstep(1.5,2.1,grass));
   }
-  // The car casts a long shadow towards the chase camera.
-  float shadow=stripe(road.x+.035*s,1.02,.13)*(1.-smoothstep(1.9,2.4,s));
-  c*=1.-shadow*.41;
-  c*=.99-.75*(1.-smoothstep(.86,1.3,abs(road.x)))*(1.-smoothstep(1.8,2.48,abs(s)));
-  float contact=length(vec2((abs(road.x)-.85)*1.7,(s+1.64)));
-  c*=.36+.64*smoothstep(.22,.7,contact);
-  gl_FragColor=vec4(c,1.);
+  if(s<2.8) c=carLighting(c,waterRay.xz+cameraPosition.xz,grit,grain);
+  gl_FragColor=vec4(grade(c*.99),1.);
 }`

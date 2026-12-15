@@ -1,13 +1,14 @@
 import { useMemo, useRef, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { DoubleSide, type ShaderMaterial } from 'three'
+import { DoubleSide, type Mesh, type ShaderMaterial } from 'three'
+import { sun, sunScale } from './sun'
 import { LOOP, type DriveState } from './drive'
 import { addLandmarks, regionShader } from './regions'
 import { blades, meadow, meadowPeriod } from './meadow'
 import { addBendSigns } from './highway'
 import type { Lighting } from './music'
 import { Facets } from './shapes'
-import { atmosphere, groundFragment, groundVertex, path, skyFragment, skyVertex } from './horizon'
+import { atmosphere, grading, groundFragment, groundVertex, path, skyFragment, skyVertex, sunVertex } from './horizon'
 
 function roadside(low: boolean) {
   const g = new Facets()
@@ -19,7 +20,9 @@ function roadside(low: boolean) {
       g.box(x, 0.49, 0, 0.12, 1.02, 0.14, 0x412135, 0xffaf4b, 0x341829)
       for (const y of [0.46, 0.85]) g.box(x, y, -2.5, 0.08, 0.075, 5.05, 0x502231, 0xf39042, 0x6c302b)
       if (i % 4 === 0) {
+        g.blade = 1
         g.box(x, 0.87, 0.08, 0.085, 0.095, 0.025, 0xffdb79)
+        g.blade = 0
       }
     }
     // Roadside marker posts.
@@ -27,8 +30,10 @@ function roadside(low: boolean) {
       g.anchor = i * 20 + 8
       const x = side * 4.37 - 1.9
       g.box(x, 0.34, 0, 0.13, 0.68, 0.12, 0xc98257, 0xffdaa0, 0x593144)
+      g.blade = 1
       g.box(x, 0.55, 0.07, 0.135, 0.16, 0.02, 0x301731)
       g.box(x, 0.55, 0.09, 0.08, 0.065, 0.01, 0xffc352)
+      g.blade = 0
     }
   }
   g.period = LOOP
@@ -96,6 +101,9 @@ attribute vec3 tint;
 varying vec3 paint;
 uniform float warmth;
 uniform float glint;
+uniform float terrainLight;
+uniform float terrainPhase;
+uniform float markerLight;
 void main(){
   #ifdef MEADOW
   float s=mod(tuft.y-travel+16.,${meadowPeriod.toFixed(1)})-16.;
@@ -128,7 +136,8 @@ void main(){
     return;
   }
   vec3 p=position;
-  if(link.y!=0.) {
+  // link.y is zero for static props, one for reflectors, otherwise the hub X.
+  if(abs(link.y)>1.) {
     float a=p.y+link.x+turbineAngle;
     p.xy=vec2(link.y,28.)+p.x*vec2(cos(a),sin(a));
   }
@@ -142,19 +151,33 @@ void main(){
   paint=mix(tint,mist(skyArea),fog);
   paint+=vec3(.18,.096,.045)*warmth*tint.r;
   #ifdef MEADOW
-  paint+=vec3(.42,.32,.15)*glint*position.y*smoothstep(.6,.94,tuft.w);
+  float ripple=sin(.32*s+.42*abs(tuft.x+1.9)-terrainPhase+.22*gust);
+  paint*=.89;
+  paint+=vec3(.88,.57,.18)*terrainLight*smoothstep(.22,.98,ripple)*(.28+.72*tip);
+  float fleck=smoothstep(.67,.95,fract(tuft.w*17.));
+  paint+=vec3(.94,1.,.91)*glint*fleck*tip*tip;
+  #else
+  if(abs(link.y)>1.) {
+    paint+=vec3(1.2,.84,.46)*markerLight*(.38+.62*position.x/14.);
+  } else if(link.y==1.) {
+    paint+=vec3(1.1,.96,.65)*markerLight;
+  }
   #endif
   gl_Position=projectionMatrix*viewMatrix*vec4(p.xy,-s,1.);
 }`
 const fragment = `
+${grading}
 varying vec3 paint;
-void main(){ gl_FragColor=vec4(paint,1.); }`
+void main(){ gl_FragColor=vec4(grade(paint),1.); }`
 
+const sunShader = { SUN_SURFACE: 1 }
 const grassShader = { MEADOW: 1 }
 
 type Props = { drive: RefObject<DriveState>; lighting: RefObject<Lighting>; low: boolean }
 
 export function Scenery({ drive, lighting, low }: Props) {
+  const sphere = useRef<Mesh>(null)
+  const surface = useRef<ShaderMaterial>(null)
   const sky = useRef<ShaderMaterial>(null),
     ground = useRef<ShaderMaterial>(null)
   const field = useRef<ShaderMaterial>(null),
@@ -162,20 +185,38 @@ export function Scenery({ drive, lighting, low }: Props) {
   const world = useMemo(() => roadside(low), [low])
   const groundDefines = useMemo(() => ({ SAIL_COUNT: world.sails.length / 3 }), [world])
   const uniforms = useMemo(() => ({
-    travel: { value: 0 }, turbineAngle: { value: 0 }, speed: { value: 0 },
+    sunScale: { value: 1 }, travel: { value: 0 }, turbineAngle: { value: 0 }, speed: { value: 0 },
     warmth: { value: 0 }, rays: { value: 0 }, glint: { value: 0 },
+    horizonGlow: { value: 0 }, terrainLight: { value: 0 }, terrainPhase: { value: 0 }, markerLight: { value: 0 },
     waveAge: { value: 1 }, waveStrength: { value: 0 },
     sails: { value: world.sails },
   }), [world])
-  useFrame(() => {
+  useFrame(({ camera }) => {
     const { distance, turbineAngle } = drive.current
     const light = lighting.current
-    for (const material of [sky.current!, ground.current!, field.current!, props.current!]) {
+    for (const material of [ground.current!, field.current!, props.current!]) {
       material.uniforms.travel.value = distance
       material.uniforms.warmth.value = light.warmth
       material.uniforms.turbineAngle.value = turbineAngle
     }
-    sky.current!.uniforms.rays.value = light.rays
+    const scale = sunScale(light.sunPulse)
+    const centre = sphere.current!.position
+    centre.set(sun.x * sun.depth, sun.y * sun.depth, -sun.depth).add(camera.position)
+    sphere.current!.scale.setScalar(scale)
+    for (const material of [sky.current!, surface.current!]) {
+      const u = material.uniforms
+      u.travel.value = distance
+      u.warmth.value = light.warmth
+      u.sunScale.value = scale
+      u.rays.value = light.rays
+      u.horizonGlow.value = light.horizonGlow
+      u.terrainLight.value = light.terrainLight
+      u.terrainPhase.value = light.terrainPhase
+    }
+    ground.current!.uniforms.sunScale.value = scale
+    field.current!.uniforms.terrainLight.value = light.terrainLight
+    field.current!.uniforms.terrainPhase.value = light.terrainPhase
+    props.current!.uniforms.markerLight.value = light.markerLight
     ground.current!.uniforms.speed.value = drive.current.speed
     ground.current!.uniforms.glint.value = field.current!.uniforms.glint.value = light.glint
     ground.current!.uniforms.waveAge.value = light.waveAge
@@ -189,6 +230,17 @@ export function Scenery({ drive, lighting, low }: Props) {
           ref={sky}
           uniforms={uniforms}
           vertexShader={skyVertex}
+          fragmentShader={skyFragment}
+          depthWrite={false}
+        />
+      </mesh>
+      <mesh ref={sphere} name="Redline sun" renderOrder={3}>
+        <sphereGeometry args={[sun.depth * sun.radius, 64, 40]} />
+        <shaderMaterial
+          ref={surface}
+          defines={sunShader}
+          uniforms={uniforms}
+          vertexShader={sunVertex}
           fragmentShader={skyFragment}
           depthWrite={false}
         />

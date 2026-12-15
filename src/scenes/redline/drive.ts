@@ -88,6 +88,17 @@ function effectStrength(seconds: number) {
   return 1 - ramp(seconds, 12, 14)
 }
 
+export function peripheralBlur(speed: number) {
+  return ramp(speed, 85 / 3.6, TOP_SPEED)
+}
+
+// Follow the road surface during acceleration. Whole cycles keep the loop seamless.
+export function cameraVibration({ distance, acceleration }: DriveState) {
+  const phase = distance * curvature
+  const gain = ramp(acceleration, 0.5, 6)
+  return gain * (0.005 * Math.sin(phase * 719) + 0.003 * Math.sin(phase * 1041))
+}
+
 export function fullThrottle(speed: number, sustain = 0, actionSeconds = 0) {
   return {
     wing: Math.max(sustain, ramp(speed, 100 / 3.6, 138 / 3.6)),

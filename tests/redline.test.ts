@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createMusicAnalysis } from '../src/audio/music/analysis.ts'
 import { createMusicFeatureStore, type MusicFeaturesV1 } from '../src/audio/musicFeatures.ts'
-import { advance, chassisPose, createDrive, CRUISE, framing, fullThrottle, LOOP, RADIUS, roadTurn, targetSpeed, TOP_SPEED } from '../src/scenes/redline/drive.ts'
+import { advance, cameraVibration, chassisPose, createDrive, CRUISE, framing, fullThrottle, LOOP, peripheralBlur, RADIUS, roadTurn, targetSpeed, TOP_SPEED } from '../src/scenes/redline/drive.ts'
 import { addBendSigns } from '../src/scenes/redline/highway.ts'
 import { Facets } from '../src/scenes/redline/shapes.ts'
 import { paints } from '../src/scenes/redline/paint.ts'
@@ -174,4 +174,25 @@ test('A brief hit cannot deploy the wing. Coasting retracts it and reduced motio
     }
     assert.deepEqual(fullThrottle(drive.speed), off)
   }
+})
+
+test('Speed blur and acceleration vibration stay bounded and clear in reduced motion', () => {
+  assert.equal(peripheralBlur(CRUISE), 0)
+  assert.equal(peripheralBlur(85 / 3.6), 0)
+  assert.ok(Math.abs(peripheralBlur(120 / 3.6) - 0.5) < 1e-12)
+  assert.equal(peripheralBlur(TOP_SPEED), 1)
+  const drive = createDrive()
+  drive.distance = 12
+  assert.equal(Math.abs(cameraVibration(drive)), 0)
+  drive.acceleration = 8
+  const vibration = cameraVibration(drive)
+  assert.ok(Math.abs(vibration) > 0 && Math.abs(vibration) <= 0.008)
+  drive.distance += LOOP
+  assert.ok(Math.abs(cameraVibration(drive) - vibration) < 1e-12)
+  drive.speed = TOP_SPEED
+  drive.sustain = drive.turbo = 1
+  advance(drive, 1 / 60, TOP_SPEED, true, 1)
+  assert.equal(drive.turbo, 0)
+  assert.equal(peripheralBlur(drive.speed), 0)
+  assert.equal(Math.abs(cameraVibration(drive)), 0)
 })

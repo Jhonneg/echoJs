@@ -6,7 +6,8 @@ import { LandscapeCanvas } from '../../engine/LandscapeCanvas'
 import type { GraphicsQuality } from '../../engine/quality'
 import { Car } from './Car'
 import { Scenery } from './Scenery'
-import { advance, chassisPose, createDrive, framing, targetSpeed } from './drive'
+import { advance, cameraVibration, chassisPose, createDrive, framing, targetSpeed } from './drive'
+import { SpeedEffects } from './SpeedEffects'
 import { createLighting, updateLighting } from './music'
 import './redline.css'
 
@@ -46,13 +47,14 @@ function Drive({
     v.y = reduced ? 0 : v.y + (target.current.y - v.y) * follow
     const turn = chassisPose(drive.current).turn
     const x = v.x * 0.88 + 0.24 * turn
-    camera.position.set(x, height - 0.17 * v.y, z)
+    camera.position.set(x, height - 0.17 * v.y + cameraVibration(drive.current), z)
     camera.rotation.set(-0.075 + 0.024 * v.y, x / (z - 1), -0.008 * turn, 'YXZ')
   }, -2)
   return (
     <>
       <Scenery drive={drive} lighting={lighting} low={quality === 'low'} />
       <Car paint={paint} drive={drive} />
+      <SpeedEffects drive={drive} low={quality === 'low'} />
     </>
   )
 }

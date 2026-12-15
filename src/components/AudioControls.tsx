@@ -368,7 +368,7 @@ export function AudioControls(props: Props) {
                       <input type="color" value={props.paint}
                         onChange={event => props.onPaint(event.target.value)} />
                     </label>
-                    <p className="source-help">Drops trigger turbo and tail light trails. After 12 seconds the effects fade while the car stays fast. Move the mouse to look around the car.</p>
+                    <p className="source-help">Sub-bass lights the horizon and the sun expands on bass hits. Low mids sweep across grass and mountains. Midrange hits light the road edges, upper mids light turbine blades and reflectors, and treble sparkles on grass and water. Drops trigger turbo and taillight trails, which fade after 12 seconds while the car stays fast. Move the mouse to look around the car.</p>
                   </fieldset>
                 )}
                 <div className="quality-control">

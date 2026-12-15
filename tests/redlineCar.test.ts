@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { addCoachwork, wheelBuffers } from '../src/scenes/redline/coachwork.ts'
+import { addCoachwork, axles, lampOffsets, wheelBuffers } from '../src/scenes/redline/coachwork.ts'
+import parts from '../src/scenes/redline/coachwork.json' with { type: 'json' }
 import { RADIUS } from '../src/scenes/redline/drive.ts'
 import { Facets } from '../src/scenes/redline/shapes.ts'
 
@@ -35,4 +36,24 @@ test('The rolling tyre matches the driving radius and the rim stays inside the w
     assert.ok(Math.abs(x) < 0.202)
   }
   assert.ok(Math.abs(radius - RADIUS) < 0.001)
+})
+
+test('Ground lighting anchors fit the tyre tread and both rear light recesses', () => {
+  const { position } = wheelBuffers()
+  const tread: number[] = []
+  for (let i = 0; i < position.length; i += 3) {
+    if (Math.abs(position[i + 1] + RADIUS) < .001) tread.push(position[i])
+  }
+  assert.ok(Math.min(...tread) < 0 && Math.max(...tread) > 0)
+  for (const axle of axles) {
+    assert.ok(axle.x + Math.max(...tread) < 1.02, 'contact stays within the chassis shadow')
+    assert.ok(Math.abs(axle.z) + RADIUS < 2.15)
+  }
+
+  // The smoked backing on each side is 587 mm wide, centred at 615 mm.
+  const halfWidth = Math.max(...parts.lens.vertices.map(([x]) => Math.abs(x))) / 1000
+  const [inner, outer] = lampOffsets
+  assert.ok(inner - halfWidth >= .615 - .587 / 2)
+  assert.ok(outer + halfWidth <= .615 + .587 / 2)
+  assert.ok(outer - inner > 2 * halfWidth, 'the two lenses stay distinct')
 })
