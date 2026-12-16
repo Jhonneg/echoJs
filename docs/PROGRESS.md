@@ -2,6 +2,13 @@
 
 Owner workflow from 2026-12-15 onward — commit each task locally when the owner approves the result. Push only with separate explicit permission.
 
+## Lavender Peaks · Morning breeze — PROCEED TO LIVE STUDY — 2026-12-15
+
+- Committed the approved dawn study as `a533c67`. The [motion script](../scripts/lavender-wind.py) reads that file and saves a separate [animated Blender scene](evidence/lavender-peaks/windflower-ridge/windflower-wind.blend). The [silent preview](evidence/lavender-peaks/windflower-ridge/windflower-wind.mp4) shows wind crossing the meadow, pollen lifting, high clouds moving and mist drifting between ridges. The camera, sun and terrain stay fixed.
+- Blender 5.3.0 reopened the scene with auto-run disabled. All 33 drivers passed. Sampled every 12 frames through frame 193 and checked that the roots of all 15,372 plants stayed fixed. The simplified mist drivers matched the original preview values on all 193 frames. Rendered frames 1 and 193 were pixel-identical.
+- FFmpeg decoded all 192 frames of the 1280 × 720 H.264 preview at 24 fps. Increased encoding quality after the initial export showed excess change at the join. The final average absolute luma change across the join was 1.55, within the ordinary frame range of 1.25–1.59. Inspected sample frames. File links and whitespace passed.
+- Owner requested proceeding to a live ECHO version. Motion in this Blender study is independent of audio. No app changes or real-time browser, performance or music checks in this step.
+
 ## Lavender Peaks · Windflower Ridge at dawn — OWNER APPROVED — 2026-12-15
 
 - The [Blender script](../scripts/lavender-blockout.py) now creates a separate [dawn study](evidence/lavender-peaks/windflower-ridge/windflower-dawn.blend) and [1920 × 1080 still](evidence/lavender-peaks/windflower-ridge/windflower-dawn.png). Refined the snowy mountain faces, sunlit fog, cirrus, fir branches and meadow. Added yarrow, pollen and subtle surface grain. The original blockout files are unchanged. Its generator is available at `9f81f8f`.

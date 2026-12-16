@@ -1093,3 +1093,7 @@ The owner chose [C · Windflower Ridge](../references/lavender-peaks/c-windflowe
 ## 2026-12-15 — Windflower Ridge static art study
 
 Keep the approved blockout as a comparison and save the dawn pass separately. Painting light into the geometry lets the owner judge the snow, mist and meadow together from the fixed camera. The dense Blender meshes and painted lighting serve this still only. The choice of real-time geometry and how to animate the weather remains open.
+
+## 2026-12-15 — Windflower Ridge ambient motion study
+
+For the standalone Blender preview, keep the camera, sun and mountain geometry fixed. Vary the bend and delay of each plant around a shared travelling gust so the meadow moves together without the stems sliding. Use depth to separate the drifting mist across overlapping slopes. The eight-second loop is for review. It leaves the app's timing and audio mapping open.
