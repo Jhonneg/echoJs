@@ -1,5 +1,18 @@
 # ECHO — current checkpoint
 
+Owner workflow from 2026-12-15 onward — commit each task locally when the owner approves the result. Push only with separate explicit permission.
+
+## Lavender Peaks · Windflower Ridge blockout — OWNER APPROVED — 2026-12-15
+
+- Built the approved standalone study with [the Blender script](../scripts/lavender-blockout.py). The [editable scene](evidence/lavender-peaks/windflower-ridge/windflower.blend) and [1920 × 1080 render](evidence/lavender-peaks/windflower-ridge/windflower.png) use a level camera, seven ridges, a low sun, meadow and three foreground firs. Light and mist are painted into the mesh colors for this static composition.
+- Passed in Blender 5.3.0. All 21 meshes validated. The saved file reopened without external assets and rendered identical pixels. Reviewed the framing against C. Foreground plants and alpine shading are simplified. No application or audio changes. Browser, motion and performance checks were outside this study.
+- Owner reviewed the composition and said “looks really good”. Preserve the framing for the proposed static art pass. That next task awaits approval.
+
+## Lavender Peaks redesign concepts — OWNER SELECTED C — 2026-12-15
+
+- Generated three stills with OpenAI image generation for visual planning only. [A · Sea of Clouds](../references/lavender-peaks/a-sea-of-clouds.png), [B · Sunlit Pass](../references/lavender-peaks/b-sunlit-pass.png) and [C · Windflower Ridge](../references/lavender-peaks/c-windflower-ridge.png).
+- Inspected all three and verified the PNG dimensions at 1672 × 941. The owner selected C, Windflower Ridge. Recorded the choice in DECISIONS.md. No runtime changes or app checks. Proposed next step is a standalone Blender blockout for composition review.
+
 ## README refresh — COMMITTED — 2026-12-15
 
 - Owner request: README reflects the current project. Added Starsector and Redline. Rewrote Nocturne (3.0 crossing), Bloom (song shape) and Crimson (stars and constellations) to match the in-app help. Fixed the Lavender Peaks ridge order (treble far, bass near). Added the High quality option and the per-landscape options, plus Blender, `npm run fixture`, the dev audio lab and the new folders. The owner's removal of the tagline is kept.

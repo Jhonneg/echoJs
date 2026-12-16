@@ -1085,3 +1085,7 @@ Estimate "a singing voice is leading" in code from the analyser spectrum already
 ## 2026-12-14 — Voice estimate searches the vocal band and measures peaks against valleys
 
 On a trap song the 808 and hi-hats took the pitch track and the rap went unseen. The rap also failed alone: at 100–130 Hz, harmonics a few bins apart were averaged into each other. The detector now looks only at harmonics in 250 Hz–5 kHz, measures peaks against their nearest valleys, counts formant peaks (bounded) instead of summing rises, and holds clarity across syllable gaps. The rap target (≥ 0.4) and the band target (≥ 0.45) are still missed and stay recorded. The pad rose to its limit and is reported as a regression rather than tuned away.
+
+## 2026-12-15 — Lavender Peaks redesign reference
+
+The owner chose [C · Windflower Ridge](../references/lavender-peaks/c-windflower-ridge.png) as the composition for the redesign. The meadow slopes up to the pines on the right, leaving a clear view through the misty valley toward the low sun left of centre. The generated painting is a visual reference only. The existing Lavender Peaks scene stays in place during design review.
