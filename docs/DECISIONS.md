@@ -1089,3 +1089,7 @@ On a trap song the 808 and hi-hats took the pitch track and the rap went unseen.
 ## 2026-12-15 — Lavender Peaks redesign reference
 
 The owner chose [C · Windflower Ridge](../references/lavender-peaks/c-windflower-ridge.png) as the composition for the redesign. The meadow slopes up to the pines on the right, leaving a clear view through the misty valley toward the low sun left of centre. The generated painting is a visual reference only. The existing Lavender Peaks scene stays in place during design review.
+
+## 2026-12-15 — Windflower Ridge static art study
+
+Keep the approved blockout as a comparison and save the dawn pass separately. Painting light into the geometry lets the owner judge the snow, mist and meadow together from the fixed camera. The dense Blender meshes and painted lighting serve this still only. The choice of real-time geometry and how to animate the weather remains open.

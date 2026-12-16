@@ -2,6 +2,12 @@
 
 Owner workflow from 2026-12-15 onward — commit each task locally when the owner approves the result. Push only with separate explicit permission.
 
+## Lavender Peaks · Windflower Ridge at dawn — OWNER APPROVED — 2026-12-15
+
+- The [Blender script](../scripts/lavender-blockout.py) now creates a separate [dawn study](evidence/lavender-peaks/windflower-ridge/windflower-dawn.blend) and [1920 × 1080 still](evidence/lavender-peaks/windflower-ridge/windflower-dawn.png). Refined the snowy mountain faces, sunlit fog, cirrus, fir branches and meadow. Added yarrow, pollen and subtle surface grain. The original blockout files are unchanged. Its generator is available at `9f81f8f`.
+- Blender 5.3.0 passed mesh validation for all 23 meshes. Reopened the file without external assets and rendered identical pixels. Compared camera settings, sun and meadow geometry and the three fir trunks against the approved blockout. All matched. Reviewed the still against concept C and the blockout. Whitespace and file links checked.
+- This is a static Blender study with painted lighting. No application changes or browser, motion, audio or runtime performance checks. The owner approved proceeding to the separate ambient motion study.
+
 ## Lavender Peaks · Windflower Ridge blockout — OWNER APPROVED — 2026-12-15
 
 - Built the approved standalone study with [the Blender script](../scripts/lavender-blockout.py). The [editable scene](evidence/lavender-peaks/windflower-ridge/windflower.blend) and [1920 × 1080 render](evidence/lavender-peaks/windflower-ridge/windflower.png) use a level camera, seven ridges, a low sun, meadow and three foreground firs. Light and mist are painted into the mesh colors for this static composition.
