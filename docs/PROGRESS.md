@@ -2,6 +2,16 @@
 
 Owner workflow from 2026-12-15 onward — commit each task locally when the owner approves the result. Push only with separate explicit permission.
 
+## Lavender Peaks · Night comparison — OWNER APPROVED — 2026-12-16
+
+| Quiet | Build-up | Drop |
+| --- | --- | --- |
+| ![Indigo clouds conceal the moon above the misty valley](../references/lavender-peaks/night/01-quiet.png) | ![Silver light traces the cloud edges while the lavender stays in shadow](../references/lavender-peaks/night/02-build-up.png) | ![The full moon lights the ridges and meadow](../references/lavender-peaks/night/03-drop.png) |
+
+- Used OpenAI image generation to make the first two stills from the existing drop painting. The main peaks, right-hand firs and meadow slope hold their framing. The build-up concentrates the light in the clouds and mist. The full moon and broad silver highlights on the grass appear only at the drop.
+- Inspected all three PNGs. Quiet and build-up are 1671 × 941, and the unchanged drop is 1672 × 941. Fine details vary between paintings. These are concept references only. No changes to the live dawn scene or Blender. App, motion and audio checks were outside this comparison.
+- Local link and whitespace checks passed. Owner approved the three views for implementation with the moon fully concealed through the build-up.
+
 ## Lavender Peaks · Night direction selected — 2026-12-16
 
 - The owner chose a single nighttime landscape to replace dawn. Recorded the palette, moon, pollen and drop reveal in [Decisions](DECISIONS.md#2026-12-16--lavender-peaks-night-direction). Reviewed the [existing composition](evidence/lavender-peaks/windflower-ridge/windflower-dawn.png). The app still shows dawn and the earlier music and parallax work is intact.
