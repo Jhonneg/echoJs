@@ -1,0 +1,236 @@
+{
+  "source": "Generated night.wav played locally in muted headless Brave via Playwright, production build. Kick and bass enter at 15.6 seconds. Preview uses seconds 7 through 27 with the generated audio.",
+  "measurement": "WebGL light uniform writes. Repeated values can be cached and several draw calls can share one time. Time is relative to the Play click. Columns are seconds, build, opening, valley, meadow.",
+  "runs": [
+    {
+      "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2)",
+      "label": "standard",
+      "errors": [],
+      "warnings": [
+        "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ],
+      "count": 4116,
+      "peak": [
+        0.66386,
+        0.99938,
+        0.99846,
+        0.99246
+      ],
+      "before": 0,
+      "firstOpen": 16.4588,
+      "end": [
+        29.6085,
+        0.00339,
+        0.00001,
+        0.00005,
+        0.00017
+      ],
+      "viewport": "1280x720",
+      "pausedAfterDrop": false,
+      "samples": [
+        [
+          14.909,
+          0.48149,
+          0,
+          0,
+          0
+        ],
+        [
+          15.6089,
+          0.60028,
+          0,
+          0,
+          0
+        ],
+        [
+          16.6089,
+          0.47331,
+          0.30384,
+          0.08549,
+          0.01303
+        ],
+        [
+          17.4089,
+          0.13822,
+          0.87773,
+          0.74092,
+          0.47178
+        ],
+        [
+          18.6088,
+          0.02182,
+          0.991,
+          0.97806,
+          0.91756
+        ],
+        [
+          18.8587,
+          0.01486,
+          0.99477,
+          0.98714,
+          0.94723
+        ],
+        [
+          19.4088,
+          0.00637,
+          0.99842,
+          0.99607,
+          0.981
+        ],
+        [
+          20.5089,
+          0.01251,
+          0.5061,
+          0.80365,
+          0.9382
+        ],
+        [
+          22.5093,
+          0.01283,
+          0.06576,
+          0.17349,
+          0.34127
+        ],
+        [
+          23.9086,
+          0.05479,
+          0.01576,
+          0.0473,
+          0.11419
+        ],
+        [
+          26.9085,
+          0.06865,
+          0.00074,
+          0.00246,
+          0.00742
+        ]
+      ]
+    },
+    {
+      "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2)",
+      "label": "low",
+      "errors": [],
+      "warnings": [
+        "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ],
+      "count": 2828,
+      "peak": [
+        0.67034,
+        0.99477,
+        0.98714,
+        0.95379
+      ],
+      "before": 0,
+      "firstOpen": 16.2522,
+      "end": [
+        24.0352,
+        0,
+        0.00005,
+        0.00017,
+        0.0006
+      ],
+      "viewport": "390x844",
+      "pausedAfterDrop": true,
+      "samples": [
+        [
+          14.9024,
+          0.51672,
+          0,
+          0,
+          0
+        ],
+        [
+          15.6023,
+          0.63401,
+          0,
+          0,
+          0
+        ],
+        [
+          16.6023,
+          0.35526,
+          0.5496,
+          0.27678,
+          0.08165
+        ],
+        [
+          17.4021,
+          0.10379,
+          0.92084,
+          0.82472,
+          0.59309
+        ],
+        [
+          18.6023,
+          0.01638,
+          0.99417,
+          0.9857,
+          0.94228
+        ],
+        [
+          18.8524,
+          0.01115,
+          0.68649,
+          0.91574,
+          0.94997
+        ],
+        [
+          19.4021,
+          0.00478,
+          0.248,
+          0.51404,
+          0.73676
+        ],
+        [
+          20.5021,
+          0.00088,
+          0.03234,
+          0.09549,
+          0.2113
+        ],
+        [
+          22.5019,
+          0.00004,
+          0.0008,
+          0.00284,
+          0.00888
+        ],
+        [
+          23.9019,
+          0,
+          0.00006,
+          0.00022,
+          0.00076
+        ]
+      ]
+    },
+    {
+      "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2)",
+      "label": "reduced",
+      "errors": [],
+      "warnings": [
+        "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ],
+      "count": 4,
+      "peak": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "before": 0,
+      "end": [
+        -0.6045,
+        0,
+        0,
+        0,
+        0
+      ],
+      "viewport": "1280x720",
+      "pausedAfterDrop": true,
+      "samples": []
+    }
+  ],
+  "reducedMotion": "Build and drop JPEG screenshots were byte-identical. No light uniform updates after playback began."
+}

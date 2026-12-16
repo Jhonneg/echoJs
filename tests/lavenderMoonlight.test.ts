@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { createMusicFeatureStore } from '../src/audio/musicFeatures.ts'
+import { emptySixBands } from '../src/audio/signal.ts'
+import { createLavenderResponse, updateLavenderResponse } from '../src/scenes/lavender-peaks/response.ts'
+
+function fixture(hz = 60) {
+  const store = createMusicFeatureStore()
+  const state = createLavenderResponse()
+  const input = {
+    ...store.reader.read(), status: 'active' as const, session: 1,
+    energy: { ...store.reader.read().energy, six: emptySixBands() },
+  }
+  let now = 0
+  function run(seconds: number, bass = 0, upper = .026, gain = 1, reduced = false, stale = false) {
+    Object.assign(input.energy.six, { bass, highMids: upper, air: upper })
+    for (let i = 0; i < Math.round(seconds*hz); i++) {
+      now += 1/hz
+      if (!stale) {
+        input.updatedAtSeconds = now
+        store.publish(input)
+      }
+      updateLavenderResponse(state, store.reader, 1/hz, now, gain, reduced)
+    }
+    return state.light
+  }
+  return { run, input, light: state.light }
+}
+
+test('build-up lights the clouds without exposing the disc, even on a single hard kick', () => {
+  const { run, light } = fixture()
+  run(8)
+  run(5, 0, .16)
+  assert.ok(light.build > .85)
+  assert.equal(light.opening, 0)
+  run(.24, 1, .16)
+  assert.equal(light.song.drops, 1, 'exercise a false positive from a loud transient')
+  run(1.2, 0, .16)
+  assert.equal(light.opening, 0)
+  assert.equal(light.pending, false)
+})
+
+test('a steady pulse train from the start never opens the clouds', () => {
+  const { run, light } = fixture()
+  for (let beat = 0; beat < 40; beat++) {
+    run(.15, .55)
+    run(.35)
+    assert.equal(light.opening, 0)
+  }
+})
+
+test('a drop parts the clouds, then lights the valley and meadow once across cadences', () => {
+  for (const hz of [30, 60, 120]) {
+    const { run, light } = fixture(hz)
+    run(9)
+    run(4, 0, .12)
+    run(1, .46, .12)
+    assert.ok(light.opening > light.valley && light.valley > light.meadow && light.meadow > 0)
+    run(2.4, .46, .12)
+    assert.ok(light.opening > .99 && light.meadow > .97)
+    run(9, .46, .12)
+    assert.equal(light.song.drops, 1)
+    assert.ok(light.opening < .001 && light.meadow < .002)
+  }
+})
+
+test('silence or stale input releases the light, and zero gain, reduced motion or session change reset it', () => {
+  for (const mode of ['silence','stale','zero','reduced','session']) {
+    const { run, light, input } = fixture()
+    run(10)
+    run(2, .6)
+    assert.ok(light.opening > .9)
+    if (mode === 'silence' || mode === 'stale') {
+      run(10, 0, 0, 1, false, mode === 'stale')
+      assert.ok(light.opening < .001 && light.meadow < .001)
+    } else {
+      if (mode === 'session') input.session++
+      run(.1, .6, .12, mode === 'zero' ? 0 : 1, mode === 'reduced')
+      assert.deepEqual([light.build, light.opening, light.valley, light.meadow], [0,0,0,0])
+      assert.equal(run(2, .6).opening, 0)
+    }
+  }
+})
+
+test('pausing during a reveal cancels the hold and closes the sky gradually', () => {
+  const { run, input, light } = fixture()
+  run(10)
+  run(2, .6)
+  const before = light.opening
+  input.session++
+  Object.assign(input, { status: 'inactive' })
+  run(.1, 0, 0)
+  assert.equal(light.hold, 0)
+  assert.ok(light.opening > .7 && light.opening < before)
+  run(5, 0, 0)
+  assert.ok(light.opening < .001 && light.meadow < .002)
+})

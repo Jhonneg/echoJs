@@ -1,6 +1,7 @@
 import { clampSignal, smooth, type SixBandName } from '../../audio/signal.ts'
 import { musicFeaturesFresh, type MusicFeatureReader } from '../../audio/musicFeatures.ts'
 import { RIDGE_SHADING } from './shading.ts'
+import { createMoonlight, resetMoonlight, updateMoonlight } from './moonlight.ts'
 
 // Far to near. These are energy roles, not instrument or beat detection.
 export const RIDGE_BANDS = ['air', 'presence', 'highMids', 'lowMids', 'bass', 'subBass'] as const
@@ -14,7 +15,7 @@ export const lavenderDrive = (energy: number) => {
 export function createLavenderResponse() {
   return {
     session: -1, sequence: 0, frame: -1, sampleTime: -1, cursor: 0, count: 0,
-    fresh: false,
+    fresh: false, moonEnabled: false, light: createMoonlight(),
     context: { intensity: 0, brightness: 0, brightnessValid: false, activity: 0 },
     ridges: RIDGE_BANDS.map(band => ({ band: band as SixBandName, target: 0, sustained: 0, accent: 0,
       onsetSequence: 0, onsetTimeSeconds: 0, onsetStrength: 0 })),
@@ -40,6 +41,11 @@ export function updateLavenderResponse(state: LavenderResponse, reader: MusicFea
   }
   state.fresh = musicFeaturesFresh(view, nowSeconds)
   const enabled = state.fresh && gain > 0
+  const moonEnabled = !reducedMotion && gain > 0
+  if (reset || state.moonEnabled !== moonEnabled) resetMoonlight(state.light, moonEnabled && !state.fresh)
+  state.moonEnabled = moonEnabled
+  if (moonEnabled)
+    updateMoonlight(state.light, view.energy.six, enabled, gain, dt, nowSeconds)
   state.context.intensity = enabled ? clampSignal(view.context.intensity) : 0
   state.context.activity = enabled ? clampSignal(view.context.activity) : 0
   state.context.brightnessValid = enabled && view.context.brightnessValid

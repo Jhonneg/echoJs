@@ -7,8 +7,15 @@ import {
 export function windflowerFrame(aspect: number) {
   const width = Math.min(1, aspect * 9 / 16)
   const height = Math.min(1, 16 / 9 / aspect)
-  // Keep the low sun in view on narrow screens without stretching its disc.
-  return [2 / width, 2 / height, .375 + .125 * width, .5] as const
+  // Centre narrow crops near the moon. Give wide crops more sky.
+  return [2 / width, 2 / height, .363 + .137 * width, .5 + .16 * (1 - height)] as const
+}
+
+// x, y, radius in frame heights and its reciprocal for the sky shader.
+export function moonFrame(aspect: number) {
+  const [, sy, , y] = windflowerFrame(aspect)
+  const radius = Math.min(.112, .27 * aspect, .31 / sy)
+  return [.363, Math.min(.767, y + .91 / sy - radius), radius, 1 / radius] as const
 }
 
 export function rangeGeometry(data: ArrayBuffer) {

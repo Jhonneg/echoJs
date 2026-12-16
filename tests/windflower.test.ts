@@ -1,18 +1,20 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { meadowGeometry, rangeGeometry, windflowerFrame } from '../src/scenes/lavender-peaks/windflowerGeometry.ts'
+import { meadowGeometry, moonFrame, rangeGeometry, windflowerFrame } from '../src/scenes/lavender-peaks/windflowerGeometry.ts'
 
 function load(file: string) {
   return new Uint8Array(readFileSync('public/models/windflower/' + file)).buffer
 }
 
-test('the Blender camera crop keeps the sun circular and visible', () => {
+test('the Blender camera crop keeps the moon circular and visible', () => {
   for (const aspect of [390/844, 4/3, 16/9, 21/9, 32/9]) {
     const [sx, sy, x, y] = windflowerFrame(aspect)
     assert.ok(Math.abs(sx * aspect - sy * 16/9) < 1e-8)
-    assert.ok((Math.abs(.375-x) + .045*9/16) * sx < 1)
-    assert.ok((Math.abs(.626-y) + .045) * sy < 1)
+    const [mx, my, radius] = moonFrame(aspect)
+    assert.ok((Math.abs(mx-x) + radius*9/16) * sx < 1)
+    assert.ok((Math.abs(my-y) + radius) * sy < 1)
+    assert.ok(my-radius > .63, 'clear of the saddle')
   }
 })
 

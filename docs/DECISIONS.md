@@ -1121,3 +1121,7 @@ The previous trailing bend smoothed away the beat at the far end of the meadow. 
 ## 2026-12-16 — Lavender Peaks night direction
 
 The owner chose night to replace dawn in the single **Lavender Peaks** entry. There will be no time-of-day selector. Keep the mountain layers readable in rich indigo and violet, with warm golden pollen above the lavender. Clouds conceal a large, detailed moon with a soft halo. On a musical drop, the clouds part and silver light reaches across the valley into the meadow. Reserve the full reveal for the drop so individual kicks can still drive gusts without repeatedly uncovering the moon.
+
+## 2026-12-16 — Lavender Peaks moon reveal
+
+Draw the moon and cloud banks procedurally behind the existing ridges. The approved paintings stay in references. Build-up lights the clouds with no opening. A reveal uses the shared song detector, which needs eight seconds of audible music to establish a baseline. A single strong kick can cross its threshold, so Lavender Peaks also checks for continuing or returning bass between 0.25 and 1 second after detection. This trades a short delay for fewer false reveals and may miss a brief drop. Hold the opening for 3.4 seconds and let the valley and meadow follow in sequence. Pausing cancels the hold and eases the light down. Reduced motion keeps the clouds closed.
