@@ -17,6 +17,7 @@ import { ModelPart } from './NocturneModels'
 import { Glow } from './Glow'
 import { CITY_VIEW } from './skyline'
 import { Skyline } from './Skyline'
+import { Moon } from './Moon'
 import { Rain } from './Rain'
 import { Steam } from './Steam'
 import './nocturne.css'
@@ -107,6 +108,7 @@ export default function NocturneScene({ musicFeatures, quality, lighting, lighti
         fallback={<p className="nocturne-fallback">Nocturne can’t be shown because this browser can’t use WebGL. Audio still works: use the controls below to choose audio or another landscape.</p>}>
         <MouseCamera target={target} reducedMotion={reducedMotion} district={district} />
         <color attach="background" args={['#273361']} />
+        <Moon />
         <Skyline district={district} />
         <Atmosphere />
         <group scale={[STREET_SCALE, 1, 1]}>

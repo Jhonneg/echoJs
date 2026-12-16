@@ -1,12 +1,19 @@
 import { CORONA_SETTINGS, coronaFragment, SUN_CENTER_GLSL, SUN_SHAPE } from './corona.ts'
 import { skyIllumination } from './illumination.ts'
+import { GUST_SAMPLES } from './windflowerResponse.ts'
 
 // The fixed Blender camera allows the fine, painted details to be sampled
 // in camera space. The terrain and stems still have true depth.
 const projection = `
 uniform vec4 frame;
 uniform vec2 breeze;
+uniform vec2 look;
 #define phase breeze.x
+// At five metres, move at most 0.8% of the view horizontally and 0.5% vertically.
+// Account for the crop so a narrow window doesn't amplify the displacement.
+vec2 parallax(float depth) {
+  return look * vec2(.016,.010) * (5./depth) / frame.xy;
+}
 vec2 projectPoint(vec3 p) {
   return .5 + vec2(p.x, p.z * (16./9.)) / p.y;
 }
@@ -58,12 +65,14 @@ varying vec3 world;
 void main(){
   world = position;
   coord = projectPoint(position);
-  gl_Position = clipPoint(coord, position.y);
+  // All ranges share one painting. Move them together to keep its seams closed.
+  gl_Position = clipPoint(coord + parallax(32.), position.y);
 }`
 
 export const valleyFragment = `
 uniform sampler2D valley;
 uniform vec2 breeze;
+uniform vec2 weather;
 #define phase breeze.x
 varying vec2 coord;
 varying vec3 world;
@@ -86,20 +95,23 @@ void main(){
   vec4 paint = texture2D(valley,coord);
   if(paint.a < .01) discard;
   vec2 p = coord*vec2(16.,38.) + world.yz*vec2(.063,.16);
+  float lift = weather.x * (1.-smoothstep(55.,95.,world.y));
+  p.y -= .95*lift;
   // Fade between staggered currents just as the Blender mist does.
   float t = phase / 6.2831853;
   float cloud = mix(wisps(p-vec2(1.23*t,0.)),
                     wisps(p-vec2(1.23*fract(t+.5),0.)),breeze.y);
-  float fog = max(0.,cloud-.43)*.51*(1.-smoothstep(80.,100.,world.y));
+  float fog = max(0.,cloud-.43+.20*lift)*(.51+.32*lift)*(1.-smoothstep(80.,100.,world.y));
   gl_FragColor = vec4(mix(paint.rgb,vec3(.90,.59,.66),fog), paint.a);
   #include <colorspace_fragment>
 }`
 
-export const meadowFragment = `
+export const meadowFragment = projection + `
 uniform sampler2D meadow;
 varying vec2 coord;
 void main(){
-  gl_FragColor = texture2D(meadow,coord);
+  vec2 margin = smoothstep(vec2(0.),vec2(.06),min(coord,1.-coord));
+  gl_FragColor = texture2D(meadow,coord-parallax(7.)*margin);
   #include <colorspace_fragment>
 }`
 
@@ -107,6 +119,7 @@ export const plantsVertex = projection + `
 attribute vec3 root, baseTint, tipTint, petal;
 attribute vec4 stalk;
 uniform float bend, lag;
+uniform float gusts[${GUST_SAMPLES}];
 varying vec3 tint;
 void main(){
   float t = position.z, f = clamp(t,0.,1.);
@@ -121,9 +134,20 @@ void main(){
              + .050*sin(3.*phase - 3.16*root.x - 1.28*root.y - delay + .7*(seed.x-.5))
              + .022*sin(5.*phase - 6.30*root.x + 2.05*root.y - delay - lag + 3.2*(seed.y-.5));
   p.xz += vec2(p.z,-p.x)*wind*bend*f*(.77+.39*seed.z);
+  // Sample by root so the flowers follow their stems. Rotate the existing
+  // breeze pose to avoid stretching the stems when a strong wave passes.
+  float across = clamp(.5+root.x/root.y+.08*lag+.025*(root.y-6.),0.,1.);
+  float sampleAt = across*${GUST_SAMPLES - 1}.;
+  int i = min(int(sampleAt),${GUST_SAMPLES - 2});
+  float gust = mix(gusts[i],gusts[i+1],sampleAt-float(i));
+  if(gust > .0001){
+    float angle = gust*(.39+.25*wind)*bend*f*(.83+.3*seed.z);
+    float c = cos(angle), s = sin(angle);
+    p.xz = mat2(c,-s,s,c)*p.xz;
+  }
   p += root;
   tint = stem ? mix(baseTint,tipTint,f) : petal*(.74+.46*seed.z);
-  gl_Position = clipPoint(projectPoint(p),p.y);
+  gl_Position = clipPoint(projectPoint(p)+parallax(root.y),p.y);
 }`
 
 export const plantsFragment = `
@@ -135,19 +159,26 @@ void main(){
 
 export const pollenVertex = projection + `
 uniform float pixels;
+uniform vec2 weather;
 void main(){
   vec3 seed = fract(position.zxx*vec3(123.1,91.6,47.4));
   float a = phase + seed.x*6.2831853;
   vec3 p = position;
   p.x += (.10+.15*seed.y)*sin(a)+.014*sin(3.*a);
   p.z += (.039+.074*seed.z)*sin(a-.64)+.023*cos(3.*a);
-  gl_Position = clipPoint(projectPoint(p),p.y);
-  gl_PointSize = max(1.,pixels*(1.+.79*cos(a))*(.75+seed.y));
+  float lift = weather.y*(.35+.65*seed.z);
+  p.z += lift*(.23+.07*sin(a));
+  p.x += lift*.09*cos(a);
+  gl_Position = clipPoint(projectPoint(p)+parallax(p.y),p.y);
+  gl_PointSize = max(1.,pixels*((1.+.79*cos(a))*(.75+seed.y)+4.6*lift));
 }`
 
 export const pollenFragment = `
+uniform float ambientPollen;
+uniform vec2 weather;
 void main(){
   float a = 1.-smoothstep(.13,.5,length(gl_PointCoord-.5));
-  gl_FragColor = vec4(1.,.66,.29,a);
+  float visibility = max(ambientPollen,smoothstep(0.,.35,weather.y));
+  gl_FragColor = vec4(1.,.66+.32*weather.y,.29+.49*weather.y,a*visibility);
   #include <colorspace_fragment>
 }`

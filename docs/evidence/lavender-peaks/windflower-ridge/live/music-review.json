@@ -1,0 +1,204 @@
+{
+  "source": "Generated dawn.wav through local file player, Standard, 1280 × 720, muted Brave. Numeric shader uniforms sampled in a temporary production build. Times in seconds. Radius increase from resting radius = sunPulse × 24 percent.",
+  "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2)",
+  "errors": [],
+  "warnings": [
+    "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ],
+  "playingFrames": 1272,
+  "initialSilence": {
+    "from": 0,
+    "to": 1.15,
+    "samples": 81,
+    "peakPulse": 0,
+    "peakRadiusIncreasePercent": 0,
+    "peakCorona": 0,
+    "peakLowAccent": 0
+  },
+  "keysOnly": {
+    "from": 1.2,
+    "to": 6,
+    "samples": 288,
+    "peakPulse": 0.001983,
+    "peakRadiusIncreasePercent": 0.047592,
+    "peakCorona": 0.009248,
+    "peakLowAccent": 0
+  },
+  "kicks": [
+    {
+      "from": 6,
+      "to": 6.6,
+      "samples": 36,
+      "peakPulse": 0.301661,
+      "peakRadiusIncreasePercent": 7.239864,
+      "peakCorona": 0.561266,
+      "peakLowAccent": 0.852355
+    },
+    {
+      "from": 6.6,
+      "to": 7.2,
+      "samples": 35,
+      "peakPulse": 0.311506,
+      "peakRadiusIncreasePercent": 7.476144,
+      "peakCorona": 0.686519,
+      "peakLowAccent": 0.852071
+    },
+    {
+      "from": 7.2,
+      "to": 7.8,
+      "samples": 36,
+      "peakPulse": 0.317981,
+      "peakRadiusIncreasePercent": 7.631544,
+      "peakCorona": 0.711839,
+      "peakLowAccent": 0.851787
+    },
+    {
+      "from": 7.8,
+      "to": 8.4,
+      "samples": 37,
+      "peakPulse": 0.317429,
+      "peakRadiusIncreasePercent": 7.618296,
+      "peakCorona": 0.670548,
+      "peakLowAccent": 0.852071
+    },
+    {
+      "from": 8.4,
+      "to": 9,
+      "samples": 36,
+      "peakPulse": 0.337168,
+      "peakRadiusIncreasePercent": 8.092032,
+      "peakCorona": 0.678732,
+      "peakLowAccent": 0.852355
+    },
+    {
+      "from": 9,
+      "to": 9.6,
+      "samples": 36,
+      "peakPulse": 0.337025,
+      "peakRadiusIncreasePercent": 8.0886,
+      "peakCorona": 0.680605,
+      "peakLowAccent": 0.852071
+    },
+    {
+      "from": 9.6,
+      "to": 10.2,
+      "samples": 36,
+      "peakPulse": 0.33725,
+      "peakRadiusIncreasePercent": 8.094,
+      "peakCorona": 0.686838,
+      "peakLowAccent": 0.852071
+    },
+    {
+      "from": 10.2,
+      "to": 10.8,
+      "samples": 36,
+      "peakPulse": 0.331022,
+      "peakRadiusIncreasePercent": 7.944528,
+      "peakCorona": 0.688786,
+      "peakLowAccent": 0.852071
+    },
+    {
+      "from": 10.8,
+      "to": 11.4,
+      "samples": 36,
+      "peakPulse": 0.310541,
+      "peakRadiusIncreasePercent": 7.452984,
+      "peakCorona": 0.723635,
+      "peakLowAccent": 0.851787
+    },
+    {
+      "from": 11.4,
+      "to": 12,
+      "samples": 35,
+      "peakPulse": 0.311537,
+      "peakRadiusIncreasePercent": 7.476888,
+      "peakCorona": 0.724061,
+      "peakLowAccent": 0.852355
+    },
+    {
+      "from": 12,
+      "to": 12.6,
+      "samples": 36,
+      "peakPulse": 0.317777,
+      "peakRadiusIncreasePercent": 7.626648,
+      "peakCorona": 0.729911,
+      "peakLowAccent": 0.852071
+    },
+    {
+      "from": 12.6,
+      "to": 13.2,
+      "samples": 37,
+      "peakPulse": 0.317157,
+      "peakRadiusIncreasePercent": 7.611768,
+      "peakCorona": 0.683654,
+      "peakLowAccent": 0.852355
+    },
+    {
+      "from": 13.2,
+      "to": 13.8,
+      "samples": 36,
+      "peakPulse": 0.338351,
+      "peakRadiusIncreasePercent": 8.120424,
+      "peakCorona": 0.691453,
+      "peakLowAccent": 0.851787
+    },
+    {
+      "from": 13.8,
+      "to": 14.4,
+      "samples": 36,
+      "peakPulse": 0.340457,
+      "peakRadiusIncreasePercent": 8.170968,
+      "peakCorona": 0.635413,
+      "peakLowAccent": 0.851787
+    },
+    {
+      "from": 14.4,
+      "to": 15,
+      "samples": 36,
+      "peakPulse": 0.337109,
+      "peakRadiusIncreasePercent": 8.090616,
+      "peakCorona": 0.693732,
+      "peakLowAccent": 0.852355
+    },
+    {
+      "from": 15,
+      "to": 15.6,
+      "samples": 36,
+      "peakPulse": 0.33119,
+      "peakRadiusIncreasePercent": 7.94856,
+      "peakCorona": 0.701321,
+      "peakLowAccent": 0.852071
+    }
+  ],
+  "keysAfterRelease": {
+    "from": 16.5,
+    "to": 18,
+    "samples": 90,
+    "peakPulse": 0.0043,
+    "peakRadiusIncreasePercent": 0.1032,
+    "peakCorona": 0.062954,
+    "peakLowAccent": 0
+  },
+  "finalSilence": {
+    "from": 20.5,
+    "to": 21,
+    "samples": 30,
+    "peakPulse": 0,
+    "peakRadiusIncreasePercent": 0,
+    "peakCorona": 0,
+    "peakLowAccent": 0
+  },
+  "pause": {
+    "trackSeconds": 6.72,
+    "elapsedSeconds": 2.3833,
+    "before": {
+      "pulse": 0.34207990573721536,
+      "corona": 0.6207186987364557,
+      "lowAccent": 0.8517870059172258
+    },
+    "pulse": 0,
+    "corona": 0,
+    "lowAccent": 0,
+    "breezeMoved": true
+  }
+}

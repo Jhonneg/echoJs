@@ -2,6 +2,44 @@
 
 Owner workflow from 2026-12-15 onward — commit each task locally when the owner approves the result. Push only with separate explicit permission.
 
+## Lavender Peaks · Night direction selected — 2026-12-16
+
+- The owner chose a single nighttime landscape to replace dawn. Recorded the palette, moon, pollen and drop reveal in [Decisions](DECISIONS.md#2026-12-16--lavender-peaks-night-direction). Reviewed the [existing composition](evidence/lavender-peaks/windflower-ridge/windflower-dawn.png). The app still shows dawn and the earlier music and parallax work is intact.
+- Proposed next step is to compare quiet, build-up and drop at the same camera angle before implementation. Whitespace and local link checks passed. No code or Blender changes.
+
+## Lavender Peaks · Stronger landscape response — OWNER REVIEW PENDING — 2026-12-16
+
+- Owner found the scenery response weak and approved tuning the gusts, mist and pollen. [Before and after](evidence/lavender-peaks/windflower-ridge/live/tuning/comparison.mp4), [full preview](evidence/lavender-peaks/windflower-ridge/live/tuning/lavender-peaks.mp4) and [measurements](evidence/lavender-peaks/windflower-ridge/live/tuning/tuning.json). Both videos use the same generated music as the earlier check.
+- Updated `windflowerResponse.ts`, `LavenderPeaksScene.tsx`, `windflowerShaders.ts` and `tests/windflowerResponse.test.ts`. Bass travels across the meadow in 400 ms. Mist rises farther and clears faster. Treble lifts brighter pollen. The sun, camera, parallax, ambient timing, graphics submission and shared audio code are preserved.
+- Peak controls in the generated beat section changed from 0.49 to 0.81 for wind, 0.20 to 0.43 for mist and 0.21 to 0.47 for pollen. The resting frames at the same breeze phase differed by at most one color level. Passed all 86 test files, lint, typecheck, production build, local links and whitespace. Verified Low shader delivery, pause and reduced motion in Playwright. Both H.264 previews decoded. Existing bundle and THREE.Clock warnings remain.
+- Stability follow-up remains open. In one of 649 canvas frames in the first tuned OpenGL run, the lavender briefly vanished while grass remained. The repeat OpenGL run (649 frames) and Vulkan run (633) had no flagged frames. No change to the graphics workaround in this tuning pass. Next step is owner review with real music in the usual browser. No commit or push.
+
+## Lavender Peaks · Meadow stability — BROWSER CHECKS PASSED, OWNER REVIEW PENDING — 2026-12-16
+
+- Reproduced intermittent loss of the foreground plants in headless Brave on the GTX 1660 SUPER, including at rest. Added one WebGL `flush()` in `LavenderPeaksScene.tsx` after the final pollen draw. Kept antialiasing, depth, geometry, mouse and music behavior. The underlying driver or browser cause is unconfirmed.
+- [Stability measurements](evidence/lavender-peaks/windflower-ridge/live/meadow-stability.json). In matched OpenGL mouse sweeps the near-blank foreground count fell from 27 of 256 frames to 0 of 255. Across six post-change runs, all 1,754 decoded canvas frames retained meadow detail. Included a full generated track, Low, reduced motion at rest, Vulkan and the browser default. Inspected sample frames. A separate diagnostic read before submission caught 11 misses in 1,255 samples. After submission all 1,258 samples retained detail through quality changes and a scene round trip.
+- Passed lint, typecheck, all 86 test files, production build, whitespace and local link checks. Existing bundle warning remains. Short headless runs do not establish sustained performance or stability on other devices. No real songs, native tab capture or owner session tested. Next step is owner review with music in the usual browser. No commit or push.
+
+## Lavender Peaks · Windflower Ridge music and mouse response — OWNER REVIEW PENDING — 2026-12-16
+
+- [21-second preview with mouse movement and generated music](evidence/lavender-peaks/windflower-ridge/live/windflower-response.mp4) and [browser measurements](evidence/lavender-peaks/windflower-ridge/live/windflower-response.json). Bass drives meadow gusts, mids lift mist and highs lift and brighten pollen. Added gentle mouse parallax around the original view. Sun and corona behavior, audio engine and Blender study are unchanged.
+- Updated `LavenderPeaksScene.tsx`, `windflowerShaders.ts`, the scene help and README. Added `windflowerResponse.ts` and tests. Standard keeps 170 pollen points. Low adds a draw for 64 points that fade in with treble. No new runtime assets or dependencies.
+- Passed typecheck, lint, all 86 test files and production build. Playwright in muted Brave with temporary production probes verified generated 85, 850 and 7500 Hz groups, isolated pixel changes, release and reduced motion. The low-level hi-hats in the generated music pass raised pollen to 0.215 after tuning, up from 0.066. Checked mouse movement, recentering on blur and leave, touch input, reduced motion, 1280 × 720 Standard and 390 × 844 Low portrait framing. Existing bundle and THREE.Clock warnings remain.
+- Open issue on this GTX 1660 SUPER with forced OpenGL in headless Brave. Meadow detail intermittently disappears, including in the earlier sun-only video. A direct pixel check also caught a missing meadow with all four plant draws submitted. Cause unknown. The final Vulkan run retained foreground detail across 1,390 browser samples and all 630 decoded preview frames. Diagnostic readback produced GPU stall warnings. No backend override in the app. No native performance, real-song, tab capture or hardware mobile conclusions.
+- Next step is owner review in the usual browser, including meadow stability. No commit or push.
+
+## Lavender Peaks · Generated music review — 2026-12-16
+
+- [21-second preview](evidence/lavender-peaks/windflower-ridge/live/music-review.mp4) and [measurements](evidence/lavender-peaks/windflower-ridge/live/music-review.json). Played an [original generated track](evidence/lavender-peaks/windflower-ridge/live/dawn.mjs) through the local player in a temporary production build. Playwright sampled the shader values in muted Brave at 1280 × 720 on Standard. The preview uses a second canvas pass aligned with the generated WAV. FFmpeg decoded all 630 frames and the audio. Inspected sample frames.
+- Each of the 16 kicks starting at 6 seconds had a low accent and a peak radius 7.2–8.2% above rest. The opening keys peaked below 0.05% expansion. The pulse and corona reached zero in the final silence and by 2.4 seconds after pausing during the beat. The meadow breeze continued.
+- All 11 Lavender and Windflower test files passed. No browser errors. Existing bundle size and THREE.Clock warnings remain. No app or Blender changes. Owner review of the timing and listening with real music remain open.
+
+## Nocturne · Moon — 2026-12-16
+
+- At the owner's request, added a still, pale lavender moon in the sky gap between the left and centre substations (`nocturne/Moon.tsx`, mounted before `Skyline` in `NocturneScene.tsx`). It is a camera-facing shader disc with soft maria, a few craters, limb darkening and a faint violet halo. It sits about 330 m from the camera, inside the far plane and behind the towers. It has no audio response and no motion. It is not in the glow pass.
+- Shader edits need a page reload in the dev server; hot reload swaps the text without recompiling.
+- Passed typecheck and lint. Tests ran with only the known VC01/VC01b misses failing. Checked in Playwright screenshots at 1600×900. Not checked on narrow or portrait screens, where the towers move inward, or on Low quality. Owner visual review pending.
+
 ## Signature · Route map only — 2026-12-16
 
 - At the owner's request, Starsector's handwritten signature on the right-hand display is gone. "by jonee" now sits in the route map's lower-left corner, in the map's own label font (600 monospace, muted blue-grey `#98bed3`). It is 0.95× the destination label size, which the owner asked to be a bit bigger. Wide screens only, like the binnacle map. `labelSize` is shared with `drawRoute` in `starsector/hud.ts`.
@@ -14,6 +52,11 @@ Owner workflow from 2026-12-15 onward — commit each task locally when the owne
 - Nocturne: a neon tag below the ORBIT ad on the left wall, drawn by a shader in `nocturne/Signature.tsx` and mounted in `NocturneScene.tsx`. It has a light hum that stops when reduced motion is on.
 - Starsector: drawn by the HUD in `starsector/hud.ts`, in the lower corner of the right-hand dashboard display. It follows the binnacle's look offset. It is hidden on narrow screens, where the console is covered.
 - Passed typecheck and lint. Tests ran with only the two known VC01/VC01b voice misses failing. Checked both placements and legibility in Playwright screenshots of the dev server at 1600×900. Production build not run. Owner approved by asking for the commit.
+
+## Lavender Peaks · Blender playback check — 2026-12-16
+
+- Reopened [Windflower Ridge](evidence/lavender-peaks/windflower-ridge/windflower-wind.blend) in Blender 5.3.0 and inspected the 36 mm camera in Material Preview. Left the eight-second loop at frame 1. All 33 drivers varied across ten sampled frames and returned to their starting values at frame 193 within 1.3 × 10⁻¹⁵.
+- The older Blender add-on protocol worked for this check. No scene or app files changed. Playback speed and music response were not tested. The suggested next step remains an in-app sun response review with permitted music.
 
 ## Lavender Peaks · Live dawn scene and restored sun — OWNER APPROVED — 2026-12-15
 
@@ -53,6 +96,15 @@ Owner workflow from 2026-12-15 onward — commit each task locally when the owne
 - Owner request: README reflects the current project. Added Starsector and Redline. Rewrote Nocturne (3.0 crossing), Bloom (song shape) and Crimson (stars and constellations) to match the in-app help. Fixed the Lavender Peaks ridge order (treble far, bass near). Added the High quality option and the per-landscape options, plus Blender, `npm run fixture`, the dev audio lab and the new folders. The owner's removal of the tagline is kept.
 - No new screenshots: Starsector and Redline have text only, and docs/images/nocturne.jpg predates Nocturne 3.0.
 - Checks: doc links (0 missing) and whitespace passed. Documentation only.
+
+## Redline plate — DONE, UNCOMMITTED — 2026-12-15
+
+- Owner request: the car's number plate reads JONEE instead of REDLINE (`src/scenes/redline/Car.tsx`). Letters are now drawn from `#` patterns; N is four cells wide so its diagonal reads.
+- Checks: typecheck, lint and `npm test` passed (499 pass, 0 fail, 2 known todo). Browser screenshot at 1440×900 shows JONEE legible on the plate at rest. Not checked in motion or on Low quality.
+
+## Encore SG01 — Red panda singer — SCRAPPED — 2026-12-15
+
+- Owner scrapped the scene after two rounds of rough Blender versions (head-and-shoulders, then chibi). Script and renders deleted; no app code had changed. The owner has a different scene idea.
 
 ## VC01b — Voice estimate under a trap beat — AWAITING OWNER REVIEW — 2026-12-14
 
@@ -96,7 +148,7 @@ Owner workflow from 2026-12-15 onward — commit each task locally when the owne
   - `node scripts/verify-voice-lab.ts` passed with 8 fixtures;
   - whitespace and doc links passed.
 - Evidence: [browser values](evidence/vc01/browser-voice.json).
-- Owner listening pass on the same trap song: "it captures the singing much better now." Capture channel count was not reported.
+- Owner listening pass on the same trap song: "it captures the singing much better now." Owner then reported the lab showed "capture channels 1" for the shared YouTube tab: tab audio arrives mono, so the centre cue only helps local stereo files.
 - Next: owner approval to commit VC01 + VC01b; the character/scene step is not approved.
 
 ## VC01 — Voice estimate prototype (audio lab) — AWAITING OWNER REVIEW — 2026-12-14

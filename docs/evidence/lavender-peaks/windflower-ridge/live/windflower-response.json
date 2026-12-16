@@ -1,0 +1,271 @@
+{
+  "source": "Temporary production build, Playwright in muted Brave at 1280 × 720. Peak shader inputs in each window. For Standard tones the breeze and weather were held briefly at each onset for screenshots. Video uses the continuous Standard music pass.",
+  "tones": "Generated 85 Hz at 1 s, 850 Hz at 7 s and 7500 Hz at 13 s. Each group has six notes spaced 0.54 s apart.",
+  "music": {
+    "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2)",
+    "errors": [],
+    "warnings": [
+      "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    ],
+    "keys": {
+      "start": 1.2,
+      "end": 6,
+      "count": 288,
+      "gust": 0.00268,
+      "trailingGust": 0.00134,
+      "mist": 0.19811,
+      "pollen": 0,
+      "sun": 0.00154
+    },
+    "beats": {
+      "start": 6,
+      "end": 15.6,
+      "count": 576,
+      "gust": 0.49504,
+      "trailingGust": 0.43457,
+      "mist": 0.20446,
+      "pollen": 0.21452,
+      "sun": 0.33973
+    },
+    "gustPeakRange": [
+      0.43213,
+      0.49504
+    ]
+  },
+  "standard": {
+    "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2)",
+    "errors": [],
+    "warnings": [
+      "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    ],
+    "bass": {
+      "start": 1,
+      "end": 4,
+      "count": 142,
+      "gust": 0.39042,
+      "trailingGust": 0.34312,
+      "mist": 0.00136,
+      "pollen": 0,
+      "sun": 0.25822
+    },
+    "mid": {
+      "start": 7,
+      "end": 10,
+      "count": 140,
+      "gust": 0.00009,
+      "trailingGust": 0.00023,
+      "mist": 0.72988,
+      "pollen": 0,
+      "sun": 0.00004
+    },
+    "high": {
+      "start": 13,
+      "end": 16,
+      "count": 125,
+      "gust": 0.00001,
+      "trailingGust": 0.00001,
+      "mist": 0.0774,
+      "pollen": 0.90618,
+      "sun": 0
+    },
+    "release": {
+      "start": 20.4,
+      "end": 20.6,
+      "count": 12,
+      "gust": 0,
+      "trailingGust": 0,
+      "mist": 0.00043,
+      "pollen": 0.00014,
+      "sun": 0
+    }
+  },
+  "low": {
+    "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2)",
+    "errors": [],
+    "warnings": [
+      "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    ],
+    "bass": {
+      "start": 1,
+      "end": 4,
+      "count": 181,
+      "gust": 0.38894,
+      "trailingGust": 0.34263,
+      "mist": 0.00116,
+      "pollen": 0,
+      "sun": 0.25665
+    },
+    "mid": {
+      "start": 7,
+      "end": 10,
+      "count": 181,
+      "gust": 0.0001,
+      "trailingGust": 0.00024,
+      "mist": 0.73512,
+      "pollen": 0,
+      "sun": 0.00004
+    },
+    "high": {
+      "start": 13,
+      "end": 16,
+      "count": 141,
+      "gust": 0.00001,
+      "trailingGust": 0.00001,
+      "mist": 0.07772,
+      "pollen": 0.90075,
+      "sun": 0
+    },
+    "release": {
+      "start": 20.4,
+      "end": 20.6,
+      "count": 12,
+      "gust": 0,
+      "trailingGust": 0,
+      "mist": 0.00035,
+      "pollen": 0.00014,
+      "sun": 0
+    }
+  },
+  "reduced": {
+    "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2)",
+    "errors": [],
+    "warnings": [
+      "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    ],
+    "bass": {
+      "start": 1,
+      "end": 4,
+      "count": 181,
+      "gust": 0,
+      "trailingGust": 0,
+      "mist": 0,
+      "pollen": 0,
+      "sun": 0
+    },
+    "mid": {
+      "start": 7,
+      "end": 10,
+      "count": 180,
+      "gust": 0,
+      "trailingGust": 0,
+      "mist": 0,
+      "pollen": 0,
+      "sun": 0
+    },
+    "high": {
+      "start": 13,
+      "end": 16,
+      "count": 179,
+      "gust": 0,
+      "trailingGust": 0,
+      "mist": 0,
+      "pollen": 0,
+      "sun": 0
+    },
+    "release": {
+      "start": 20.4,
+      "end": 20.6,
+      "count": 11,
+      "gust": 0,
+      "trailingGust": 0,
+      "mist": 0,
+      "pollen": 0,
+      "sun": 0
+    }
+  },
+  "pixelChecks": {
+    "method": "Two 1280 × 720 screenshots at a held animation phase. Zero only the tested weather input in the second frame. Count pixels with any channel difference over 4/255.",
+    "gust": {
+      "pixels": 202232,
+      "maxSunCenterChange": 0
+    },
+    "mist": {
+      "pixels": 153554,
+      "maxSunCenterChange": 0
+    },
+    "pollen": {
+      "pixels": 907,
+      "maxSunCenterChange": 0
+    },
+    "lowPollen": {
+      "pixels": 859,
+      "maxSunCenterChange": 0
+    }
+  },
+  "pointer": {
+    "renderer": "ANGLE (NVIDIA, Vulkan 1.4.357 (NVIDIA NVIDIA GeForce GTX 1660 SUPER (0x000021C4)), NVIDIA)",
+    "errors": [],
+    "warnings": [
+      "Existing THREE.Clock deprecation and pixel readback performance warning during diagnostic sampling."
+    ],
+    "center": [
+      false,
+      0,
+      0
+    ],
+    "left": [
+      false,
+      0.9613147732978005,
+      -0.943281451432185
+    ],
+    "right": [
+      false,
+      -0.9507663322641602,
+      0.3872472531279588
+    ],
+    "blur": [
+      false,
+      -0.0012968485923924745,
+      0.0005289803788149897
+    ],
+    "touch": [
+      false,
+      -0.000043271423021504584,
+      0.000017650274577968525
+    ],
+    "leave": [
+      false,
+      0.0010570086997158082,
+      -0.001042178018610778
+    ],
+    "reducedPointer": [
+      false,
+      0,
+      0
+    ],
+    "portrait": [
+      true,
+      0.8758103437833283,
+      -0.6460985511946105
+    ],
+    "method": "Each sample contains Low quality flag, smoothed X and Y after a mouse move or reset. Held breeze for comparison. Desktop 1280 × 720, portrait 390 × 844."
+  },
+  "preview": {
+    "renderer": "ANGLE (NVIDIA, Vulkan 1.4.357 (NVIDIA NVIDIA GeForce GTX 1660 SUPER (0x000021C4)), NVIDIA)",
+    "offsetSeconds": 0.5779999999999994,
+    "mouseX": [
+      -0.71875,
+      0.59375
+    ],
+    "mouseY": [
+      -0.75429,
+      0.19444
+    ],
+    "gust": [
+      0,
+      0.49559
+    ],
+    "mist": [
+      0,
+      0.20536
+    ],
+    "pollen": [
+      0,
+      0.21603
+    ],
+    "errors": [],
+    "meadowSamples": 1390,
+    "missing": 0,
+    "method": "Final build with diagnostic probes. Full generated music pass and scripted mouse sweep. Pixel readback checks horizontal detail on a 320-pixel strip in the foreground."
+  }
+}

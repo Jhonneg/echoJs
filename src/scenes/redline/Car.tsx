@@ -113,14 +113,23 @@ g.box(0, 0.86, 2.216, 1.87, 0.025, 0.008, ink)
 // Embossed plate lettering.
 g.box(0, 0.35, 2.239, 0.546, 0.169, 0.035, ink)
 g.box(0, 0.35, 2.26, 0.513, 0.134, 0.014, 0xefbc86)
-const letters = ['75655', '74747', '65556', '44447', '72227', '57775', '74747']
-letters.forEach((letter, i) => {
-  for (let y = 0; y < 5; y++)
-    for (let x = 0; x < 3; x++) {
-      if (Number(letter[y]) & (4 >> x))
-        g.box((i * 4 + x - 13) * 0.016, 0.35 + (2 - y) * 0.018, 2.269, 0.0165, 0.0185, 0.005, ink)
-    }
-})
+// JONEE, five cells high. N is four cells wide so its diagonal reads.
+const E = ['###', '#..', '###', '#..', '###']
+const letters = [
+  ['..#', '..#', '..#', '#.#', '.#.'],
+  ['###', '#.#', '#.#', '#.#', '###'],
+  ['#..#', '##.#', '#.##', '#..#', '#..#'],
+  E,
+  E,
+]
+let column = -(letters.reduce((width, rows) => width + rows[0].length + 1, -1) - 1) / 2
+for (const rows of letters) {
+  rows.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++)
+      if (row[x] === '#') g.box((column + x) * 0.016, 0.35 + (2 - y) * 0.018, 2.269, 0.0165, 0.0185, 0.005, ink)
+  })
+  column += rows[0].length + 1
+}
 // Corner returns, bumper seams and the inset number-plate recess.
 for (const side of [-1, 1]) {
   g.quad(

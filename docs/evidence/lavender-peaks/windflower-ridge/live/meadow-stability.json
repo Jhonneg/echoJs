@@ -1,0 +1,155 @@
+{
+  "environment": "Playwright, muted headless Brave, NVIDIA GTX 1660 SUPER. Production builds before and after one Lavender Peaks onAfterRender callback. Generated local dawn.wav only. Tests explicitly selected the backend except the default run.",
+  "detail": "Mean absolute difference in 8-bit luma between horizontal neighbours in the lower-right 400 x 240 pixels of the generated canvas. p0_p50_p100 gives min, median and max. below2 counts near-blank meadow frames. below7 also catches major loss of detail. Counts verified with ffprobe. Short requestAnimationFrame intervals do not establish sustained GPU performance.",
+  "rows": [
+    {
+      "run": "Before • Standard + mouse",
+      "backend": "OpenGL",
+      "frames": 256,
+      "p0_p50_p100": [
+        0.2,
+        12.47,
+        13.43
+      ],
+      "below2": 27,
+      "below7": 38,
+      "rafP95Milliseconds": 16.7,
+      "antialias": true,
+      "canvas": [
+        1280,
+        720
+      ],
+      "errors": []
+    },
+    {
+      "run": "After • Standard + mouse",
+      "backend": "OpenGL",
+      "frames": 255,
+      "p0_p50_p100": [
+        11.3,
+        13.32,
+        13.77
+      ],
+      "below2": 0,
+      "below7": 0,
+      "rafP95Milliseconds": 16.7,
+      "antialias": true,
+      "canvas": [
+        1280,
+        720
+      ],
+      "errors": []
+    },
+    {
+      "run": "After • Standard + mouse, full track",
+      "backend": "OpenGL",
+      "frames": 603,
+      "p0_p50_p100": [
+        10.47,
+        13.27,
+        13.78
+      ],
+      "below2": 0,
+      "below7": 0
+    },
+    {
+      "run": "After • Low",
+      "backend": "OpenGL",
+      "frames": 255,
+      "p0_p50_p100": [
+        14.66,
+        16.09,
+        16.64
+      ],
+      "below2": 0,
+      "below7": 0,
+      "rafP95Milliseconds": 16.8,
+      "antialias": true,
+      "canvas": [
+        960,
+        540
+      ],
+      "errors": []
+    },
+    {
+      "run": "After • reduced motion, idle",
+      "backend": "OpenGL",
+      "frames": 255,
+      "p0_p50_p100": [
+        11.41,
+        13.38,
+        14.32
+      ],
+      "below2": 0,
+      "below7": 0,
+      "rafP95Milliseconds": 16.7,
+      "antialias": true,
+      "canvas": [
+        1280,
+        720
+      ],
+      "errors": []
+    },
+    {
+      "run": "After • Vulkan",
+      "backend": "Vulkan",
+      "frames": 193,
+      "p0_p50_p100": [
+        10.95,
+        13.34,
+        13.77
+      ],
+      "below2": 0,
+      "below7": 0,
+      "rafP95Milliseconds": 16.8,
+      "antialias": true,
+      "canvas": [
+        1280,
+        720
+      ],
+      "errors": []
+    },
+    {
+      "run": "After • default browser settings",
+      "backend": "OpenGL",
+      "frames": 193,
+      "p0_p50_p100": [
+        11.1,
+        13.34,
+        13.74
+      ],
+      "below2": 0,
+      "below7": 0,
+      "rafP95Milliseconds": 16.8,
+      "antialias": true,
+      "canvas": [
+        1280,
+        720
+      ],
+      "errors": []
+    }
+  ],
+  "directProbe": {
+    "method": "Two separate runs with generated audio, changing Standard to Low and back, then visiting Crimson and returning. Read a 320 pixel horizontal line just after pollen draws, before or after flush. Count mean absolute adjacent red-channel differences below 5 as missing. Readback affects command timing. Draw keys list pollen, grass, oats, lavender and yarrow counts.",
+    "beforeSubmission": {
+      "count": 1255,
+      "minDetail": 0.3793103448275862,
+      "missing": 11,
+      "errors": [],
+      "drawSets": {
+        "170,14593,224,459,96": 942,
+        "64,8026,224,459,96": 313
+      }
+    },
+    "afterSubmission": {
+      "count": 1258,
+      "minDetail": 13.45141065830721,
+      "missing": 0,
+      "errors": [],
+      "drawSets": {
+        "170,14593,224,459,96": 945,
+        "64,8026,224,459,96": 313
+      }
+    }
+  }
+}

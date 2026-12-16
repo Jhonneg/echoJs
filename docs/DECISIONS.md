@@ -1101,3 +1101,23 @@ For the standalone Blender preview, keep the camera, sun and mountain geometry f
 ## 2026-12-15 — Windflower Ridge replaces the Lavender Peaks renderer
 
 The owner chose to keep one Lavender Peaks entry and retain its corona and sun pulse. Bake the fixed camera's painted sky, valley and foreground separately. Exclude the sun from the bake so its original music response can animate the disc and corona behind the terrain. Seven simplified ranges carry the mist and four instanced plant species move around their original roots. The former scrolling ridges and their light traces stay out of the live scene. The previous renderer remains in Git at `a27b989`.
+
+## 2026-12-16 — Windflower Ridge responds to music in ECHO
+
+The Blender motion study left the musical mapping open. The owner chose bass-driven gusts, midrange mist and treble pollen for the live scene. Keep the fixed dawn composition, existing sun and corona, and continuous ambient breeze. Use the six bands already read by Lavender Peaks. A delayed bend carries the gust across the meadow while the roots stay fixed. Mist builds and clears more slowly than the plants move. A curved response makes quiet high notes visible without letting loud ones push the pollen too far.
+
+Standard uses the existing 170 pollen points. Low shows up to 64 during treble and keeps the resting scene clear. Reduced motion suppresses all three additions. The standalone Blender study stays independent of audio.
+
+The owner also requested subtle mouse depth. The sun and sky keep the original framing. Shift each plant and pollen grain by its depth, keeping each stem and its roots together. Move the painted mountains as one distant layer because they share a single texture. Ease back to center on pointer leave or blur. Ignore touch and disable parallax with reduced motion.
+
+## 2026-12-16 — Submit the meadow after the final draw
+
+Use one nonblocking WebGL flush on the final pollen layer in Lavender Peaks. Testing showed that placement matters. Flushing before the first plant draw made the dropout worse, while flushing after the last layer kept the foreground visible. Disabling multisample antialiasing also avoided the failure in short checks but left jagged edges on fine stems. Keep the shared renderer settings intact. If the scene draw order changes, recheck that the callback runs last on both quality settings.
+
+## 2026-12-16 — Stronger music response for Lavender Peaks
+
+The previous trailing bend smoothed away the beat at the far end of the meadow. Keep nine samples of the gust strength at 50 ms intervals and interpolate by plant position. The stems rotate around their roots, preserving the ambient pose when the music falls silent. Give midrange mist a slower rise than pollen and let both settle between phrases. These changes are local to Lavender Peaks so the sun, camera and other scenes retain their existing behavior.
+
+## 2026-12-16 — Lavender Peaks night direction
+
+The owner chose night to replace dawn in the single **Lavender Peaks** entry. There will be no time-of-day selector. Keep the mountain layers readable in rich indigo and violet, with warm golden pollen above the lavender. Clouds conceal a large, detailed moon with a soft halo. On a musical drop, the clouds part and silver light reaches across the valley into the meadow. Reserve the full reveal for the drop so individual kicks can still drive gusts without repeatedly uncovering the moon.

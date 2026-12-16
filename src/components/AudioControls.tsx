@@ -303,9 +303,10 @@ export function AudioControls(props: Props) {
                 )}
                 {props.scene === "lavender-peaks" && (
                   <p className="source-help">
-                    Wind moves through the lavender and grasses as clouds drift
-                    over the valley. Bass makes the sun pulse. Higher sounds
-                    ripple through the glowing strands around its edge.
+                    Bass pulses the sun and sends gusts through the meadow.
+                    Midrange sounds lift the valley mist. High notes stir the
+                    pollen and ripple through the sun’s corona. Move the mouse
+                    to shift your view across the meadow.
                   </p>
                 )}
                 {props.scene === "crimson-horizon" && (

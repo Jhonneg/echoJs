@@ -7,6 +7,7 @@ import { meadowGeometry, rangeGeometry, windflowerFrame } from './windflowerGeom
 import * as shader from './windflowerShaders'
 import type { MusicFeatureReader } from '../../audio/musicFeatures'
 import { createLavenderResponse, updateLavenderResponse } from './response'
+import { createWindflowerResponse, updateWindflowerResponse } from './windflowerResponse'
 import { CORONA_SETTINGS, createCorona, updateCorona } from './corona'
 import { createSunPulse, updateSunPulse } from './sunPulse'
 import { createIllumination, updateIllumination } from './illumination'
@@ -28,10 +29,11 @@ function reducedMotion() { return window.matchMedia(query).matches }
 
 type Props = { musicFeatures: MusicFeatureReader, reactivity: number, quality: GraphicsQuality }
 
-function Ridge({ quality, reduced, musicFeatures, reactivity }: Props & { reduced: boolean }) {
+function Ridge({ quality, reduced, musicFeatures, reactivity, pointer }: Props & { reduced: boolean, pointer: Vector2 }) {
   const low = quality === 'low'
   const skyMaterial = useRef<ShaderMaterial>(null)
   const response = useRef(createLavenderResponse())
+  const field = useMemo(() => createWindflowerResponse(), [])
   const sunPulse = useRef(createSunPulse())
   const corona = useRef(createCorona())
   const illumination = useRef(createIllumination())
@@ -44,14 +46,17 @@ function Ridge({ quality, reduced, musicFeatures, reactivity }: Props & { reduce
   // Fiber copies uniform wrappers, so share the underlying vector across
   // materials. Its components are the loop angle and mist crossfade.
   const breeze = useMemo(() => new Vector2(0, 1), [])
+  const weather = useMemo(() => new Vector2(), [])
+  const look = useMemo(() => new Vector2(), [])
   const uniforms = useMemo(() => {
     for (const texture of [sky, valley, meadow]) texture.colorSpace = SRGBColorSpace
     const frame = new Vector4(...windflowerFrame(width / height))
     return {
       frame: { value: frame }, breeze: { value: breeze }, pixels: { value: height * dpr / 600 },
+      weather: { value: weather }, look: { value: look },
       sky: { value: sky }, valley: { value: valley }, meadow: { value: meadow },
     }
-  }, [breeze, width, height, dpr, sky, valley, meadow])
+  }, [breeze, weather, look, width, height, dpr, sky, valley, meadow])
   const skyUniforms = useMemo(() => ({
     ...uniforms,
     sunPulse: { value: 0 },
@@ -65,7 +70,11 @@ function Ridge({ quality, reduced, musicFeatures, reactivity }: Props & { reduce
     coronaLight: { value: 0 },
   }), [uniforms])
   useFrame((_, delta) => {
+    if (reduced) look.set(0, 0)
+    else look.lerp(pointer, 1 - Math.exp(-6 * Math.min(delta, .05)))
     updateLavenderResponse(response.current, musicFeatures, delta, performance.now() / 1000, reactivity, reduced)
+    updateWindflowerResponse(field, response.current, delta, reactivity, reduced)
+    weather.set(field.mist, field.pollen)
     updateCorona(corona.current, response.current, delta, reactivity, reduced)
     updateSunPulse(sunPulse.current, response.current, delta, reactivity, reduced)
     updateIllumination(illumination.current, corona.current, response.current.fresh, delta, reactivity, reduced)
@@ -113,12 +122,17 @@ function Ridge({ quality, reduced, musicFeatures, reactivity }: Props & { reduce
     {plants.map(({ geometry, count, name, bend, lag }) =>
       <mesh key={name} geometry={geometry} frustumCulled={false} renderOrder={3}
         geometry-instanceCount={low && name === 'Grass' ? Math.floor(count*.55) : count}>
-        <shaderMaterial uniforms={{ ...uniforms, bend: { value: bend }, lag: { value: lag } }}
+        <shaderMaterial uniforms={{ ...uniforms, gusts: { value: field.wave }, bend: { value: bend }, lag: { value: lag } }}
           vertexShader={shader.plantsVertex} fragmentShader={shader.plantsFragment}
           transparent side={DoubleSide} forceSinglePass toneMapped={false} />
       </mesh>)}
-    <points geometry={pollen} frustumCulled={false} renderOrder={4} visible={!low}>
-      <shaderMaterial uniforms={uniforms} vertexShader={shader.pollenVertex} fragmentShader={shader.pollenFragment}
+    {/* Submit once after the last layer. On multisampled ANGLE/OpenGL the
+        meadow can otherwise disappear for a frame. flush doesn't wait for the GPU. */}
+    <points geometry={pollen} frustumCulled={false} renderOrder={4}
+      onAfterRender={renderer => renderer.getContext().flush()}
+      geometry-drawRange-count={low ? 64 : pollen.attributes.position.count}>
+      <shaderMaterial uniforms={{ ...uniforms, ambientPollen: { value: low ? 0 : 1 } }}
+        vertexShader={shader.pollenVertex} fragmentShader={shader.pollenFragment}
         transparent depthWrite={false} toneMapped={false} />
     </points>
   </>
@@ -126,10 +140,24 @@ function Ridge({ quality, reduced, musicFeatures, reactivity }: Props & { reduce
 
 export default function LavenderPeaksScene(props: Props) {
   const reduced = useSyncExternalStore(subscribe, reducedMotion, () => true)
-  return <section className="lavender-stage" aria-label="Lavender Peaks, lavender above a misty valley at dawn">
+  const pointer = useMemo(() => new Vector2(), [])
+  useEffect(() => {
+    const reset = () => pointer.set(0, 0)
+    reset()
+    window.addEventListener('blur', reset)
+    return () => window.removeEventListener('blur', reset)
+  }, [pointer, reduced])
+  return <section className="lavender-stage" aria-label="Lavender Peaks, lavender above a misty valley at dawn"
+    onPointerLeave={() => pointer.set(0, 0)}
+    onPointerMove={event => {
+      if (reduced || event.pointerType !== 'mouse') return
+      const box = event.currentTarget.getBoundingClientRect()
+      if (!box.width || !box.height) return
+      pointer.set(1 - 2 * (event.clientX - box.left) / box.width, 2 * (event.clientY - box.top) / box.height - 1)
+    }}>
     <LandscapeCanvas cameraTilt={false} reactivity={props.reactivity} quality={props.quality} reducedMotion={reduced}
       fallback={<p className="lavender-fallback">Lavender Peaks needs WebGL. Audio still works.</p>}>
-      <Ridge {...props} reduced={reduced} />
+      <Ridge {...props} reduced={reduced} pointer={pointer} />
     </LandscapeCanvas>
     <div className="lavender-brand" aria-hidden="true">Lavender Peaks</div>
   </section>
