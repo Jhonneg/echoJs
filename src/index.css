@@ -13,6 +13,7 @@ html, body, #root { width: 100%; height: 100%; margin: 0; }
 body { overflow: hidden; }
 main.experience { position: relative; width: 100%; height: 100vh; height: 100dvh; overflow: hidden; background: #101322; }
 main.experience:fullscreen { width: 100%; height: 100%; }
+main.experience:fullscreen .experience-controls { display: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 button, select, input { font: inherit; }
 button, .file-button, select { min-height: 44px; border: 1px solid #83718f; border-radius: 0.4rem; background: #29283c; color: #f6d5ec; padding: 0.55rem 0.75rem; }
@@ -41,6 +42,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .file-button { position: relative; display: inline-flex; align-items: center; overflow: hidden; cursor: pointer; }
 .file-button input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .file-button:focus-within { outline: 2px solid #f6d5ec; outline-offset: 3px; }
+.fullscreen-button { font-size: 0.8rem; }
 .scene-player { pointer-events: auto; margin-left: auto; width: min(20rem, calc(100vw - var(--scene-gutter) - var(--scene-gutter))); display: grid; gap: 0.45rem; padding: 0.65rem 0.75rem; border: 1px solid #65546f; border-radius: 0.75rem; background: rgb(18 19 31 / 88%); box-shadow: 0 8px 32px rgb(0 0 0 / 22%); font-size: 0.75rem; }
 .scene-player-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #f6d5ec; }
 .scene-player-actions { display: flex; align-items: center; gap: 0.65rem; }
@@ -63,6 +65,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
   .landscape-switcher { flex: 1 1 9rem; }
   .landscape-switcher select { width: 100%; }
   .audio-chooser { order: 2; }
+  .fullscreen-button { order: 2; }
   .source-actions { order: 3; flex: 1 1 100%; }
   .source-actions > * { flex: 1; justify-content: center; min-width: 0; }
   .scene-player { width: 100%; }

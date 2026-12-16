@@ -40,6 +40,8 @@ type Props = {
   onPlay(): void;
   onPause(): void;
   onVolume(value: number): void;
+  // Absent when the browser cannot go fullscreen.
+  onFullscreen?(): void;
 };
 
 export function AudioControls(props: Props) {
@@ -394,6 +396,16 @@ export function AudioControls(props: Props) {
               </p>
             </section>
           </details>
+          {props.onFullscreen && (
+            <button
+              type="button"
+              className="fullscreen-button"
+              title="Hide the menu. Press Escape or F to exit."
+              onClick={props.onFullscreen}
+            >
+              Fullscreen
+            </button>
+          )}
         </div>
         {showPlayer && (
           <div

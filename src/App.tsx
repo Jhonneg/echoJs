@@ -98,6 +98,29 @@ export default function App() {
       if (timer !== undefined) clearTimeout(timer)
     }
   }, [])
+  // Fullscreen covers the landscape only; CSS hides the menu while it is active.
+  const experience = useRef<HTMLElement>(null)
+  const canFullscreen = Boolean(document.fullscreenEnabled && typeof HTMLElement.prototype.requestFullscreen === 'function')
+  const toggleFullscreen = () => {
+    const element = experience.current
+    if (!element || !canFullscreen) return
+    const change = document.fullscreenElement ? document.exitFullscreen() : element.requestFullscreen()
+    // The browser can refuse, for example without a user gesture; the menu then stays as it is.
+    change.catch(() => {})
+  }
+  useEffect(() => {
+    if (!canFullscreen) return
+    const key = (event: KeyboardEvent) => {
+      if (event.key !== 'f' && event.key !== 'F') return
+      if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return
+      const target = event.target
+      if (target instanceof HTMLElement && (target.isContentEditable || target.matches('input, select, textarea'))) return
+      event.preventDefault()
+      toggleFullscreen()
+    }
+    document.addEventListener('keydown', key)
+    return () => document.removeEventListener('keydown', key)
+  })
   const [volume, setVolume] = useState(0.5)
   const localController = useRef<ReturnType<typeof createLocalFile> | null>(null)
   const [analysis] = useState(() => createAnalysis({ musicIntelligence: true }))
@@ -136,7 +159,7 @@ export default function App() {
 
   return (
     <>
-      <main className="experience">
+      <main className="experience" ref={experience}>
         <h1 className="sr-only">{sceneNames[scene]} — music visualizer</h1>
         <LandscapeBoundary key={`${scene}:${attempt}`} name={sceneNames[scene]} onRestart={() => setAttempt((n) => n + 1)}>
         {scene === 'bloom'
@@ -211,7 +234,8 @@ export default function App() {
           }}
           onPlay={() => { void localController.current?.play() }}
           onPause={() => localController.current?.pause()}
-          onVolume={(value) => { setVolume(value); localController.current?.setVolume(value) }} />
+          onVolume={(value) => { setVolume(value); localController.current?.setVolume(value) }}
+          onFullscreen={canFullscreen ? toggleFullscreen : undefined} />
       </main>
 
     </>

@@ -2,6 +2,11 @@
 
 Owner workflow from 2026-12-15 onward — commit each task locally when the owner approves the result. Push only with separate explicit permission.
 
+## Fullscreen mode — 2026-12-16
+
+- At the owner's request, added a Fullscreen button to the toolbar and an F shortcut. Fullscreen covers the landscape and hides the whole menu, including the audio status and the player. Escape or F returns to the normal view. Playback continues. Loading and graphics-recovery notices stay visible. F is ignored while typing in a field or the landscape select. Edited `App.tsx`, `AudioControls.tsx` and `index.css`. The unused `FullscreenControls.tsx` is unchanged.
+- Passed typecheck, lint, all tests (512 passed, 2 todo) and production build. In headless Playwright, the button and F entered and left fullscreen, and the menu was hidden only while fullscreen. Checked the toolbar at desktop width and at 390 px. No console errors. Not checked in a headed browser or on mobile hardware. iPhone Safari does not offer element fullscreen, so the button is hidden there.
+
 ## Lavender Peaks · Night comparison — OWNER APPROVED — 2026-12-16
 
 | Quiet | Build-up | Drop |
