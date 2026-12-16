@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createCorona,updateCorona,CORONA_SETTINGS,CORONA_TIME_PERIOD,SUN} from '../src/scenes/lavender-peaks/corona.ts'
 import {createLavenderResponse} from '../src/scenes/lavender-peaks/response.ts'
+import {skyFragment} from '../src/scenes/lavender-peaks/windflowerShaders.ts'
 
 function fixture(){const response=createLavenderResponse();response.session=1;response.fresh=true;return {response,state:createCorona()}}
 function run(f:ReturnType<typeof fixture>,n=180,gain=1,reduced=false,hz=60){for(let i=0;i<n;i++)updateCorona(f.state,f.response,1/hz,gain,reduced);return f.state}
@@ -66,9 +67,10 @@ test('intrinsic clock is bounded and cadence independent; stalled/invalid delta 
 test('production uses the existing sky plane with bounded configurable corona and independent sun',()=>{
  const source=readFileSync('src/scenes/lavender-peaks/LavenderPeaksScene.tsx','utf8')
  assert.doesNotMatch(source,/Math\.random|setState/)
- assert.match(source,/position=\{\[0, 0, -10\]\}/);assert.match(source,/updateCorona\(corona.current, response.current/)
- assert.match(source,/float pulsedSunDistance = sunDistance \/ \(1\.0 \+ sunPulse \* 0\.24\);/)
- assert.match(source,/applyCorona\(color, sunOffset, sunDistance,/)
+ assert.match(source,/fragmentShader=\{shader.skyFragment\}/)
+ assert.match(source,/updateCorona\(corona.current, response.current/)
+ assert.match(skyFragment,/float pulsedSunDistance = sunDistance \/ \(1\.0 \+ sunPulse \* 0\.24\);/)
+ assert.match(skyFragment,/applyCorona\(color, sunOffset, sunDistance,/)
  assert.equal(CORONA_SETTINGS.maximumRadiusRatio,1.65);assert.equal(CORONA_SETTINGS.sunRadius,.75*SUN.scale);assert.equal(SUN.scale,2);assert.equal(SUN.x,0)
  assert.ok(CORONA_SETTINGS.maximumOpacity<.5);assert.ok(CORONA_SETTINGS.maximumAmplitude<CORONA_SETTINGS.sunRadius*.3)
 })

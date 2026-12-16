@@ -1,0 +1,62 @@
+{
+  "silent": {
+    "sunPulse": 0,
+    "coronaEnvelope": 0,
+    "coronaLowAccent": 0,
+    "breeze": 1.2023660483469087
+  },
+  "hit": {
+    "sunPulse": 0.2618465471357863,
+    "coronaEnvelope": 0.6042867998083798,
+    "coronaLowAccent": 0.35488311127804073,
+    "breeze": 1.7259124640658923
+  },
+  "peaks": {
+    "sunPulse": 0.3536346915726404,
+    "coronaEnvelope": 0.8810214489059379,
+    "coronaLowAccent": 0.8495167100633976,
+    "breeze": 4.029563817128115
+  },
+  "quiet": {
+    "sunPulse": 0,
+    "coronaEnvelope": 0.6068846310715267,
+    "coronaLowAccent": 0,
+    "breeze": 4.029563817128115
+  },
+  "paused": {
+    "sunPulse": 0,
+    "coronaEnvelope": 0,
+    "coronaLowAccent": 0,
+    "breeze": 5.770477386113154
+  },
+  "options": [
+    "Nocturne",
+    "Bloom",
+    "Lavender Peaks",
+    "Crimson Horizon",
+    "Starsector",
+    "Redline"
+  ],
+  "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2)",
+  "standard": {
+    "width": 1920,
+    "height": 1080,
+    "frames": 151,
+    "fps": 60,
+    "p50ms": 16.699999999999818,
+    "p95ms": 16.700000000000728
+  },
+  "low": {
+    "width": 1440,
+    "height": 810,
+    "frames": 151,
+    "fps": 60,
+    "p50ms": 16.69999999999891,
+    "p95ms": 16.700000000000728
+  },
+  "errors": [],
+  "warnings": [
+    "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ],
+  "files": 5
+}

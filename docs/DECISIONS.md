@@ -1097,3 +1097,7 @@ Keep the approved blockout as a comparison and save the dawn pass separately. Pa
 ## 2026-12-15 — Windflower Ridge ambient motion study
 
 For the standalone Blender preview, keep the camera, sun and mountain geometry fixed. Vary the bend and delay of each plant around a shared travelling gust so the meadow moves together without the stems sliding. Use depth to separate the drifting mist across overlapping slopes. The eight-second loop is for review. It leaves the app's timing and audio mapping open.
+
+## 2026-12-15 — Windflower Ridge replaces the Lavender Peaks renderer
+
+The owner chose to keep one Lavender Peaks entry and retain its corona and sun pulse. Bake the fixed camera's painted sky, valley and foreground separately. Exclude the sun from the bake so its original music response can animate the disc and corona behind the terrain. Seven simplified ranges carry the mist and four instanced plant species move around their original roots. The former scrolling ridges and their light traces stay out of the live scene. The previous renderer remains in Git at `a27b989`.

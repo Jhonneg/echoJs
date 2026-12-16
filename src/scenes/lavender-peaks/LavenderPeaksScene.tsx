@@ -1,181 +1,60 @@
-import { Component, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type ReactNode, type RefObject } from 'react'
-import { useFrame, useThree } from '@react-three/fiber'
-import { Color, DataTexture, FloatType, Group, NearestFilter, OrthographicCamera, RedFormat, ShaderMaterial, Shape } from 'three'
-import type { GraphicsQuality } from '../../engine/quality'
+import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
+import { useFrame, useLoader, useThree } from '@react-three/fiber'
+import { DoubleSide, FileLoader, SRGBColorSpace, TextureLoader, Vector2, Vector4, type ShaderMaterial } from 'three'
 import { LandscapeCanvas } from '../../engine/LandscapeCanvas'
+import type { GraphicsQuality } from '../../engine/quality'
+import { meadowGeometry, rangeGeometry, windflowerFrame } from './windflowerGeometry'
+import * as shader from './windflowerShaders'
 import type { MusicFeatureReader } from '../../audio/musicFeatures'
-import { createLayerMotion, updateLayerMotion, ridgeHeight, TERRAIN_PERIOD } from './motion'
-import { createLavenderResponse, updateLavenderResponse, type LavenderResponse } from './response'
-import { RIDGE_SHADING } from './shading'
-import { CORONA_SETTINGS, SUN_CENTER_GLSL, SUN_SHAPE, coronaFragment, createCorona, updateCorona } from './corona'
-import { createIllumination, updateIllumination, skyIllumination, ridgeIllumination, type Illumination } from './illumination'
-import { createTerrainProfiles, PROFILE_WIDTH } from './terrainProfiles'
-import { createTraces, updateTraces, traceFragment, type Traces } from './traces'
-import { ridges, type Ridge } from './terrain'
-import { TREELINE, ridgeFringe } from './treeline'
+import { createLavenderResponse, updateLavenderResponse } from './response'
+import { CORONA_SETTINGS, createCorona, updateCorona } from './corona'
 import { createSunPulse, updateSunPulse } from './sunPulse'
-import { grainFragment } from './grain'
-import { createAtmosphere, updateAtmosphere, atmosphereSky, atmosphereRidge, WARM_LIGHT, warmSkyHalo, warmSkyColor, type Atmosphere } from './atmosphere'
+import { createIllumination, updateIllumination } from './illumination'
 import './lavender-peaks.css'
 
-const vertex = `varying vec2 vPosition;
-void main() { vPosition = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`
+const path = import.meta.env.BASE_URL + 'models/windflower/'
+const textures = ['sky', 'valley', 'meadow'].map(file => path + file + '.webp')
+class BinaryLoader extends FileLoader<ArrayBuffer> {
+  override responseType = 'arraybuffer'
+}
 
-// The sky dithers its output (three.js's built-in dithering), so the pastel gradient doesn't band.
-const skyFragment = `#include <common>
-#include <dithering_pars_fragment>
-varying vec2 vPosition;
-uniform float sunPulse;
-${coronaFragment}
-${skyIllumination}
-${atmosphereSky}
-${grainFragment}
-void main() {
-  float height = smoothstep(-5.8, 5.8, vPosition.y);
-  vec3 cream = vec3(1.0, 0.87, 0.84);
-  vec3 lavender = vec3(0.62, 0.42, 0.85);
-  vec3 color = mix(cream, lavender, height);
-  float halo = ${warmSkyHalo};
-  color = mix(color, ${warmSkyColor}, halo * ${WARM_LIGHT.sky.strength.toFixed(3)});
-  color = atmosphereSkyColor(color, vPosition);
-  // Fixed, centred (SUN in corona.ts); opaque ridges reveal it as they travel.
-  vec2 sunOffset = vPosition - ${SUN_CENTER_GLSL};
-  float sunDistance = length(sunOffset);
-  float pulsedSunDistance = sunDistance / (1.0 + sunPulse * 0.24);
-  // Softened edge and wider haze (owner review item 6), so the light fades out gradually.
-  float sunDisc = 1.0 - smoothstep(${SUN_SHAPE.discInner.toFixed(3)}, ${SUN_SHAPE.discOuter.toFixed(3)}, pulsedSunDistance);
-  float sunHaze = exp(-pow(pulsedSunDistance / ${SUN_SHAPE.haze.toFixed(3)}, 2.0)) * (0.06 + sunPulse * 0.02);
-  color = mix(color, vec3(1.0, 0.94, 0.83), sunDisc * (0.38 + sunPulse * 0.08) + sunHaze);
-  // Derivatives are evaluated before the localized branch, keeping Low quality soft.
-  color = applyCorona(color, sunOffset, sunDistance, max(fwidth(sunDistance), 0.006));
-  color = mix(color, vec3(1.0, 0.84, 0.76), coronaLight * coronaSkyMask(vPosition) * 0.16);
-  gl_FragColor = vec4(color, 1.0);
-  #include <colorspace_fragment>
-  // Faint static grain, kept off the sun disc.
-  gl_FragColor.rgb += grain(1.0 - sunDisc);
-  #include <dithering_fragment>
-}`
+const query = '(prefers-reduced-motion: reduce)'
+function subscribe(change: () => void) {
+  const media = window.matchMedia(query)
+  media.addEventListener('change', change)
+  return () => media.removeEventListener('change', change)
+}
+function reducedMotion() { return window.matchMedia(query).matches }
 
-// Ridges dither too: the layer mist adds smooth gradients that would otherwise band.
-const ridgeFragment = `#include <common>
-#include <dithering_pars_fragment>
-varying vec2 vPosition;
-uniform vec3 upperColor;
-uniform vec3 lowerColor;
-uniform float bottom;
-uniform float top;
-uniform float sustained;
-uniform float accent;
-uniform vec3 tint;
-uniform float upperStrength;
-uniform float lowerWeight;
-uniform float accentStrength;
-uniform float phase;
-${ridgeIllumination}
-${atmosphereRidge}
-${traceFragment}
-${grainFragment}
-void main() {
-  float blend = smoothstep(bottom, top, vPosition.y);
-  vec3 color = mix(lowerColor, upperColor, blend);
-  // Integer harmonics share the authored 24-unit period: no tile seams.
-  float cycle = vPosition.x * 6.28318530718 / 24.0;
-  float broad = 0.75 + 0.25 * sin(cycle + phase);
-  float slope = blend * blend;
-  color = mix(color, tint, sustained * upperStrength * slope * broad);
-  color *= 1.0 - sustained * lowerWeight * (1.0 - blend);
-  // A stationary soft patch, not a travelling contour (LP06).
-  float localPatch = pow(0.5 + 0.5 * sin(cycle * 2.0 + phase), 4.0);
-  float accentMask = smoothstep(0.4, 1.0, blend) * localPatch;
-  color = mix(color, vec3(0.97, 0.86, 0.89), accent * accentStrength * accentMask);
-  color = illuminateRidge(color, vPosition);
-  color = atmosphereRidgeColor(color, vPosition, blend);
-  color = illuminateTrace(color, vPosition);
-  gl_FragColor = vec4(color, 1.0);
-  #include <colorspace_fragment>
-  gl_FragColor.rgb += grain(1.0);
-  #include <dithering_fragment>
-}`
+type Props = { musicFeatures: MusicFeatureReader, reactivity: number, quality: GraphicsQuality }
 
-function RidgeLayer({ ridge, index, halfWidth, response, illumination, motion, profiles, traces, atmosphere }: {
-  ridge: Ridge, index: number, halfWidth: number, response: RefObject<LavenderResponse>,
-  illumination: RefObject<Illumination>, motion: RefObject<ReturnType<typeof createLayerMotion>[]>, profiles: DataTexture,
-  traces: RefObject<Traces>,
-  atmosphere: RefObject<Atmosphere>,
-}) {
-  const material = useRef<ShaderMaterial>(null)
+function Ridge({ quality, reduced, musicFeatures, reactivity }: Props & { reduced: boolean }) {
+  const low = quality === 'low'
+  const skyMaterial = useRef<ShaderMaterial>(null)
+  const response = useRef(createLavenderResponse())
+  const sunPulse = useRef(createSunPulse())
+  const corona = useRef(createCorona())
+  const illumination = useRef(createIllumination())
+  const [sky, valley, meadow] = useLoader(TextureLoader, textures)
+  const [ranges, flowers] = useLoader(BinaryLoader, [path+'ranges.bin', path+'flowers.bin'])
+  const terrain = useMemo(() => rangeGeometry(ranges), [ranges])
+  const { plants, pollen } = useMemo(() => meadowGeometry(flowers), [flowers])
+  const { width, height } = useThree(state => state.size)
+  const dpr = useThree(state => state.viewport.dpr)
+  // Fiber copies uniform wrappers, so share the underlying vector across
+  // materials. Its components are the loop angle and mist crossfade.
+  const breeze = useMemo(() => new Vector2(0, 1), [])
   const uniforms = useMemo(() => {
-    const settings = RIDGE_SHADING[index]
+    for (const texture of [sky, valley, meadow]) texture.colorSpace = SRGBColorSpace
+    const frame = new Vector4(...windflowerFrame(width / height))
     return {
-      upperColor: { value: new Color(ridge.upper) }, lowerColor: { value: new Color(ridge.lower) },
-      bottom: { value: ridge.base - 2.2 }, top: { value: ridge.base + 2.5 },
-      sustained: { value: 0 }, accent: { value: 0 }, tint: { value: new Color(settings.tint) },
-      upperStrength: { value: settings.upper }, lowerWeight: { value: settings.lower },
-      accentStrength: { value: settings.accent }, phase: { value: settings.phase },
-      terrainProfiles: { value: profiles }, ridgeIndex: { value: index }, terrainOffset: { value: 0 }, nextOffset: { value: 0 },
-      coronaLight: { value: 0 }, mistLight: { value: 0 }, glintLight: { value: 0 },
-      atmosphereDensity: { value: 0 }, atmosphereWarmth: { value: 0 },
-      traceHead: { value: 0 }, traceOpacity: { value: 0 }, traceDirection: { value: 1 }, traceTail: { value: 1 },
+      frame: { value: frame }, breeze: { value: breeze }, pixels: { value: height * dpr / 600 },
+      sky: { value: sky }, valley: { value: valley }, meadow: { value: meadow },
     }
-  }, [ridge, index, profiles])
-  useFrame(() => {
-    if (!material.current) return
-    material.current.uniforms.sustained.value = response.current.ridges[index].sustained
-    material.current.uniforms.accent.value = response.current.ridges[index].accent
-    material.current.uniforms.coronaLight.value = illumination.current.coronaLight
-    material.current.uniforms.mistLight.value = illumination.current.mist
-    material.current.uniforms.glintLight.value = illumination.current.glints[index]
-    material.current.uniforms.atmosphereDensity.value = atmosphere.current.density
-    material.current.uniforms.atmosphereWarmth.value = atmosphere.current.warmth
-    material.current.uniforms.terrainOffset.value = motion.current[index].offset
-    material.current.uniforms.nextOffset.value = motion.current[Math.min(index + 1, ridges.length - 1)].offset
-    const slot = traces.current.slots.find(candidate => candidate.active && candidate.ridge === index)
-    material.current.uniforms.traceHead.value = slot?.head ?? 0
-    material.current.uniforms.traceOpacity.value = (slot?.opacity ?? 0) * (1 - .25 * atmosphere.current.density)
-    material.current.uniforms.traceDirection.value = slot?.direction ?? 1
-    material.current.uniforms.traceTail.value = slot?.tail ?? 1
-  }, -.5)
-  const shape = useMemo(() => {
-    const outline = new Shape()
-    outline.moveTo(-halfWidth, -100)
-    // Ridge-edge pass: sampled finely enough to draw a tree-line fringe on the authored outline.
-    const steps = Math.round(halfWidth * 2 / TREELINE.sample)
-    for (let step = 0; step <= steps; step++) {
-      const x = -halfWidth + step * TREELINE.sample
-      outline.lineTo(x, ridgeHeight(x, ridge.peaks, ridge.base, ridge.detail, index) + ridgeFringe(x, index))
-    }
-    outline.lineTo(halfWidth, -100)
-    outline.closePath()
-    return outline
-  }, [ridge, index, halfWidth])
-  return (
-    <mesh position={[0, 0, ridge.z]}>
-      <shapeGeometry args={[shape]} />
-      <shaderMaterial ref={material} vertexShader={vertex} fragmentShader={ridgeFragment} uniforms={uniforms} toneMapped={false} dithering />
-    </mesh>
-  )
-}
-
-function Framing() {
-  const { get, size, invalidate } = useThree()
-  useLayoutEffect(() => {
-    const camera = get().camera
-    if (camera instanceof OrthographicCamera) {
-      camera.zoom = Math.min(size.height / 12, size.width / 7)
-      camera.updateProjectionMatrix()
-      invalidate()
-    }
-  }, [get, size.height, size.width, invalidate])
-  return null
-}
-
-type MotionProps = { musicFeatures: MusicFeatureReader, reactivity: number, reducedMotion: boolean }
-
-function Composition({ musicFeatures, reactivity, reducedMotion }: MotionProps) {
-  const sky = useRef<ShaderMaterial>(null)
+  }, [breeze, width, height, dpr, sky, valley, meadow])
   const skyUniforms = useMemo(() => ({
+    ...uniforms,
     sunPulse: { value: 0 },
-    atmosphereDensity: { value: 0 }, atmosphereWarmth: { value: 0 },
     coronaBassPulses: { value: new Float32Array(6) },
     coronaTime: { value: 0 }, coronaEnvelope: { value: 0 }, coronaDetail: { value: 0 },
     coronaLowAccent: { value: 0 }, coronaMidAccent: { value: 0 }, coronaHighAccent: { value: 0 },
@@ -184,87 +63,74 @@ function Composition({ musicFeatures, reactivity, reducedMotion }: MotionProps) 
     coronaBaseAmplitude: { value: CORONA_SETTINGS.baseAmplitude }, coronaMaxAmplitude: { value: CORONA_SETTINGS.maximumAmplitude },
     coronaBaseOpacity: { value: CORONA_SETTINGS.restingOpacity }, coronaMaxOpacity: { value: CORONA_SETTINGS.maximumOpacity },
     coronaLight: { value: 0 },
-  }), [])
-  const corona = useRef(createCorona())
-  const sunPulse = useRef(createSunPulse())
-  const atmosphere = useRef(createAtmosphere())
-  const illumination = useRef(createIllumination())
-  const profiles = useMemo(() => {
-    const texture = new DataTexture(createTerrainProfiles(), PROFILE_WIDTH, ridges.length, RedFormat, FloatType)
-    texture.minFilter = texture.magFilter = NearestFilter
-    texture.needsUpdate = true
-    return texture
-  }, [])
-  useLayoutEffect(() => () => profiles.dispose(), [profiles])
-  const groups = useRef<(Group | null)[]>([])
-  const motion = useRef(ridges.map(() => createLayerMotion()))
-  const response = useRef(createLavenderResponse())
-  const traces = useRef(createTraces())
-  const size = useThree(state => state.size)
-  const zoom = Math.min(size.height / 12, size.width / 7)
-  // One extra period covers the entire rightward offset, including ultra-wide views.
-  const halfWidth = (Math.ceil(size.width / zoom / 2 / TERRAIN_PERIOD) + 1) * TERRAIN_PERIOD
-  const skyWidth = Math.max(40, size.width / zoom + 2)
-  const skyHeight = Math.max(40, size.height / zoom + 2)
+  }), [uniforms])
   useFrame((_, delta) => {
-    updateLavenderResponse(response.current, musicFeatures, delta, performance.now() / 1000, reactivity, reducedMotion)
-    updateCorona(corona.current, response.current, delta, reactivity, reducedMotion)
-    updateSunPulse(sunPulse.current, response.current, delta, reactivity, reducedMotion)
-    updateAtmosphere(atmosphere.current, response.current, delta, reactivity, reducedMotion)
-    updateIllumination(illumination.current, corona.current, response.current.fresh, delta, reactivity, reducedMotion)
-    if (sky.current) {
-      const uniforms = sky.current.uniforms, state = corona.current
-      uniforms.sunPulse.value = sunPulse.current.value
-      uniforms.atmosphereDensity.value = atmosphere.current.density
-      uniforms.atmosphereWarmth.value = atmosphere.current.warmth
-      uniforms.coronaBassPulses.value.set(state.pulseUniforms)
-      uniforms.coronaTime.value = state.time
-      uniforms.coronaEnvelope.value = state.envelope; uniforms.coronaDetail.value = state.detail
-      uniforms.coronaLowAccent.value = state.lowAccent; uniforms.coronaMidAccent.value = state.midAccent
-      uniforms.coronaHighAccent.value = state.highAccent; uniforms.coronaMotion.value = state.motion
-      uniforms.coronaBaseOpacity.value = reducedMotion ? CORONA_SETTINGS.reducedOpacity : CORONA_SETTINGS.restingOpacity
-      uniforms.coronaLight.value = illumination.current.coronaLight
+    updateLavenderResponse(response.current, musicFeatures, delta, performance.now() / 1000, reactivity, reduced)
+    updateCorona(corona.current, response.current, delta, reactivity, reduced)
+    updateSunPulse(sunPulse.current, response.current, delta, reactivity, reduced)
+    updateIllumination(illumination.current, corona.current, response.current.fresh, delta, reactivity, reduced)
+    if (skyMaterial.current) {
+      const u = skyMaterial.current.uniforms, state = corona.current
+      u.sunPulse.value = sunPulse.current.value
+      u.coronaBassPulses.value.set(state.pulseUniforms)
+      u.coronaTime.value = state.time
+      u.coronaEnvelope.value = state.envelope
+      u.coronaDetail.value = state.detail
+      u.coronaLowAccent.value = state.lowAccent
+      u.coronaMidAccent.value = state.midAccent
+      u.coronaHighAccent.value = state.highAccent
+      u.coronaMotion.value = state.motion
+      u.coronaBaseOpacity.value = reduced ? CORONA_SETTINGS.reducedOpacity : CORONA_SETTINGS.restingOpacity
+      u.coronaLight.value = illumination.current.coronaLight
     }
-    for (let depth = 0; depth < ridges.length; depth++) {
-      updateLayerMotion(motion.current[depth], depth, reducedMotion, delta)
-      const group = groups.current[depth]
-      if (group) group.position.x = motion.current[depth].offset
-    }
-    updateTraces(traces.current, response.current, motion.current, performance.now() / 1000, reactivity, reducedMotion)
-  }, -1)
+    if (reduced) return
+    const angle = (breeze.x + Math.min(delta, .25) * Math.PI / 4) % (2*Math.PI)
+    breeze.set(angle, .5 + .5 * Math.cos(angle))
+  })
+  useEffect(() => () => {
+    terrain.dispose()
+    pollen.dispose()
+    for (const plant of plants) plant.geometry.dispose()
+    // Only the decoded sources stay cached for subsequent visits.
+    for (const texture of [sky, valley, meadow]) texture.dispose()
+  }, [terrain, pollen, plants, sky, valley, meadow])
+
   return <>
-    <Framing />
-    <mesh position={[0, 0, -10]}><planeGeometry args={[skyWidth, skyHeight]} /><shaderMaterial ref={sky} uniforms={skyUniforms} vertexShader={vertex} fragmentShader={skyFragment} toneMapped={false} dithering /></mesh>
-    {ridges.map((ridge, index) => <group key={index} ref={group => { groups.current[index] = group }}>
-      <RidgeLayer ridge={ridge} index={index} halfWidth={halfWidth} response={response} illumination={illumination} motion={motion} profiles={profiles} traces={traces} atmosphere={atmosphere} />
-    </group>)}
+    <mesh frustumCulled={false} renderOrder={0}>
+      <planeGeometry />
+      <shaderMaterial ref={skyMaterial} uniforms={skyUniforms} vertexShader={shader.plateVertex} fragmentShader={shader.skyFragment}
+        depthWrite={false} toneMapped={false} />
+    </mesh>
+    <mesh geometry={terrain} frustumCulled={false} renderOrder={1}>
+      <shaderMaterial uniforms={uniforms} vertexShader={shader.valleyVertex} fragmentShader={shader.valleyFragment}
+        side={DoubleSide} transparent forceSinglePass toneMapped={false} />
+    </mesh>
+    <mesh frustumCulled={false} renderOrder={2}>
+      <planeGeometry />
+      <shaderMaterial uniforms={uniforms} vertexShader={shader.plateVertex} fragmentShader={shader.meadowFragment}
+        transparent depthTest={false} depthWrite={false} toneMapped={false} />
+    </mesh>
+    {plants.map(({ geometry, count, name, bend, lag }) =>
+      <mesh key={name} geometry={geometry} frustumCulled={false} renderOrder={3}
+        geometry-instanceCount={low && name === 'Grass' ? Math.floor(count*.55) : count}>
+        <shaderMaterial uniforms={{ ...uniforms, bend: { value: bend }, lag: { value: lag } }}
+          vertexShader={shader.plantsVertex} fragmentShader={shader.plantsFragment}
+          transparent side={DoubleSide} forceSinglePass toneMapped={false} />
+      </mesh>)}
+    <points geometry={pollen} frustumCulled={false} renderOrder={4} visible={!low}>
+      <shaderMaterial uniforms={uniforms} vertexShader={shader.pollenVertex} fragmentShader={shader.pollenFragment}
+        transparent depthWrite={false} toneMapped={false} />
+    </points>
   </>
 }
 
-const motionQuery = '(prefers-reduced-motion: reduce)'
-function subscribeReducedMotion(onChange: () => void) {
-  const preference = window.matchMedia(motionQuery)
-  preference.addEventListener('change', onChange)
-  return () => preference.removeEventListener('change', onChange)
-}
-function getReducedMotion() { return window.matchMedia(motionQuery).matches }
-
-class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false }
-  static getDerivedStateFromError() { return { failed: true } }
-  render() { return this.state.failed ? <p className="lavender-fallback">Lavender Peaks stopped displaying. Choose another landscape below, or reload the page to try again.</p> : this.props.children }
-}
-
-export default function LavenderPeaksScene({ quality, musicFeatures, reactivity }: { quality: GraphicsQuality, musicFeatures: MusicFeatureReader, reactivity: number }) {
-  const reducedMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, () => true)
-  return (
-    <section className="lavender-stage" aria-label="Lavender Peaks: layered mountains revealing a faint sun in a pale lavender sky">
-      <SceneBoundary>
-        <LandscapeCanvas cameraTilt={false} reactivity={reactivity} quality={quality} reducedMotion={reducedMotion} fallback={<p className="lavender-fallback">Lavender Peaks can’t be shown because this browser can’t use WebGL. Audio still works: use the controls below to choose audio or another landscape.</p>}>
-          <Composition musicFeatures={musicFeatures} reactivity={reactivity} reducedMotion={reducedMotion} />
-        </LandscapeCanvas>
-      </SceneBoundary>
-      <div className="lavender-brand" aria-hidden="true">Lavender Peaks</div>
-    </section>
-  )
+export default function LavenderPeaksScene(props: Props) {
+  const reduced = useSyncExternalStore(subscribe, reducedMotion, () => true)
+  return <section className="lavender-stage" aria-label="Lavender Peaks, lavender above a misty valley at dawn">
+    <LandscapeCanvas cameraTilt={false} reactivity={props.reactivity} quality={props.quality} reducedMotion={reduced}
+      fallback={<p className="lavender-fallback">Lavender Peaks needs WebGL. Audio still works.</p>}>
+      <Ridge {...props} reduced={reduced} />
+    </LandscapeCanvas>
+    <div className="lavender-brand" aria-hidden="true">Lavender Peaks</div>
+  </section>
 }

@@ -303,10 +303,9 @@ export function AudioControls(props: Props) {
                 )}
                 {props.scene === "lavender-peaks" && (
                   <p className="source-help">
-                    The mountains drift on their own. Each ridge answers its own
-                    range, from the highest sounds in the farthest ridge to deep
-                    bass in the nearest, and sharp hits leave light traces. Bass
-                    and low hits make the sun and its corona glow.
+                    Wind moves through the lavender and grasses as clouds drift
+                    over the valley. Bass makes the sun pulse. Higher sounds
+                    ripple through the glowing strands around its edge.
                   </p>
                 )}
                 {props.scene === "crimson-horizon" && (

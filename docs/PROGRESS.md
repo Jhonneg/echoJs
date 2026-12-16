@@ -2,6 +2,15 @@
 
 Owner workflow from 2026-12-15 onward — commit each task locally when the owner approves the result. Push only with separate explicit permission.
 
+## Lavender Peaks · Live dawn scene and restored sun — OWNER APPROVED — 2026-12-15
+
+- Committed the preceding Blender motion study locally as `a27b989`. The live version replaces the existing Lavender Peaks renderer. Removed the temporary second menu entry after owner clarification. Restored the original corona and bass pulse at the owner's request. The wind, mist, pollen and cirrus remain ambient. The older scrolling terrain and ridge traces are retired.
+- Updated `LavenderPeaksScene.tsx`, its CSS, Options help, README and screenshot. Added `windflowerGeometry.ts`, `windflowerShaders.ts` and `scripts/lavender-export.py`. The five local assets in `public/models/windflower/` total 1,441,184 bytes, loaded on first selection. Added asset and crop tests and updated the corona test to check the active shader.
+- Passed typecheck, lint, all 85 test files, production build and whitespace. Vite reports the existing large main bundle. Context7 returned current Three.js and Blender docs, checked against installed Three.js 0.186.0 and Blender 5.3.0.
+- Playwright production check in headless Brave on a GTX 1660 SUPER. Six choices with one Lavender Peaks, no page errors. Standard 1920 × 1080 and Low 1440 × 810 both averaged 60 fps over 2.5 seconds. The existing THREE.Clock warning remains. Software rendering was much slower. Kept the frame loop active after a demand-rendered return missed the plants. Repeated scene switches now retain the meadow and the selected local fixture. Reduced motion freezes wind and disables pulsing. Static comparison varied by at most one channel level.
+- The short generated 60 Hz pulses gave a subtle response. A stronger synthetic kick raised the sun pulse to 0.354 (about 8.5% radius increase) and the corona envelope to 0.881. Both returned to zero on pause. [At rest](images/lavender-peaks.jpg), [bass hit](evidence/lavender-peaks/windflower-ridge/live/bass.png), [portrait](evidence/lavender-peaks/windflower-ridge/live/portrait.png), [browser measurements](evidence/lavender-peaks/windflower-ridge/live/checks.json).
+- Owner approved the live version for local commit. Real songs, tab sharing, long sessions and physical mobile hardware were not tested. The next suggested check is to review the sun response with music.
+
 ## Lavender Peaks · Morning breeze — PROCEED TO LIVE STUDY — 2026-12-15
 
 - Committed the approved dawn study as `a533c67`. The [motion script](../scripts/lavender-wind.py) reads that file and saves a separate [animated Blender scene](evidence/lavender-peaks/windflower-ridge/windflower-wind.blend). The [silent preview](evidence/lavender-peaks/windflower-ridge/windflower-wind.mp4) shows wind crossing the meadow, pollen lifting, high clouds moving and mist drifting between ridges. The camera, sun and terrain stay fixed.

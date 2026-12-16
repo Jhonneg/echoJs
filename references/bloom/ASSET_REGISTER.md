@@ -93,3 +93,7 @@ No new visual assets or dependencies. Existing authored procedural geometry/mate
 ## SC01 Starsector cockpit hull model — 2026-12-14
 
 `public/models/starsector/cockpit.glb` (262,060 bytes) is generated from repository code by `scripts/starsector-cockpit.py` in Blender 5.3, from the calls of `airframe()` in `src/scenes/starsector/cockpit.ts`. It holds geometry and baked vertex colours only, with no downloaded model, texture or third-party source. Project licensing applies. The owner approved it as an SC01 pilot; visual acceptance is pending.
+
+## Lavender Peaks · Windflower Ridge — 2026-12-15
+
+The three WebP layers and two geometry files in `public/models/windflower/` come from the project's Blender dawn study via `scripts/lavender-export.py`. The study was built by `scripts/lavender-blockout.py`. No external models, image generation outputs or recorded media ship in the scene. The three generated paintings in `references/lavender-peaks/` informed the composition only.
