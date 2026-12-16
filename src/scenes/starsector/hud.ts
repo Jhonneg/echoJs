@@ -1,7 +1,6 @@
 import { cockpitView } from './cockpit'
 import { ROUTE, routeProgress, type Flight } from './flight'
 import { drawResonance, type Resonance } from './resonance'
-import { SIGNATURE_CENTER, signaturePaths } from '../signature'
 
 const cyan = '#7cfcff',
   gold = '#ffbd66'
@@ -145,31 +144,23 @@ export function projectHud(
       width * 0.5 - s.lookX * cockpitView.horizontal(width / height) * pixels,
       height * cockpitView.mapCenter + s.lookY * cockpitView.vertical * pixels
     )
-    drawRoute(c, width * 0.064, Math.min(height * 0.041, width * 0.041), s, reduced)
-    // The owner's signature in the lower corner of the right-hand display.
-    drawSignature(c, height * 0.545, height * 0.026, height * 0.0105)
+    const rx = width * 0.064,
+      ry = Math.min(height * 0.041, width * 0.041)
+    drawRoute(c, rx, ry, s, reduced)
+    // The owner's name in the route map's lower-left corner, in the map's label font.
+    c.save()
+    c.globalAlpha = 0.7
+    c.shadowBlur = 0
+    c.textAlign = 'left'
+    c.textBaseline = 'alphabetic'
+    c.font = '600 ' + Math.max(8, labelSize(rx, ry) * 0.95) + 'px monospace'
+    c.fillStyle = '#98bed3'
+    c.fillText('by jonee', -rx * 1.2, ry * 1.4)
+    c.restore()
   }
 }
 
-function drawSignature(c: CanvasRenderingContext2D, x: number, y: number, unit: number) {
-  c.save()
-  c.translate(x, y)
-  c.scale(unit, -unit)
-  c.translate(-SIGNATURE_CENTER[0], -SIGNATURE_CENTER[1])
-  c.globalAlpha = 0.8
-  c.strokeStyle = '#c99bff'
-  c.shadowColor = '#a46bff'
-  c.shadowBlur = unit * 0.6
-  c.lineWidth = 0.16
-  c.lineCap = c.lineJoin = 'round'
-  for (const path of signaturePaths) {
-    c.beginPath()
-    c.moveTo(path[0], path[1])
-    for (let j = 2; j < path.length; j += 2) c.lineTo(path[j], path[j + 1])
-    c.stroke()
-  }
-  c.restore()
-}
+const labelSize = (rx: number, ry: number) => Math.max(8, Math.min(rx * 0.18, ry * 0.37))
 
 const colors = ['#ffca65', '#ce94ff', '#86eaff', '#ff7845']
 
@@ -269,7 +260,7 @@ function drawRoute(c: CanvasRenderingContext2D, rx: number, ry: number, s: Fligh
   c.closePath()
   c.fill()
   c.restore()
-  const size = Math.max(8, Math.min(rx * 0.18, ry * 0.37))
+  const size = labelSize(rx, ry)
   if (ry >= 20) {
     c.textAlign = 'center'
     c.textBaseline = 'middle'

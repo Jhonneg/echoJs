@@ -2,6 +2,12 @@
 
 Owner workflow from 2026-12-15 onward — commit each task locally when the owner approves the result. Push only with separate explicit permission.
 
+## Signature · Route map only — 2026-12-16
+
+- At the owner's request, Starsector's handwritten signature on the right-hand display is gone. "by jonee" now sits in the route map's lower-left corner, in the map's own label font (600 monospace, muted blue-grey `#98bed3`). It is 0.95× the destination label size, which the owner asked to be a bit bigger. Wide screens only, like the binnacle map. `labelSize` is shared with `drawRoute` in `starsector/hud.ts`.
+- At the owner's request, also removed Nocturne's neon tag: deleted `nocturne/Signature.tsx` and the now-unused `src/scenes/signature.ts`, and unmounted it from `NocturneScene.tsx`.
+- Passed typecheck and lint. Tests ran with only the known VC01/VC01b misses failing. Checked the route map in a Playwright screenshot at 1600×900. Nocturne not rechecked in the browser after the removal.
+
 ## Nocturne and Starsector · Owner signature — 2026-12-16
 
 - At the owner's request, both scenes now carry a small violet "jonee" signature with an underline flourish. The stroke shapes live in `src/scenes/signature.ts`. Neither signature reacts to audio.
