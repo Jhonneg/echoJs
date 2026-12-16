@@ -2,6 +2,13 @@
 
 Owner workflow from 2026-12-15 onward — commit each task locally when the owner approves the result. Push only with separate explicit permission.
 
+## Nocturne and Starsector · Owner signature — 2026-12-16
+
+- At the owner's request, both scenes now carry a small violet "jonee" signature with an underline flourish. The stroke shapes live in `src/scenes/signature.ts`. Neither signature reacts to audio.
+- Nocturne: a neon tag below the ORBIT ad on the left wall, drawn by a shader in `nocturne/Signature.tsx` and mounted in `NocturneScene.tsx`. It has a light hum that stops when reduced motion is on.
+- Starsector: drawn by the HUD in `starsector/hud.ts`, in the lower corner of the right-hand dashboard display. It follows the binnacle's look offset. It is hidden on narrow screens, where the console is covered.
+- Passed typecheck and lint. Tests ran with only the two known VC01/VC01b voice misses failing. Checked both placements and legibility in Playwright screenshots of the dev server at 1600×900. Production build not run. Owner approved by asking for the commit.
+
 ## Lavender Peaks · Live dawn scene and restored sun — OWNER APPROVED — 2026-12-15
 
 - Committed the preceding Blender motion study locally as `a27b989`. The live version replaces the existing Lavender Peaks renderer. Removed the temporary second menu entry after owner clarification. Restored the original corona and bass pulse at the owner's request. The wind, mist, pollen and cirrus remain ambient. The older scrolling terrain and ridge traces are retired.

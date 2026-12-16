@@ -19,6 +19,7 @@ import { CITY_VIEW } from './skyline'
 import { Skyline } from './Skyline'
 import { Rain } from './Rain'
 import { Steam } from './Steam'
+import { Signature } from './Signature'
 import './nocturne.css'
 
 // Metres; negative Z runs down the alley. Keep composition tuning local to Nocturne.
@@ -127,6 +128,7 @@ export default function NocturneScene({ musicFeatures, quality, lighting, lighti
         <WetGround quality={quality} reducedMotion={reducedMotion} />
         <Rain quality={quality} reducedMotion={reducedMotion} />
         <Steam district={district} quality={quality} reducedMotion={reducedMotion} />
+        <Signature reducedMotion={reducedMotion} />
         <group name="nocturne-light-spill" scale={[STREET_SCALE, 1, 1]}>
           <pointLight name="magenta-fixture-spill" position={[2.1, 2.8, -3]} color={NOCTURNE_LIGHT_COLORS.magenta} intensity={50} distance={13} decay={2} />
           <pointLight name="magenta-bridge-spill" position={[0, 3.9, -7.1]} color={NOCTURNE_LIGHT_COLORS.magenta} intensity={40} distance={13} decay={2} />
