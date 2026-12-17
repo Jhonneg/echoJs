@@ -33,7 +33,7 @@ try{
  for(const [scene,name]of [['bloom','Bloom'],['nocturne','Nocturne'],['lavender-peaks','Lavender Peaks'],['crimson-horizon','Crimson Horizon']] as const){
   await select('scene-select',scene);await wait(`document.querySelector('[class$="-brand"]')?.textContent===${JSON.stringify(name)}`)
   assert.equal(await evaluate(`['#scene-select','.primary-button','input[type=file]'].every(s=>!document.querySelector(s).closest('details'))`),true)
-  assert.equal(await evaluate('document.querySelector("details").open'),false)
+  assert.equal(await evaluate('document.querySelector(".audio-chooser").open'),false)
   assert.equal(await evaluate(`document.querySelector('main h1').textContent`),name+' — music visualizer')
   await assertVisible();await screenshot(scene+'-toolbar')
  }
@@ -46,13 +46,13 @@ try{
  await select('graphics-quality','low');await select('graphics-quality','standard')
  assert.equal(await evaluate('window.__uiAudio===window.__uiOriginalAudio&&!window.__uiAudio.paused'),true)
  await screenshot('desktop-player');report.checks.push('External landscape/source controls; four matching scene titles; generated playback and same audio element retained across all scenes/quality')
- await evaluate('document.querySelector("summary").focus();true');assert.equal(await evaluate('document.activeElement===document.querySelector("summary")'),true);await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:'\r',unmodifiedText:'\r'});await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});await wait('document.querySelector("details").open')
+ await evaluate('document.querySelector(".chooser-trigger").focus();true');assert.equal(await evaluate('document.activeElement===document.querySelector(".chooser-trigger")'),true);await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:'\r',unmodifiedText:'\r'});await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});await wait('document.querySelector(".audio-chooser").open')
  assert.equal(await evaluate(`Array.from(document.querySelectorAll('button,label')).some(e=>e.textContent.trim()==='Reactivity'||e.textContent.trim()==='Enter fullscreen')`),false)
  await assertVisible();await screenshot('desktop-options')
- await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});await wait('!document.querySelector("details").open');assert.equal(await evaluate('document.activeElement===document.querySelector("summary")'),true)
+ await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});await wait('!document.querySelector(".audio-chooser").open');assert.equal(await evaluate('document.activeElement===document.querySelector(".chooser-trigger")'),true)
  for(const [width,height,label]of [[390,844,'portrait'],[320,568,'narrow'],[844,390,'short'],[667,375,'phone-landscape'],[568,320,'small-landscape']] as const){
   await metrics(width,height);report.checks.push({viewport:label,bounds:await assertVisible()});await screenshot(label+'-toolbar')
-  await evaluate('document.querySelector("details").open=true;true');await pause(150)
+  await evaluate('document.querySelector(".audio-chooser").open=true;true');await pause(150)
   const r=await evaluate(`(()=>{const r=document.querySelector('.audio-controls').getBoundingClientRect();return{x:r.x,y:r.y,right:r.right,bottom:r.bottom,w:innerWidth,h:innerHeight}})()`)
   assert.ok(r.x>=0&&r.y>=0&&r.right<=r.w+1&&r.bottom<=r.h+1,JSON.stringify(r));await assertVisible();await screenshot(label+'-options')
   // UI08: on short screens the open panel sits beside the controls, never over them,
@@ -65,14 +65,14 @@ try{
    assert.equal(side.toolbarApart,true);assert.equal(side.statusApart,true);assert.equal(side.player,false);assert.equal(side.playback,true);assert.ok(side.text<=side.room,JSON.stringify(side))
    report.checks.push({viewport:label,options:'beside the controls',...side})
   }
-  await evaluate('document.querySelector("details").open=false;true')
+  await evaluate('document.querySelector(".audio-chooser").open=false;true')
  }
  await metrics(1440,810)
  await evaluate('document.querySelector(".scene-player button").click();true');await wait('window.__uiAudio.paused')
  await evaluate('document.querySelector(".scene-player button").click();true');await wait('!window.__uiAudio.paused')
- await evaluate('document.querySelector("details").open=true;document.querySelector(".disconnect-button").click();true');await wait('!document.querySelector(".scene-player")');assert.equal(await evaluate('document.activeElement===document.querySelector("input[type=file]")'),true)
+ await evaluate('document.querySelector(".audio-chooser").open=true;document.querySelector(".disconnect-button").click();true');await wait('!document.querySelector(".scene-player")');assert.equal(await evaluate('document.activeElement===document.querySelector("input[type=file]")'),true)
  // Explicitly mocked rejection exercises external action routing without opening a native picker.
- await evaluate(`navigator.mediaDevices.getDisplayMedia=async options=>{window.__uiShareCalls=(window.__uiShareCalls||0)+1;window.__uiShareOptions=options;throw new DOMException('Generated UI test rejection','NotAllowedError')};document.querySelector('details').open=false;document.querySelector('.primary-button').click();true`)
+ await evaluate(`navigator.mediaDevices.getDisplayMedia=async options=>{window.__uiShareCalls=(window.__uiShareCalls||0)+1;window.__uiShareOptions=options;throw new DOMException('Generated UI test rejection','NotAllowedError')};document.querySelector('.audio-chooser').open=false;document.querySelector('.primary-button').click();true`)
  await wait('document.querySelector(".source-status").textContent.includes("cancelled or denied")');assert.equal(await evaluate('window.__uiShareCalls'),1);assert.equal(await evaluate('window.__uiShareOptions.audio'),true)
  report.checks.push('Keyboard Options open/Escape focus, responsive action hit targets/panel bounds, real generated pause/play/disconnect and file focus restore, external Share action with mocked denial')
  assert.deepEqual(report.errors,[]);report.status='passed';console.log('PASS public quick actions, four scene labels, generated playback, desktop/portrait/narrow/short layouts')

@@ -47,7 +47,7 @@ try{
  const sample=()=>ev(`new Promise<any>(r=>{window.__gpu.length=0;setTimeout(()=>{const d=[...window.__gpu].sort((a,b)=>a-b);r(d.length?d[Math.floor(d.length/2)]:NaN)},4000)})`)
  const measure=async label=>{await pause(600);const s=[await sample(),await sample(),await sample()].sort((a,b)=>a-b);report.results[label]={gpuMsPerFrame:+s[1].toFixed(3),samples:s.map(x=>+x.toFixed(3))};console.log(label.padEnd(34),s[1].toFixed(3),'ms GPU')}
  const each=fn=>ev(`(()=>{const out:any[]=[];window.__bloom.traverse(o=>{${fn}});return out.length})()`)
- const setQuality=q=>ev(`{document.querySelector('details').open=true;const x=document.getElementById('graphics-quality');x.value='${q}';x.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('details').open=false};true`)
+ const setQuality=q=>ev(`{document.querySelector('.audio-chooser').open=true;const x=document.getElementById('graphics-quality');x.value='${q}';x.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('.audio-chooser').open=false};true`)
  report.timerQuery=await installTimer();console.log('GPU timer installed:',report.timerQuery);if(!report.timerQuery)throw Error('EXT_disjoint_timer_query_webgl2 unavailable')
  await measure('Standard — full')
  await each(`if(o.isReflector){o.visible=false;out.push(o)}`);await measure('Standard — no water/reflection');await each(`if(o.isReflector){o.visible=true;out.push(o)}`)

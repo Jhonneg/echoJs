@@ -130,6 +130,12 @@ Owner approved on 2026-12-17. Replace each landscape's help paragraph with an ap
 
 - Acceptance: unit test for the lists; headless check of headings, exact wording, the fold, scene controls, the quality note and panel heights against the code before UI06 at 1440 × 810, 390 × 844 and 320 × 568; typecheck, lint, build and tests pass. Stop for owner review.
 
+## UI11 — Landscape picture cards
+
+Owner approved on 2026-12-17. Add a "Browse landscapes" button beside the landscape menu that opens a panel of picture cards; choosing one switches. The menu, ‹ ›, keys 1–6 and the scenes are unchanged. Pictures are captured from each landscape at rest and load only when the panel opens.
+
+- Acceptance: unit test that each landscape has a picture within the size budget; headless check of lazy loading, choosing by mouse and keyboard, Escape, interplay with Options, auto-hide and five screen sizes; quick-actions, Options, auto-hide, status, colour and file-player checks still pass; typecheck, lint, build and tests pass. Stop for owner review.
+
 ## UI10 — Control colours per landscape
 
 Owner approved on 2026-12-17. Give each landscape its own colours for the toolbar, status, player and Options, from its title colour and main light; Bloom keeps today's colours. Shapes, sizes, layout and wording are unchanged. Colours change when the landscape appears, over 0.4 s, instantly with reduced motion.

@@ -207,6 +207,10 @@ Use the shared capture harness with `ECHO_NOCTURNE_REFINEMENT_PHASE=r5` for four
 
 Run41 test files/lint/typecheck/build and preserve all91 R3/R4 source hashes. Do not use8Hz captures/25fps composites as device-FPS or sample-accurate onset evidence; R4 hardware measurements remain applicable. Existing request brackets and analyser scheduling differences stay explicit. Update the existing NT13 review with the five criteria, timing table, owner's current live/text-only cases and decision. Automated comparison is not owner artistic approval, and prior positive visual/native-window feedback is not a substitute for unreviewed real-song cases. Stop at R5 pending that gate; do not auto-close NT13/start NT14/commit.
 
+## UI11 landscape cards — 2026-12-17
+
+Run `node --test tests/landscapeCards.test.ts`, then after build `node scripts/verify-landscape-cards.ts`. Headless Brave over CDP with the generated 45 s WAV. It checks that no `.webp` is fetched before the panel opens, the six cards and their order, keys and current mark, choosing by mouse and Enter, Escape, Options and cards closing each other, the controls staying visible while open, and five screen sizes; evidence is in `docs/evidence/interface-landscape-cards/`. To refresh the pictures after a landscape changes, build and run `node scripts/capture-landscape-cards.ts`, then rebuild. Scripts must open Options with `.audio-chooser` / `.chooser-trigger`, not the first `details` or `summary`. Whether the pictures represent each landscape is an owner check.
+
 ## UI10 control colours — 2026-12-17
 
 Run `node --test tests/controlPalette.test.ts`, then after build `node scripts/verify-control-colours.ts`. Headless Brave over CDP with the generated 45 s WAV playing and Options open. For each landscape it waits for the landscape to appear, reads 17 colours in use with `getComputedStyle` and matches them to `controlPalette.ts`, and saves screenshots at 1440 × 810 and 390 × 844 in `docs/evidence/interface-colours/`. It also checks the change is not instant without reduced motion and is instant with it. Whether each palette suits its landscape is an owner check.

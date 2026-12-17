@@ -36,7 +36,7 @@ try{
  const hiddenAfter=async(since:number)=>{await wait('document.querySelector(".experience-controls").hasAttribute("data-idle")',8000);return (await evaluate('window.__idleAt'))-since}
  const staysVisible=async(ms=4500)=>{const start=Date.now();while(Date.now()-start<ms){assert.equal(await idle(),false,'controls hid unexpectedly');await pause(150)}}
  const setFile=async(path:string)=>{const dom=await send('DOM.getDocument',{depth:-1}),file=await send('DOM.querySelector',{nodeId:dom.root.nodeId,selector:'input[type=file]'});await send('DOM.setFileInputFiles',{nodeId:file.nodeId,files:[path]})}
- ;(globalThis as any).__debug=()=>evaluate(`({active:document.activeElement?.outerHTML.slice(0,120),focusVisible:!!document.querySelector('.experience-controls :focus-visible'),hover:document.querySelector('.experience-controls').matches(':hover'),feedback:document.querySelector('.audio-feedback').dataset.tone+' '+document.querySelector('#audio-feedback-status').textContent,paused:window.__uiAudio?.paused,open:document.querySelector('details').open})`)
+ ;(globalThis as any).__debug=()=>evaluate(`({active:document.activeElement?.outerHTML.slice(0,120),focusVisible:!!document.querySelector('.experience-controls :focus-visible'),hover:document.querySelector('.experience-controls').matches(':hover'),feedback:document.querySelector('.audio-feedback').dataset.tone+' '+document.querySelector('#audio-feedback-status').textContent,paused:window.__uiAudio?.paused,open:document.querySelector('.audio-chooser').open})`)
  await send('Runtime.enable');await send('Page.enable');await send('DOM.enable');await metrics(1440,810)
  await send('Page.addScriptToEvaluateOnNewDocument',{source:`const play=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){window.__uiAudio=this;return play.call(this)};
   window.__lastInput=0;for(const t of ['pointermove','pointerdown','keydown','wheel'])document.addEventListener(t,()=>{window.__lastInput=performance.now()},{capture:true});
@@ -83,8 +83,8 @@ try{
  report.checks.push('Wheel and mouse move revealed hidden controls')
 
  // 7. Options open keeps them visible.
- await evaluate('document.querySelector("details").open=true;true');await restAway();await staysVisible(4500)
- await key('Escape','Escape',27);await wait('!document.querySelector("details").open')
+ await evaluate('document.querySelector(".audio-chooser").open=true;true');await restAway();await staysVisible(4500)
+ await key('Escape','Escape',27);await wait('!document.querySelector(".audio-chooser").open')
  // Escape returns keyboard focus to Options, which keeps the controls up until focus leaves.
  assert.equal(await evaluate('document.activeElement.matches("summary:focus-visible")'),true);await restAway();await staysVisible(4000)
  await evaluate('document.activeElement.blur();true');await wait('document.querySelector(".experience-controls").hasAttribute("data-idle")',5000)

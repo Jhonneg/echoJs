@@ -49,10 +49,10 @@ try{
  const cadence=()=>ev(`new Promise<any>(r=>{const d:any[]=[];let last=performance.now();const end=last+10000;const f=t=>{d.push(t-last);last=t;t<end?requestAnimationFrame(f):r(d)};requestAnimationFrame(f)})`)
  const summary=all=>{const s=[...all].sort((a,b)=>a-b);return{medianMs:+s[Math.floor(s.length/2)].toFixed(1),p95Ms:+s[Math.floor(s.length*.95)].toFixed(1),maxMs:+s[s.length-1].toFixed(1)}}
  report.cadence={standard:summary([...(await cadence()),...(await cadence()),...(await cadence())])}
- await ev(`{document.querySelector('details').open=true;const x=document.getElementById('graphics-quality');x.value='low';x.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('details').open=false};true`);await pause(1200)
+ await ev(`{document.querySelector('.audio-chooser').open=true;const x=document.getElementById('graphics-quality');x.value='low';x.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('.audio-chooser').open=false};true`);await pause(1200)
  await capture('desktop-low')
  report.cadence.low=summary([...(await cadence()),...(await cadence()),...(await cadence())])
- await ev(`{document.querySelector('details').open=true;const x=document.getElementById('graphics-quality');x.value='standard';x.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('details').open=false};true`);await pause(800)
+ await ev(`{document.querySelector('.audio-chooser').open=true;const x=document.getElementById('graphics-quality');x.value='standard';x.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('.audio-chooser').open=false};true`);await pause(800)
  console.log('cadence',JSON.stringify(report.cadence))
  // Slow ambient motion: three scene-only frames 4 s apart (top 60% compared: sky and peaks).
  const sceneOnly=async()=>{await ev(`document.querySelector('.experience-controls').style.visibility='hidden';document.querySelector('.bloom-brand').style.visibility='hidden';true`);await pause(80);const d=(await send('Page.captureScreenshot',{format:'png'})).data;await ev(`document.querySelector('.experience-controls').style.visibility='';document.querySelector('.bloom-brand').style.visibility='';true`);return d}

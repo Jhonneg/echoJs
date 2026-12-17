@@ -78,7 +78,7 @@ try{
  assert.ok(after.length<=1,'more than one live WebGL context after switching: '+after.length)
  // Quality toggles per landscape keep one live context and finite resource counts.
  report.quality={}
- for(const s of order){await switchTo(s);const counts:any[]=[];for(const q of ['low','standard','low','standard']){await ev(`{const x=document.getElementById('graphics-quality')??(document.querySelector('details').open=true,document.getElementById('graphics-quality'));x.value='${q}';x.dispatchEvent(new Event('change',{bubbles:true}))};true`);await ev('__frames(4)');counts.push((await ev('__liveGl()')).length)}report.quality[s]=counts;await ev(`document.querySelector('details').open=false;true`)}
+ for(const s of order){await switchTo(s);const counts:any[]=[];for(const q of ['low','standard','low','standard']){await ev(`{const x=document.getElementById('graphics-quality')??(document.querySelector('.audio-chooser').open=true,document.getElementById('graphics-quality'));x.value='${q}';x.dispatchEvent(new Event('change',{bubbles:true}))};true`);await ev('__frames(4)');counts.push((await ev('__liveGl()')).length)}report.quality[s]=counts;await ev(`document.querySelector('.audio-chooser').open=false;true`)}
  // Frame cadence: three 10s windows per landscape (vsync-limited headless).
  report.cadence={}
  for(const s of order){await switchTo(s);await pause(800);const windows:any[]=[];for(let w=0;w<3;w++)windows.push(await ev(`new Promise<any>(r=>{const d:any[]=[];let last=performance.now();const end=last+10000;const f=t=>{d.push(t-last);last=t;t<end?requestAnimationFrame(f):r(d)};requestAnimationFrame(f)})`));const all=windows.flat();report.cadence[s]={medianMs:+median(all).toFixed(1),p95Ms:+p95(all).toFixed(1),maxMs:+Math.max(...all).toFixed(1)}}

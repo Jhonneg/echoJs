@@ -100,7 +100,7 @@ try{
  await brief('Playing',true,'Closed with Enter: Playing');assert.equal((await state()).focus,'file')
 
  // A denied share with no file: closing leaves nothing; a second denial shows in full again.
- await evaluate('document.querySelector("details").open=true;document.querySelector(".disconnect-button").click();document.querySelector("details").open=false;true')
+ await evaluate('document.querySelector(".audio-chooser").open=true;document.querySelector(".disconnect-button").click();document.querySelector(".audio-chooser").open=false;true')
  await wait('document.querySelector(".audio-feedback").dataset.display==="hidden"')
  await evaluate(`navigator.mediaDevices.getDisplayMedia=async()=>{throw new DOMException('Generated denial','NotAllowedError')};document.querySelector('.primary-button').click();true`)
  s=await full(s=>s.button==='Retry sharing','Denied share: full box with Retry sharing and a close button');assert.equal(s.close,true)

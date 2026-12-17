@@ -4,7 +4,7 @@ import type {
   NocturneLighting,
   NocturneLightingMode,
 } from "../scenes/nocturne/lighting";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { createAnalysis } from "../audio/analysis";
 import type { CaptureState } from "../audio/tabCapture";
 import type { LocalFileState } from "../audio/localFile";
@@ -13,6 +13,7 @@ import { sceneNames, sceneOrder, stepScene, supportsHighQuality, type SceneId } 
 import { musicFeaturesFresh } from "../audio/musicFeatures";
 import { audioFeedback, type SwitchNotice } from "./audioFeedback";
 import { controlStyle } from "./controlPalette";
+import { LandscapeCards } from "./LandscapeCards";
 import { canAutoHide, useAutoHide } from "./autoHide";
 import { PlayerProgress, type PlayerPosition } from "./PlayerProgress";
 import { sceneHelp } from "./sceneHelp";
@@ -62,6 +63,12 @@ export function AudioControls(props: Props) {
   const chooser = useRef<HTMLDetailsElement>(null);
   const trigger = useRef<HTMLElement>(null);
   const [optionsOpen, setOptionsOpen] = useState(false);
+  // UI11: the landscape cards; opening them or Options closes the other.
+  const [cardsOpen, setCardsOpen] = useState(false);
+  const openCards = useCallback((open: boolean) => {
+    setCardsOpen(open);
+    if (open && chooser.current) chooser.current.open = false;
+  }, []);
   const [reactionsOpen, setReactionsOpen] = useState(false);
   useEffect(() => {
     const close = (returnFocus = true) => {
@@ -160,7 +167,7 @@ export function AudioControls(props: Props) {
   const idle = useAutoHide(controls, canAutoHide({
     source, filePlaying: playing, tabConnected: source === "tab" && capture.status === "connected",
     receiving: activity.receiving,
-    alerting: feedback.display.kind === "full" && (feedback.tone === "error" || feedback.action !== null), optionsOpen,
+    alerting: feedback.display.kind === "full" && (feedback.tone === "error" || feedback.action !== null), optionsOpen: optionsOpen || cardsOpen,
   }));
   useEffect(() => {
     if (feedback.action || !restoreRecoveryFocus.current) return;
@@ -269,6 +276,7 @@ export function AudioControls(props: Props) {
               <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 4 4 4-4 4" /></svg>
             </button>
           </div>
+          <LandscapeCards current={currentScene} onPick={props.onScene} open={cardsOpen} onOpenChange={openCards} />
           <div className="source-actions">
             <button
               ref={shareButton}
@@ -295,7 +303,14 @@ export function AudioControls(props: Props) {
               />
             </label>
           </div>
-          <details ref={chooser} className="audio-chooser" onToggle={(event) => setOptionsOpen(event.currentTarget.open)}>
+          <details
+            ref={chooser}
+            className="audio-chooser"
+            onToggle={(event) => {
+              setOptionsOpen(event.currentTarget.open);
+              if (event.currentTarget.open) setCardsOpen(false);
+            }}
+          >
             <summary
               ref={trigger}
               className="chooser-trigger"

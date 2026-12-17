@@ -52,7 +52,7 @@ try{
  const shot=async name=>{const data=await raw();await writeFile(join(output,name+'.png'),Buffer.from(data,'base64'));report.screenshots.push(name);console.log('shot',name);return data}
  const pick=scene=>ev(`{const x=document.getElementById('scene-select');x.value='${scene}';x.dispatchEvent(new Event('change',{bubbles:true}))};true`)
  const share=()=>ev(`document.querySelector('.source-actions button').click();true`)
- const disconnect=()=>ev(`document.querySelector('details').open=true;document.querySelector('.disconnect-button').click();document.querySelector('details').open=false;true`)
+ const disconnect=()=>ev(`document.querySelector('.audio-chooser').open=true;document.querySelector('.disconnect-button').click();document.querySelector('.audio-chooser').open=false;true`)
  const loadFile=async(seconds=60)=>{await ev(`{const rate=48000,n=rate*${seconds},b=new ArrayBuffer(44+2*n),d=new DataView(b),txt=(o,t)=>[...t].forEach((c,i)=>d.setUint8(o+i,c.charCodeAt(0)));txt(0,'RIFF');d.setUint32(4,36+2*n,true);txt(8,'WAVE');txt(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,rate,true);d.setUint32(28,rate*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);txt(36,'data');d.setUint32(40,2*n,true);for(let i=0;i<n;i++)d.setInt16(44+2*i,Math.sin(i*2*Math.PI*110/rate)*6000,true);const dt=new DataTransfer();dt.items.add(new File([b],'generated.wav',{type:'audio/wav'}));const x=document.querySelector('input[type=file]');x.files=dt.files;x.dispatchEvent(new Event('change',{bubbles:true}))};true`);await wait(`!!document.querySelector('.scene-player button')`)}
  const playBtn=()=>ev(`document.querySelector('.scene-player button').click();true`)
  const result=(key,status,detail)=>{report.results[key]={status,detail};console.log(status.padEnd(6),key,'—',detail)}
@@ -118,7 +118,7 @@ try{
  await tap('.source-actions button');await wait(`__state().action==='Open audio file'`);row=await state();await shot('phone-no-tab-sharing')
  const phoneShare=row.feedback.startsWith('This browser can’t share tab audio');
  await loadFile();await tap('.scene-player button');await wait(`__state().audio&&__state().audio.time>.5`)
- await wait(`document.querySelector('.scene-player button').textContent==='Pause'`);await tap('.chooser-trigger');const optionsOpen=await ev(`document.querySelector('details').open`);await tap('.options-playback button');await wait(`__state().audio.paused`);await shot('phone-touch-options')
+ await wait(`document.querySelector('.scene-player button').textContent==='Pause'`);await tap('.chooser-trigger');const optionsOpen=await ev(`document.querySelector('.audio-chooser').open`);await tap('.options-playback button');await wait(`__state().audio.paused`);await shot('phone-touch-options')
  report.phone={media,feedback:row.feedback,optionsOpen}
  result('phone-touch',!media.fine&&media.coarse&&phoneShare&&optionsOpen?'PASS':'FAIL',`fine-pointer parallax gate=${media.fine} (Bloom parallax off), coarse=${media.coarse}; Share says "${row.feedback}" with Open audio file; tap Play, open Options and Pause work=${optionsOpen}`)
  await send('Emulation.setTouchEmulationEnabled',{enabled:false});await send('Emulation.setUserAgentOverride',{userAgent:''});await size(1440,900)

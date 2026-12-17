@@ -69,7 +69,7 @@ try{
   window.__status=()=>document.querySelector('.scene-status p')?.textContent??null`})
  if(mode==='lifecycle')await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false})
  await send('Page.navigate',{url:`http://127.0.0.1:${http}/`});await wait(`!!document.getElementById('scene-select')`)
- const select=async(elementId,value)=>{await ev(`{document.querySelector('details')&&(document.querySelector('details').open=true);const x=document.getElementById('${elementId}');x.value='${value}';x.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('details')&&(document.querySelector('details').open=false)};true`);await pause(300)}
+ const select=async(elementId,value)=>{await ev(`{document.querySelector('.audio-chooser')&&(document.querySelector('.audio-chooser').open=true);const x=document.getElementById('${elementId}');x.value='${value}';x.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('.audio-chooser')&&(document.querySelector('.audio-chooser').open=false)};true`);await pause(300)}
  await select('scene-select','nocturne');await wait(`!!window.__nt23&&window.__nt23.frames>30`)
  const probe=()=>ev('({...window.__nt23})')
  const advancing=async()=>{const a=(await probe()).frames;await pause(700);return (await probe()).frames-a}

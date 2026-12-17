@@ -1,0 +1,204 @@
+{
+  "source": "Production build, fresh headless Brave/CDP profile, generated 45 s local WAV. Pictures, keyboard and layout checked in a headless browser; whether the pictures represent each landscape is an owner judgement.",
+  "errors": [],
+  "screenshots": [
+    "desktop-cards",
+    "desktop-toolbar",
+    "desktop-cards",
+    "portrait-toolbar",
+    "portrait-cards",
+    "narrow-toolbar",
+    "narrow-cards",
+    "short-toolbar",
+    "short-cards",
+    "phone-landscape-toolbar",
+    "phone-landscape-cards"
+  ],
+  "checks": [
+    {
+      "case": "Opened by mouse: six pictures loaded only now, menu order, current marked",
+      "open": true,
+      "options": false,
+      "count": 6,
+      "names": [
+        "Nocturne",
+        "Bloom",
+        "Lavender Peaks",
+        "Crimson Horizon",
+        "Starsector",
+        "Redline"
+      ],
+      "current": [
+        "Bloom"
+      ],
+      "keys": "123456",
+      "loaded": true,
+      "focus": "cards-trigger",
+      "scene": "Bloom",
+      "trigger": "Browse landscapes"
+    },
+    {
+      "case": "Chose Starsector: switched, closed, focus on the button",
+      "open": false,
+      "options": false,
+      "count": 0,
+      "names": [],
+      "current": [],
+      "keys": "",
+      "loaded": true,
+      "focus": "cards-trigger",
+      "scene": "Starsector",
+      "trigger": "Browse landscapes"
+    },
+    {
+      "case": "Keyboard: Enter opened, Enter on a card chose Redline, Escape closed, focus returned",
+      "open": false,
+      "options": false,
+      "count": 0,
+      "names": [],
+      "current": [],
+      "keys": "",
+      "loaded": true,
+      "focus": "cards-trigger",
+      "scene": "Redline",
+      "trigger": "Browse landscapes"
+    },
+    {
+      "case": "Options and cards closed each other by mouse and by Enter"
+    },
+    {
+      "case": "Cards open for 4.5 s while a file played: controls stayed visible"
+    },
+    {
+      "viewport": "desktop",
+      "menu": {
+        "text": 96,
+        "room": 96
+      },
+      "panel": [
+        48,
+        173,
+        624,
+        579
+      ],
+      "inside": true,
+      "apart": true,
+      "hits": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "columns": 3,
+      "cardWidth": 174,
+      "playerShown": true,
+      "overflow": false
+    },
+    {
+      "viewport": "portrait",
+      "menu": {
+        "text": 96,
+        "room": 151
+      },
+      "panel": [
+        20,
+        87,
+        370,
+        621
+      ],
+      "inside": true,
+      "apart": true,
+      "hits": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "columns": 2,
+      "cardWidth": 153,
+      "playerShown": false,
+      "overflow": false
+    },
+    {
+      "viewport": "narrow",
+      "menu": {
+        "text": 96,
+        "room": 135
+      },
+      "panel": [
+        20,
+        20,
+        300,
+        345
+      ],
+      "inside": true,
+      "apart": true,
+      "hits": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "columns": 2,
+      "cardWidth": 111,
+      "playerShown": false,
+      "overflow": false
+    },
+    {
+      "viewport": "short",
+      "menu": {
+        "text": 96,
+        "room": 96
+      },
+      "panel": [
+        458,
+        34,
+        810,
+        356
+      ],
+      "inside": true,
+      "apart": true,
+      "hits": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "columns": 2,
+      "cardWidth": 147,
+      "playerShown": false,
+      "overflow": false
+    },
+    {
+      "viewport": "phone-landscape",
+      "menu": {
+        "text": 96,
+        "room": 203
+      },
+      "panel": [
+        347,
+        27,
+        640,
+        348
+      ],
+      "inside": true,
+      "apart": true,
+      "hits": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "columns": 2,
+      "cardWidth": 117,
+      "playerShown": false,
+      "overflow": false
+    }
+  ],
+  "status": "passed"
+}

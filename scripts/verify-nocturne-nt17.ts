@@ -47,10 +47,10 @@ try{
  const gpu=async name=>{const s:any[]=[];for(let k=0;k<3;k++){await ev('window.__gpu.length=0,true');await pause(3000);s.push(await ev(`(()=>{const d=[...window.__gpu].sort((a,b)=>a-b);return d.length?d[Math.floor(d.length/2)]:null})()`))}
    s.sort((a,b)=>a-b);report.gpu[name]={gpuMsPerFrame:s[1]===null?null:+s[1].toFixed(3),samples:s.map(x=>x===null?null:+x.toFixed(3))};console.log(name,report.gpu[name].gpuMsPerFrame,'ms GPU')}
  await gpu('Standard idle')
- const setQuality=q=>ev(`{document.querySelector('details').open=true;const x=document.getElementById('graphics-quality');x.value='${q}';x.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('details').open=false};true`)
+ const setQuality=q=>ev(`{document.querySelector('.audio-chooser').open=true;const x=document.getElementById('graphics-quality');x.value='${q}';x.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('.audio-chooser').open=false};true`)
  await setQuality('low');await pause(2500);await luma('idle-low',await shot('idle-low'));await gpu('Low idle');await setQuality('standard');await pause(2500)
  // Manual preview with every group on (the app default), so all fixtures show at full level.
- const setMode=m=>ev(`{document.querySelector('details').open=true;const x=document.getElementById('nocturne-lighting-mode');x.value='${m}';x.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('details').open=false};true`)
+ const setMode=m=>ev(`{document.querySelector('.audio-chooser').open=true;const x=document.getElementById('nocturne-lighting-mode');x.value='${m}';x.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('.audio-chooser').open=false};true`)
  await setMode('manual');await pause(2500);await luma('manual-all-on',await shot('manual-all-on'));await setMode('audio');await pause(2500)
  // The generated song (as in verify-bloom-br9.ts).
  await ev(`{const rate=48000,secs=62,n=rate*secs,b=new ArrayBuffer(44+2*n),d=new DataView(b),txt=(o,t)=>[...t].forEach((c,i)=>d.setUint8(o+i,c.charCodeAt(0)));txt(0,'RIFF');d.setUint32(4,36+2*n,true);txt(8,'WAVE');txt(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,rate,true);d.setUint32(28,rate*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);txt(36,'data');d.setUint32(40,2*n,true);

@@ -41,7 +41,7 @@ ECHO is a companion to your music, not a player or a streaming service. It does 
 
 ### Controls
 
-- **Landscape selector:** switch between Nocturne, Bloom, Lavender Peaks, Crimson Horizon, Starsector and Redline. The ‹ › buttons beside it, or the ← / → keys, step to the previous or next landscape; keys 1–6 jump straight to one in menu order. The keys also work in fullscreen.
+- **Landscape selector:** switch between Nocturne, Bloom, Lavender Peaks, Crimson Horizon, Starsector and Redline. The ‹ › buttons beside it, or the ← / → keys, step to the previous or next landscape; keys 1–6 jump straight to one in menu order. The keys also work in fullscreen. The grid button beside them opens picture cards of all six landscapes; pick one to switch.
 - **Share a tab:** in the browser's picker, choose a tab and turn on *Share tab audio*. Keep playing in that tab. The browser also asks for video; ECHO does not read or show it.
 - **Open audio file:** pick a local file. A small player appears on the scene with Play/Pause/Replay, the elapsed and total time, a position bar to jump within the track (drag it, or focus it and use ← / → for 5 seconds and Home / End) and a volume slider. Space plays and pauses the file, also in fullscreen, unless a button or field has focus.
 - **Colours:** the controls take their colours from the landscape on screen: Bloom's pink, Lavender's periwinkle, Crimson's rose, Nocturne's window cyan, Starsector's HUD cyan and Redline's sunset coral. They change when the new landscape appears.

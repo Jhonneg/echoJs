@@ -52,10 +52,10 @@ try{
  await evaluate('document.querySelector(".scene-player button").click();true');await wait('window.__audio&&!window.__audio.paused')
  for(const scene of ['nocturne','bloom','lavender-peaks','crimson-horizon','starsector','redline']){
   await metrics(1440,810);await choose(scene);await shown(scene);await pause(900)
-  await evaluate('document.querySelector("details").open=true;true');await pause(200)
+  await evaluate('document.querySelector(".audio-chooser").open=true;true');await pause(200)
   const got=await used(),want=expected((controlPalettes as any)[scene])
   for(const [k,v] of Object.entries(want))assert.ok(close(got[k],v),`${scene} ${k}: ${got[k]} ≠ ${v}`)
-  await screenshot(`${scene}-desktop`);await evaluate('document.querySelector("details").open=false;true')
+  await screenshot(`${scene}-desktop`);await evaluate('document.querySelector(".audio-chooser").open=false;true')
   await metrics(390,844);await screenshot(`${scene}-portrait`)
   report.checks.push({case:scene,colours:got})
  }

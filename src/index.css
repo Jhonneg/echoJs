@@ -55,6 +55,20 @@ main.experience:has(> .experience-controls[data-idle]) { cursor: none; }
 .chooser-trigger svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.2; }
 .audio-chooser[open] > .chooser-trigger svg { transform: rotate(180deg); }
 .audio-controls { position: absolute; bottom: calc(100% + 0.65rem); left: 0; width: min(22rem, calc(100vw - var(--scene-gutter) - var(--scene-gutter))); max-height: max(3rem, calc(100dvh - var(--scene-gutter) - var(--scene-gutter) - var(--controls-height, 8rem) - 0.65rem)); overflow-y: auto; overscroll-behavior: contain; padding: 1rem; border: 1px solid var(--ui-line, #65546f); border-radius: 0.75rem; background: color-mix(in srgb, var(--ui-panel, #12131f) 97%, transparent); box-shadow: 0 12px 48px rgb(0 0 0 / 25%); font-size: 0.8rem; }
+/* UI11: landscape cards, opened beside the menu; the panel sits above the controls like Options. */
+.landscape-browser { position: static; }
+.cards-trigger { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid var(--ui-border, #83718f); border-radius: 0.4rem; background: var(--ui-surface, #29283c); color: var(--ui-text, #f6d5ec); cursor: pointer; list-style: none; }
+.cards-trigger::-webkit-details-marker { display: none; }
+.cards-trigger svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.3; }
+.landscape-browser[open] > .cards-trigger { border-color: var(--ui-accent, #c69ab7); }
+.landscape-cards { position: absolute; bottom: calc(100% + 0.65rem); left: 0; width: min(36rem, calc(100vw - var(--scene-gutter) - var(--scene-gutter))); max-height: max(3rem, calc(100dvh - var(--scene-gutter) - var(--scene-gutter) - var(--controls-height, 8rem) - 0.65rem)); overflow-y: auto; overscroll-behavior: contain; padding: 1rem; border: 1px solid var(--ui-line, #65546f); border-radius: 0.75rem; background: color-mix(in srgb, var(--ui-panel, #12131f) 97%, transparent); box-shadow: 0 12px 48px rgb(0 0 0 / 25%); font-size: 0.8rem; }
+.landscape-card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; margin: 0.75rem 0 0; padding: 0; list-style: none; }
+.landscape-card { display: grid; gap: 0.3rem; width: 100%; padding: 0.35rem 0.35rem 0.45rem; text-align: left; font-size: 0.8rem; }
+.landscape-card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 0.25rem; background: var(--ui-surface, #29283c); }
+.landscape-card-name { color: var(--ui-text, #f6d5ec); }
+.landscape-card-meta { display: flex; justify-content: space-between; align-items: center; min-height: 1.2rem; color: var(--ui-accent, #c69ab7); font-size: 0.7rem; }
+.landscape-card-meta kbd { margin-left: auto; padding: 0 0.35rem; border: 1px solid var(--ui-divider, #454056); border-radius: 0.25rem; color: var(--ui-faint, #a99db6); font: inherit; }
+.landscape-card[aria-current="true"] { border-color: var(--ui-accent, #c69ab7); box-shadow: inset 0 0 0 1px var(--ui-accent, #c69ab7); }
 .chooser-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .chooser-header h2 { margin: 0; font-size: 1rem; font-weight: 500; }
 .chooser-close { width: 44px; flex-shrink: 0; padding: 0; font-size: 1.4rem; border-color: transparent; background: transparent; }
@@ -114,6 +128,9 @@ main.experience:has(> .experience-controls[data-idle]) { cursor: none; }
   .scene-player { width: 100%; }
   .experience-controls:has(.audio-chooser[open]) .scene-player { display: none; }
   .options-playback { display: flex; }
+  .landscape-browser { order: 2; }
+  .experience-controls:has(.landscape-browser[open]) .scene-player { display: none; }
+  .landscape-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* APP01: low-rate source health stays visible outside the Options disclosure. */
@@ -130,16 +147,19 @@ main.experience:has(> .experience-controls[data-idle]) { cursor: none; }
 .audio-dot { width: .5rem; height: .5rem; border: 1.5px solid currentColor; border-radius: 50%; }
 .audio-dot[data-live] { background: currentColor; }
 @media (max-height: 420px) {
+  .landscape-cards { position: fixed; top: max(var(--scene-gutter), env(safe-area-inset-top)); bottom: auto; max-height: calc(100dvh - var(--scene-gutter) - var(--scene-gutter)); }
   .audio-controls { position: fixed; left: max(var(--scene-gutter), env(safe-area-inset-left)); top: max(var(--scene-gutter), env(safe-area-inset-top)); bottom: auto; max-height: calc(100dvh - var(--scene-gutter) - var(--scene-gutter)); }
 }
+.experience-controls[data-cramped] .landscape-cards { position: fixed; left: max(var(--scene-gutter), env(safe-area-inset-left)); top: max(var(--scene-gutter), env(safe-area-inset-top)); bottom: auto; max-height: calc(100dvh - var(--scene-gutter) - var(--scene-gutter)); }
 .experience-controls[data-cramped] .audio-controls { position: fixed; left: max(var(--scene-gutter), env(safe-area-inset-left)); top: max(var(--scene-gutter), env(safe-area-inset-top)); bottom: auto; max-height: calc(100dvh - var(--scene-gutter) - var(--scene-gutter)); }
 /* UI08: on short screens open Options takes the right edge in place of the player, which
    it already contains, and the controls wrap beside it so the panel never covers them. */
 @media (max-height: 420px) {
   .experience-controls { --options-width: min(22rem, calc(50vw - 1.5 * var(--scene-gutter))); }
-  .experience-controls:has(.audio-chooser[open]) { right: calc(max(var(--scene-gutter), env(safe-area-inset-right)) + var(--options-width) + var(--scene-gutter)); }
-  .experience-controls:has(.audio-chooser[open]) .audio-controls { left: auto; right: max(var(--scene-gutter), env(safe-area-inset-right)); width: var(--options-width); }
-  .experience-controls:has(.audio-chooser[open]) .scene-player { display: none; }
+  .experience-controls:has(.audio-chooser[open]), .experience-controls:has(.landscape-browser[open]) { right: calc(max(var(--scene-gutter), env(safe-area-inset-right)) + var(--options-width) + var(--scene-gutter)); }
+  .experience-controls:has(.audio-chooser[open]) .audio-controls, .experience-controls:has(.landscape-browser[open]) .landscape-cards { left: auto; right: max(var(--scene-gutter), env(safe-area-inset-right)); width: var(--options-width); }
+  .experience-controls:has(.audio-chooser[open]) .scene-player, .experience-controls:has(.landscape-browser[open]) .scene-player { display: none; }
+  .landscape-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .options-playback { display: flex; }
 }
 

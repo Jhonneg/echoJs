@@ -51,10 +51,10 @@ try{
  const gpu=async name=>{const s:any[]=[];for(let k=0;k<3;k++){await ev('window.__gpu.length=0,true');await pause(3000);s.push(await ev(`(()=>{const d=[...window.__gpu].sort((a,b)=>a-b);return d.length?d[Math.floor(d.length/2)]:null})()`))}
    s.sort((a,b)=>a-b);report.gpu[name]={gpuMsPerFrame:s[1]===null?null:+s[1].toFixed(3),samples:s.map(x=>x===null?null:+x.toFixed(3))};console.log(name,report.gpu[name].gpuMsPerFrame,'ms GPU')}
  await gpu('Standard idle')
- const setQuality=q=>ev(`{document.querySelector('details').open=true;const x=document.getElementById('graphics-quality');x.value='${q}';x.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('details').open=false};true`)
+ const setQuality=q=>ev(`{document.querySelector('.audio-chooser').open=true;const x=document.getElementById('graphics-quality');x.value='${q}';x.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('.audio-chooser').open=false};true`)
  await setQuality('low');await pause(2500);await luma('idle-low',await shot('idle-low'));await gpu('Low idle');await setQuality('standard');await pause(2500)
  // Manual preview with every group on (the app default), so all fixtures show at full level.
- const setMode=m=>ev(`{document.querySelector('details').open=true;const x=document.getElementById('nocturne-lighting-mode');x.value='${m}';x.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('details').open=false};true`)
+ const setMode=m=>ev(`{document.querySelector('.audio-chooser').open=true;const x=document.getElementById('nocturne-lighting-mode');x.value='${m}';x.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('.audio-chooser').open=false};true`)
  await setMode('manual');await pause(2500);await luma('manual-all-on',await shot('manual-all-on'))
  // NT19: with reduced motion the rain is hidden (compare with the build before NT19).
  await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});await pause(2500);await luma('manual-reduced-motion',await shot('manual-reduced-motion'))
