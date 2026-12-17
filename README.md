@@ -41,7 +41,7 @@ ECHO is a companion to your music, not a player or a streaming service. It does 
 
 ### Controls
 
-- **Landscape selector:** switch between Nocturne, Bloom, Lavender Peaks, Crimson Horizon, Starsector and Redline.
+- **Landscape selector:** switch between Nocturne, Bloom, Lavender Peaks, Crimson Horizon, Starsector and Redline. The ‹ › buttons beside it, or the ← / → keys, step to the previous or next landscape; keys 1–6 jump straight to one in menu order. The keys also work in fullscreen.
 - **Share a tab:** in the browser's picker, choose a tab and turn on *Share tab audio*. Keep playing in that tab. The browser also asks for video; ECHO does not read or show it.
 - **Open audio file:** pick a local file. A small player appears on the scene with Play/Pause/Replay and a volume slider.
 - **Options:** status, *Disconnect* / *Cancel sharing*, a short description of how the current landscape responds, and graphics quality:

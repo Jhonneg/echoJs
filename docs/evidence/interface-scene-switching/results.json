@@ -1,0 +1,24 @@
+{
+  "source": "UI04. Production build, Playwright Chromium, generated local WAV only. Behaviour checks ran on the build before the final narrow-screen CSS width change (flex-basis 9rem to 15rem); layout checks ran on the final build.",
+  "status": "passed",
+  "behaviour": {
+    "initial": "Bloom",
+    "arrowRightLap": ["Lavender Peaks", "Crimson Horizon", "Starsector", "Redline", "Nocturne", "Bloom"],
+    "arrowLeftFromBloom": "Nocturne",
+    "digits1to6": ["Nocturne", "Bloom", "Lavender Peaks", "Crimson Horizon", "Starsector", "Redline"],
+    "ignored": { "digit7": "Bloom", "ctrlArrowRight": "Bloom", "autoRepeatArrowRight": "Bloom", "digit5InMenu": "Bloom",
+      "arrowRightAndDigit3OnVolumeSlider": { "scene": "Bloom", "volume": ["0.5", "0.51"] } },
+    "buttons": { "nextFromBloom": "Lavender Peaks", "previous": "Bloom", "previousWraps": "Nocturne" },
+    "threeRapidArrowRightFromBloom": { "shown": "Starsector", "menu": "starsector" },
+    "generatedAudio": { "sameElement": true, "playing": true },
+    "menuOrder": ["Nocturne", "Bloom", "Lavender Peaks", "Crimson Horizon", "Starsector", "Redline"]
+  },
+  "layoutWithCrimsonHorizonSelected": {
+    "1440x810": { "overflow": false, "allControlsHittable": true, "nameFits": true, "rows": 1 },
+    "390x844": { "overflow": false, "allControlsHittable": true, "nameFits": true, "rows": 3 },
+    "320x568": { "overflow": false, "allControlsHittable": true, "nameFits": true, "rows": 3 },
+    "844x390": { "overflow": false, "allControlsHittable": true, "nameFits": true, "rows": 1 }
+  },
+  "narrowFix": "With the first build the 320 px menu was 64 px wide and showed only 'Sta', and 390 px clipped 'Crimson Horiz'. The switcher basis was raised so Options moves beside Fullscreen on phones.",
+  "pageErrors": []
+}

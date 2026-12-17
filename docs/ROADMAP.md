@@ -112,6 +112,12 @@ Owner approved option A on 2026-12-17. Only Nocturne has a High setting; other l
 
 - Acceptance: unit tests for the rendered quality; browser check of the label, note and actual canvas resolution at device pixel ratio 2 across Nocturne and another landscape, and the note at 390 × 844; typecheck, lint, build and tests pass. Stop for owner review.
 
+## UI04 — Faster landscape switching
+
+Owner approved on 2026-12-17. Add previous / next buttons beside the landscape menu, the ← / → keys and 1–6 to jump, wrapping at both ends and working in fullscreen. Ignore the keys in form fields, with Ctrl, Alt or Cmd and on auto-repeat, like F. Step from the landscape last asked for while one is loading. One `sceneOrder` list drives the menu, buttons and keys; keep the current order (Nocturne first, Bloom opens).
+
+- Acceptance: unit tests for the order and stepping; browser check of keys, guards, buttons, rapid presses, audio continuity and layout at 1440 × 810, 390 × 844 and 320 × 568; typecheck, lint, build and tests pass. Stop for owner review.
+
 ## L01 — Lavender Peaks static landscape
 
 Owner approved the first new landscape as a static selectable preview, using the misty lavender mountain reference. This is one bounded task; motion, audio response and the other reference directions need separate review.

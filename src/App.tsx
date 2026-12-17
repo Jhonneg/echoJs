@@ -7,7 +7,7 @@ import type NocturneSceneType from './scenes/nocturne/NocturneScene'
 import type LavenderPeaksSceneType from './scenes/lavender-peaks/LavenderPeaksScene'
 import type CrimsonHorizonSceneType from './scenes/crimson-horizon/CrimsonHorizonScene'
 import type StarsectorSceneType from './scenes/starsector/StarsectorScene'
-import { sceneNames, supportsHighQuality, type SceneId } from './scenes/scene'
+import { sceneNames, sceneOrder, stepScene, supportsHighQuality, type SceneId } from './scenes/scene'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { afterFirstDraw, renderHealth } from './engine/renderHealth'
 import { LandscapeBoundary, SceneStatus } from './components/SceneStatus'
@@ -108,15 +108,27 @@ export default function App() {
     // The browser can refuse, for example without a user gesture; the menu then stays as it is.
     change.catch(() => {})
   }
+  // F toggles fullscreen; ← / → step through landscapes and 1–6 jump to one, also in fullscreen.
+  // Ignored in form fields (sliders and menus use these keys), with modifiers and on auto-repeat.
   useEffect(() => {
-    if (!canFullscreen) return
     const key = (event: KeyboardEvent) => {
-      if (event.key !== 'f' && event.key !== 'F') return
       if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return
       const target = event.target
       if (target instanceof HTMLElement && (target.isContentEditable || target.matches('input, select, textarea'))) return
+      if (event.key === 'f' || event.key === 'F') {
+        if (!canFullscreen) return
+        event.preventDefault()
+        toggleFullscreen()
+        return
+      }
+      // Step from the landscape last asked for, even while it is still loading.
+      const current = pending?.id ?? scene
+      const next = event.key === 'ArrowRight' ? stepScene(current, 1)
+        : event.key === 'ArrowLeft' ? stepScene(current, -1)
+          : /^[1-9]$/.test(event.key) ? sceneOrder[Number(event.key) - 1] : undefined
+      if (!next) return
       event.preventDefault()
-      toggleFullscreen()
+      if (next !== current) requestScene(next)
     }
     document.addEventListener('keydown', key)
     return () => document.removeEventListener('keydown', key)

@@ -9,7 +9,7 @@ import type { createAnalysis } from "../audio/analysis";
 import type { CaptureState } from "../audio/tabCapture";
 import type { LocalFileState } from "../audio/localFile";
 import type { GraphicsQuality } from "../engine/quality";
-import { sceneNames, supportsHighQuality, type SceneId } from "../scenes/scene";
+import { sceneNames, sceneOrder, stepScene, supportsHighQuality, type SceneId } from "../scenes/scene";
 import { musicFeaturesFresh } from "../audio/musicFeatures";
 import { audioFeedback, type SwitchNotice } from "./audioFeedback";
 import { canAutoHide, useAutoHide } from "./autoHide";
@@ -46,7 +46,7 @@ type Props = {
 };
 
 // Names the landscapes that use High, e.g. "Nocturne".
-const highQualityNames = (Object.keys(sceneNames) as SceneId[])
+const highQualityNames = sceneOrder
   .filter(supportsHighQuality).map((id) => sceneNames[id]).join(", ");
 
 export function AudioControls(props: Props) {
@@ -146,6 +146,8 @@ export function AudioControls(props: Props) {
     restoreRecoveryFocus.current = false;
     if (document.activeElement === document.body) trigger.current?.focus({ preventScroll: true });
   }, [feedback.action]);
+  // The landscape last asked for, which may still be loading.
+  const currentScene = props.requestedScene ?? props.scene;
   const highUnavailable = props.quality === "high" && !supportsHighQuality(props.scene);
   const title =
     source === "file" && local.status !== "empty"
@@ -194,23 +196,39 @@ export function AudioControls(props: Props) {
           aria-label="Landscape and audio actions"
         >
           <div className="landscape-switcher">
+            <button
+              type="button"
+              className="scene-step"
+              aria-label="Previous landscape"
+              title="Previous landscape (←)"
+              onClick={() => props.onScene(stepScene(currentScene, -1))}
+            >
+              <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m10 4-4 4 4 4" /></svg>
+            </button>
             <label className="sr-only" htmlFor="scene-select">
               Change landscape
             </label>
             <select
               id="scene-select"
-              value={props.requestedScene ?? props.scene}
+              value={currentScene}
+              title="Change landscape (← / → or 1–6)"
               onChange={(event) =>
                 props.onScene(event.currentTarget.value as SceneId)
               }
             >
-              <option value="nocturne">Nocturne</option>
-              <option value="bloom">Bloom</option>
-              <option value="lavender-peaks">Lavender Peaks</option>
-              <option value="crimson-horizon">Crimson Horizon</option>
-              <option value="starsector">Starsector</option>
-              <option value="redline">Redline</option>
+              {sceneOrder.map((id) => (
+                <option key={id} value={id}>{sceneNames[id]}</option>
+              ))}
             </select>
+            <button
+              type="button"
+              className="scene-step"
+              aria-label="Next landscape"
+              title="Next landscape (→)"
+              onClick={() => props.onScene(stepScene(currentScene, 1))}
+            >
+              <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 4 4 4-4 4" /></svg>
+            </button>
           </div>
           <div className="source-actions">
             <button
