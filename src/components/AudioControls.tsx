@@ -31,6 +31,7 @@ type Props = {
   analysis: ReturnType<typeof createAnalysis>;
   volume: number;
   notice: SwitchNotice | null;
+  onCloseNotice(): void;
   quality: GraphicsQuality;
   scene: SceneId;
   // A landscape still loading (or that failed); the select shows the user's choice.
@@ -142,10 +143,23 @@ export function AudioControls(props: Props) {
   const playing = hasFile && local.status === "playing";
   const showPlayer = hasFile && local.status !== "error";
   const playLabel = playing ? "Pause" : local.status === "ended" ? "Replay" : "Play";
-  const feedback = audioFeedback(source, capture, local, analysis.health, activity.receiving, props.notice);
+  // UI09: a closed message is forgotten once the source state changes, so a new
+  // problem, even with the same text, shows in full again.
+  const sourceState = `${source}|${capture.status}|${local.status}|${analysis.health.status}`;
+  const [closed, setClosed] = useState<{ state: string; text: string } | null>(null);
+  if (closed && closed.state !== sourceState) setClosed(null);
+  const feedback = audioFeedback(source, capture, local, analysis.health, activity.receiving, props.notice,
+    closed?.state === sourceState ? closed.text : null);
+  const closeMessage = () => {
+    if (props.notice) props.onCloseNotice();
+    else setClosed({ state: sourceState, text: feedback.text });
+    // The button goes away with the message; keep keyboard focus on the matching source control.
+    (source === "tab" && !props.notice ? shareButton.current : fileInput.current)?.focus();
+  };
   const idle = useAutoHide(controls, canAutoHide({
     source, filePlaying: playing, tabConnected: source === "tab" && capture.status === "connected",
-    receiving: activity.receiving, alerting: feedback.tone === "error" || feedback.action !== null, optionsOpen,
+    receiving: activity.receiving,
+    alerting: feedback.display.kind === "full" && (feedback.tone === "error" || feedback.action !== null), optionsOpen,
   }));
   useEffect(() => {
     if (feedback.action || !restoreRecoveryFocus.current) return;
@@ -201,6 +215,11 @@ export function AudioControls(props: Props) {
           <div className="audio-feedback-body">
             <p id="audio-feedback-status">{feedback.text}</p>
             {recoveryLabel && <button ref={recoveryButton} onClick={recovery}>{recoveryLabel}</button>}
+            {feedback.closable && (
+              <button type="button" className="feedback-close" aria-label="Close message" title="Close message" onClick={closeMessage}>
+                ×
+              </button>
+            )}
           </div>
         </div>
         <div

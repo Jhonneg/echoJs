@@ -130,6 +130,12 @@ Owner approved on 2026-12-17. Replace each landscape's help paragraph with an ap
 
 - Acceptance: unit test for the lists; headless check of headings, exact wording, the fold, scene controls, the quality note and panel heights against the code before UI06 at 1440 × 810, 390 × 844 and 320 × 568; typecheck, lint, build and tests pass. Stop for owner review.
 
+## UI09 — Close button for problem messages
+
+Owner approved on 2026-12-17. Add a close button to problem messages that do not mean the landscape has stopped responding: a failed replacement, a file that could not be opened or played, a denied, unsupported, failed or ended share, and a blocked Play. Analysis faults while a source is connected and messages in progress keep no close button. A closed message is forgotten when the source state changes.
+
+- Acceptance: unit test of every case; headless check of closing by mouse and keyboard, what shows after, focus, auto-hide after closing, the same failure shown again, no close button on an analysis fault, and 320 × 568; typecheck, lint, build and tests pass. Stop for owner review.
+
 ## UI08 — Options beside the controls on short screens
 
 Owner approved on 2026-12-17. On screens 420 px tall or less, open Options takes the right edge in place of the file player and the controls wrap beside it, so the panel no longer covers the landscape switcher or Share a tab. Taller screens and the closed layout are unchanged.

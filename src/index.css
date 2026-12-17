@@ -107,6 +107,8 @@ main.experience:has(> .experience-controls[data-idle]) { cursor: none; }
 .audio-feedback p { margin: 0; flex: 1; min-width: min(12rem, 100%); overflow-wrap: anywhere; }
 .audio-feedback button { font-size: .8rem; }
 .audio-feedback[data-tone="error"] .audio-feedback-body { border-color: #c69ab7; }
+/* UI09: close a problem message; same look as the Options close button. */
+.audio-feedback .feedback-close { width: 44px; min-height: 44px; flex-shrink: 0; margin: -.35rem -.45rem -.35rem 0; padding: 0; font-size: 1.4rem; line-height: 1; border-color: transparent; background: transparent; }
 /* UI07: normal states show a dot and a word; with no source, nothing. The sentence stays for screen readers. */
 .audio-feedback[data-display="hidden"], .audio-feedback[data-display="brief"] .audio-feedback-body { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .audio-feedback .audio-brief { display: flex; align-items: center; gap: .45rem; flex: none; min-width: 0; width: fit-content; padding: .3rem .65rem; border-radius: .5rem; background: rgb(18 19 31 / 94%); color: #eee5f0; font-size: .8rem; }

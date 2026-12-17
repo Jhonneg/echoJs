@@ -208,7 +208,7 @@ export default function App() {
           nocturneLightingMode={nocturneLightingMode} onNocturneLightingMode={setNocturneLightingMode}
           nocturneLighting={nocturneLighting} onNocturneLighting={setNocturneLighting}
           volume={volume}
-          notice={notice}
+          notice={notice} onCloseNotice={() => setNotice(null)}
           quality={selectedQuality} onQuality={setQuality}
           onShare={() => {
             const token = ++switchToken.current

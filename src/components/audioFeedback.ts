@@ -8,6 +8,8 @@ export interface AudioFeedback {
   action: 'resume' | 'retry-tab' | 'reconnect-tab' | 'choose-file' | 'cancel' | 'play' | null
   // UI07: how the on-screen status shows. Errors, actions and notices always get the full box.
   display: StatusDisplay
+  // UI09: the full box offers a close button. Never for analysis faults or messages in progress.
+  closable: boolean
 }
 export type StatusDisplay = { kind: 'hidden' } | { kind: 'brief', label: string, live: boolean } | { kind: 'full' }
 // A short-lived message about a source switch that did not replace the current source.
@@ -15,11 +17,27 @@ export interface SwitchNotice { text: string, tone: AudioFeedback['tone'] }
 
 // Presentation only: transport, capture and analysis retain separate owners.
 export function audioFeedback(source: 'tab' | 'file', capture: CaptureState, local: LocalFileState,
-  health: AnalysisHealth, receiving: boolean, notice?: SwitchNotice | null): AudioFeedback {
+  health: AnalysisHealth, receiving: boolean, notice?: SwitchNotice | null,
+  // The text of a message the user closed; it stays closed only while it is still the message.
+  closedText?: string | null): AudioFeedback {
   const message = sourceMessage(source, capture, local, health, receiving, notice)
-  const display = message.tone === 'error' || message.action || notice ? { kind: 'full' } as const
-    : statusDisplay(source, capture, local, health, receiving)
-  return { ...message, display }
+  const full = Boolean(message.tone === 'error' || message.action || notice)
+  const closable = full && canClose(source, capture, local, notice)
+  if (closable && closedText === message.text) {
+    // A closed message leaves what is still true: a blocked file is paused, otherwise nothing plays.
+    // Its button goes too, so nothing hidden stays focusable; Play, Share and Open remain.
+    const display = source === 'file' && local.status === 'paused' ? { kind: 'brief', label: 'Paused', live: false } as const : { kind: 'hidden' } as const
+    return { ...message, action: null, display, closable: false }
+  }
+  const display = full ? { kind: 'full' } as const : statusDisplay(source, capture, local, health, receiving)
+  return { ...message, display, closable }
+}
+
+function canClose(source: 'tab' | 'file', capture: CaptureState, local: LocalFileState, notice?: SwitchNotice | null) {
+  if (notice) return notice.tone === 'error'
+  // A playing file or connected tab only reaches the full box through an analysis fault.
+  if (source === 'file') return local.status === 'error' || (local.status !== 'playing' && Boolean(local.retryPlayback))
+  return capture.status === 'unsupported' || capture.status === 'error' || capture.status === 'ended'
 }
 
 function statusDisplay(source: 'tab' | 'file', capture: CaptureState, local: LocalFileState,
@@ -38,7 +56,7 @@ function statusDisplay(source: 'tab' | 'file', capture: CaptureState, local: Loc
 }
 
 function sourceMessage(source: 'tab' | 'file', capture: CaptureState, local: LocalFileState,
-  health: AnalysisHealth, receiving: boolean, notice?: SwitchNotice | null): Omit<AudioFeedback, 'display'> {
+  health: AnalysisHealth, receiving: boolean, notice?: SwitchNotice | null): Omit<AudioFeedback, 'display' | 'closable'> {
   if (notice) return { ...notice, action: notice.tone === 'error' ? 'choose-file' : null }
   if (source === 'file') {
     if (local.status === 'error') return { text: local.message, tone: 'error', action: 'choose-file' }
