@@ -8,3 +8,8 @@ export const sceneNames: Record<SceneId, string> = {
   redline: 'Redline',
   starsector: 'Starsector',
 }
+
+// Landscapes with a High graphics quality; the others render Standard when High is chosen.
+export function supportsHighQuality(id: SceneId): boolean {
+  return id === 'nocturne'
+}

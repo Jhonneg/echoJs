@@ -1,0 +1,12 @@
+{
+  "source": "UI03. Production build served by vite preview, Playwright Chromium, deviceScaleFactor 2, no audio source. canvasRatio is canvas.width divided by its CSS width.",
+  "status": "passed",
+  "nocturneStandard": { "selected": "standard", "highLabel": "High (Nocturne only)", "note": null, "canvasRatio": 1.5 },
+  "nocturneHigh": { "selected": "high", "note": null, "describedBy": null, "canvasRatio": 2 },
+  "bloomHigh": { "selected": "high", "note": "Bloom has no High setting yet and uses Standard.", "describedBy": "graphics-quality-note", "canvasRatio": 1.5 },
+  "nocturneAgain": { "selected": "high", "note": null, "canvasRatio": 2 },
+  "crimsonLow": { "selected": "low", "note": null, "canvasRatio": 0.75 },
+  "portrait390x844": { "noteX": [37, 353], "panelX": [20, 370], "panelScrolls": false, "pageOverflow": false },
+  "pageErrors": [],
+  "screenshots": ["nocturne-high.png", "bloom-high-note.png", "portrait-note.png"]
+}

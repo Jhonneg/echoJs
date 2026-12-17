@@ -9,7 +9,7 @@ import type { createAnalysis } from "../audio/analysis";
 import type { CaptureState } from "../audio/tabCapture";
 import type { LocalFileState } from "../audio/localFile";
 import type { GraphicsQuality } from "../engine/quality";
-import { sceneNames, type SceneId } from "../scenes/scene";
+import { sceneNames, supportsHighQuality, type SceneId } from "../scenes/scene";
 import { musicFeaturesFresh } from "../audio/musicFeatures";
 import { audioFeedback, type SwitchNotice } from "./audioFeedback";
 import { canAutoHide, useAutoHide } from "./autoHide";
@@ -44,6 +44,10 @@ type Props = {
   // Absent when the browser cannot go fullscreen.
   onFullscreen?(): void;
 };
+
+// Names the landscapes that use High, e.g. "Nocturne".
+const highQualityNames = (Object.keys(sceneNames) as SceneId[])
+  .filter(supportsHighQuality).map((id) => sceneNames[id]).join(", ");
 
 export function AudioControls(props: Props) {
   const { source, capture, local, analysis } = props;
@@ -142,6 +146,7 @@ export function AudioControls(props: Props) {
     restoreRecoveryFocus.current = false;
     if (document.activeElement === document.body) trigger.current?.focus({ preventScroll: true });
   }, [feedback.action]);
+  const highUnavailable = props.quality === "high" && !supportsHighQuality(props.scene);
   const title =
     source === "file" && local.status !== "empty"
       ? "Local audio"
@@ -388,16 +393,22 @@ export function AudioControls(props: Props) {
                   <select
                     id="graphics-quality"
                     value={props.quality}
+                    aria-describedby={highUnavailable ? "graphics-quality-note" : undefined}
                     onChange={(event) =>
                       props.onQuality(
                         event.currentTarget.value as GraphicsQuality,
                       )
                     }
                   >
-                    <option value="high">High</option>
+                    <option value="high">High ({highQualityNames} only)</option>
                     <option value="standard">Standard</option>
                     <option value="low">Low</option>
                   </select>
+                  {highUnavailable && (
+                    <p id="graphics-quality-note" className="source-help">
+                      {sceneNames[props.scene]} has no High setting yet and uses Standard.
+                    </p>
+                  )}
                 </div>
               </div>
               <p className="privacy-note">

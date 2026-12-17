@@ -7,7 +7,7 @@ import type NocturneSceneType from './scenes/nocturne/NocturneScene'
 import type LavenderPeaksSceneType from './scenes/lavender-peaks/LavenderPeaksScene'
 import type CrimsonHorizonSceneType from './scenes/crimson-horizon/CrimsonHorizonScene'
 import type StarsectorSceneType from './scenes/starsector/StarsectorScene'
-import { sceneNames, type SceneId } from './scenes/scene'
+import { sceneNames, supportsHighQuality, type SceneId } from './scenes/scene'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { afterFirstDraw, renderHealth } from './engine/renderHealth'
 import { LandscapeBoundary, SceneStatus } from './components/SceneStatus'
@@ -16,7 +16,7 @@ import { createAnalysis } from './audio/analysis'
 import { createTabCapture, type CaptureState } from './audio/tabCapture'
 import { AudioControls } from './components/AudioControls'
 import type { SwitchNotice } from './components/audioFeedback'
-import type { GraphicsQuality } from './engine/quality'
+import { renderedQuality, type GraphicsQuality } from './engine/quality'
 
 type LoadedScenes = {
   bloom: typeof BloomScene
@@ -155,8 +155,8 @@ export default function App() {
     }
   }, [analysis])
 
-  // Preserve the selection across landscapes while High rolls out.
-  const quality = selectedQuality === 'high' && scene !== 'nocturne' ? 'standard' : selectedQuality
+  // The selection is kept across landscapes; Options says when this one renders Standard instead.
+  const quality = renderedQuality(selectedQuality, supportsHighQuality(scene))
   const { nocturne: NocturneScene, 'lavender-peaks': LavenderPeaksScene, 'crimson-horizon': CrimsonHorizonScene, starsector: StarsectorScene, redline: RedlineScene } = loaded
 
   return (

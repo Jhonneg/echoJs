@@ -2,6 +2,12 @@
 
 Owner workflow from 2026-12-17 onward — commit each completed task locally. Push only with separate explicit permission.
 
+## UI03 · Honest High quality option — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-17
+
+[Bloom with the note](evidence/interface-quality/bloom-high-note.png) · [portrait](evidence/interface-quality/portrait-note.png). High has only ever applied to Nocturne, but the menu kept showing High elsewhere and the README promised double resolution everywhere. Added `renderedQuality` in `engine/quality.ts` and `supportsHighQuality` in `scenes/scene.ts`, used by `App.tsx`. `AudioControls.tsx` labels the option "High (Nocturne only)" and, when High is selected on another landscape, shows "*Landscape* has no High setting yet and uses Standard." under the menu, linked with `aria-describedby`. Corrected the README. Rendering is unchanged.
+
+Passed typecheck, lint, build, 89 test files (535 tests: 533 pass, 2 known voice misses) including the new `tests/quality.test.ts`, and a rerun of `verify-auto-hide.ts`. Playwright Chromium at device pixel ratio 2 on the production build: the canvas rendered at 2× in Nocturne High, 1.5× (Standard) in Bloom with High still selected and the note shown, 2× again back in Nocturne, and 0.75× on Low with no note. At 390 × 844 the note fits the panel without overflow. No page errors. [Results](evidence/interface-quality/results.json). Next is owner review of the wording.
+
 ## UI02 · Stale source notices — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-17
 
 Fixed the bug found during UI01. `App.tsx` now discards a source notice once the source state it was written for changes, instead of hiding it while the state differs. Previously a "could not be played" error for a replacement file disappeared on pause and returned on resume, which also stopped the controls hiding. Notice text, its Open audio file action and the auto-hide rules are unchanged.

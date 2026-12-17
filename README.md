@@ -45,7 +45,7 @@ ECHO is a companion to your music, not a player or a streaming service. It does 
 - **Share a tab:** in the browser's picker, choose a tab and turn on *Share tab audio*. Keep playing in that tab. The browser also asks for video; ECHO does not read or show it.
 - **Open audio file:** pick a local file. A small player appears on the scene with Play/Pause/Replay and a volume slider.
 - **Options:** status, *Disconnect* / *Cancel sharing*, a short description of how the current landscape responds, and graphics quality:
-  - *High* renders at up to twice the resolution on high-density screens. Nocturne also uses it for richer rain, reflections and steam.
+  - *High (Nocturne only)* renders Nocturne at up to twice the resolution on high-density screens, with richer rain, reflections and steam. Other landscapes have no High setting yet and use Standard, which Options points out; your choice is kept for when you return to Nocturne.
   - *Standard* is the default.
   - *Low* is softer and renders fewer pixels for slower machines.
 - **Landscape options:**

@@ -63,6 +63,7 @@ main.experience:has(> .experience-controls[data-idle]) { cursor: none; }
 .slider-control input { flex: 1; width: 0; min-width: 2rem; accent-color: #c69ab7; }
 .slider-control output { min-width: 2.5rem; text-align: right; font-variant-numeric: tabular-nums; }
 .quality-control { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; color: #d2c5da; }
+.audio-controls .quality-control .source-help { flex: 1 1 100%; margin: 0; }
 .audio-controls .privacy-note { margin-top: 1rem; color: #a99db6; font-size: 0.7rem; }
 @media (max-width: 360px) { .audio-controls { padding: 0.8rem; } }
 @media (max-width: 740px) {

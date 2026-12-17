@@ -106,6 +106,12 @@ Owner approved on 2026-12-17. A notice about a replacement file that could not b
 
 - Acceptance: the UI01 browser check shows the error leaving on pause, staying gone after resume, and the controls hiding again; typecheck, lint, build and tests pass. Stop for owner review.
 
+## UI03 — Honest High quality option
+
+Owner approved option A on 2026-12-17. Only Nocturne has a High setting; other landscapes render Standard while High stays selected. Label the option "High (Nocturne only)" and, on other landscapes with High selected, say under the menu that the landscape uses Standard. Keep the selection across landscapes. Correct the README. No rendering change. Extending High to other landscapes is a separate future task needing per-landscape hardware review.
+
+- Acceptance: unit tests for the rendered quality; browser check of the label, note and actual canvas resolution at device pixel ratio 2 across Nocturne and another landscape, and the note at 390 × 844; typecheck, lint, build and tests pass. Stop for owner review.
+
 ## L01 — Lavender Peaks static landscape
 
 Owner approved the first new landscape as a static selectable preview, using the misty lavender mountain reference. This is one bounded task; motion, audio response and the other reference directions need separate review.
