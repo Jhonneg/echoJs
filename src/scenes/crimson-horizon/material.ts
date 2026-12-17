@@ -19,11 +19,21 @@ uniform float valleyOrigin;
 varying vec2 vGround;
 uniform float contourOrigin;
 varying float vContourCoordinate;
+uniform vec3 sunPosition;
 void main() {
   vec4 world = modelMatrix * vec4(position, 1.0);
+  // Ease the moving floor into a shallow saddle before it reaches the sun.
+  // Use camera-relative depth so the pass survives every chunk rebase.
+  float ahead = cameraPosition.z - world.z;
+  float lateral = abs(world.x - sunPosition.x);
+  float opening = smoothstep(32., 64., ahead) * (1. - smoothstep(12., 21., lateral));
+  // Roll the far side under the largest bass pulse (radius 11.04 at depth 88).
+  float saddle = .02 * lateral * lateral - 9. * smoothstep(64., 92., ahead);
+  world.y = mix(world.y, saddle, opening);
   vWorld = world.xyz;
   vGround = vec2(position.z, position.z * .08 + valleyOrigin);
-  vNormal = normalize(mat3(modelMatrix) * normal);
+  vec3 passNormal = vec3(-.04 * (world.x - sunPosition.x), 1., 0.);
+  vNormal = normalize(mix(mat3(modelMatrix) * normal, normalize(passNormal), opening));
   vContourCoordinate = position.x * .065 + position.z * .045 + contourOrigin;
   vFeatures = terrainFeatures;
   vFold = terrainFold;

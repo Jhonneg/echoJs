@@ -80,15 +80,17 @@ uniform float corona;
 uniform float coronaRadius;
 uniform float glowActivity;
 
-// A family of fine loops that share two footpoints on the limb.
-float prominence(vec2 p, vec2 axis, float reach, float bend) {
-  vec2 q=vec2(dot(p,vec2(axis.y,-axis.x)),dot(p,axis));
-  q.x+=bend*(q.y-1.);
-  q.y=(q.y-.94)/reach;
-  float filament=noiseSolar(q*vec2(14.,4.)+vec2(cos(phase),sin(phase)));
-  float arc=length(vec2(q.x/.29,q.y));
-  float d=abs(arc-1.+.21*(filament-.5)+.07*sin(7.*q.y+phase));
-  return (.75*exp(-42.*d)+.26*exp(-8.*d))*(.4+filament);
+// Light travels along a short arch rooted at two points on the limb.
+// Its span stays constant as the disc pulses.
+float prominence(vec2 dir, float height, vec2 axis, float bend, float clock) {
+  float along=dot(dir,vec2(axis.y,-axis.x))+bend*height;
+  vec2 q=vec2(along/.26,height/.30);
+  float flow=noiseSolar(vec2(3.*q.x+sin(clock),4.*q.y+cos(clock)));
+  float arc=length(q)-1.+.12*(flow-.5);
+  float strands=exp(-25.*abs(arc))+.42*exp(-32.*abs(arc-.13));
+  float crest=.5+.5*sin(3.*q.x+clock);
+  return smoothstep(.78,.95,dot(dir,axis))*(strands+.27*exp(-5.*abs(arc)))
+         *(.15+.7*crest)*(.38+.62*flow);
 }
 
 void main() {
@@ -96,23 +98,25 @@ void main() {
   float r=length(p);
   if(r>3.) discard;
   vec2 dir=p/max(.001,r);
-  float d=max(0.,r-1.);
+  // Measure from the moving rim in fixed units, independent of bass scale.
+  float d=max(0.,(length(vLocal.xy)-coronaRadius)/10.35);
   vec2 t=vec2(cos(phase),sin(phase));
   float curl=field(3.3*dir+1.4*t+dir.yx*d*2.)-.5;
   vec2 ray=dir+vec2(-dir.y,dir.x)*d*(.84*curl+.13*sin(phase));
   float stream=field(ray*12.+t.yx+1.7*d);
   float fine=noiseSolar(55.*ray+2.*t);
   float feather=smoothstep(.34,.76,stream+.17*(fine-.5));
-  float reach=max(.055,.22+.54*curl+.16*corona);
-  float flame=exp(-d/reach)*(.07+1.15*feather)*(.76+.5*corona+.26*airAccent);
+  float reach=max(.055,.19+.42*curl);
+  float emissiveBand=smoothstep(.42,.73,stream+.16*curl);
+  float flame=exp(-d/reach)*(.07+1.15*feather)*(.76+emissiveBand*(.72*corona+.32*airAccent));
   float bead=exp(-12.*length(dir-vec2(-.6,.8))-11.*d);
   float rim=exp(-d*72.);
   float loops=0.;
-  if(ignition>.08 && r<2.2) {
-    float burst=smoothstep(-.45,.94,sin(2.*phase+.8*t.y));
-    loops=(.43+.85*burst)*prominence(p,vec2(.7071,.7071),.32+.36*ignition+.24*burst,-.3+.16*t.x)
-         +(.95-.57*burst)*prominence(p,vec2(-.28,.96),.46+.13*cos(3.*phase),.2);
-    loops*=smoothstep(.08,.84,ignition)*(1.-smoothstep(1.95,2.2,r));
+  if(ignition>.08 && d<.65) {
+    float drift=.5+.5*sin(2.*phase+.8*t.y);
+    loops=(.42+.85*drift)*prominence(dir,d,vec2(.7071,.7071),-.22,3.*phase)
+         +(.95-.6*drift)*prominence(dir,d,vec2(-.28,.96),.18,2.*phase+2.);
+    loops*=smoothstep(.08,.84,ignition)*(1.-smoothstep(.45,.65,d));
   }
   float halo=(.17+.18*glowActivity+.06*pulse)*exp(-3.4*d*d);
   float light=halo+flame+loops+rim+bead*2.;

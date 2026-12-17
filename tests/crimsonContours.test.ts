@@ -59,9 +59,18 @@ test('contour output ignores bass, overall intensity, broad onset events and tre
     assert.equal(pilots[0].contours.light,pilots[1].contours.light);assert.equal(pilots[0].contours.streak,pilots[1].contours.streak);assert.equal(pilots[0].contours.progress,pilots[1].contours.progress)
   }
 })
-test('authored vertex geometry/normals restored; logical streak phase matches chunk boundaries',()=>{
-  assert.ok(!terrainVertex.includes('world.y +=')&&!terrainVertex.includes('deformation'))
-  assert.ok(terrainVertex.includes('vNormal = normalize(mat3(modelMatrix) * normal)'))
+test('only the distant pass reshapes the terrain, independent of music',()=>{
+  // Keep the foreground and outer banks on the authored mesh. The vertex stage
+  // can read the fixed sun position and chunk origins, never the audio envelopes.
+  assert.deepEqual([...terrainVertex.matchAll(/uniform \w+ (\w+);/g)].map(m=>m[1]).sort(),
+    ['contourOrigin','sunPosition','valleyOrigin'])
+  assert.match(terrainVertex,/float ahead = cameraPosition.z - world.z;/)
+  assert.ok(terrainVertex.includes('smoothstep(32., 64., ahead) * (1. - smoothstep(12., 21., lateral))'))
+  assert.ok(terrainVertex.includes('world.y = mix(world.y, saddle, opening)'))
+  assert.ok(terrainVertex.includes('mix(mat3(modelMatrix) * normal, normalize(passNormal), opening)'))
+})
+
+test('logical streak phase matches chunk boundaries',()=>{
   for(const index of [-100000,-1,0,1000000]) {
     const a=((contourOrigin(index)-48*.045)%1+1)%1,b=contourOrigin(index+1)
     assert.ok(Math.abs(a-b)<1e-9)

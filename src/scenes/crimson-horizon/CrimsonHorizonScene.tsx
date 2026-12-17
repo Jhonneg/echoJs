@@ -218,14 +218,14 @@ function Composition({ quality, target, reducedMotion, signal, reactivity, attem
       material.uniforms.sunPosition.value.set(0, 6, z - 88)
     }
     const candidateScale = 1 + (response?.body ?? 0) * .15 + (response?.low ?? 0) * .05
+    const discScale = (1 + state.sunPulse * .05) * (1 - (response?.weight ?? 0)) + candidateScale * (response?.weight ?? 0)
     if (sun.current) {
       sun.current.position.set(0, 6, z - 88)
-      sun.current.scale.setScalar((1 + state.sunPulse * .05) * (1 - (response?.weight ?? 0)) + candidateScale * (response?.weight ?? 0))
+      sun.current.scale.setScalar(discScale)
     }
     if (glow.current) {
       // Project the centre through the sphere onto the more distant halo.
       glow.current.position.set(-camera.position.x / 8, 6 + (6 - camera.position.y) / 8, z - 99)
-      glow.current.scale.setScalar(1 + state.sunPulse * 0.12)
     }
     if (sky.current) sky.current.position.copy(camera.position)
     if (sunMaterial.current) {
@@ -259,7 +259,7 @@ function Composition({ quality, target, reducedMotion, signal, reactivity, attem
       glowMaterial.current.uniforms.pulse.value = state.sunPulse * (1 - (response?.weight ?? 0))
       glowMaterial.current.uniforms.corona.value = Math.max(shape.corona, (response?.low ?? 0) * (response?.weight ?? 0) * (1 - (candidateScale - 1)))
       // Halo plane is farther away than the sphere; align its ring in perspective.
-      glowMaterial.current.uniforms.coronaRadius.value = 10.35 * candidateScale / (1 + state.sunPulse * .12)
+      glowMaterial.current.uniforms.coronaRadius.value = 10.35 * discScale
     }
     if (stream.current?.failed) report('error')
     else if (started.current) report(state.blocked ? 'waiting' : 'ready')
