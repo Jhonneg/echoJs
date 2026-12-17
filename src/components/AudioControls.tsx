@@ -318,10 +318,10 @@ export function AudioControls(props: Props) {
                 {props.scene === "crimson-horizon" && (
                   <p className="source-help">
                     Travel stays steady, even in silence. Low hits pulse the
-                    sun; low mids light the contours and high mids send brief
-                    streaks. A build-up brightens the crimson rims and thickens
-                    the haze, and the drop sends a great wave down the valley
-                    and flares the sun. Move the mouse to look around.
+                    eclipsed sun. Low mids light the contours and high mids send
+                    brief streaks. Plasma curls inward during a build-up. On a
+                    drop the sun ignites, the sky turns crimson and light sweeps
+                    across the ridges and valley floor. Move the mouse to look around.
                   </p>
                 )}
                 {props.scene === "starsector" && (

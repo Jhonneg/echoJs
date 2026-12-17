@@ -1,3 +1,4 @@
+import { sunFragment, glowFragment, solarNoise } from './solarShaders'
 import { createValley, launchValleyWave, updateValley, writeValleyUniforms, valleyOrigin } from './valley'
 import { Component, useEffect, useMemo, useRef, useState, useCallback, useSyncExternalStore, type ReactNode, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
@@ -21,41 +22,12 @@ const sunVertex = `varying vec3 vLocal;
 varying vec3 vWorld;
 void main() { vLocal = position; vec4 world = modelMatrix * vec4(position, 1.0); vWorld = world.xyz;
   gl_Position = projectionMatrix * viewMatrix * world; }`
-const sunFragment = `uniform float activity;
-uniform float pulse;
-varying vec3 vLocal;
-varying vec3 vWorld;
-${nightshade}
-void main() {
-  float gradient = clamp(vLocal.y / 18.4 + 0.5, 0.0, 1.0);
-  vec3 fullSun = mix(vec3(0.82, 0.055, 0.27), vec3(1.0, 0.34, 0.61), gradient);
-  // Sun glow pass (owner option b): at rest the sun is a clear soft disc (was 5.5% of full).
-  vec3 dimSun = mix(nightColor(normalize(vWorld - cameraPosition)), fullSun, 0.2);
-  gl_FragColor = vec4(mix(dimSun, fullSun, activity) * (1.0 + pulse * 0.2), 1.0);
-  #include <colorspace_fragment>
-}`
-const glowFragment = `uniform float airAccent;
-uniform float corona;
-uniform float coronaRadius;
-uniform float glowActivity;
-uniform float pulse;
-varying vec3 vLocal;
-void main() {
-  float glow = exp(-dot(vLocal.xy, vLocal.xy) / 240.0) * (0.003 + glowActivity * 0.17 + pulse * 0.06);
-  float radius = length(vLocal.xy);
-  float ringDistance = (radius - coronaRadius - (1.0 - corona) * 1.4) / .4;
-  float ring = exp(-ringDistance * ringDistance) * corona * .42;
-  // Sun glow pass: a soft dark-red halo just outside the disc (radius about 10 here), present at
-  // rest and growing with the existing sun activity.
-  float halo = exp(-pow(max(radius - 9.5, 0.0) / 7.0, 2.0)) * (0.08 + glowActivity * 0.12);
-  glow += halo;
-  gl_FragColor = vec4(mix(vec3(0.65, 0.012, 0.09), vec3(1.0, .2, .4), ring / max(.001, glow + ring)), glow + ring + exp(-ringDistance * ringDistance) * airAccent * .12 * (0.5 + 0.5 * sin(atan(vLocal.y, vLocal.x) * 43.0)));
-  #include <colorspace_fragment>
-}`
 // The sky dithers its output (three.js's built-in dithering), so the dark gradient doesn't band.
 // Constellations (CS01) draw one line per beat; see constellations.ts and constellationBeats.ts.
 const figures = packConstellations()
-const skyFragment = `uniform float atmosphereDensity;
+const skyFragment = solarNoise + `uniform float ignition;
+uniform float phase;
+uniform float atmosphereDensity;
 uniform float atmosphereWarmth;
 uniform float airAccent;
 uniform float songPeak;
@@ -105,7 +77,20 @@ void main() {
   float beat = constellationPulse * constellationLevel;
   vec3 stars = vec3(.7, .22, .45) * (speck * step(1.0-detailDensity, pick) * starLevel + figureStars * (starLevel + beat * .35)) * band;
   vec3 figureLines = vec3(.55, .2, .42) * lines * (.08 + .07 * beat) * constellationLevel;
-  gl_FragColor = vec4(atmosphericNight(ray, atmosphereDensity, atmosphereWarmth) + stars + figureLines, 1.0);
+  // Soft wind-swept vapour along the horizon leaves the upper sky clear.
+  vec2 wind = vec2(cos(phase),sin(phase));
+  vec2 uv = vec2(ray.x*3.6, ray.y*17.-1.3*abs(ray.x));
+  float veil = field(uv+.42*wind);
+  float wisp = field(uv*vec2(1.6,2.3)+1.7*veil+.36*wind.yx);
+  float horizon = 1.-smoothstep(.035,.37,ray.y);
+  float spill = exp(-4.*abs(ray.x)) * horizon;
+  float cloud = smoothstep(.26,.78,.52*veil+.48*wisp);
+  vec3 night = atmosphericNight(ray, atmosphereDensity, atmosphereWarmth);
+  night *= mix(vec3(.63,.45,.84),vec3(1.,.62,.95),ignition);
+  night += vec3(.042,.001,.009)*horizon*(.18+.82*cloud);
+  night += vec3(.35,.008,.038)*spill*(.15+.85*ignition)*(.23+cloud);
+  night += vec3(.075,.002,.02)*ignition*horizon*cloud;
+  gl_FragColor = vec4(night + stars + figureLines, 1.0);
   #include <colorspace_fragment>
   #include <dithering_fragment>
 }`
@@ -129,7 +114,7 @@ function TerrainChunk({ entry, meshes, materials }: { entry: TerrainEntry, meshe
     return value
   }, [entry.data])
   useEffect(() => () => geometry.dispose(), [geometry])
-  const uniforms = useMemo(() => ({ atmosphereDensity: { value: 0 }, atmosphereWarmth: { value: 0 }, presenceAccent: { value: 0 }, activity: { value: 0 }, contourLight: { value: 0 }, contourStreak: { value: 0 },
+  const uniforms = useMemo(() => ({ front: { value: 1 }, ignition: { value: 0 }, atmosphereDensity: { value: 0 }, atmosphereWarmth: { value: 0 }, presenceAccent: { value: 0 }, activity: { value: 0 }, contourLight: { value: 0 }, contourStreak: { value: 0 },
     valleyWaves: { value: new Float32Array(16) }, valleyGlow: { value: 0 }, songRim: { value: 0 }, baseSwell: { value: 0 }, valleyOrigin: { value: valleyOrigin(entry.index) },
     contourProgress: { value: 0 }, contourOrigin: { value: contourOrigin(entry.index) },
     musicHaze: { value: 0 }, musicWeight: { value: 0 }, sunPosition: { value: new Vector3(0, 6, -64) } }), [entry.index])
@@ -155,9 +140,9 @@ function Composition({ quality, target, reducedMotion, signal, reactivity, attem
   const materials = useRef(new Map<number, ShaderMaterial>())
   const sun = useRef<Mesh>(null), glow = useRef<Mesh>(null), sky = useRef<Mesh>(null)
   const sunMaterial = useRef<ShaderMaterial>(null), glowMaterial = useRef<ShaderMaterial>(null)
-  const sunUniforms = useMemo(() => ({ activity: { value: 0 }, pulse: { value: 0 } }), [])
-  const glowUniforms = useMemo(() => ({ airAccent: { value: 0 }, corona: { value: 0 }, coronaRadius: { value: 10.35 }, glowActivity: { value: 0 }, pulse: { value: 0 } }), [])
-  const skyUniforms = useMemo(() => ({ atmosphereDensity: { value: 0 }, atmosphereWarmth: { value: 0 }, airAccent: { value: 0 }, songPeak: { value: 0 }, detailDensity: { value: .03 },
+  const sunUniforms = useMemo(() => ({ phase: { value: 0 }, ignition: { value: 0 }, activity: { value: 0 }, pulse: { value: 0 } }), [])
+  const glowUniforms = useMemo(() => ({ phase: { value: 0 }, ignition: { value: 0 }, airAccent: { value: 0 }, corona: { value: 0 }, coronaRadius: { value: 10.35 }, glowActivity: { value: 0 }, pulse: { value: 0 } }), [])
+  const skyUniforms = useMemo(() => ({ phase: { value: 0 }, ignition: { value: 0 }, atmosphereDensity: { value: 0 }, atmosphereWarmth: { value: 0 }, airAccent: { value: 0 }, songPeak: { value: 0 }, detailDensity: { value: .03 },
     constellationStars: { value: figures.stars }, constellationLines: { value: figures.lines },
     constellationDrawn: { value: 0 }, constellationLeaving: { value: 0 }, constellationLevel: { value: 0 }, constellationPulse: { value: 0 } }), [])
   const skyMaterial = useRef<ShaderMaterial>(null)
@@ -210,6 +195,8 @@ function Composition({ quality, target, reducedMotion, signal, reactivity, attem
     for (const [index, mesh] of meshes.current) mesh.position.z = chunkRenderZ(index, state.distance)
     for (const [index, material] of materials.current) {
       writeValleyUniforms(valley.current, index, now / 1000, reactivity, material.uniforms.valleyWaves.value)
+      material.uniforms.front.value = shape.front
+      material.uniforms.ignition.value = shape.ignition
       material.uniforms.valleyGlow.value = valley.current.glow
       material.uniforms.baseSwell.value = valley.current.swell * Math.min(1, Math.max(0, reactivity))
       material.uniforms.atmosphereDensity.value = Math.min(1, (response?.atmosphere.density ?? 0) * (response?.weight ?? 0) + shape.haze)
@@ -230,16 +217,21 @@ function Composition({ quality, target, reducedMotion, signal, reactivity, attem
       sun.current.scale.setScalar((1 + state.sunPulse * .05) * (1 - (response?.weight ?? 0)) + candidateScale * (response?.weight ?? 0))
     }
     if (glow.current) {
-      glow.current.position.set(0, 6, z - 99)
+      // Project the centre through the sphere onto the more distant halo.
+      glow.current.position.set(-camera.position.x / 8, 6 + (6 - camera.position.y) / 8, z - 99)
       glow.current.scale.setScalar(1 + state.sunPulse * 0.12)
     }
     if (sky.current) sky.current.position.copy(camera.position)
     if (sunMaterial.current) {
+      sunMaterial.current.uniforms.phase.value = shape.phase
+      sunMaterial.current.uniforms.ignition.value = shape.ignition
       sunMaterial.current.uniforms.activity.value = state.sun
       sunMaterial.current.uniforms.pulse.value = state.sunPulse
     }
     const airAccent = (response?.air ?? 0) * (response?.weight ?? 0)
     if (skyMaterial.current) {
+      skyMaterial.current.uniforms.phase.value = shape.phase
+      skyMaterial.current.uniforms.ignition.value = shape.ignition
       skyMaterial.current.uniforms.atmosphereDensity.value = Math.min(1, (response?.atmosphere.density ?? 0) * (response?.weight ?? 0) + shape.haze)
       skyMaterial.current.uniforms.atmosphereWarmth.value = Math.min(1, (response?.atmosphere.warmth ?? 0) * (response?.weight ?? 0) + shape.warmth)
       skyMaterial.current.uniforms.airAccent.value = airAccent
@@ -253,6 +245,8 @@ function Composition({ quality, target, reducedMotion, signal, reactivity, attem
       sky.constellationPulse.value = sketch.pulse
     }
     if (glowMaterial.current) {
+      glowMaterial.current.uniforms.phase.value = shape.phase
+      glowMaterial.current.uniforms.ignition.value = shape.ignition
       glowMaterial.current.uniforms.airAccent.value = airAccent
       glowMaterial.current.uniforms.glowActivity.value = Math.min(SONG_SHAPE.glowCap,
         state.sun * (1 - (response?.weight ?? 0)) + (response?.glowActivity ?? 0) * (response?.weight ?? 0) + shape.glow)
@@ -307,7 +301,7 @@ export default function CrimsonHorizonScene({ signal, reactivity, quality, pilot
     window.addEventListener('blur', reset)
     return () => window.removeEventListener('blur', reset)
   }, [])
-  return <section className="crimson-stage" aria-label="Crimson Horizon: a three-dimensional dark mountain valley beneath a pink sun"
+  return <section className="crimson-stage" aria-label="Crimson Horizon: a three-dimensional dark mountain valley beneath a sun shifting from eclipse to crimson plasma"
     onPointerMove={event => {
       if (event.pointerType !== 'mouse' || reducedMotion) return
       const bounds = event.currentTarget.getBoundingClientRect()

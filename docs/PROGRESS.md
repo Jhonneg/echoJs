@@ -1,6 +1,18 @@
 # ECHO — current checkpoint
 
-Owner workflow from 2026-12-15 onward — commit each task locally when the owner approves the result. Push only with separate explicit permission.
+Owner workflow from 2026-12-17 onward — commit each completed task locally. Push only with separate explicit permission.
+
+## Crimson Horizon · Eclipse to plasma — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-17
+
+The owner selected B into A and approved the full landscape pass. In `src/scenes/crimson-horizon/`, `songShape.ts` drives the transition, `solarShaders.ts` draws the evolving corona and plasma, `CrimsonHorizonScene.tsx` lights the sky and aligns the halo, and `material.ts` carries light across the ridges and valley folds. The terrain, camera, beat constellations and audio analysis are unchanged. Updated AudioControls help, README and the Crimson song-shape tests.
+
+[20-second preview](evidence/crimson/eclipse/transition.mp4) uses generated music and a fixed-step replay of its analysis in Chromium at 960 × 540 and 20 fps. The drop occurs about 7 seconds in. A separate Playwright run with the generated file in the production player showed the front launch at 16.02 s, ignition above 99% by 18.24 s and cooling afterward. The solar phase held steady in reduced motion. Inspected desktop, wide with opposite pointer positions and Low portrait framing.
+
+Passed typecheck, lint, build, all 88 test files, `node scripts/verify-crimson-candidate.ts`, documentation links and diff checks. Existing bundle size and Three.Clock warnings remain. Software WebGL cannot establish native performance. Next is owner review of appearance and timing with real music.
+
+### Concept references
+
+Generated and inspected three 1672 × 941 PNG concepts using OpenAI image generation and the [existing scene](evidence/crimson/song-stars/beat-8s-complete.jpg). [A · Living Plasma](../references/crimson-horizon/sun/a-living-plasma.png), [B · Dark Eclipse](../references/crimson-horizon/sun/b-dark-eclipse.png) and [C · Cosmic Synthwave](../references/crimson-horizon/sun/c-cosmic-synthwave.png) share the framing with some variation in the terrain and lighting.
 
 ## Lavender Peaks · Music review — OWNER APPROVED — 2026-12-17
 

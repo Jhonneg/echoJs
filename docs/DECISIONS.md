@@ -1165,3 +1165,7 @@ The owner could barely see the painted halo and chose to make it the focus of th
 ## 2026-12-17 — Motion within the Lavender Peaks moon
 
 The owner found the disc too static and approved subtle expansion, a changing corona and passing clouds. Allow up to 8% expansion on the existing halo response, preserving the centre and orientation. Use the sky’s animation phases for the silver wisps and thin cloud so both pause with reduced motion. Keep the painted crater pattern and the previous drop timing.
+
+## 2026-12-17 — Crimson Horizon from eclipse to plasma
+
+The owner chose Dark Eclipse for calm passages and Living Plasma for drops, then approved lighting the full landscape with that transition. Drive the sun, sky and terrain from the existing build and drop signals. Leave room during builds for the drop to fill the disc. Carry the extra light from the pass to the foreground over 1.8 seconds, keeping the build light ahead of it. Preserve the terrain, camera, bass response and beat constellations. Reduced motion holds the solar pattern still and allows slow build changes only. The concept images are references. The scene renders the effect procedurally.

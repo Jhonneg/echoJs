@@ -15,7 +15,7 @@ const song = (t: number): Levels => t < 14 ? { bass: 0.23, mids: 0.12, highs: 0 
   : t < 46 ? { bass: pulse(t, 0.41), mids: 0.15, highs: 0.08 }
   : { bass: 0.12, mids: 0.1, highs: 0 }
 const raw = (k: number) => (0.18 * k) / (1 - k)
-type Row = { t: number; build: number; surge: number; rim: number; haze: number; warmth: number; glow: number; corona: number; wave: number }
+type Row = { t: number; front: number; ignition: number; phase: number; build: number; surge: number; rim: number; haze: number; warmth: number; glow: number; corona: number; wave: number }
 
 function run(seconds: number, levels: (t: number) => Levels, options: { reactivity?: number; reduced?: boolean; enabled?: boolean } = {}) {
   const store = createMusicFeatureStore(), state = createSongShape(), reader = store.reader
@@ -30,7 +30,7 @@ function run(seconds: number, levels: (t: number) => Levels, options: { reactivi
     store.publish(input)
     updateSongShape(state, reader.read(), 1 / 60, t, options.reactivity ?? 1, options.reduced ?? false, options.enabled ?? true)
     const { build, surge, rim, haze, warmth, glow, corona, wave } = state
-    rows.push({ t, build, surge, rim, haze, warmth, glow, corona, wave })
+    rows.push({ t, front: state.front, ignition: state.ignition, phase: state.phase, build, surge, rim, haze, warmth, glow, corona, wave })
   }
   return rows
 }
@@ -87,4 +87,35 @@ test('the drop wave is wider and longer than a full bass wave, and swells the su
   assert.ok(end[1] === 0 && end[5] === 0, 'both end on the usual lifetime')
   assert.match(terrainFragment, /songRim \* RIM_BUILD/)
   assert.match(terrainFragment, /songRim \* FLOOR_RIM_BUILD/)
+})
+
+test('the eclipse opens from the rim during builds, ignites on a drop and cools back down', () => {
+  const rows = run(56, song)
+  assert.equal(at(rows, 8).ignition, 0)
+  const build = at(rows, 29.5).ignition
+  assert.ok(build > .25 && build < .66)
+  const launch = rows.findIndex(r => r.wave > 0)
+  assert.ok(launch > 0)
+  assert.equal(rows[launch - 1].front, 1)
+  assert.equal(rows[launch].front, 0)
+  assert.ok(Math.abs(rows[launch + 54].front - .5) < .001)
+  assert.equal(rows[launch + 109].front, 1)
+  assert.ok(at(rows, 32).ignition > .95)
+  assert.ok(at(rows, 54).ignition < .01)
+  for (let i = 1; i < rows.length; i++) {
+    const frame = rows[i]
+    assert.ok(Math.abs(frame.ignition - rows[i-1].ignition) < .1)
+    assert.ok(frame.phase >= 0 && frame.phase < 2*Math.PI)
+  }
+  assert.ok(run(40, song, { reduced: true }).every(r => r.front === 1 && r.phase === 0 && r.ignition <= .65))
+  assert.ok(run(40, song, { reactivity: 0 }).every(r => r.front === 1 && r.ignition === 0))
+})
+
+test('pause fades the star while a new live session clears the previous ignition', () => {
+  const state = createSongShape(), view = createMusicFeatureStore().reader.read()
+  state.ignition = 1
+  updateSongShape(state, view, .03, 0, 1, false, true)
+  assert.ok(state.ignition > .95 && state.ignition < 1)
+  updateSongShape(state, { ...view, status: 'active', session: 2 }, .03, .03, 1, false, true)
+  assert.equal(state.ignition, 0)
 })

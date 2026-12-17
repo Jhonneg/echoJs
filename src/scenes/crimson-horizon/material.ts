@@ -42,6 +42,8 @@ export const terrainFragment = `#define BASE_SWELL 0.6
 #define RIM_BUILD ${SONG_SHAPE.rimLift.toFixed(2)}
 #define FLOOR_RIM_BUILD ${SONG_SHAPE.floorRimLift.toFixed(2)}
 uniform float songRim;
+uniform float ignition;
+uniform float front;
 uniform float atmosphereDensity;
 uniform float atmosphereWarmth;
 uniform float presenceAccent;
@@ -87,6 +89,8 @@ void main() {
   // 40 m, so each farther range reads a step lighter (the far ranges are already lifted by the night
   // fade) and nearer ridges stand out as dark silhouettes against the ones behind.
   color *= mix(1.0, mix(NEAR_LAYER_VALUE, 1.0, smoothstep(20.0, 40.0, depth)), smoothstep(0.1, 0.6, vFeatures.z));
+  // Pull the unlit slopes into silhouette without crushing the distant haze.
+  color *= mix(vec3(.48,.31,.66), vec3(1.1,.68,1.), ignition);
   float crests = clamp(ridgeLine(vFeatures.x) + ridgeLine(vFeatures.y) * 0.3, 0.0, 1.0);
   float slopes = 0.4 + 0.6 * smoothstep(0.05, 0.55, 1.0 - abs(normal.y));
   // The bank value is 0 on the valley floor; interpolation can dip a hair below 0 there, and pow()
@@ -181,6 +185,29 @@ void main() {
   float floorMaskRim = (1.0 - smoothstep(0.1, 0.4, vFeatures.z)) * (1.0 - smoothstep(35.0, 60.0, depth));
   float floorRim = foldCrest * sunward * floorMaskRim * (FLOOR_RIM_REST + activity * FLOOR_RIM_ACTIVE + songRim * FLOOR_RIM_BUILD);
   color += vec3(0.85, 0.02, 0.1) * floorRim;
+  // Light travels toward the viewer from the pass. The existing beat waves
+  // still occupy the centre, while this wider front reaches the valley walls.
+  float distanceFromSun = clamp((72.-depth)/72.,0.,1.);
+  float arrival = .06+.74*distanceFromSun+.07*abs(ray.x);
+  float wash = ignition*(1.-smoothstep(.012,.13,abs(front-arrival)));
+  // Keep the build light ahead of the advancing drop.
+  float lit = mix(min(.65,ignition),ignition,smoothstep(arrival-.17,arrival+.07,front));
+  float side = .18+.82*sunward;
+  float ridge = exp(-abs(vFeatures.x)*6.)*rimMask;
+  float reflected = side*(ridge*.52+rimMask*(.04+.14*directional));
+  color += vec3(.78,.012,.082)*reflected*(.055+.34*lit+.65*wash);
+  color += vec3(.65,.038,.095)*rim*(lit+wash);
+  color += vec3(.12,.002,.026)*middleDistance*rimMask*wash;
+
+  // Reflect the sun in broken ribbons following the authored folds.
+  // Integer harmonics of the valley coordinate stay aligned across chunks.
+  float drift = sin(3.*vGround.y+.85*vWorld.x);
+  float ripple = sin(7.*vGround.y+drift+vWorld.x*1.8);
+  float sheen = exp(-abs(vFold)*8.)*(.7+.3*ripple);
+  float path = exp(-channelDistance*.75)*(.53+.27*ripple+.2*drift);
+  float reflection = (.45*sheen+.7*path)*(.035+.29*lit+.42*wash);
+  color += vec3(.84,.008,.079)*floorMask*reflection*(1.-smoothstep(45.,76.,depth));
+  color += vec3(.38,.009,.044)*lit*baseGlow;
   gl_FragColor = vec4(color, 1.0);
   #include <colorspace_fragment>
 }`
