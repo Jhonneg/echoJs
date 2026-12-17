@@ -100,6 +100,12 @@ Owner approved on 2026-12-17. While a local file plays or a shared tab is receiv
 
 - Acceptance: unit tests for the hide rule; browser check of file, mocked tab, hover, keyboard, wheel, Options, error, pause, reduced motion, portrait and short layouts; typecheck, lint, build and tests pass. Owner reviews timing and feel with real music, real tab sharing, touch and a screen reader. Stop for owner review.
 
+## UI02 — Stale source notices
+
+Owner approved on 2026-12-17. A notice about a replacement file that could not be played reappeared after pause and resume, and held the auto-hiding controls up. Discard a notice once the source state it was written for changes, instead of only hiding it. No change to its text, action, timing or the auto-hide rules.
+
+- Acceptance: the UI01 browser check shows the error leaving on pause, staying gone after resume, and the controls hiding again; typecheck, lint, build and tests pass. Stop for owner review.
+
 ## L01 — Lavender Peaks static landscape
 
 Owner approved the first new landscape as a static selectable preview, using the misty lavender mountain reference. This is one bounded task; motion, audio response and the other reference directions need separate review.

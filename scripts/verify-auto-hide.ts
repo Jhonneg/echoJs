@@ -90,13 +90,25 @@ try{
  await evaluate('document.activeElement.blur();true');await wait('document.querySelector(".experience-controls").hasAttribute("data-idle")',5000)
  report.checks.push('Options open kept controls visible for 4.5 s; after Escape, keyboard focus on Options kept them visible for 4 s; they hid once focus left')
 
- // 8. Paused keeps them visible.
+ // 8. An error notice keeps them visible while the file continues playing.
+ await mouse('mouseMoved',200,220);await setFile(broken)
+ await wait('document.querySelector(".audio-feedback").dataset.tone==="error"');assert.equal(await evaluate('!window.__uiAudio.paused'),true)
+ await restAway();await staysVisible(4500);await screenshot('desktop-error-visible')
+ report.checks.push('Unplayable replacement file: error and recovery button kept controls visible for 4.5 s while the original file kept playing')
+
+ // 9. Paused keeps them visible and discards the error; resuming does not bring it back (UI02).
+ const errorShown='document.querySelector(".audio-feedback").dataset.tone==="error"||document.querySelector("#audio-feedback-status").textContent.includes("could not be played")'
  await evaluate('document.querySelector(".scene-player button").click();true');await wait('window.__uiAudio.paused')
- await restAway();await staysVisible(4500);report.checks.push('Paused file kept controls visible for 4.5 s')
+ assert.equal(await evaluate(errorShown),false,'error still shown while paused')
+ await restAway();await staysVisible(4500)
  // Rewind so the 45 s fixture does not end (an ended file correctly keeps the controls up).
  await evaluate('window.__uiAudio.currentTime=0;document.querySelector(".scene-player button").click();true');await wait('!window.__uiAudio.paused')
+ await pause(1000);assert.equal(await evaluate(errorShown),false,'error came back after resuming')
+ assert.equal(await evaluate('document.querySelector("#audio-feedback-status").textContent'),'Playing local audio.')
+ delay=await hiddenAfter(await restAway());assert.ok(delay>=2950&&delay<=3600,`hide delay after resume ${delay}`)
+ report.checks.push({case:'Pause discarded the error and kept controls visible for 4.5 s; after resuming the error stayed gone and the controls hid again',delayMs:Math.round(delay)})
 
- // 9. Reduced motion switches instantly.
+ // 10. Reduced motion switches instantly.
  await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]})
  await hiddenAfter(await restAway())
  const instant=await look();assert.equal(instant.transition,'0s');assert.equal(instant.opacity,0)
@@ -104,7 +116,7 @@ try{
  await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]})
  report.checks.push({case:'Reduced motion: no transition, opacity 0 at the moment of hiding and 1 at the moment of input',instant,back})
 
- // 10. Narrow and short screens.
+ // 11. Narrow and short screens.
  for(const [width,height,label] of [[390,844,'portrait'],[844,390,'short']] as const){
   await metrics(width,height);await mouse('mouseMoved',20,20)
   await hiddenAfter(await evaluate('window.__lastInput'));await pause(1000)
@@ -113,13 +125,6 @@ try{
   report.checks.push({viewport:label,hidden:v})
  }
  await metrics(1440,810)
-
- // 11. An error notice keeps them visible while the file continues playing. Run last for the file:
- // a stale notice returns after pause/resume (pre-existing, see PROGRESS), which would hold them up.
- await mouse('mouseMoved',200,220);await setFile(broken)
- await wait('document.querySelector(".audio-feedback").dataset.tone==="error"');assert.equal(await evaluate('!window.__uiAudio.paused'),true)
- await restAway();await staysVisible(4500);await screenshot('desktop-error-visible')
- report.checks.push('Unplayable replacement file: error and recovery button kept controls visible for 4.5 s while the original file kept playing')
 
  // 12. Mocked generated tab stream: hides while sound arrives, shows again when it falls silent.
  await evaluate(`(()=>{const ctx=new AudioContext(),osc=ctx.createOscillator(),gain=ctx.createGain(),out=ctx.createMediaStreamDestination();osc.frequency.value=110;gain.gain.value=.4;osc.connect(gain);gain.connect(out);osc.start();void ctx.resume();

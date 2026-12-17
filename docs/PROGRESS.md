@@ -2,13 +2,19 @@
 
 Owner workflow from 2026-12-17 onward — commit each completed task locally. Push only with separate explicit permission.
 
+## UI02 · Stale source notices — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-17
+
+Fixed the bug found during UI01. `App.tsx` now discards a source notice once the source state it was written for changes, instead of hiding it while the state differs. Previously a "could not be played" error for a replacement file disappeared on pause and returned on resume, which also stopped the controls hiding. Notice text, its Open audio file action and the auto-hide rules are unchanged.
+
+`verify-auto-hide.ts` now runs the error case before pause, as originally planned, and checks that pause clears the error, resuming leaves it gone with the status "Playing local audio." and the controls hide again after 3001 ms. Before the fix this sequence brought the error back. Passed typecheck, lint, build, all 88 test files (533 tests: 531 pass, 2 known voice misses) and the full auto-hide check. `verify-quick-actions.ts` still stops at the known 844 × 390 Options overlap that predates UI01. Unchanged: a failed replacement still keeps the controls up until the source state changes, and an error that resolves after the state changed is still not shown. Next is owner review.
+
 ## UI01 · Auto-hide controls — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-17
 
 [Hidden](evidence/interface-auto-hide/desktop-hidden.png) and [revealed](evidence/interface-auto-hide/desktop-revealed.png). Added `src/components/autoHide.ts` and its tests, and connected it in `AudioControls.tsx` and `index.css`. While a file plays or a shared tab is receiving sound, the toolbar, status and player fade out after 3 s without input and the pointer hides. Any mouse movement, click, touch, wheel or key press brings them back. They stay up with no source, when paused or ended, with an error, while Options is open, or while the pointer or keyboard focus is on a control. Reduced motion switches instantly. Scenes, audio and fullscreen are unchanged.
 
 Passed typecheck, lint, build, all 88 test files (533 tests: 531 pass, 2 known voice misses) and the new `node scripts/verify-auto-hide.ts` in headless Brave with generated audio. Measured hide delays were 3001 ms for the file and 3002 ms for a mocked generated tab. The first run showed a tap on hidden controls pressed Pause because touch sends its click after the controls return; the hook now discards it. `verify-quick-actions.ts` now moves the pointer before each layout check. It still fails at 844 × 390 with Options open, where the panel covers the landscape selector. The unchanged code at `bfbf920` fails at the same point, so that predates UI01. Existing bundle size warning remains.
 
-Found while testing, not fixed: an error notice about an unplayable replacement file returns after pause and resume, because `App.tsx` hides notices by source state instead of clearing them. It would also keep the controls visible. Next is owner review of the timing and fade with real music, real tab sharing, a touch device and a screen reader.
+Found while testing and fixed separately in UI02: an error notice about an unplayable replacement file returned after pause and resume. Next is owner review of the timing and fade with real music, real tab sharing, a touch device and a screen reader.
 
 ## Crimson Horizon · Branching valley light — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-17
 

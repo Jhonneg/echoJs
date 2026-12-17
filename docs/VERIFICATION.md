@@ -209,7 +209,7 @@ Run41 test files/lint/typecheck/build and preserve all91 R3/R4 source hashes. Do
 
 ## UI01 auto-hide controls — 2026-12-17
 
-Run `node --test tests/autoHide.test.ts`, then after build `node scripts/verify-auto-hide.ts`. Fresh headless Brave over CDP with the generated long WAV and an explicitly mocked generated tab stream. It checks the 3 s delay, hidden opacity, pointer and click pass-through, a revealing tap that does not press Pause, hover, Tab focus, wheel, Options, an error notice, pause, reduced motion, 390 × 844 and 844 × 390, and a tab that falls silent. Evidence is in `docs/evidence/interface-auto-hide/`. Real tab sharing, touch hardware, screen readers and the feel of the timing remain owner checks. `verify-quick-actions.ts` moves the pointer before each layout check because of UI01.
+Run `node --test tests/autoHide.test.ts`, then after build `node scripts/verify-auto-hide.ts`. Fresh headless Brave over CDP with the generated long WAV and an explicitly mocked generated tab stream. It checks the 3 s delay, hidden opacity, pointer and click pass-through, a revealing tap that does not press Pause, hover, Tab focus, wheel, Options, an error notice, pause, reduced motion, 390 × 844 and 844 × 390, and a tab that falls silent. Since UI02 it also checks that pause discards an error notice and resuming does not bring it back. Evidence is in `docs/evidence/interface-auto-hide/`. Real tab sharing, touch hardware, screen readers and the feel of the timing remain owner checks. `verify-quick-actions.ts` moves the pointer before each layout check because of UI01.
 
 ## Public direct-action toolbar — 2026-11-23
 

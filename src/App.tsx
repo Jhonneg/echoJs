@@ -127,9 +127,11 @@ export default function App() {
   const controller = useRef<ReturnType<typeof createTabCapture> | null>(null)
   // Each Share/Open request takes a token; a slower earlier request must not undo a later one.
   const switchToken = useRef(0)
-  // A notice describes the source state it was written for and hides once that state changes.
+  // A notice describes the source state it was written for and is discarded once that state
+  // changes, so returning to the same state (pause, then play) cannot bring it back.
   const [notice, setNotice] = useState<SwitchNotice & { key: string } | null>(null)
   const sourceKey = `${source}|${capture.status}|${local.status}`
+  if (notice && notice.key !== sourceKey) setNotice(null)
   // A file released for a pending share, put back if sharing does not connect.
   const pendingRestore = useRef<{ token: number, file: File, time: number } | null>(null)
   const restoreFile = (token: number, reason: string) => {
@@ -184,7 +186,7 @@ export default function App() {
           nocturneLightingMode={nocturneLightingMode} onNocturneLightingMode={setNocturneLightingMode}
           nocturneLighting={nocturneLighting} onNocturneLighting={setNocturneLighting}
           volume={volume}
-          notice={notice?.key === sourceKey ? notice : null}
+          notice={notice}
           quality={selectedQuality} onQuality={setQuality}
           onShare={() => {
             const token = ++switchToken.current
