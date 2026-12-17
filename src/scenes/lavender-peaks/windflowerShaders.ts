@@ -4,10 +4,9 @@ import { GUST_SAMPLES } from './windflowerResponse.ts'
 // in camera space. The terrain and stems still have true depth.
 const projection = `
 uniform vec4 frame;
-uniform vec2 breeze;
+uniform vec4 phases;
 uniform vec2 look;
-#define phase breeze.x
-// At five metres, move at most 0.8% of the view horizontally and 0.5% vertically.
+// At five metres a unit of look moves the view by 0.8% horizontally and 0.5% vertically.
 // Account for the crop so a narrow window doesn't amplify the displacement.
 vec2 parallax(float depth) {
   return look * vec2(.016,.010) * (5./depth) / frame.xy;
@@ -44,12 +43,15 @@ float noise2(vec2 p){
 
 export const skyFragment = noise + `
 varying vec2 coord;
-uniform vec2 breeze;
-uniform vec4 moon, light;
+uniform vec4 phases;
+uniform vec3 moon;
+uniform vec4 light;
+uniform vec2 aurora;
+uniform sampler2D sky;
 
 float turbulence(vec2 p){
   float sum = 0., amplitude = .52;
-  for(int i=0; i<6; i++){
+  for(int i=0; i<5; i++){
     sum += amplitude*noise2(p);
     p = mat2(1.63,1.24,-1.24,1.63)*p+17.4;
     amplitude *= .5;
@@ -57,43 +59,58 @@ float turbulence(vec2 p){
   return sum;
 }
 
-// Project the markings onto a sphere so the craters narrow at the limb.
-vec3 moonSurface(vec2 q, float radius){
-  float z = sqrt(max(0.,1.-radius*radius));
-  vec2 uv = q/(.65+.35*z);
-  float dust = turbulence(uv*5.);
-  float maria = turbulence(uv*2.3+vec2(3.1,7.4)+.43*dust);
-  float shade = smoothstep(.44,.64,maria+.05*q.y);
-  vec3 color = mix(vec3(.91,.89,.99),vec3(.63,.65,.83),shade);
-  for(int i=0; i<2; i++){
-    vec2 cell = uv*(3.+float(i*i)*6.);
-    vec2 id = floor(cell);
-    vec2 center = .2+.6*vec2(hash(id),hash(id+4.3));
-    float r = length(fract(cell)-center)/(.075+.22*hash(id+2.7));
-    color += (.066*exp(-22.*(r-1.)*(r-1.))-.065*(1.-smoothstep(.55,1.,r)));
-  }
-  vec2 ray = uv-vec2(.12,-.69);
-  float rays = noise2(normalize(ray+vec2(.0001))*25.);
-  color += (.14*rays+.17)*exp(-3.5*length(ray))+.15*(dust-.5)+.09*(1.-z);
-  return color;
+// Two currents travel in the same direction. Each resets while invisible.
+float cloudFlow(vec2 uv){
+  float t = phases.x;
+  vec2 travel = vec2(5.4,.36);
+  return mix(turbulence(uv-travel*t),
+             turbulence(uv-travel*(fract(t+.5)-.5)), .5+.5*cos(6.2831853*t));
 }
 
-vec3 skyColor(vec2 p, float radius, float aa){
-  // Two sloping banks slide apart along their ragged edges. The opening
-  // stays exactly zero during a build, even at maximum backlight.
+vec3 nightSky(vec2 p, float roll, float billows){
+  // Follow the painted diagonal banks and anchor the moon and frame edges.
+  float distanceToBank = abs(1.-coord.y+.722*coord.x-.484);
+  float bank = smoothstep(.074,.195,distanceToBank)*smoothstep(.605,.68,coord.y);
+  float clear = smoothstep(moon.z*1.25,.16,length(p));
+  vec2 margin = smoothstep(vec2(0.),vec2(.06),min(coord,1.-coord));
+  float current = roll-.5+.42*(billows-.5);
+  vec2 wind = bank * vec2(.034*current,.047*current+.009*(billows-.5));
+
+  // Long folds travel through the violet curtain. The shorter strands
+  // underneath move with its hem, even in a quiet passage.
+  float a = aurora.x;
+  float x = coord.x+.24*(1.-coord.y);
+  float veil = smoothstep(.74,.90,coord.y)*smoothstep(.425,.56,x)
+             * (1.-smoothstep(.68,.82,x))*(1.-bank);
+  float fold = sin(24.*x-2.*a)+.38*sin(49.*x-5.*a+.8*sin(a));
+  float swell = .72+.58*aurora.y;
+  wind += veil*swell*vec2(.018*fold,.026*sin(17.*x-3.*a)+.008*fold);
+  vec2 uv = coord + clear*margin*wind;
+  // Carry the painted detail along the rim. Blend the two offsets only
+  // while the nearer one is passing through the centre of its travel.
+  float t = fract(4.*phases.x);
+  vec2 flow = vec2(.051,.037)*margin*bank*clear;
+  vec3 color = mix(texture2D(sky,uv-flow*(t-.5)).rgb,
+                   texture2D(sky,uv-flow*(fract(t+.5)-.5)).rgb,
+                   .5+.5*cos(6.2831853*t));
+  float thread = noise2(vec2(uv.x*175.-uv.y*43.+fold,uv.y*4.));
+  color += vec3(.085,.018,.18)*veil*clear*thread*(.5+.28*fold+.84*aurora.y);
+  // Wisps of moonlit vapour pass over the outer banks.
+  float wisp = smoothstep(.52,.79,roll+.38*(billows-.5));
+  return mix(color,vec3(.42,.32,.68),.22*bank*clear*wisp);
+}
+
+vec3 skyColor(vec2 p){
   float opening = light.y;
   float charge = max(light.x, opening);
-  vec2 drift = vec2(.014*sin(breeze.x), .005*cos(breeze.x));
-  vec2 bank = vec2(p.x, p.y-.35*p.x-.06*sin(6.*p.x)*opening);
-  vec2 uv = (bank-drift)*vec2(5.,10.);
-  float shape = turbulence(uv);
-  float billows = turbulence(uv*2.1+vec2(1.6,2.3)*shape);
+  vec2 bank = vec2(p.x,p.y-.41*p.x-.055*sin(6.*p.x)*opening);
+  vec2 uv = bank*vec2(5.,10.);
+  float shape = cloudFlow(uv);
+  float billows = cloudFlow(uv*2.1+vec2(1.6,2.3)*shape);
+  if(opening >= .99) return nightSky(p,shape,billows);
   float seam = bank.y+.18*(shape-.5)+.085*(billows-.5);
-  float edge = abs(seam)+.83*p.x*p.x+.068*(billows-.5);
-  float gap = .215*opening;
-  // Pull the lower cloud bank up over the saddle, leaving a clear disc.
-  edge = max(edge,-p.y+.06*(shape-.5)+.076*opening);
-  edge = mix(min(edge,.18),edge,smoothstep(1.,1.4,radius));
+  float edge = abs(seam)+.19*p.x*p.x+.068*(billows-.5);
+  float gap = .22*opening;
   float distanceToEdge = abs(edge-gap);
   float focus = exp(-2.8*length(p*vec2(.72,1.2)));
   float rim = exp(-distanceToEdge*48.)+.46*exp(-distanceToEdge*12.);
@@ -102,73 +119,74 @@ vec3 skyColor(vec2 p, float radius, float aa){
   vec3 cloud = mix(vec3(.045,.055,.14),vec3(.19,.19,.39),smoothstep(.24,.8,depth));
   cloud += vec3(.052,.042,.11)*folds*focus;
   cloud += vec3(.22,.16,.33)*focus*(.42+.44*charge);
-  cloud += mix(vec3(.092,.07,.17),vec3(.79,.74,1.),charge)*rim*focus*(.58+billows);
+  cloud += mix(vec3(.092,.07,.17),vec3(.76,.55,.94),charge)*rim*focus*(.58+billows);
   cloud += vec3(.11,.1,.21)*(1.-smoothstep(.59,.78,coord.y));
-  if(opening <= .001) return cloud;
-
-  vec3 sky = mix(vec3(.044,.064,.17),vec3(.26,.29,.55),focus);
-  vec2 star = p*122.;
-  vec2 offset = .2+.6*vec2(hash(floor(star)+.2),hash(floor(star)+.8));
-  sky += .46*step(.96,hash(floor(star)))*(1.-smoothstep(.01,.15,length(fract(star)-offset)));
-  sky += vec3(.32,.31,.42)*exp(-max(0.,radius-1.)*2.6);
-  if(radius < 1.+aa) sky = mix(moonSurface(p*moon.w,radius),sky,smoothstep(1.-aa,1.+aa,radius));
-  return mix(cloud,sky,smoothstep(-.009,.009,gap-edge)*smoothstep(.01,.16,opening));
+  vec3 base = pow(max(cloud,vec3(0.)),vec3(2.2));
+  if(opening <= .01) return base;
+  float reveal = smoothstep(-.014,.014,gap-edge)*smoothstep(.01,.16,opening);
+  // The painted outer banks take over as the opening widens.
+  return mix(base,nightSky(p,shape,billows),mix(reveal,1.,smoothstep(.34,.99,opening)));
 }
 
 void main(){
   vec2 p = (coord-moon.xy)*vec2(16./9.,1.);
-  float radius = length(p)*moon.w;
-  float aa = max(.002, .65*fwidth(radius));
-  vec3 color = vec3(.12,.13,.27);
-  if(coord.y>.54) color = skyColor(p,radius,aa);
-  gl_FragColor = vec4(pow(max(color,vec3(0.)),vec3(2.2)),1.);
+  vec3 color = coord.y>.54 ? skyColor(p) : vec3(.01,.014,.056);
+  gl_FragColor = vec4(color,1.);
   #include <colorspace_fragment>
 }`
 
 export const valleyVertex = projection + `
 varying vec2 coord;
-varying vec3 world;
+attribute vec2 slope;
+varying vec2 ridge;
+varying float depth;
 void main(){
-  world = position;
+  depth = position.y;
+  ridge = slope;
   coord = projectPoint(position);
   // All ranges share one painting. Move them together to keep its seams closed.
   gl_Position = clipPoint(coord + parallax(32.), position.y);
 }`
 
 export const valleyFragment = noise + `
-uniform vec4 light;
+uniform vec4 light, accents;
 uniform sampler2D valley;
-uniform vec2 breeze;
+uniform vec4 phases;
 uniform vec2 weather;
-#define phase breeze.x
 varying vec2 coord;
-varying vec3 world;
+varying vec2 ridge;
+varying float depth;
 float wisps(vec2 p){
+  p.y += .92*noise2(p*vec2(1.6,.42));
   float mainBank = noise2(p);
-  return .64*mainBank + .36*noise2(p*2.72+mainBank);
+  return .61*mainBank + .27*noise2(p*2.72+mainBank) + .12*noise2(p*5.3);
 }
 void main(){
   vec4 paint = texture2D(valley,coord);
   if(paint.a < .01) discard;
-  vec2 p = coord*vec2(16.,38.) + world.yz*vec2(.063,.16);
-  float lift = weather.x * (1.-smoothstep(55.,95.,world.y));
-  p.y -= .95*lift;
-  // Fade between staggered currents just as the Blender mist does.
-  float t = phase / 6.2831853;
-  float cloud = mix(wisps(p-vec2(1.23*t,0.)),
-                    wisps(p-vec2(1.23*fract(t+.5),0.)),breeze.y);
-  float fog = max(0.,cloud-.43+.20*lift)*(.24+.28*lift)*(1.-smoothstep(80.,100.,world.y));
-  // The baked paint supplies the snow and atmospheric depth. Relight
-  // its values in indigo, keeping the lower wooded ridges dark.
+  // Thin, slow ribbons in the pass. Broader rolls over the near woods.
+  float layer = ridge.x;
+  float nearSlope = layer/6.;
+  float lift = weather.x * smoothstep(0.,2.,layer);
+  float t = phases.y;
+  vec2 p = coord*mix(vec2(16.,49.),vec2(10.,33.),nearSlope);
+  p.y += 1.1*sin(11.*coord.x+layer)+19.*layer-.85*lift;
+  vec2 travel = vec2(3.8+.85*layer,.55*sin(layer));
+  float bank = mix(wisps(p-travel*t),
+                   wisps(p-travel*(fract(t+.5)-.5)), .5+.5*cos(6.2831853*t));
+  float pool = smoothstep(.05,.185,ridge.y+.036*lift);
+  float fog = pool*smoothstep(.32,.83,bank+.085*lift)*(.28+.14*lift);
+  fog *= smoothstep(0.,1.,layer);
+  // Keep the shadows between layers as the snow and fog catch the light.
   float value = dot(paint.rgb,vec3(.49,.38,.13));
-  float snow = smoothstep(.47,.79,value);
-  float haze = smoothstep(.08,.54,value);
-  vec3 color = mix(vec3(.006,.009,.04),vec3(.073,.065,.235),haze);
-  color += vec3(.075,.063,.16)*snow;
-  float pool = exp(-6.*abs(coord.x-.363));
-  color += vec3(.115,.08,.16)*pool*haze*light.x;
-  color += light.z*(vec3(.215,.183,.41)*haze*(.54+.46*pool)+vec3(.42,.41,.44)*snow);
-  vec3 vapor = vec3(.15,.122,.39)+vec3(.32,.28,.51)*light.z;
+  float snow = smoothstep(.32,.74,value);
+  float haze = smoothstep(.034,.35,value);
+  vec3 shade = paint.rgb*vec3(.18,.21,.39)+vec3(.004,.006,.026);
+  vec3 color = mix(shade,paint.rgb,light.z);
+  float distanceGlow = smoothstep(24.,84.,depth)*haze;
+  color += accents.x*distanceGlow*vec3(.135,.028,.255);
+  color += accents.y*(.30*haze+.70*snow)*vec3(.36,.39,.52);
+  vec3 vapor = vec3(.11,.10,.32)+vec3(.29,.23,.36)*light.z;
   gl_FragColor = vec4(mix(color,vapor,fog), paint.a);
   #include <colorspace_fragment>
 }`
@@ -180,16 +198,16 @@ varying vec2 coord;
 void main(){
   vec2 margin = smoothstep(vec2(0.),vec2(.06),min(coord,1.-coord));
   vec4 paint = texture2D(meadow,coord-parallax(7.)*margin);
-  vec3 tint = mix(vec3(.14,.16,.36),vec3(.46,.53,.84),light.w);
+  vec3 tint = mix(vec3(.38,.45,.72),vec3(1.),light.w);
   gl_FragColor = vec4(paint.rgb*tint,paint.a);
   #include <colorspace_fragment>
 }`
 
 export const plantsVertex = projection + `
-attribute vec3 root, baseTint, tipTint, petal;
+attribute vec3 root, baseTint, tipTint, petal, headTint;
 attribute vec4 stalk;
-uniform float bend, lag;
-uniform vec4 light;
+uniform float bend, lag, lavender;
+uniform vec4 light, accents;
 uniform float gusts[${GUST_SAMPLES}];
 varying vec3 tint;
 void main(){
@@ -201,31 +219,39 @@ void main(){
   p.x += t*(stalk.y+(t-1.)*curve);
   vec3 seed = fract(root*vec3(43.14, 21.73, 51.98));
   float delay = lag+.28*f;
-  float wind = .098*sin(2.*phase - 1.55*root.x + .48*root.y - delay)
-             + .050*sin(3.*phase - 3.16*root.x - 1.28*root.y - delay + .7*(seed.x-.5))
-             + .022*sin(5.*phase - 6.30*root.x + 2.05*root.y - delay - lag + 3.2*(seed.y-.5));
-  p.xz += vec2(p.z,-p.x)*wind*bend*f*(.77+.39*seed.z);
-  // Sample by root so the flowers follow their stems. Rotate the existing
-  // breeze pose to avoid stretching the stems when a strong wave passes.
+  // The main front travels uphill. A slower swell changes the strength of
+  // successive waves, while the tips flutter out of step with one another.
+  float phase = phases.z;
+  float front = 4.*phase - 1.06*root.x + .46*root.y - delay;
+  float swell = .5+.5*sin(phase-.74*root.y+.61*root.x);
+  float wind = (.112+.105*swell)*sin(front+.35*sin(2.*phase+root.y))
+             + .054*sin(7.*phase - 3.16*root.x - 1.28*root.y - delay + .7*(seed.x-.5))
+             + .024*sin(13.*phase - 6.30*root.x + 2.05*root.y - delay - lag + 3.2*(seed.y-.5));
+  // Sample the musical gust by root and rotate the combined bend so
+  // the flowers stay attached and the stalks don't stretch.
   float across = clamp(.5+root.x/root.y+.08*lag+.025*(root.y-6.),0.,1.);
   float sampleAt = across*${GUST_SAMPLES - 1}.;
   int i = min(int(sampleAt),${GUST_SAMPLES - 2});
-  float gust = mix(gusts[i],gusts[i+1],sampleAt-float(i));
-  if(gust > .0001){
-    float angle = gust*(.39+.25*wind)*bend*f*(.83+.3*seed.z);
-    float c = cos(angle), s = sin(angle);
-    p.xz = mat2(c,-s,s,c)*p.xz;
-  }
+  float wave = mix(gusts[i],gusts[i+1],sampleAt-float(i));
+  float group = .5+.5*sin(4.2*root.x+2.7*root.y+1.5*sin(root.y));
+  float cluster = lavender*accents.z*smoothstep(.16,.9,group);
+  float gust = .45*wave + .65*cluster;
+  float angle = wind*(.77+.39*seed.z) + gust*(.39+.25*wind)*(.83+.3*seed.z);
+  angle *= bend*f;
+  float c = cos(angle), s = sin(angle);
+  p.xz = mat2(c,-s,s,c)*p.xz;
   p += root;
-  tint = stem ? mix(baseTint,tipTint,f) : petal*(.74+.46*seed.z);
-  // Separate cool grass, lavender petals and the warm heads of oats.
-  float violet = smoothstep(.01,.17,tint.b-tint.g);
-  vec3 cool = vec3(.105,.15,.34);
-  vec3 flower = vec3(.4,.26,.69);
-  vec3 silver = vec3(.51,.73,1.18);
-  float rim = smoothstep(.38,1.,f)*(.37+.63*smoothstep(4.7,7.,root.y));
-  tint *= mix(cool,flower,violet)+light.w*rim*silver;
-  if(!stem && violet<.1) tint += vec3(.16,.085,.022);
+  vec3 paint = stem ? mix(baseTint,tipTint,f) : petal*headTint;
+  tint = paint*mix(vec3(.23,.24,.47),vec3(1.),light.w);
+  if(!stem && lavender > .5){
+    float sparkle = smoothstep(.68,.97,seed.z)*smoothstep(.65,.98,f);
+    // Preserve each petal's painted folds and pick out its lit edge.
+    float edge = smoothstep(.02,.5,paint.b);
+    tint += light.w*edge*(
+      vec3(.28,.048,.44)*wave*(.55+.45*seed.x) +
+      vec3(.33,.15,.43)*cluster +
+      vec3(.69,.56,.34)*accents.w*sparkle);
+  }
   gl_Position = clipPoint(projectPoint(p)+parallax(root.y),p.y);
 }`
 
@@ -236,29 +262,37 @@ void main(){
   #include <colorspace_fragment>
 }`
 
-export const pollenVertex = projection + `
+export const fireflyVertex = projection + `
 uniform float pixels;
 uniform vec2 weather;
+attribute float radius;
+varying float glow;
 void main(){
   vec3 seed = fract(position.zxx*vec3(123.1,91.6,47.4));
-  float a = phase + seed.x*6.2831853;
+  float t = phases.w;
+  float a = (3.+floor(4.*seed.y))*t + seed.x*6.2831853;
+  float b = 2.*t+seed.z*6.2831853;
   vec3 p = position;
-  p.x += (.10+.15*seed.y)*sin(a)+.014*sin(3.*a);
-  p.z += (.039+.074*seed.z)*sin(a-.64)+.023*cos(3.*a);
+  // Nearby lanterns lift off together, then drift apart. Keep their
+  // spontaneous flights separate from the moonlit treble response.
+  float group = floor(projectPoint(p).x*4.);
+  float flight = smoothstep(.52,1.,sin(2.*t+group*1.57+.36*seed.x));
   float lift = weather.y*(.35+.65*seed.z);
-  p.z += lift*(.23+.07*sin(a));
-  p.x += lift*.09*cos(a);
+  p.x += (.072+.055*seed.y)*sin(a+.64*sin(b))+.046*cos(b)+lift*.075*cos(a);
+  p.z += .045*sin(a+b)+.024*cos(3.*a)+lift*.18+flight*(.11+.11*seed.z);
+  glow = .63+.23*sin(2.*a)+.14*cos(3.*a+b)+lift*.5;
   gl_Position = clipPoint(projectPoint(p)+parallax(p.y),p.y);
-  gl_PointSize = max(1.,pixels*(2.+(2.1+1.55*cos(a))*(.75+seed.y)+6.*lift));
+  gl_PointSize = max(5.,pixels*radius*(6.8+1.4*glow));
 }`
 
-export const pollenFragment = `
-uniform float ambientPollen;
-uniform vec2 weather;
+export const fireflyFragment = `
+varying float glow;
 void main(){
-  float d = length(gl_PointCoord-.5);
-  float a = .8*(1.-smoothstep(.045,.17,d))+.35*(1.-smoothstep(.05,.5,d));
-  float visibility = max(ambientPollen,smoothstep(0.,.35,weather.y));
-  gl_FragColor = vec4(1.,.48+.24*weather.y,.09+.12*weather.y,a*visibility);
+  vec2 q = gl_PointCoord-.5;
+  float d = length(q);
+  float core = 1.-smoothstep(.036,.085,d);
+  float halo = exp(-11.*d)*(1.-smoothstep(.38,.5,d));
+  vec3 amber = mix(vec3(1.,.20,.016),vec3(1.,.92,.55),core);
+  gl_FragColor = vec4(amber,min(1.,(1.4*core+.82*halo)*glow));
   #include <colorspace_fragment>
 }`

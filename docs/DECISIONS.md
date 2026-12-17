@@ -1125,3 +1125,27 @@ The owner chose night to replace dawn in the single **Lavender Peaks** entry. Th
 ## 2026-12-16 — Lavender Peaks moon reveal
 
 Draw the moon and cloud banks procedurally behind the existing ridges. The approved paintings stay in references. Build-up lights the clouds with no opening. A reveal uses the shared song detector, which needs eight seconds of audible music to establish a baseline. A single strong kick can cross its threshold, so Lavender Peaks also checks for continuing or returning bass between 0.25 and 1 second after detection. This trades a short delay for fewer false reveals and may miss a brief drop. Hold the opening for 3.4 seconds and let the valley and meadow follow in sequence. Pausing cancels the hold and eases the light down. Reduced motion keeps the clouds closed.
+
+## 2026-12-16 — Lavender Peaks landscape and flower lighting
+
+Give the low end to the landscape. Sub-bass adds violet to distant ridges and bass brings out silver on snow and slopes. Both leave room for the stronger moonlight on a drop. Move the 400 ms meadow wave from bass to low mids and let the same wave light the lavender. High mids brighten and bend clusters, while treble catches scattered tips and lifts pollen. As in Redline, these cues follow frequency ranges. Multiple instruments can share a range. Keep the shared audio analysis, moon trigger and camera unchanged.
+
+## 2026-12-16 — Reserve reactive landscape lighting for the visible moon
+
+The owner clarified that the landscape should illuminate only when the moon appears. Keep the build-up glow in the clouds. Use the existing opening to fade valley and meadow lighting to zero as the disc disappears. Flower motion and mist still follow the music in darkness. Leave the moon trigger and timing alone.
+
+## 2026-12-16 — Hold the Lavender Peaks moon through the musical phrase
+
+The owner found the repeated fades distracting. Start a 15-second timer when the bass confirms a drop. A new confirmed drop renews the timer. Keep the moon through short rests tolerated by the song detector. After the hold, ease the clouds closed over five seconds. Pause, sustained silence and source changes retain their separate release or reset behavior.
+
+## 2026-12-16 — Enchanted Lavender
+
+The owner selected [concept B](../references/lavender-peaks/night/concepts/b-enchanted-lavender.png) for the moonlit view. The foreground lavender is the focal point. Patches of violet and rose light follow the slope, with a few warm fireflies among the flowers. Mist separates the dark ridges. A smaller moon and faint aurora leave the meadow prominent. The existing moon timing and lighting rules still apply.
+
+## 2026-12-16 — Enchanted Lavender live rendering
+
+The owner chose live review in ECHO using the Blender study. Keep the Lavender Peaks selector and its existing music response. Export the painted sky, valley and ground separately so clouds can cover the moon while the meadow moves independently. Share the flower geometry within each species and keep each plant’s original position and color. The study’s amber fireflies take over the treble lift previously used for pollen. Ambient drift continues under cloud cover.
+
+## 2026-12-16 — Independent motion in Lavender Peaks
+
+The owner wanted more movement after the moon reveal. Give the clouds, valley mist, flowers and fireflies different periods so the whole scene no longer repeats every eight seconds. Let the existing midrange response gradually change the aurora’s pace. Keep the moon fixed and use depth for restrained camera drift. Reduced motion holds the ambient pose. No new audio signals or changes to the drop detector.

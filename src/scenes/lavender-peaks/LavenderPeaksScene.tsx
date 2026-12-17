@@ -1,17 +1,19 @@
 import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
 import { useFrame, useLoader, useThree } from '@react-three/fiber'
-import { DoubleSide, FileLoader, SRGBColorSpace, TextureLoader, Vector2, Vector4 } from 'three'
+import { DoubleSide, FileLoader, SRGBColorSpace, TextureLoader, Vector2, Vector3, Vector4 } from 'three'
 import { LandscapeCanvas } from '../../engine/LandscapeCanvas'
 import type { GraphicsQuality } from '../../engine/quality'
 import { meadowGeometry, moonFrame, rangeGeometry, windflowerFrame } from './windflowerGeometry'
 import * as shader from './windflowerShaders'
 import type { MusicFeatureReader } from '../../audio/musicFeatures'
 import { createLavenderResponse, updateLavenderResponse } from './response'
+import { advanceWindflowerMotion, createWindflowerMotion } from './windflowerMotion'
+import { moonVisibility } from './moonlight'
 import { createWindflowerResponse, updateWindflowerResponse } from './windflowerResponse'
 import './lavender-peaks.css'
 
 const path = import.meta.env.BASE_URL + 'models/windflower/'
-const textures = ['valley', 'meadow'].map(file => path + file + '.webp')
+const textures = ['sky', 'valley', 'meadow'].map(file => path + file + '.webp')
 class BinaryLoader extends FileLoader<ArrayBuffer> {
   override responseType = 'arraybuffer'
 }
@@ -30,47 +32,57 @@ function Ridge({ quality, reduced, musicFeatures, reactivity, pointer }: Props &
   const low = quality === 'low'
   const response = useRef(createLavenderResponse())
   const field = useMemo(() => createWindflowerResponse(), [])
-  const [valley, meadow] = useLoader(TextureLoader, textures)
+  const [sky, valley, meadow] = useLoader(TextureLoader, textures)
   const [ranges, flowers] = useLoader(BinaryLoader, [path+'ranges.bin', path+'flowers.bin'])
   const terrain = useMemo(() => rangeGeometry(ranges), [ranges])
-  const { plants, pollen } = useMemo(() => meadowGeometry(flowers), [flowers])
+  const { plants, fireflies } = useMemo(() => meadowGeometry(flowers), [flowers])
   const { width, height } = useThree(state => state.size)
   const dpr = useThree(state => state.viewport.dpr)
-  // Fiber copies uniform wrappers, so share the underlying vector across
-  // materials. Its components are the loop angle and mist crossfade.
-  const breeze = useMemo(() => new Vector2(0, 1), [])
+  const motion = useMemo(() => createWindflowerMotion(), [])
+  // Fiber copies uniform wrappers. Share the underlying vectors across materials.
+  const phases = useMemo(() => new Vector4(), [])
+  const aurora = useMemo(() => new Vector2(), [])
+  const aim = useMemo(() => new Vector2(), [])
   const weather = useMemo(() => new Vector2(), [])
   const look = useMemo(() => new Vector2(), [])
+  const accents = useMemo(() => new Vector4(), [])
   const light = useMemo(() => new Vector4(), [])
   const uniforms = useMemo(() => {
-    for (const texture of [valley, meadow]) texture.colorSpace = SRGBColorSpace
+    for (const texture of [sky, valley, meadow]) texture.colorSpace = SRGBColorSpace
     const frame = new Vector4(...windflowerFrame(width / height))
     return {
-      frame: { value: frame }, breeze: { value: breeze }, pixels: { value: height * dpr / 600 },
-      weather: { value: weather }, look: { value: look },
-      moon: { value: new Vector4(...moonFrame(width / height)) }, light: { value: light },
-      valley: { value: valley }, meadow: { value: meadow },
+      frame: { value: frame }, phases: { value: phases }, aurora: { value: aurora },
+      pixels: { value: height * dpr / 600 },
+      weather: { value: weather }, accents: { value: accents }, look: { value: look },
+      moon: { value: new Vector3(...moonFrame) }, light: { value: light },
+      sky: { value: sky }, valley: { value: valley }, meadow: { value: meadow },
     }
-  }, [breeze, weather, look, width, height, dpr, light, valley, meadow])
+  }, [accents, phases, aurora, weather, look, width, height, dpr, light, sky, valley, meadow])
   useFrame((_, delta) => {
-    if (reduced) look.set(0, 0)
-    else look.lerp(pointer, 1 - Math.exp(-6 * Math.min(delta, .05)))
     updateLavenderResponse(response.current, musicFeatures, delta, performance.now() / 1000, reactivity, reduced)
     updateWindflowerResponse(field, response.current, delta, reactivity, reduced)
-    weather.set(field.mist, field.pollen)
     const { build, opening, valley, meadow } = response.current.light
-    light.set(build, opening, valley, meadow)
-    if (reduced) return
-    const angle = (breeze.x + Math.min(delta, .25) * Math.PI / 4) % (2*Math.PI)
-    breeze.set(angle, .5 + .5 * Math.cos(angle))
+    const visible = moonVisibility(opening)
+    const valleyLight = valley * visible
+    const meadowLight = meadow * visible
+    light.set(build, opening, valleyLight, meadowLight)
+    // The plant shader also uses clusters and waves for unlit movement.
+    accents.set(field.horizon * valleyLight, field.silver * valleyLight, field.clusters, field.glint)
+    weather.set(field.mist, field.fireflyLift * meadowLight)
+    advanceWindflowerMotion(motion, delta, field.mist, reduced)
+    phases.set(motion.clouds, motion.fog, motion.wind, motion.flies)
+    aurora.set(motion.curtain, motion.energy)
+    if (reduced) aim.set(0, 0)
+    else aim.lerp(pointer, 1 - Math.exp(-6 * Math.min(delta, .05)))
+    look.set(aim.x + motion.driftX, aim.y + motion.driftY)
   })
   useEffect(() => () => {
     terrain.dispose()
-    pollen.dispose()
+    fireflies.dispose()
     for (const plant of plants) plant.geometry.dispose()
     // Only the decoded sources stay cached for subsequent visits.
-    for (const texture of [valley, meadow]) texture.dispose()
-  }, [terrain, pollen, plants, valley, meadow])
+    for (const texture of [sky, valley, meadow]) texture.dispose()
+  }, [terrain, fireflies, plants, sky, valley, meadow])
 
   return <>
     <mesh frustumCulled={false} renderOrder={0}>
@@ -90,17 +102,17 @@ function Ridge({ quality, reduced, musicFeatures, reactivity, pointer }: Props &
     {plants.map(({ geometry, count, name, bend, lag }) =>
       <mesh key={name} geometry={geometry} frustumCulled={false} renderOrder={3}
         geometry-instanceCount={low && name === 'Grass' ? Math.floor(count*.55) : count}>
-        <shaderMaterial uniforms={{ ...uniforms, gusts: { value: field.wave }, bend: { value: bend }, lag: { value: lag } }}
+        <shaderMaterial uniforms={{ ...uniforms, lavender: { value: ['Lavender', 'Crowns', 'Drifts'].includes(name) ? 1 : 0 },
+          gusts: { value: field.wave }, bend: { value: bend }, lag: { value: lag } }}
           vertexShader={shader.plantsVertex} fragmentShader={shader.plantsFragment}
           transparent side={DoubleSide} forceSinglePass toneMapped={false} />
       </mesh>)}
     {/* Submit once after the last layer. On multisampled ANGLE/OpenGL the
         meadow can otherwise disappear for a frame. flush doesn't wait for the GPU. */}
-    <points geometry={pollen} frustumCulled={false} renderOrder={4}
-      onAfterRender={renderer => renderer.getContext().flush()}
-      geometry-drawRange-count={low ? 64 : pollen.attributes.position.count}>
-      <shaderMaterial uniforms={{ ...uniforms, ambientPollen: { value: low ? 0 : 1 } }}
-        vertexShader={shader.pollenVertex} fragmentShader={shader.pollenFragment}
+    <points geometry={fireflies} frustumCulled={false} renderOrder={4}
+      onAfterRender={renderer => renderer.getContext().flush()}>
+      <shaderMaterial uniforms={uniforms}
+        vertexShader={shader.fireflyVertex} fragmentShader={shader.fireflyFragment}
         transparent depthWrite={false} toneMapped={false} />
     </points>
   </>

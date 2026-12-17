@@ -1,0 +1,675 @@
+{
+  "build": "e1a3136, production, no app edits",
+  "environment": "Omarchy, muted headless Brave 159.1.101.63 via Playwright 1.65.1, GTX 1660 SUPER driver 620.85.02. 1280 x 720 viewport, device pixel ratio 1, normal motion. Standard selected ANGLE OpenGL explicitly. Low used the browser default with repeated mouse sweeps.",
+  "playback": "Local player, repeated 29 s generated night.mjs WAV payload in one file per run. Bass starts at 15.6 s in each cycle. Each cycle enters fullscreen via the button at about 3 s, then toggles F at 8, 14.6, 16.1, 17.6 and 23 s. No tab or system audio.",
+  "units": "All times in seconds on the media clock except where labeled ms. Triples give minimum, median and maximum. Cycle times are relative to each repeat. Values rounded to four decimals.",
+  "moon": "Sample the WebGL light vector on flush. Opening is the second component, from 0 to 1. First crossing above 0.01 measures onset. The 48 x 48 center of the moon gives mean 8-bit luma. Rest and drop are medians over 1–5 s and 18–19.5 s. First bright is the first sample over 200 after bass starts. Cloud edges can also brighten this region.",
+  "meadow": "Only the generated scene canvas was sampled in memory at up to 60 Hz. Detail is mean absolute horizontal neighbor difference in the bottom-right 400 x 240 luma crop. Luma uses RGB weights 54, 183, 19 divided by 256, rounded down. Violet counts pixels where blue exceeds green by over 45 and red exceeds green by over 12. Abrupt losses flag a fall over 10% in either metric since the preceding sample. Draw submissions count scene flush calls. Frame samples can miss brief events and are not display FPS.",
+  "continuity": "Every animation frame during playback checks the running audio context, unpaused original media element and URL, and the original canvas. Event tuples give media time, media event and ended flag. State tuples give time and context state. Each fullscreenchange checks expected main element or exit, menu visibility, playback and quality. Drift is wall time minus media advance over a window extending at least 250 ms either side of the event.",
+  "runs": [
+    {
+      "quality": "standard",
+      "backend": "gl",
+      "info": {
+        "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2)",
+        "canvas": [
+          1280,
+          720
+        ],
+        "antialias": true
+      },
+      "seconds": 145,
+      "frames": 8618,
+      "drawSubmissions": 8710,
+      "maxSampleGapMs": 101.054,
+      "detail": [
+        5.7436,
+        6.4778,
+        12.112
+      ],
+      "violet": [
+        32006,
+        39041,
+        40297
+      ],
+      "abruptLosses": [],
+      "cycles": [
+        {
+          "cycle": 1,
+          "frames": 1685,
+          "openingBeforeBass": 0,
+          "firstAboveOnePercent": 16.2373,
+          "peakOpening": 0.9994,
+          "lastOpening": 0,
+          "moonLumaRest": 58.5838,
+          "moonLumaDrop": 202.6897,
+          "firstBright": 16.4293,
+          "detail": [
+            5.7436,
+            6.4799,
+            11.7857
+          ],
+          "violet": [
+            32114,
+            39038,
+            40282
+          ]
+        },
+        {
+          "cycle": 2,
+          "frames": 1734,
+          "openingBeforeBass": 0,
+          "firstAboveOnePercent": 16.336,
+          "peakOpening": 0.9994,
+          "lastOpening": 0,
+          "moonLumaRest": 58.7235,
+          "moonLumaDrop": 202.6897,
+          "firstBright": 16.4853,
+          "detail": [
+            6.0042,
+            6.4803,
+            12.112
+          ],
+          "violet": [
+            32562,
+            39062,
+            40263
+          ]
+        },
+        {
+          "cycle": 3,
+          "frames": 1733,
+          "openingBeforeBass": 0,
+          "firstAboveOnePercent": 16.3067,
+          "peakOpening": 0.9994,
+          "lastOpening": 0,
+          "moonLumaRest": 56.0916,
+          "moonLumaDrop": 202.6897,
+          "firstBright": 16.4982,
+          "detail": [
+            5.9435,
+            6.4791,
+            12.0911
+          ],
+          "violet": [
+            32006,
+            39023,
+            40297
+          ]
+        },
+        {
+          "cycle": 4,
+          "frames": 1734,
+          "openingBeforeBass": 0,
+          "firstAboveOnePercent": 16.32,
+          "peakOpening": 0.9994,
+          "lastOpening": 0,
+          "moonLumaRest": 59.6719,
+          "moonLumaDrop": 202.6897,
+          "firstBright": 16.4693,
+          "detail": [
+            5.7916,
+            6.4747,
+            11.939
+          ],
+          "violet": [
+            32701,
+            39038,
+            40250
+          ]
+        },
+        {
+          "cycle": 5,
+          "frames": 1732,
+          "openingBeforeBass": 0,
+          "firstAboveOnePercent": 16.3333,
+          "peakOpening": 0.9994,
+          "lastOpening": 0,
+          "moonLumaRest": 56.6819,
+          "moonLumaDrop": 202.6897,
+          "firstBright": 16.504,
+          "detail": [
+            5.7759,
+            6.4753,
+            11.7528
+          ],
+          "violet": [
+            32575,
+            39043,
+            40284
+          ]
+        }
+      ],
+      "events": [
+        [
+          0,
+          "play",
+          false
+        ],
+        [
+          0,
+          "playing",
+          false
+        ],
+        [
+          145,
+          "pause",
+          true
+        ],
+        [
+          145,
+          "ended",
+          true
+        ]
+      ],
+      "audioStates": [
+        [
+          0,
+          "running"
+        ],
+        [
+          0,
+          "running"
+        ]
+      ],
+      "activeSamples": 8701,
+      "inconsistentSamples": 0,
+      "timeReversals": 0,
+      "transitions": 30,
+      "invalidTransitions": [],
+      "transitionDriftMs": [
+        -12.056,
+        4.4,
+        4.9
+      ],
+      "transitionTimes": [
+        3.0533,
+        8.024,
+        14.6373,
+        16.1093,
+        17.624,
+        23.0213,
+        32.0453,
+        37.0373,
+        43.608,
+        45.1227,
+        46.6373,
+        52.0347,
+        61.0587,
+        66.008,
+        72.6213,
+        74.136,
+        75.608,
+        81.0053,
+        90.0507,
+        95.0213,
+        101.6347,
+        103.1067,
+        104.6213,
+        110.0388,
+        119.0427,
+        124.0347,
+        130.6053,
+        132.12,
+        133.6347,
+        139.032
+      ],
+      "errors": [],
+      "warnings": [
+        "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ],
+      "detailLargestDecreasePercent": 2.1656,
+      "violetLargestDecreasePercent": 1.4521
+    },
+    {
+      "quality": "low",
+      "backend": "default",
+      "info": {
+        "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2)",
+        "canvas": [
+          960,
+          540
+        ],
+        "antialias": true
+      },
+      "seconds": 87,
+      "frames": 5192,
+      "drawSubmissions": 5231,
+      "maxSampleGapMs": 59.589,
+      "detail": [
+        6.8018,
+        7.7403,
+        14.5108
+      ],
+      "violet": [
+        26122,
+        30476,
+        31452
+      ],
+      "abruptLosses": [],
+      "cycles": [
+        {
+          "cycle": 1,
+          "frames": 1732,
+          "openingBeforeBass": 0,
+          "firstAboveOnePercent": 16.2587,
+          "peakOpening": 0.9994,
+          "lastOpening": 0,
+          "moonLumaRest": 57.9748,
+          "moonLumaDrop": 202.6463,
+          "firstBright": 16.4293,
+          "detail": [
+            6.8018,
+            7.7332,
+            14.1794
+          ],
+          "violet": [
+            26356,
+            30496,
+            31395
+          ]
+        },
+        {
+          "cycle": 2,
+          "frames": 1727,
+          "openingBeforeBass": 0,
+          "firstAboveOnePercent": 16.336,
+          "peakOpening": 0.9994,
+          "lastOpening": 0,
+          "moonLumaRest": 57.3333,
+          "moonLumaDrop": 202.6463,
+          "firstBright": 16.528,
+          "detail": [
+            7.0004,
+            7.745,
+            14.4726
+          ],
+          "violet": [
+            26623,
+            30498,
+            31324
+          ]
+        },
+        {
+          "cycle": 3,
+          "frames": 1732,
+          "openingBeforeBass": 0,
+          "firstAboveOnePercent": 16.3067,
+          "peakOpening": 0.9994,
+          "lastOpening": 0,
+          "moonLumaRest": 55.7721,
+          "moonLumaDrop": 202.6463,
+          "firstBright": 16.4987,
+          "detail": [
+            6.9892,
+            7.7414,
+            14.5108
+          ],
+          "violet": [
+            26122,
+            30447,
+            31452
+          ]
+        }
+      ],
+      "events": [
+        [
+          0,
+          "play",
+          false
+        ],
+        [
+          0,
+          "playing",
+          false
+        ],
+        [
+          87,
+          "pause",
+          true
+        ],
+        [
+          87,
+          "ended",
+          true
+        ]
+      ],
+      "audioStates": [
+        [
+          0,
+          "running"
+        ],
+        [
+          0,
+          "running"
+        ]
+      ],
+      "activeSamples": 5219,
+      "inconsistentSamples": 0,
+      "timeReversals": 0,
+      "transitions": 18,
+      "invalidTransitions": [],
+      "transitionDriftMs": [
+        -12.6,
+        4.2,
+        4.7
+      ],
+      "transitionTimes": [
+        3.0533,
+        8.024,
+        14.6373,
+        16.1093,
+        17.624,
+        23.0213,
+        32.0453,
+        37.0373,
+        43.608,
+        45.1227,
+        46.6373,
+        52.0347,
+        61.0587,
+        66.008,
+        72.6213,
+        74.136,
+        75.608,
+        81.0053
+      ],
+      "errors": [],
+      "warnings": [
+        "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ],
+      "detailLargestDecreasePercent": 2.2636,
+      "violetLargestDecreasePercent": 1.2615
+    }
+  ],
+  "control": "Separate diagnostic runs only. A temporary browser probe deliberately skipped the lavender draw, all plant draws or the grass draw for 600 ms each, at rest and after the drop. Each row samples 150 to 550 ms after the indicated second. The largest decrease is the larger of the two single-step percentage falls during the first 150 ms. The original 25% screening threshold missed some grass-only losses, so both normal runs were rescored with a 10% threshold. These frames are excluded from the normal runs.",
+  "calibration": [
+    {
+      "quality": "standard",
+      "backend": "gl",
+      "info": {
+        "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2)",
+        "canvas": [
+          1280,
+          720
+        ],
+        "antialias": true
+      },
+      "errors": [],
+      "cal": [
+        {
+          "at": 1,
+          "type": "normal",
+          "largestDecreasePercent": 0.447,
+          "samples": 24,
+          "detail": [
+            6.4449,
+            6.4728,
+            6.5105
+          ],
+          "violet": [
+            38522,
+            38680,
+            38926
+          ]
+        },
+        {
+          "at": 2,
+          "type": "lavenderOff",
+          "largestDecreasePercent": 58.689,
+          "samples": 25,
+          "detail": [
+            5.4546,
+            5.4838,
+            5.508
+          ],
+          "violet": [
+            15561,
+            15726,
+            15857
+          ]
+        },
+        {
+          "at": 3,
+          "type": "plantsOff",
+          "largestDecreasePercent": 100,
+          "samples": 25,
+          "detail": [
+            0.1482,
+            0.1503,
+            0.1529
+          ],
+          "violet": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "at": 4,
+          "type": "grassOff",
+          "largestDecreasePercent": 21.2219,
+          "samples": 24,
+          "detail": [
+            5.6473,
+            5.6853,
+            5.725
+          ],
+          "violet": [
+            30937,
+            31078,
+            31147
+          ]
+        },
+        {
+          "at": 17,
+          "type": "normal",
+          "largestDecreasePercent": 0.404,
+          "samples": 25,
+          "detail": [
+            9.0405,
+            9.3599,
+            10.2847
+          ],
+          "violet": [
+            34907,
+            35305,
+            37165
+          ]
+        },
+        {
+          "at": 18,
+          "type": "lavenderOff",
+          "largestDecreasePercent": 78.8812,
+          "samples": 25,
+          "detail": [
+            10.3459,
+            11.0059,
+            11.3538
+          ],
+          "violet": [
+            6342,
+            6738,
+            6986
+          ]
+        },
+        {
+          "at": 19,
+          "type": "plantsOff",
+          "largestDecreasePercent": 100,
+          "samples": 24,
+          "detail": [
+            0.2324,
+            0.2374,
+            0.2391
+          ],
+          "violet": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "at": 20,
+          "type": "grassOff",
+          "largestDecreasePercent": 24.9356,
+          "samples": 24,
+          "detail": [
+            8.165,
+            8.2166,
+            8.6069
+          ],
+          "violet": [
+            30399,
+            30575,
+            32082
+          ]
+        }
+      ]
+    },
+    {
+      "quality": "low",
+      "backend": "default",
+      "info": {
+        "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2)",
+        "canvas": [
+          960,
+          540
+        ],
+        "antialias": true
+      },
+      "errors": [],
+      "cal": [
+        {
+          "at": 1,
+          "type": "normal",
+          "largestDecreasePercent": 0.2815,
+          "samples": 24,
+          "detail": [
+            7.8283,
+            7.8584,
+            7.8926
+          ],
+          "violet": [
+            30778,
+            30866,
+            30976
+          ]
+        },
+        {
+          "at": 2,
+          "type": "lavenderOff",
+          "largestDecreasePercent": 68.9528,
+          "samples": 24,
+          "detail": [
+            6.3277,
+            6.3758,
+            6.4179
+          ],
+          "violet": [
+            8862,
+            9147,
+            9480
+          ]
+        },
+        {
+          "at": 3,
+          "type": "plantsOff",
+          "largestDecreasePercent": 100,
+          "samples": 26,
+          "detail": [
+            0.4344,
+            0.4351,
+            0.4357
+          ],
+          "violet": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "at": 4,
+          "type": "grassOff",
+          "largestDecreasePercent": 16.5358,
+          "samples": 25,
+          "detail": [
+            6.4664,
+            6.5098,
+            6.5489
+          ],
+          "violet": [
+            25240,
+            25331,
+            25572
+          ]
+        },
+        {
+          "at": 17,
+          "type": "normal",
+          "largestDecreasePercent": 0.2817,
+          "samples": 24,
+          "detail": [
+            10.7308,
+            11.0619,
+            12.1638
+          ],
+          "violet": [
+            27846,
+            28077,
+            29335
+          ]
+        },
+        {
+          "at": 18,
+          "type": "lavenderOff",
+          "largestDecreasePercent": 82.2921,
+          "samples": 24,
+          "detail": [
+            11.3316,
+            12.109,
+            12.514
+          ],
+          "violet": [
+            4141,
+            4661,
+            4877
+          ]
+        },
+        {
+          "at": 19,
+          "type": "plantsOff",
+          "largestDecreasePercent": 100,
+          "samples": 25,
+          "detail": [
+            0.7167,
+            0.7463,
+            0.7845
+          ],
+          "violet": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "at": 20,
+          "type": "grassOff",
+          "largestDecreasePercent": 25.4534,
+          "samples": 25,
+          "detail": [
+            9.8098,
+            9.9339,
+            10.3184
+          ],
+          "violet": [
+            24583,
+            24866,
+            25886
+          ]
+        }
+      ]
+    }
+  ],
+  "limitations": "Single desktop GPU. No native Escape, speaker output, private media, tab sharing, physical mobile device or perceptual approval tested."
+}

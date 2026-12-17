@@ -3,6 +3,15 @@ import test from 'node:test'
 import { createMusicFeatureStore } from '../src/audio/musicFeatures.ts'
 import { emptySixBands } from '../src/audio/signal.ts'
 import { createLavenderResponse, updateLavenderResponse } from '../src/scenes/lavender-peaks/response.ts'
+import { moonVisibility } from '../src/scenes/lavender-peaks/moonlight.ts'
+
+test('landscape lighting fades with the visible disc and stops when the clouds meet', () => {
+  assert.equal(moonVisibility(0), 0)
+  assert.equal(moonVisibility(.01), 0)
+  assert.equal(moonVisibility(.255), .5)
+  assert.equal(moonVisibility(.5), 1)
+  assert.equal(moonVisibility(1), 1)
+})
 
 function fixture(hz = 60) {
   const store = createMusicFeatureStore()
@@ -51,17 +60,41 @@ test('a steady pulse train from the start never opens the clouds', () => {
 
 test('a drop parts the clouds, then lights the valley and meadow once across cadences', () => {
   for (const hz of [30, 60, 120]) {
-    const { run, light } = fixture(hz)
+    const { run, light, input } = fixture(hz)
     run(9)
     run(4, 0, .12)
     run(1, .46, .12)
     assert.ok(light.opening > light.valley && light.valley > light.meadow && light.meadow > 0)
     run(2.4, .46, .12)
     assert.ok(light.opening > .99 && light.meadow > .97)
-    run(9, .46, .12)
+    run(11.6, .46, .12)
     assert.equal(light.song.drops, 1)
+    assert.ok(light.opening > .999)
+    // Sample relative to the confirmed drop, including its bass qualification delay.
+    const untilReturn = light.holdUntil - input.updatedAtSeconds
+    assert.ok(untilReturn > 0 && untilReturn < 1.5)
+    run(untilReturn + 2.5, .46, .12)
+    assert.ok(Math.abs(light.opening - .5) < .01)
+    run(2.55, .46, .12)
+    assert.equal(light.opening, 0)
+    run(6, .46, .12)
     assert.ok(light.opening < .001 && light.meadow < .002)
   }
+})
+
+test('a short rest preserves the moon and another qualified drop renews the hold', () => {
+  const { run, light } = fixture()
+  run(10)
+  run(3, .6)
+  const first = light.holdUntil
+  run(.8, 0, 0)
+  assert.equal(light.holdUntil, first)
+  run(6)
+  run(1, .6)
+  assert.equal(light.song.drops, 2)
+  assert.ok(light.holdUntil > first + 9)
+  run(10, .6)
+  assert.ok(light.opening > .999)
 })
 
 test('silence or stale input releases the light, and zero gain, reduced motion or session change reset it', () => {
@@ -90,7 +123,7 @@ test('pausing during a reveal cancels the hold and closes the sky gradually', ()
   input.session++
   Object.assign(input, { status: 'inactive' })
   run(.1, 0, 0)
-  assert.equal(light.hold, 0)
+  assert.equal(light.holdUntil, 0)
   assert.ok(light.opening > .7 && light.opening < before)
   run(5, 0, 0)
   assert.ok(light.opening < .001 && light.meadow < .002)

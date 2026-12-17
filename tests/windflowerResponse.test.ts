@@ -19,39 +19,43 @@ test('each of the six bands reaches only its intended landscape effect', () => {
   for (let band = 0; band < 6; band++) {
     const { response, run } = fixture()
     response.ridges[band].target = .4
-    const { gust, wave, mist, pollen } = run(36)
-    assert.equal(gust > 0, band >= 4)
-    assert.ok(wave.every(value => (value > 0) === (band >= 4)))
+    const { gust, wave, mist, fireflyLift, horizon, silver, clusters, glint } = run(36)
+    assert.equal(gust > 0, band === 3)
+    assert.ok(wave.every(value => (value > 0) === (band === 3)))
     assert.equal(mist > 0, band === 2 || band === 3)
-    assert.equal(pollen > 0, band < 2)
+    assert.equal(horizon > 0, band === 5)
+    assert.equal(silver > 0, band === 4)
+    assert.equal(clusters > 0, band === 2)
+    assert.equal(glint > 0, band < 2)
+    assert.equal(fireflyLift > 0, band < 2)
   }
 })
 
-test('pollen ignores leakage but responds to a soft treble hit', () => {
+test('firefly lift ignores leakage but responds to a soft treble hit', () => {
   const { response, run } = fixture()
   response.ridges[0].target = .001
-  assert.equal(run(30).pollen, 0)
+  assert.equal(run(30).fireflyLift, 0)
   response.ridges[0].target = .04
-  assert.ok(run(6).pollen > .4)
+  assert.ok(run(6).fireflyLift > .4)
 })
 
-test('low and high attacks stir the meadow before mist builds, then release on stale input', () => {
+test('mid and high attacks stir the meadow before mist builds, then release on stale input', () => {
   const { response, state, run } = fixture()
   for (const ridge of response.ridges) ridge.accent = 1
   run(5)
   assert.ok(state.gust > state.wave[1] && state.wave[1] > 0)
   assert.equal(state.wave.at(-1), 0)
-  assert.ok(state.pollen > .25)
+  assert.ok(state.fireflyLift > .25)
   assert.equal(state.mist, 0)
   for (const ridge of response.ridges) ridge.target = 1
   run(5)
   assert.ok(state.mist > 0 && state.mist < .2)
   run(300)
-  for (const value of [...state.wave, state.pollen, state.mist])
+  for (const value of [...state.wave, state.fireflyLift, state.mist])
     assert.ok(value > .95 && value <= 1)
   response.fresh = false
   run(600)
-  assert.ok(Math.max(...state.wave, state.mist, state.pollen) < .001)
+  assert.ok(Math.max(...state.wave, state.mist, state.fireflyLift, state.horizon, state.silver, state.clusters, state.glint) < .001)
 })
 
 test('reduced motion, zero gain and session changes clear the extra movement', () => {
@@ -67,8 +71,13 @@ test('reduced motion, zero gain and session changes clear the extra movement', (
   run(30)
   response.session++
   response.fresh = false
+  const before = state.silver
   run(1)
-  cleared()
+  assert.ok(state.silver > 0 && state.silver < before)
+  response.fresh = true
+  for (const ridge of response.ridges) ridge.target = 0
+  run(1)
+  assert.deepEqual(state, { ...createWindflowerResponse(), session: response.session, elapsed: 1 / 60 })
 })
 
 test('the response stays consistent across display rates', () => {
@@ -77,7 +86,7 @@ test('the response stays consistent across display rates', () => {
     for (const ridge of response.ridges) ridge.target = .6
     return run(hz / 2)
   })
-  for (const key of ['gust', 'mist', 'pollen'] as const) {
+  for (const key of ['gust', 'mist', 'fireflyLift', 'horizon', 'silver', 'clusters', 'glint'] as const) {
     const values = results.map(r => r[key])
     assert.ok(Math.max(...values) - Math.min(...values) < .01)
   }
@@ -87,22 +96,21 @@ test('the response stays consistent across display rates', () => {
   }
 })
 
-test('a short kick travels across the slope without losing its peak', () => {
+test('a short low-mid accent travels across the slope without losing its peak', () => {
   for (const hz of [30, 60, 120]) {
     const { response, state, run } = fixture(hz)
-    response.ridges[4].target = .6
-    response.ridges[4].accent = .4
+    response.ridges[3].accent = .8
     response.ridges[3].target = .15
     run(hz / 10)
     const peak = state.gust
     assert.ok(peak > .8)
-    response.ridges[4].target = response.ridges[4].accent = 0
+    response.ridges[3].target = response.ridges[3].accent = 0
     run(hz / 5)
     assert.ok(Math.abs(state.wave[4] - peak) < .001)
     assert.equal(state.wave.at(-1), 0)
     run(hz / 5)
     assert.ok(Math.abs(state.wave[state.wave.length - 1] - peak) < .001)
     assert.ok(state.gust < .06)
-    assert.ok(state.mist > .32 && state.mist < .4)
+    assert.ok(state.mist > 0 && state.mist < .1)
   }
 })

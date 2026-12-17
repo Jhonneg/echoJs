@@ -1,18 +1,28 @@
 import { createStructure, resetStructure, updateStructure } from '../../audio/music/structure.ts'
 import { clampSignal, smooth, type SixBandValues } from '../../audio/signal.ts'
 
+const holdSeconds = 15
+const returnSeconds = 5
+
 export function createMoonlight() {
   return {
-    song: createStructure(), pending: false, bassTime: 0, hold: 0,
+    song: createStructure(), pending: false, bassTime: 0, holdUntil: 0,
     build: 0, opening: 0, valley: 0, meadow: 0,
   }
 }
 type Moonlight = ReturnType<typeof createMoonlight>
 
+// The sky starts exposing the disc above .01. Fade the lingering valley
+// and meadow light back to zero as the cloud banks meet.
+export function moonVisibility(opening: number) {
+  const t = clampSignal((opening - .01) / .49)
+  return t * t * (3 - 2 * t)
+}
+
 export function resetMoonlight(light: Moonlight, fade: boolean) {
   resetStructure(light.song)
   light.pending = false
-  light.bassTime = light.hold = 0
+  light.bassTime = light.holdUntil = 0
   // Pausing ends the analysis session. Cancel the trigger immediately,
   // but let the sky close naturally instead of cutting to darkness.
   if (!fade) light.build = light.opening = light.valley = light.meadow = 0
@@ -45,14 +55,22 @@ export function updateMoonlight(light: Moonlight, six: Readonly<SixBandValues>,
     light.bassTime += dt
     if (light.bassTime >= .09) {
       light.pending = false
-      light.hold = 3.4
+      light.holdUntil = now + holdSeconds
     }
   }
-  const playing = live && song.since > 0 && song.gap < .4
-  light.hold = playing ? Math.max(0, light.hold - dt) : 0
-  const building = playing && !light.hold ? Math.min(1, song.build * 1.45) : 0
+  // The song detector already tolerates short musical rests.
+  const playing = live && song.since > 0
+  if (!playing) light.holdUntil = 0
+  const building = playing && now >= light.holdUntil ? Math.min(1, song.build * 1.45) : 0
   light.build = smooth(light.build, building * gain, dt, .24, .65)
-  light.opening = smooth(light.opening, light.hold > 0 ? gain : 0, dt, .46, playing ? .98 : .54)
+  if (light.holdUntil && now >= light.holdUntil) {
+    // Ease the banks together on the clock so the return has a definite end.
+    const t = clampSignal((now - light.holdUntil) / returnSeconds)
+    light.opening = gain * (1 - t * t * (3 - 2 * t))
+    if (t === 1) light.holdUntil = 0
+  } else {
+    light.opening = smooth(light.opening, light.holdUntil ? gain : 0, dt, .46, .54)
+  }
   light.valley = smooth(light.valley, light.opening, dt, .28, playing ? .7 : .4)
   light.meadow = smooth(light.meadow, light.valley, dt, .42, playing ? .7 : .4)
 }

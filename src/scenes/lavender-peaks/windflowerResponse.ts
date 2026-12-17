@@ -7,7 +7,8 @@ const step = .05
 
 export function createWindflowerResponse() {
   return {
-    session: -1, gust: 0, mist: 0, pollen: 0, elapsed: 0,
+    session: -1, horizon: 0, bassGlow: 0, silver: 0, clusters: 0, glint: 0,
+    gust: 0, mist: 0, fireflyLift: 0, elapsed: 0,
     history: new Float32Array(GUST_SAMPLES), wave: new Float32Array(GUST_SAMPLES),
   }
 }
@@ -37,25 +38,35 @@ export function updateWindflowerResponse(
   delta: number, reactivity: number, reduced: boolean,
 ) {
   const disabled = reduced || clampSignal(reactivity) === 0
-  if (disabled || state.session !== response.session) {
+  // Let a stopped source fade. A new live source starts without the old wave.
+  if (disabled || (state.session !== response.session && response.fresh)) {
+    state.horizon = state.bassGlow = state.silver = state.clusters = state.glint = 0
     state.session = response.session
-    state.gust = state.mist = state.pollen = state.elapsed = 0
+    state.gust = state.mist = state.fireflyLift = state.elapsed = 0
     state.history.fill(0)
     state.wave.fill(0)
-    if (disabled || !response.fresh) return
+    if (disabled) return
   }
 
   // The existing reader has already applied gain and qualified each accent.
   const [air, presence, highMid, lowMid, bass, sub] = response.ridges
   const dt = Number.isFinite(delta) ? Math.min(step, Math.max(0, delta)) : 0
-  const gust = .88 * Math.max(bass.target, sub.target) + 1.6 * Math.max(bass.accent, sub.accent)
+  const live = response.fresh
+  const gust = 1.55 * lowMid.target + 1.2 * lowMid.accent
   const mid = Math.max(lowMid.target, highMid.target)
   const mist = mid / (.2 + .8 * mid)
-  // Bring out short, quiet hats without making loud treble lift every grain further.
+  // Bring out short, quiet hats without making loud treble lift every firefly further.
   const high = Math.max(0, Math.max(air.target, presence.target) - .002)
-  const pollen = high / (.043 + high) + .55 * Math.max(air.accent, presence.accent)
+  const treble = high / (.043 + high) + .55 * Math.max(air.accent, presence.accent)
 
-  moveGust(state, response.fresh ? clampSignal(gust) : 0, dt)
-  state.mist = smooth(state.mist, response.fresh ? mist : 0, dt, .4, .8)
-  state.pollen = smooth(state.pollen, response.fresh ? clampSignal(pollen) : 0, dt, .045, .32)
+  // Reserve the bright silver for individual hits. Only the dim underlying
+  // glow needs smoothing, since the shared pulse already has its own attack.
+  state.horizon = smooth(state.horizon, live ? .22 * sub.target : 0, dt, .18, .65)
+  state.bassGlow = smooth(state.bassGlow, live ? .15 * bass.target : 0, dt, .18, .65)
+  state.silver = state.bassGlow + (live ? .85 * response.lowPulse : 0)
+  state.clusters = smooth(state.clusters, live ? clampSignal(2.2 * highMid.target + .8 * highMid.accent) : 0, dt, .045, .19)
+  state.glint = smooth(state.glint, live ? clampSignal(treble) : 0, dt, .025, .11)
+  moveGust(state, live ? clampSignal(gust) : 0, dt)
+  state.mist = smooth(state.mist, live ? mist : 0, dt, .4, .8)
+  state.fireflyLift = smooth(state.fireflyLift, live ? clampSignal(treble) : 0, dt, .045, .32)
 }

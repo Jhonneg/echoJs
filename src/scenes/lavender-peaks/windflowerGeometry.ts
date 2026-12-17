@@ -1,21 +1,19 @@
 import {
-  BufferAttribute, BufferGeometry, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute,
+  BufferAttribute, BufferGeometry, InterleavedBuffer, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute,
 } from 'three'
 
 // Coordinates throughout this scene use the Blender camera at the origin,
 // looking along +Y with Z up. The painter's frame is 16:9 at a 36 mm lens.
+// Moon centre and radius in the Blender sky layer (radius in frame heights).
+export const moonFrame = [.329, .757, .055] as const
+
 export function windflowerFrame(aspect: number) {
   const width = Math.min(1, aspect * 9 / 16)
   const height = Math.min(1, 16 / 9 / aspect)
   // Centre narrow crops near the moon. Give wide crops more sky.
-  return [2 / width, 2 / height, .363 + .137 * width, .5 + .16 * (1 - height)] as const
-}
-
-// x, y, radius in frame heights and its reciprocal for the sky shader.
-export function moonFrame(aspect: number) {
-  const [, sy, , y] = windflowerFrame(aspect)
-  const radius = Math.min(.112, .27 * aspect, .31 / sy)
-  return [.363, Math.min(.767, y + .91 / sy - radius), radius, 1 / radius] as const
+  const [moonX, moonY, radius] = moonFrame
+  const centerY = Math.max(.5 + .19 * (1 - height), moonY + radius - .46 * height)
+  return [2 / width, 2 / height, moonX + (.5 - moonX) * width, centerY] as const
 }
 
 export function rangeGeometry(data: ArrayBuffer) {
@@ -23,9 +21,16 @@ export function rangeGeometry(data: ArrayBuffer) {
   if (data.byteLength !== cols * rows * layers * 12) throw Error('Unexpected Windflower Ridge terrain')
   const geometry = new BufferGeometry()
   const positions = new Float32Array(data.slice(0))
+  // Per vertex, store the ridge index and distance down its face. Keep
+  // mist attached to each slope even where neighbouring ranges overlap.
+  const slope = new Float32Array(cols * rows * layers * 2)
   const triangles: number[] = []
   for (let layer = 0; layer < layers; layer++) {
     const start = layer * rows * cols
+    for (let i = 0; i < rows * cols; i++) {
+      slope[(start + i)*2] = layer
+      slope[(start + i)*2+1] = Math.floor(i / cols) / (rows - 1)
+    }
     // Pad the coarse crest so the finer baked silhouette is never clipped.
     for (let i = start; i < start + cols; i++) positions[i*3+2] += positions[i*3+1] * .012
     for (let row = 0; row < rows - 1; row++) {
@@ -36,6 +41,7 @@ export function rangeGeometry(data: ArrayBuffer) {
     }
   }
   geometry.setAttribute('position', new BufferAttribute(positions, 3))
+  geometry.setAttribute('slope', new BufferAttribute(slope, 2))
   geometry.setIndex(triangles)
   return geometry
 }
@@ -45,6 +51,8 @@ export const species = [
   { name: 'Oats', bend: 1.08, lag: .12 },
   { name: 'Lavender', bend: .79, lag: .32 },
   { name: 'Yarrow', bend: .89, lag: .22 },
+  { name: 'Crowns', bend: .64, lag: .36 },
+  { name: 'Drifts', bend: 1.08, lag: .19 },
 ] as const
 
 // See scripts/lavender-export.py. Each species shares its head geometry.
@@ -60,11 +68,12 @@ export function meadowGeometry(data: ArrayBuffer) {
   const plants = species.map(({ name, bend, lag }) => {
     const count = words[cursor++], head = words[cursor++]
     const geometry = new InstancedBufferGeometry()
-    const instances = new InstancedInterleavedBuffer(floats(count * 13), 13)
+    const instances = new InstancedInterleavedBuffer(floats(count * 16), 16)
     geometry.setAttribute('root', new InterleavedBufferAttribute(instances, 3, 0))
     geometry.setAttribute('stalk', new InterleavedBufferAttribute(instances, 4, 3))
     geometry.setAttribute('baseTint', new InterleavedBufferAttribute(instances, 3, 7))
     geometry.setAttribute('tipTint', new InterleavedBufferAttribute(instances, 3, 10))
+    geometry.setAttribute('headTint', new InterleavedBufferAttribute(instances, 3, 13))
     geometry.instanceCount = count
 
     const positions: number[] = [], colors: number[] = [], indices: number[] = []
@@ -88,8 +97,10 @@ export function meadowGeometry(data: ArrayBuffer) {
     geometry.setIndex(indices)
     return { geometry, count, name, bend, lag }
   })
-  const pollen = new BufferGeometry()
-  pollen.setAttribute('position', new BufferAttribute(floats(words[cursor++] * 3), 3))
+  const fireflies = new BufferGeometry()
+  const points = new InterleavedBuffer(floats(words[cursor++] * 4), 4)
+  fireflies.setAttribute('position', new InterleavedBufferAttribute(points, 3, 0))
+  fireflies.setAttribute('radius', new InterleavedBufferAttribute(points, 1, 3))
   if (cursor !== words.length) throw Error('Unexpected Windflower Ridge meadow')
-  return { plants, pollen }
+  return { plants, fireflies }
 }

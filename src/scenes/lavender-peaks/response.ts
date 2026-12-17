@@ -1,5 +1,7 @@
 import { clampSignal, smooth, type SixBandName } from '../../audio/signal.ts'
-import { musicFeaturesFresh, type MusicFeatureReader } from '../../audio/musicFeatures.ts'
+import { musicFeaturesFresh, type MusicFeatureReader, type OnsetEvent } from '../../audio/musicFeatures.ts'
+import { onsetEnvelope } from '../crimson-horizon/musicPilot.ts'
+import { crimsonLowAccentDrive } from '../crimson-horizon/response.ts'
 import { RIDGE_SHADING } from './shading.ts'
 import { createMoonlight, resetMoonlight, updateMoonlight } from './moonlight.ts'
 
@@ -16,6 +18,7 @@ export function createLavenderResponse() {
   return {
     session: -1, sequence: 0, frame: -1, sampleTime: -1, cursor: 0, count: 0,
     fresh: false, moonEnabled: false, light: createMoonlight(),
+    lowHits: [] as OnsetEvent[], lowPulse: 0,
     context: { intensity: 0, brightness: 0, brightnessValid: false, activity: 0 },
     ridges: RIDGE_BANDS.map(band => ({ band: band as SixBandName, target: 0, sustained: 0, accent: 0,
       onsetSequence: 0, onsetTimeSeconds: 0, onsetStrength: 0 })),
@@ -25,7 +28,7 @@ export function createLavenderResponse() {
 }
 export type LavenderResponse = ReturnType<typeof createLavenderResponse>
 
-// Read the borrowed publication once; only scalar history is retained between frames.
+// Read the borrowed publication once; retain only scalar history and immutable hits.
 export function updateLavenderResponse(state: LavenderResponse, reader: MusicFeatureReader,
   delta: number, nowSeconds: number, reactivity: number, reducedMotion: boolean) {
   const view = reader.read(), gain = clampSignal(reactivity)
@@ -87,12 +90,19 @@ export function updateLavenderResponse(state: LavenderResponse, reader: MusicFea
     ridge.accent *= Math.exp(-dt / .22)
     if (ridge.accent < .0001) ridge.accent = 0
   }
+  if (reset || !enabled || reducedMotion) state.lowHits.length = 0
   for (const event of view.events) {
     if (event.session !== view.session || event.sequence <= state.sequence) continue
     state.sequence = event.sequence
     const age = nowSeconds - event.emittedAtSeconds, peakAge = nowSeconds - event.timeSeconds
     if (reset || !enabled || reducedMotion || !Number.isFinite(age) || age < 0 || age > .25 ||
       !Number.isFinite(peakAge) || peakAge < age || peakAge > .5) continue
+    // Match the two suns on the shared low hit, even when a held bass
+    // note masks the rise in one of the narrower bands.
+    if (event.band === 'low') {
+      if (state.lowHits.length === HISTORY) state.lowHits.shift()
+      state.lowHits.push(event)
+    }
     for (let band = 0; band < 6; band++) {
       if (onsetBands[band] !== event.band) continue
       let rise = 0
@@ -109,6 +119,12 @@ export function updateLavenderResponse(state: LavenderResponse, reader: MusicFea
         ridge.onsetStrength = strength
       }
     }
+  }
+  state.lowPulse = 0
+  for (let i = state.lowHits.length - 1; i >= 0; i--) {
+    const hit = state.lowHits[i], age = nowSeconds - hit.emittedAtSeconds
+    if (age > 2) state.lowHits.splice(i, 1)
+    else state.lowPulse = Math.max(state.lowPulse, crimsonLowAccentDrive(hit.strength) * onsetEnvelope(age) * gain)
   }
   state.sequence = Math.max(state.sequence, view.sequence)
   return state

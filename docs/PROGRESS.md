@@ -2,6 +2,63 @@
 
 Owner workflow from 2026-12-15 onward — commit each task locally when the owner approves the result. Push only with separate explicit permission.
 
+## Lavender Peaks · Atmospheric motion — OWNER REVIEW PENDING — 2026-12-16
+
+- Updated `LavenderPeaksScene.tsx`, `windflowerGeometry.ts` and `windflowerShaders.ts`. Added `windflowerMotion.ts` and expanded the Windflower tests. Wind moves up the slope in broader waves, fireflies lift in small groups, mist rolls between ridges and cloud detail continues traveling during the reveal. Slow camera drift adds more movement to nearby flowers than to distant peaks. The existing midrange envelope controls the curtain’s speed. The Blender artwork, band assignments and moon timing are unchanged.
+- Playwright in muted headless Brave on Linux, production build at 1280 × 720 on Standard. Inspected idle motion and the generated 42-second night fixture through 38 seconds. The first browser closed during the return. After softening the mist and refining cloud travel, the repeat run completed without browser errors. The opening crossed 1% at 16.26 s, reached 99% at 18.37 s and closed at 36.27 s. All 1,114 covered samples out of 2,297 total had zero music-driven lighting and firefly lift.
+- Checked Low, fullscreen, portrait (390 × 844), ultrawide (1920 × 540) and playback through a switch to Bloom and back. Reduced motion held the animation inputs fixed. Two frames 750 ms apart differed by one color step at four pixels. A separate 960 × 540 shader check forced the start, end and crossfade boundaries. Mean absolute channel differences stayed below 0.01 on a 0–255 scale.
+- Passed all 88 test files, typecheck, lint, build, local links and whitespace. Existing bundle size and THREE.Clock warnings remain. Next is owner review at rest and with permitted music. Native sharing, physical devices and hardware performance were not tested. No commit or push.
+
+## Lavender Peaks · Enchanted Lavender live in ECHO — OWNER REVIEW PENDING — 2026-12-16
+
+- [Live moonlit view](images/enchanted-lavender.jpg) · [Blender source](evidence/lavender-peaks/windflower-ridge/enchanted/enchanted-lavender.blend) · [Exporter](../scripts/lavender-export.py). Updated the Windflower textures and plant data, Lavender Peaks renderer, geometry, shaders, response names, tests, chooser help and README. The sky and mist drift, the lavender bends in waves and 12 amber fireflies rise on treble in moonlight. The Blender study and its render retained their checksums.
+- Played the [generated night track](evidence/lavender-peaks/windflower-ridge/live/night/night.mjs) extended to 16 bars and 42 seconds in muted headless Brave on Linux using Playwright and the production build. At 1280 × 720 on Standard the opening crossed 1% at 16.24 s, reached 99% at 18.37 s and closed by 36.27 s. Across 2,297 samples, all 1,114 with the moon covered had zero valley light, meadow light, bass accents and treble lift.
+- Checked fullscreen and Low at 390 × 844, 1920 × 540 and 1280 × 720. The moon fits all three crops. The widest crop shows less foreground. Reduced motion zeroed the response. Two frames 750 ms apart differed by one color step at three pixels. Switching to Bloom and back retained playback. No browser errors.
+- Passed all 87 test files, typecheck, lint, build, local links and whitespace. Existing bundle size and THREE.Clock warnings remain. The local preview has the generated track loaded for owner review. Real music, physical devices, native sharing and performance remain unverified. No commit or push.
+
+## Lavender Peaks · Enchanted Lavender Blender still — OWNER REVIEW PENDING — 2026-12-16
+
+- [1920 × 1080 render](evidence/lavender-peaks/windflower-ridge/enchanted/enchanted-lavender.png) · [Editable Blender scene](evidence/lavender-peaks/windflower-ridge/enchanted/enchanted-lavender.blend) · [Generator](../scripts/lavender-enchanted.py) · [Concept B](../references/lavender-peaks/night/concepts/b-enchanted-lavender.png).
+- Built the fully revealed moonlit view from the Windflower Ridge dawn study. Added lavender crowns, distant flower clusters, amber fireflies, stars and a smaller textured moon. The sky, aurora, mist and hillside light are painted into mesh colors. Compared the render with B and refined the cloud edges, snow, flower shapes and foreground highlights. The mountain silhouettes follow Windflower Ridge.
+- Blender 5.3.0 reopened the separate file with auto-run disabled and no external assets. All 26 meshes validated. The 36 mm camera and coordinates of 21 reused meshes matched the dawn source. Cycles CPU produced a pixel-identical second render. Background Vulkan and shader cache warnings did not prevent rendering. Checksums of all three original Blender files matched. Local link and whitespace checks passed.
+- Next is owner review of this static composition. No animation, music integration, app edits or browser checks in this task. The prior worktree changes remain in place. No commit or push.
+
+## Lavender Peaks · Three night concepts — B SELECTED — 2026-12-16
+
+- Generated [A · Cinematic Moonlight](../references/lavender-peaks/night/concepts/a-cinematic-moonlight.png), [B · Enchanted Lavender](../references/lavender-peaks/night/concepts/b-enchanted-lavender.png) and [C · Celestial Valley](../references/lavender-peaks/night/concepts/c-celestial-valley.png) with OpenAI image generation from the [live night view](images/lavender-peaks-night.jpg). All three show the revealed moon. The framing and terrain vary slightly between paintings.
+- Visually inspected each still and verified three 1672 × 941 PNGs. No changes to Blender or the live app. Motion and audio checks are outside this concept comparison.
+- The owner selected **B · Enchanted Lavender**. Local links and whitespace passed. Proposed next step, pending approval, is a separate Blender still of the moonlit meadow using the existing Windflower Ridge terrain.
+
+## Lavender Peaks · Longer moon hold — OWNER REVIEW PENDING — 2026-12-16
+
+- Updated `moonlight.ts` and `tests/lavenderMoonlight.test.ts`. A confirmed drop starts or renews a 15-second hold. Short musical rests no longer cancel it. The cloud banks ease shut over five seconds. Pause and sustained silence still release the light early.
+- Checked the production build with Playwright in muted headless Brave at 1280 × 720 on Standard. Extended the generated night track to 16 bars. Across 2,357 samples, the opening first exceeded 1% at 16.26 s, stayed above 99% from 18.76 to 31.26 s, crossed halfway on return at 33.77 s and reached zero at 36.27 s. Valley and meadow light stayed off after closure. No browser errors.
+- Passed timing tests at 30, 60 and 120 Hz, all 87 test files, lint, typecheck, production build and whitespace. Existing bundle and THREE.Clock warnings remain. Next is owner review with permitted music. Low and mobile were not retested. No commit or push.
+
+## Lavender Peaks · Moon-only landscape lighting — OWNER REVIEW PENDING — 2026-12-16
+
+- Updated `moonlight.ts`, `LavenderPeaksScene.tsx`, `windflowerShaders.ts`, moonlight tests, Options help and README. The clouds retain their build-up glow. The valley, flowers and reactive pollen now light up only with the visible moon. Mist, breeze, flower motion and ambient pollen continue in darkness. Moon timing is unchanged.
+- [Playwright measurements](evidence/lavender-peaks/windflower-ridge/live/night/bands/visibility.json) in muted headless Brave on Standard. Landscape lighting stayed at zero in all 857 isolated tone samples and 1,265 closed-moon samples during generated music. The opening exceeded 1% at 16.28 s. Inspected the hidden and revealed views. Reduced motion kept all measured controls at zero. No browser errors.
+- Passed all 87 test files, typecheck, lint, build and local link checks. Existing bundle and THREE.Clock warnings remain. Next is owner review with permitted music. Low, physical devices and native capture were not retested for this change. No commit or push.
+
+## Lavender Peaks · Bass lighting and lavender waves — OWNER REVIEW PENDING — 2026-12-16
+
+- Updated `windflowerResponse.ts`, `LavenderPeaksScene.tsx`, `windflowerShaders.ts`, the response tests, Options help and README. Sub-bass and bass light the terrain. Low mids drive the traveling wave, high mids brighten and bend flower clusters, and treble lights petal tips and pollen. Preserved the moon trigger, ambient breeze and parallax. No shared audio or Redline changes.
+- [Bass at 145 Hz](evidence/lavender-peaks/windflower-ridge/live/night/bands/bass.png) · [Low mids at 450 Hz](evidence/lavender-peaks/windflower-ridge/live/night/bands/low-mids.png) · [Browser measurements](evidence/lavender-peaks/windflower-ridge/live/night/bands/checks.json). Fixed an initial plant shader compile error and reran the production checks in muted headless Brave. Verified six generated tones on Standard and Low. On the generated track, the opening stayed at zero before bass at 15.6 s, exceeded 1% at 16.29 s and peaked at 99.94%. Reduced motion kept all measured controls at zero across 725 samples. Screenshot differences were at most one color level.
+- Passed all 87 test files, typecheck, lint and production build. No browser errors on the final run. Existing bundle and THREE.Clock warnings remain. Next is owner review with permitted music. Long-run stability, native capture and mobile hardware were not retested. Earlier Nocturne and stability changes remain separate and uncommitted.
+
+## Nocturne · BIDU and LAIN SOFTWORKS — 2026-12-16
+
+- Updated the stroke lettering in `NeonAds.tsx`. BIDU runs vertically on the right. LAIN sits above SOFTWORKS beneath the planet on the left. Kept the colors, motion, sign locations and camera unchanged.
+- Passed typecheck, lint, all 87 test files and production build. Checked the local build in headless Brave with Playwright. Both labels fit at 1600 × 900. The existing 390 × 844 portrait crop excludes both signs. No browser errors. Existing bundle and THREE.Clock warnings remain. Owner review pending.
+
+## Lavender Peaks · Night playback and fullscreen check — 2026-12-16
+
+- Tested the production build at `e1a3136` with Playwright in muted headless Brave on a GTX 1660 SUPER. [Measurements and controls](evidence/lavender-peaks/windflower-ridge/live/night/stability.json) cover 145 seconds on Standard and 87 seconds on Low with mouse sweeps. Both runs used repeated copies of the [generated track](evidence/lavender-peaks/windflower-ridge/live/night/night.mjs) in the local player.
+- All 48 fullscreen changes via the button and F showed or hid the menu as expected. The player kept the same source and running audio context, with no stalls, seeks or pauses before the end. The moon stayed concealed through all eight build-ups. The opening first crossed 1% at 16.24–16.34 seconds on the media clock, 0.64–0.74 seconds after the bass entered, and peaked above 99% every time.
+- No abrupt meadow loss detected in 8,618 Standard and 5,192 Low canvas samples. The initial 25% threshold missed some grass-only losses in separate controls. At 10%, the check detected all 12 deliberate losses of lavender, grass or the whole meadow. Detail and violet pixel counts fell by at most 2.27% between consecutive samples in normal playback. Sampling gaps reached 101 ms, so a brief dropout could still be missed. The earlier intermittent flicker report remains open.
+- Passed all 87 test files, typecheck, lint and production build. No browser errors. Existing bundle size and THREE.Clock warnings remain. Only this checkpoint and the measurements changed. Next is owner review of the lighting and timing with permitted music, audible playback and native Escape in the usual browser. No mobile hardware or native sharing check.
+
 ## Fullscreen mode — 2026-12-16
 
 - At the owner's request, added a Fullscreen button to the toolbar and an F shortcut. Fullscreen covers the landscape and hides the whole menu, including the audio status and the player. Escape or F returns to the normal view. Playback continues. Loading and graphics-recovery notices stay visible. F is ignored while typing in a field or the landscape select. Edited `App.tsx`, `AudioControls.tsx` and `index.css`. The unused `FullscreenControls.tsx` is unchanged.
