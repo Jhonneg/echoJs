@@ -130,6 +130,12 @@ Owner approved on 2026-12-17. Replace each landscape's help paragraph with an ap
 
 - Acceptance: unit test for the lists; headless check of headings, exact wording, the fold, scene controls, the quality note and panel heights against the code before UI06 at 1440 × 810, 390 × 844 and 320 × 568; typecheck, lint, build and tests pass. Stop for owner review.
 
+## UI07 — Quieter status message
+
+Owner approved on 2026-12-17. In normal states, replace the always-visible status sentence with a dot and a short word, and show nothing when no source is connected. Errors, recovery buttons and source-switch messages keep the full box, as APP01 requires. The full sentence stays available in Options, as a tooltip and to screen readers.
+
+- Acceptance: unit test of every state; headless check of each state's visible form, tooltip, hidden sentence, announcement region and Options at 1440 × 810 and 390 × 844, plus an error; APP01 check updated for normal states only; typecheck, lint, build and tests pass. Stop for owner review.
+
 ## LP-M1 — Steady Lavender Peaks moon
 
 Owner approved on 2026-12-17. Remove the bass pulse from the moon: the disc keeps its size and the glow, rim, haze and silver wisps their strength and reach. Keep the resting moon, passing clouds, wisp motion, the drop wave and the ridge and petal response.

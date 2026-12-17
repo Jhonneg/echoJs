@@ -1174,6 +1174,10 @@ The owner chose Dark Eclipse for calm passages and Living Plasma for drops, then
 
 The owner approved a second pass after the recording review. Keep the existing bass attacks and wave timing. Concentrate each travelling highlight along branching veins on the authored floor so the space between them stays dark. Use a separate terrain response with a 0.85 s attack and 4 s release so the ridges can retain light when the sun closes. A build alone cannot trigger it. Pause accelerates the fade and reduced motion suppresses the afterglow. The cloud edges, granular plasma and changing prominence shapes share the existing solar phase. Camera speed, palette, terrain, beat constellations and audio analysis stay unchanged.
 
+## 2026-12-17 — Quieter status message (UI07)
+
+The owner approved shrinking the always-visible status. This narrows APP01's visible status area: normal states show a dot and one word, and nothing is shown with no source, because the Share and Open buttons already say what to do. APP01's core requirement is kept: every error, recovery action and source-switch message still shows in full without opening Options. The form is chosen from the source and analysis state, never from the message text. The full sentence stays in the page, visually hidden, so screen readers and the buttons' description are unchanged.
+
 ## 2026-12-17 — Steady Lavender Peaks moon (LP-M1)
 
 The owner asked for the moon to stop pulsating. This reverses the bass expansion from "Motion within the Lavender Peaks moon" and the kick-driven halo from "Lavender Peaks moon halo". Bass no longer changes the disc size or the glow, rim, haze and wisp reach; the moon looks as it did at rest before. The drop wave, cloud and wisp motion, the silver edge and the ridge and petal response to bass stay. The unused part of the halo uniform is kept and set to 0 rather than reshaping the uniform.

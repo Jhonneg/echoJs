@@ -190,7 +190,14 @@ export function AudioControls(props: Props) {
             routine updates politely, failures immediately. */}
         <p className="sr-only" role="status" aria-atomic="true">{feedback.tone === "error" ? "" : feedback.text}</p>
         <p className="sr-only" role="alert" aria-atomic="true">{feedback.tone === "error" ? feedback.text : ""}</p>
-        <div className="audio-feedback" data-tone={feedback.tone}>
+        <div className="audio-feedback" data-tone={feedback.tone} data-display={feedback.display.kind}>
+          {/* The full sentence stays below for screen readers and the buttons' description. */}
+          {feedback.display.kind === "brief" && (
+            <p className="audio-brief" title={feedback.text} aria-hidden="true">
+              <span className="audio-dot" data-live={feedback.display.live ? "" : undefined} />
+              {feedback.display.label}
+            </p>
+          )}
           <div className="audio-feedback-body">
             <p id="audio-feedback-status">{feedback.text}</p>
             {recoveryLabel && <button ref={recoveryButton} onClick={recovery}>{recoveryLabel}</button>}

@@ -6,13 +6,39 @@ export interface AudioFeedback {
   text: string
   tone: 'neutral' | 'error'
   action: 'resume' | 'retry-tab' | 'reconnect-tab' | 'choose-file' | 'cancel' | 'play' | null
+  // UI07: how the on-screen status shows. Errors, actions and notices always get the full box.
+  display: StatusDisplay
 }
+export type StatusDisplay = { kind: 'hidden' } | { kind: 'brief', label: string, live: boolean } | { kind: 'full' }
 // A short-lived message about a source switch that did not replace the current source.
 export interface SwitchNotice { text: string, tone: AudioFeedback['tone'] }
 
 // Presentation only: transport, capture and analysis retain separate owners.
 export function audioFeedback(source: 'tab' | 'file', capture: CaptureState, local: LocalFileState,
   health: AnalysisHealth, receiving: boolean, notice?: SwitchNotice | null): AudioFeedback {
+  const message = sourceMessage(source, capture, local, health, receiving, notice)
+  const display = message.tone === 'error' || message.action || notice ? { kind: 'full' } as const
+    : statusDisplay(source, capture, local, health, receiving)
+  return { ...message, display }
+}
+
+function statusDisplay(source: 'tab' | 'file', capture: CaptureState, local: LocalFileState,
+  health: AnalysisHealth, receiving: boolean): StatusDisplay {
+  const brief = (label: string, live = false) => ({ kind: 'brief', label, live }) as const
+  if (source === 'file') {
+    if (local.status === 'empty') return { kind: 'hidden' }
+    if (local.status === 'ready') return brief('Ready to play')
+    if (local.status === 'paused') return brief('Paused')
+    if (local.status === 'ended') return brief('Ended')
+  } else if (capture.status === 'disconnected') return { kind: 'hidden' }
+  if (health.status === 'starting') return brief('Starting')
+  if (source === 'file' && local.status === 'playing') return brief('Playing', true)
+  if (source === 'tab' && capture.status === 'connected') return receiving ? brief('Receiving', true) : brief('Waiting for sound')
+  return { kind: 'full' }
+}
+
+function sourceMessage(source: 'tab' | 'file', capture: CaptureState, local: LocalFileState,
+  health: AnalysisHealth, receiving: boolean, notice?: SwitchNotice | null): Omit<AudioFeedback, 'display'> {
   if (notice) return { ...notice, action: notice.tone === 'error' ? 'choose-file' : null }
   if (source === 'file') {
     if (local.status === 'error') return { text: local.message, tone: 'error', action: 'choose-file' }

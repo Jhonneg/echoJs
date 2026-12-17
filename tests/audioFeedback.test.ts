@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { audioFeedback } from '../src/components/audioFeedback.ts'
+import { audioFeedback, type SwitchNotice } from '../src/components/audioFeedback.ts'
 import type { CaptureState } from '../src/audio/tabCapture.ts'
 import type { LocalFileState } from '../src/audio/localFile.ts'
 import type { AnalysisHealth } from '../src/audio/health.ts'
@@ -30,4 +30,28 @@ test('APP02: a switch notice overrides source feedback; errors offer a file choi
  const failed=audioFeedback('tab',connected,local,running,true,{text:'x.wav could not be played',tone:'error'})
  assert.equal(failed.text,'x.wav could not be played');assert.equal(failed.action,'choose-file');assert.equal(failed.tone,'error')
  assert.equal(audioFeedback('tab',connected,local,running,true,null).text,'Listening to your shared tab.')
+})
+test('UI07: normal states show a dot and a word, no source shows nothing, problems keep the full box',()=>{
+ const file=(l:Partial<LocalFileState>,h=running)=>audioFeedback('file',capture,{...local,...l},h,false).display
+ const tab=(c:Partial<CaptureState>,h=running,receiving=false,notice:SwitchNotice|null=null)=>audioFeedback('tab',{...capture,...c},local,h,receiving,notice).display
+ const brief=(label:string,live=false)=>({kind:'brief',label,live})
+ assert.deepEqual(file({status:'empty'}),{kind:'hidden'})
+ assert.deepEqual(tab({}),{kind:'hidden'})
+ assert.deepEqual(file({status:'ready',message:'File selected.'}),brief('Ready to play'))
+ assert.deepEqual(file({status:'playing'}),brief('Playing',true))
+ assert.deepEqual(file({status:'paused',message:'Paused'}),brief('Paused'))
+ assert.deepEqual(file({status:'ended',message:'Ended'}),brief('Ended'))
+ assert.deepEqual(tab({status:'connected'},running,true),brief('Receiving',true))
+ assert.deepEqual(tab({status:'connected'}),brief('Waiting for sound'))
+ assert.deepEqual(file({status:'playing'},{status:'starting',message:'Starting'}),brief('Starting'))
+ assert.deepEqual(tab({status:'connected'},{status:'starting',message:'Starting'}),brief('Starting'))
+ const full={kind:'full'}
+ assert.deepEqual(file({status:'error',message:'Decode failed'}),full)
+ assert.deepEqual(file({status:'paused',message:'Blocked',retryPlayback:true}),full)
+ assert.deepEqual(file({status:'playing'},{status:'suspended',message:'Suspended'}),full)
+ assert.deepEqual(file({status:'playing'},{status:'idle',message:'Idle'}),full)
+ for(const status of ['connecting','unsupported','error','ended'] as const) assert.deepEqual(tab({status,message:'x'}),full,status)
+ assert.deepEqual(tab({status:'connected'},{status:'error',message:'Graph failed'}),full)
+ assert.deepEqual(tab({status:'connected'},running,true,{text:'Opening x.wav…',tone:'neutral'}),full)
+ assert.deepEqual(tab({status:'connected'},running,true,{text:'x.wav could not be played',tone:'error'}),full)
 })
