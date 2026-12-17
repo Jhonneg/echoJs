@@ -1,7 +1,5 @@
 import { GUST_SAMPLES } from './windflowerResponse.ts'
 
-export const MAX_MOON_EXPANSION = .08
-
 // The fixed Blender camera allows the fine, painted details to be sampled
 // in camera space. The terrain and stems still have true depth.
 const projection = `
@@ -53,6 +51,7 @@ float noise2(vec2 p){
 // The same soft front passes through the sky, ranges, then the meadow.
 // Start behind the moon and finish beyond the closest flowers.
 const moonWave = `
+// x is unused since LP-M1 removed the moon's bass pulse; y carries the travelling moonlight wave.
 uniform vec2 halo;
 float moonWave(float distanceFromMoon){
   float front = 1.5*halo.y-.22;
@@ -88,16 +87,12 @@ float cloudFlow(vec2 uv){
 }
 
 vec3 nightSky(vec2 p, float roll, float billows){
-  // Magnify the painted disc about its own centre. Fade the resampling
-  // outside its rim so the surrounding sky keeps its original framing.
-  float pulse = halo.x;
-  float scale = 1.+${MAX_MOON_EXPANSION}*smoothstep(.14,.67,pulse);
+  // The moon holds its size and glow; the bass pulse no longer reaches it (LP-M1).
   float radius = length(p)/moon.z;
-  float r = radius/scale;
-  float zoom = (1.-1./scale)*(1.-smoothstep(1.12,1.7,radius));
+  float r = radius;
   float distanceToBank = abs(1.-coord.y+.722*coord.x-.484);
   float bank = smoothstep(.074,.195,distanceToBank)*smoothstep(.605,.68,coord.y);
-  float clear = smoothstep(moon.z*1.25*scale,.16,length(p));
+  float clear = smoothstep(moon.z*1.25,.16,length(p));
   vec2 margin = smoothstep(vec2(0.),vec2(.06),min(coord,1.-coord));
   float current = roll-.5+.42*(billows-.5);
   vec2 wind = bank * vec2(.034*current,.047*current+.009*(billows-.5));
@@ -111,7 +106,7 @@ vec3 nightSky(vec2 p, float roll, float billows){
   float fold = sin(24.*x-2.*a)+.38*sin(49.*x-5.*a+.8*sin(a));
   float swell = .72+.58*aurora.y+1.15*movement.x;
   wind += veil*swell*vec2(.018*fold,.026*sin(17.*x-3.*a)+.008*fold);
-  vec2 uv = coord - (coord-moon.xy)*zoom + clear*margin*wind;
+  vec2 uv = coord + clear*margin*wind;
   // Carry the painted detail along the rim. Blend the two offsets only
   // while the nearer one is passing through the centre of its travel.
   float t = fract(4.*phases.x);
@@ -128,15 +123,14 @@ vec3 nightSky(vec2 p, float roll, float billows){
   // Follow the moving limb with the silver inner glow.
   float outside = smoothstep(1.,1.09,r);
   float d = max(0.,r-1.);
-  float breath = sin(3.*phases.z+.8*sin(phases.z));
-  float spread = .85+1.65*pulse+.19*pulse*breath;
+  float spread = .85;
   // Let passing wisps break up the outer light, leaving the inner edge soft.
   float wisps = current*smoothstep(0.,1.5,d);
   float haze = exp(-d/(spread*(1.+.42*wisps)));
   float inner = exp(-d*3.4);
   float vapor = .94+.68*wisps;
-  vec3 glow = vec3(.41,.44,.53)*inner*(.62+.38*pulse)
-            + vec3(.31,.23,.59)*haze*vapor*(.52+.78*pulse);
+  vec3 glow = vec3(.41,.44,.53)*inner*.62
+            + vec3(.31,.23,.59)*haze*vapor*.52;
   float wave = moonWave(.14*d+.24*wisps)*(1.-smoothstep(2.,5.,d));
   glow += vec3(.17,.135,.36)*wave*vapor*(1.-.55*bank);
   if(r < 3.5){
@@ -146,7 +140,7 @@ vec3 nightSky(vec2 p, float roll, float billows){
     vec2 drift = vec2(cos(a),sin(a));
     float lobe = noise2(dir*3.1+1.7*drift);
     float strand = noise2(dir*10.+dir.yx*(1.8*d)+2.*drift.yx);
-    float reach = .16+.47*lobe+.17*strand+.19*pulse;
+    float reach = .16+.47*lobe+.17*strand;
     float plume = 1.-smoothstep(.05,reach,d);
     glow += vec3(.35,.37,.52)*plume*(.22+.65*lobe+.5*strand);
   }

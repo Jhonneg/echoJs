@@ -1,0 +1,25 @@
+{
+  "source": "Isolated temporary copy of the working tree with a scene-input probe, production build, fresh headless Brave/CDP at 960 × 540 Standard, no audio. Moon fully open, valley and meadow light 1, every other input fixed.",
+  "errors": [],
+  "checks": {
+    "restRepeat": {
+      "differingPixels": 0,
+      "maxChannelDifference": 0,
+      "aboveNoise": 0,
+      "aboveNoiseBox": null
+    },
+    "pulse0VsPulse1": {
+      "differingPixels": 0,
+      "maxChannelDifference": 0,
+      "aboveNoise": 0,
+      "aboveNoiseBox": null
+    },
+    "pulse0VsBeforePulse0": {
+      "differingPixels": 0,
+      "maxChannelDifference": 0,
+      "aboveNoise": 0,
+      "aboveNoiseBox": null
+    }
+  },
+  "status": "measured"
+}

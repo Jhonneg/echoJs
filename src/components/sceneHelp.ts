@@ -15,7 +15,7 @@ export const sceneHelp: Record<SceneId, readonly (readonly [trigger: string, eff
   ],
   'lavender-peaks': [
     ['Mids', 'The lavender sways and the mist lifts'],
-    ['Bass', 'The moon swells, and the ridges and petals glow in time with the Crimson and Redline suns'],
+    ['Bass', 'The ridges and petals glow in time with the Crimson and Redline suns'],
     ['Treble', 'Fireflies rise'],
     ['Build-up', 'The clouds glow'],
     ['Drop', 'The clouds part to reveal the moon and aurora, and a wave of moonlight crosses the snow, mist and flowers'],

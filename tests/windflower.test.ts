@@ -2,18 +2,17 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { meadowGeometry, moonFrame, rangeGeometry, windflowerFrame } from '../src/scenes/lavender-peaks/windflowerGeometry.ts'
-import { MAX_MOON_EXPANSION } from '../src/scenes/lavender-peaks/windflowerShaders.ts'
+import * as shader from '../src/scenes/lavender-peaks/windflowerShaders.ts'
 
 function load(file: string) {
   return new Uint8Array(readFileSync('public/models/windflower/' + file)).buffer
 }
 
-test('the Blender camera crop keeps the moon circular and visible even at peak expansion', () => {
+test('the Blender camera crop keeps the moon circular and visible', () => {
   for (const aspect of [390/844, 4/3, 16/9, 21/9, 32/9]) {
     const [sx, sy, x, y] = windflowerFrame(aspect)
     assert.ok(Math.abs(sx * aspect - sy * 16/9) < 1e-8)
-    const [mx, my, restingRadius] = moonFrame
-    const radius = restingRadius * (1 + MAX_MOON_EXPANSION)
+    const [mx, my, radius] = moonFrame
     assert.ok((Math.abs(mx-x) + radius*9/16) * sx < 1)
     assert.ok((Math.abs(my-y) + radius) * sy < 1)
     assert.ok(my-radius > .63, 'clear of the saddle')
@@ -49,4 +48,11 @@ test('all seven ridges and the instanced meadow decode from the shipped Blender 
         assert.ok(Number.isFinite(channel) && channel > 0)
     }
   }
+})
+
+test('LP-M1: the moon ignores the bass pulse; only the travelling wave uses the halo uniform', () => {
+  const sky = shader.skyFragment
+  assert.ok(!/halo\.x/.test(sky), 'no shader reads the removed pulse')
+  for (const [name, source] of Object.entries(shader)) if (typeof source === 'string') assert.ok(!/halo\.x/.test(source), name)
+  assert.match(sky, /halo\.y/)
 })

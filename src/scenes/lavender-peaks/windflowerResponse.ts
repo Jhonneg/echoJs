@@ -7,7 +7,7 @@ const step = .05
 
 export function createWindflowerResponse() {
   return {
-    session: -1, horizon: 0, silver: 0, halo: 0, clusters: 0,
+    session: -1, horizon: 0, silver: 0, clusters: 0,
     gust: 0, mist: 0, fireflyLift: 0, elapsed: 0, surge: 0, push: 0,
     history: new Float32Array(GUST_SAMPLES), wave: new Float32Array(GUST_SAMPLES),
   }
@@ -40,7 +40,7 @@ export function updateWindflowerResponse(
   const disabled = reduced || clampSignal(reactivity) === 0
   // Let a stopped source fade. A new live source starts without the old wave.
   if (disabled || (state.session !== response.session && response.fresh)) {
-    state.horizon = state.silver = state.halo = state.clusters = 0
+    state.horizon = state.silver = state.clusters = 0
     state.session = response.session
     state.gust = state.mist = state.fireflyLift = state.elapsed = 0
     state.surge = state.push = 0
@@ -75,10 +75,6 @@ export function updateWindflowerResponse(
   // All moonlit highlights share the suns' bass pulse so the meadow keeps one
   // beat. It carries its own attack and release, including after the music stops.
   state.silver = response.pulse
-  // Give the halo more attack than the snow, but soften the leading edge
-  // so even a loud kick expands the light over several frames.
-  const halo = .65 * response.pulse + .35 * response.lowPulse
-  state.halo = response.light.opening > .01 ? smooth(state.halo, live ? halo : 0, dt, .06, .13) : 0
   // High mids still bend flower groups, but no longer light them.
   state.clusters = smooth(state.clusters, live ? clampSignal(2.2 * highMid.target + .8 * highMid.accent) : 0, dt, .045, .19)
   moveGust(state, live ? gust : 0, dt)

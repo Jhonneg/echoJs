@@ -207,6 +207,10 @@ Use the shared capture harness with `ECHO_NOCTURNE_REFINEMENT_PHASE=r5` for four
 
 Run41 test files/lint/typecheck/build and preserve all91 R3/R4 source hashes. Do not use8Hz captures/25fps composites as device-FPS or sample-accurate onset evidence; R4 hardware measurements remain applicable. Existing request brackets and analyser scheduling differences stay explicit. Update the existing NT13 review with the five criteria, timing table, owner's current live/text-only cases and decision. Automated comparison is not owner artistic approval, and prior positive visual/native-window feedback is not a substitute for unreviewed real-song cases. Stop at R5 pending that gate; do not auto-close NT13/start NT14/commit.
 
+## LP-M1 steady Lavender moon — 2026-12-17
+
+Run `node --test tests/windflower.test.ts tests/windflowerResponse.test.ts`, then `node scripts/verify-lavender-steady-moon.ts`. It builds an isolated temporary copy of the working tree, or of `ECHO_LP_REF`, with a probe that holds every scene input, and renders at 960 × 540 Standard in headless Brave over CDP with no audio. It compares rest twice, rest against full bass, and with `ECHO_LP_BEFORE=<dir>` rest against an earlier run, counting pixels above a noise threshold of 4 levels. Evidence is in `docs/evidence/lavender-peaks/steady-moon/`: `before` is `HEAD` before LP-M1. How the scene feels with real music remains an owner check.
+
 ## UI06 Options panel — 2026-12-17
 
 Run `node --test tests/sceneHelp.test.ts`, then after build `node scripts/verify-options-panel.ts`. Headless Brave over CDP, no audio source. It measures the panel for all six landscapes at 1440 × 810, 390 × 844 and 320 × 568. It checks the headings, that each list matches `sceneHelp.ts` exactly and is folded by default, and that the fold opens, persists across landscapes and closes. It also checks the Nocturne Manual slider, Redline paint and the linked High note. `ECHO_OPTIONS_BASELINE=1` only measures, for comparing older code; the pre-UI06 numbers are in `docs/evidence/interface-options/before/`. The wording remains an owner check.

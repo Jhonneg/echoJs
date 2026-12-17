@@ -1,0 +1,24 @@
+{
+  "source": "Isolated temporary copy of HEAD with a scene-input probe, production build, fresh headless Brave/CDP at 960 × 540 Standard, no audio. Moon fully open, valley and meadow light 1, every other input fixed.",
+  "errors": [],
+  "checks": {
+    "restRepeat": {
+      "differingPixels": 483,
+      "maxChannelDifference": 1,
+      "aboveNoise": 0,
+      "aboveNoiseBox": null
+    },
+    "pulse0VsPulse1": {
+      "differingPixels": 177724,
+      "maxChannelDifference": 77,
+      "aboveNoise": 132994,
+      "aboveNoiseBox": [
+        0,
+        0,
+        790,
+        222
+      ]
+    }
+  },
+  "status": "measured"
+}

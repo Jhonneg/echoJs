@@ -130,6 +130,12 @@ Owner approved on 2026-12-17. Replace each landscape's help paragraph with an ap
 
 - Acceptance: unit test for the lists; headless check of headings, exact wording, the fold, scene controls, the quality note and panel heights against the code before UI06 at 1440 × 810, 390 × 844 and 320 × 568; typecheck, lint, build and tests pass. Stop for owner review.
 
+## LP-M1 — Steady Lavender Peaks moon
+
+Owner approved on 2026-12-17. Remove the bass pulse from the moon: the disc keeps its size and the glow, rim, haze and silver wisps their strength and reach. Keep the resting moon, passing clouds, wisp motion, the drop wave and the ridge and petal response.
+
+- Acceptance: tests updated for the removed pulse; headless held-input pixel check where full bass matches rest and the new rest matches the old rest; Options wording check; typecheck, lint, build and tests pass. Stop for owner review.
+
 ## L01 — Lavender Peaks static landscape
 
 Owner approved the first new landscape as a static selectable preview, using the misty lavender mountain reference. This is one bounded task; motion, audio response and the other reference directions need separate review.

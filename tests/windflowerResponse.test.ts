@@ -188,28 +188,3 @@ test('moonlit highlights follow only the shared bass pulse', () => {
   assert.equal(state.silver, 0)
 })
 
-test('the halo follows held bass and low attacks only while the moon is exposed', () => {
-  for (const hz of [30, 60, 120]) {
-    const { response, state, run } = fixture(hz)
-    response.pulse = .45
-    assert.equal(run(hz).halo, 0)
-    response.light.opening = 1
-    run(hz)
-    const held = state.halo
-    assert.ok(Math.abs(held - .65 * .45) < .001)
-    response.lowPulse = .8
-    response.pulse = .65
-    run(hz / 10)
-    assert.ok(state.halo > held + .3 && state.halo < .7)
-    response.fresh = false
-    run(hz)
-    assert.ok(state.halo < .001)
-    response.fresh = true
-    response.lowPulse = response.pulse = 0
-    for (const ridge of response.ridges) ridge.target = ridge.accent = 1
-    assert.ok(run(hz).halo < .001)
-    response.light.opening = .01
-    response.pulse = 1
-    assert.equal(run(1).halo, 0)
-  }
-})

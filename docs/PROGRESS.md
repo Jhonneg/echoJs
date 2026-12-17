@@ -2,6 +2,12 @@
 
 Owner workflow from 2026-12-17 onward — commit each completed task locally. Push only with separate explicit permission.
 
+## LP-M1 · Steady Lavender Peaks moon — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-17
+
+[Before, full bass](evidence/lavender-peaks/steady-moon/before/pulse-1.png) · [after, full bass](evidence/lavender-peaks/steady-moon/after/pulse-1.png). The owner asked for the moon to stop pulsating. Bass no longer grows the disc by up to 8%, widens the glow, brightens the inner rim and haze or reaches the silver wisps further out. Removed the halo response from `windflowerResponse.ts` and `MAX_MOON_EXPANSION` from `windflowerShaders.ts`; `LavenderPeaksScene.tsx` sends 0 in the unused part of the halo uniform. The resting moon, clouds, wisps, crater pattern, the drop wave from the moon to the flowers and the ridge and petal response to bass are unchanged. Updated `sceneHelp.ts` (Bass now names only the ridges and petals), the README and both tests.
+
+Passed typecheck, lint, build, 92 test files (541 tests: 539 pass, 2 known voice misses), headless `verify-options-panel.ts` for the new wording and the new `verify-lavender-steady-moon.ts`. That check builds an isolated copy with every scene input held, at 960 × 540 Standard, and compares in-page pixels. Before the change, full bass changed 132,994 pixels by up to 77 levels across the moon and sky. After, rest and full bass are identical, and rest matches the old rest frame pixel for pixel (0 differing pixels in all three comparisons). [Results](evidence/lavender-peaks/steady-moon/after/results.json). Next is owner review with real music.
+
 ## UI06 · Shorter, clearer Options panel — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-17
 
 [Folded](evidence/interface-options/portrait-nocturne.jpg) · [open](evidence/interface-options/desktop-bloom-open.jpg) · [before](evidence/interface-options/before/portrait-nocturne.jpg). Added `sceneHelp.ts` with the approved lists and replaced the six help paragraphs in `AudioControls.tsx`. The panel has the source part at the top, a landscape part and Display. The landscape heading is a disclosure button, closed by default and kept across landscapes, which opens the list. Nocturne lighting and Redline paint sit below it; Redline's help moved out of the paint picker into the list. Updated `index.css`, the README and DECISIONS.
