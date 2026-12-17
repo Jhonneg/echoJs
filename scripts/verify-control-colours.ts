@@ -10,8 +10,7 @@ import {controlPalettes} from '../src/components/controlPalette.ts'
 const output='docs/evidence/interface-colours',temporary=await mkdtemp(join(tmpdir(),'echo-colours-'))
 await mkdir(output,{recursive:true})
 const generated=spawnSync(process.execPath,['scripts/generate-audio-fixture.ts','--long'],{encoding:'utf8'});assert.equal(generated.status,0,generated.stderr)
-const fixture=join(tmpdir(),'echo-permitted-tones-long.wav'),broken=join(temporary,'not-audio.wav')
-await writeFile(broken,'This is not audio.')
+const fixture=join(tmpdir(),'echo-permitted-tones-long.wav')
 const pause=(ms:number)=>new Promise(r=>setTimeout(r,ms)),port=()=>new Promise<number>(r=>{const s=createServer();s.listen(0,'127.0.0.1',()=>{const p=(s.address() as {port:number}).port;s.close(()=>r(p))})})
 const [httpPort,debugPort]=await Promise.all([port(),port()])
 const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port',String(httpPort),'--strictPort'],{stdio:'ignore'})
@@ -28,22 +27,7 @@ try{
  const metrics=async(width:number,height:number)=>{await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});await pause(300)}
  const screenshot=async(name:string)=>{await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:5+Math.random(),y:5});await pause(300);const shot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});await writeFile(`${output}/${name}.png`,Buffer.from(shot.data,'base64'));report.screenshots.push(name)}
  const setFile=async(path:string)=>{const dom=await send('DOM.getDocument',{depth:-1}),file=await send('DOM.querySelector',{nodeId:dom.root.nodeId,selector:'input[type=file]'});await send('DOM.setFileInputFiles',{nodeId:file.nodeId,files:[path]})}
- const state=()=>evaluate(`(()=>{const f=document.querySelector('.audio-feedback'),b=f.querySelector('.audio-brief'),body=f.querySelector('.audio-feedback-body').getBoundingClientRect(),box=f.getBoundingClientRect(),bar=document.querySelector('.experience-toolbar').getBoundingClientRect(),br=b?.getBoundingClientRect()
-  return{display:f.dataset.display,tone:f.dataset.tone,brief:b?.textContent??null,title:b?.title??null,ariaHidden:b?.getAttribute('aria-hidden')??null,live:b?b.querySelector('.audio-dot').hasAttribute('data-live'):null,dotFill:b?getComputedStyle(b.querySelector('.audio-dot')).backgroundColor:null,
-   sentence:document.querySelector('#audio-feedback-status').textContent,boxShown:body.width>2&&body.height>2&&[f,f.querySelector('.audio-feedback-body')].every(e=>getComputedStyle(e).clipPath==='none'),feedbackHeight:Math.round(box.height),button:f.querySelector('button:not(.feedback-close)')?.textContent??null,close:!!f.querySelector('.feedback-close'),focus:document.activeElement?.matches('input[type=file]')?'file':document.activeElement?.matches('.primary-button')?'share':document.activeElement?.tagName,
-   polite:document.querySelector('.experience-controls > p[role=status]').textContent,alert:document.querySelector('.experience-controls > p[role=alert]').textContent,options:document.querySelector('.source-status')?.textContent??null,
-   briefSize:br?[Math.round(br.width),Math.round(br.height)]:null,clearOfToolbar:br?br.bottom<=bar.top+.5:null,overflow:document.documentElement.scrollWidth>innerWidth||document.documentElement.scrollHeight>innerHeight}})()`)
- // A normal state: the dot and word are shown, the sentence is kept for screen readers, Options and the tooltip.
- const brief=async(label:string,live:boolean,name:string)=>{
-  await wait(`document.querySelector('.audio-brief')?.textContent===${JSON.stringify(label)}`)
-  const s=await state()
-  assert.equal(s.display,'brief');assert.equal(s.live,live,`${label} dot`);assert.equal(s.boxShown,false,`${label}: box visible`);assert.equal(s.ariaHidden,'true')
-  assert.equal(s.title,s.sentence);assert.equal(s.tone==='error'?s.alert:s.polite,s.sentence,'a closed message is not announced again');assert.equal(s.options,s.sentence);assert.equal(s.button,null);assert.equal(s.overflow,false);assert.equal(s.clearOfToolbar,true)
-  assert.equal(s.dotFill==='rgba(0, 0, 0, 0)',!live,`${label} dot fill ${s.dotFill}`)
-  report.checks.push({case:name,...s});return s
- }
  await send('Runtime.enable');await send('Page.enable');await send('DOM.enable');await metrics(1440,810)
- // Generated faults only: a blocked play and access to the app's audio contexts to suspend them.
  await send('Page.addScriptToEvaluateOnNewDocument',{source:`const play=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){window.__audio=this;return window.__playBlocked?Promise.reject(new DOMException('Generated block','NotAllowedError')):play.call(this)}
   const Native=window.AudioContext;window.__contexts=[];window.AudioContext=class extends Native{constructor(...a){super(...a);window.__contexts.push(this)}}`})
  for(let i=0;i<100;i++){try{if((await fetch(`http://127.0.0.1:${httpPort}/`)).ok)break}catch{}await pause(100)}
