@@ -14,6 +14,7 @@ import { musicFeaturesFresh } from "../audio/musicFeatures";
 import { audioFeedback, type SwitchNotice } from "./audioFeedback";
 import { canAutoHide, useAutoHide } from "./autoHide";
 import { PlayerProgress, type PlayerPosition } from "./PlayerProgress";
+import { sceneHelp } from "./sceneHelp";
 
 type Props = {
   bloomFloating: boolean;
@@ -59,6 +60,7 @@ export function AudioControls(props: Props) {
   const chooser = useRef<HTMLDetailsElement>(null);
   const trigger = useRef<HTMLElement>(null);
   const [optionsOpen, setOptionsOpen] = useState(false);
+  const [reactionsOpen, setReactionsOpen] = useState(false);
   useEffect(() => {
     const close = (returnFocus = true) => {
       if (!chooser.current?.open) return;
@@ -324,66 +326,23 @@ export function AudioControls(props: Props) {
                 <button onClick={() => props.onBloomFloating(!props.bloomFloating)}>{props.bloomFloating ? "Pause floating" : "Resume floating"}</button>
                 <p className="source-help">Floating follows this control while sharing. Playback stays controlled in your source tab.</p>
               </>}
-              <div className="experience-settings">
-                {props.scene === "bloom" && (
-                  <p className="source-help">
-                    The monolith floats while audio plays and settles when it
-                    stops. Bass fills the sky with aurora light, high mids
-                    brighten the stone's seam and mids send light down the
-                    mountains. Low hits ripple the lake. A build-up quickens and
-                    stretches the aurora, darkens the sky and lifts the mist, and
-                    the drop breaks into an aurora storm over the land and the
-                    lake. Move the mouse to shift the view slightly.
-                  </p>
-                )}
-                {props.scene === "lavender-peaks" && (
-                  <p className="source-help">
-                    Mids sway the lavender and lift the mist. Clouds glow as the music
-                    builds, then part on a drop to reveal the moon and aurora.
-                    A wave of moonlight travels across the snow and mist into
-                    the flowers. Thin clouds cross the moon as it swells with
-                    the bass. Silver wisps drift around its rim. The ridges and
-                    petals glow in time with the Crimson and Redline suns.
-                    Treble lifts the fireflies.
-                    Move the mouse to shift your view.
-                  </p>
-                )}
-                {props.scene === "crimson-horizon" && (
-                  <p className="source-help">
-                    Travel stays steady, even in silence. Low hits pulse the
-                    eclipsed sun. Low mids light the contours and high mids send
-                    brief streaks. Plasma curls inward during a build-up. On a
-                    drop the sun ignites, the sky turns crimson and light sweeps
-                    across the ridges and valley floor. Move the mouse to look around.
-                  </p>
-                )}
-                {props.scene === "starsector" && (
-                  <p className="source-help">
-                    Fast rhythms send debris and star trails rushing
-                    past the cockpit between jumps. Trails speed up and multiply
-                    as FIELD rises, surging once it holds above 60% for two
-                    seconds and easing below 50%.
-                    A build-up charges the drive,
-                    and only a drop with FIELD at 80% or more launches a short
-                    jump between Aurelia, Vesper, Glacialis and The Abyss.
-                    Highs light comet tails and bass heats the black hole’s
-                    disc. Move the mouse to look around.
-                  </p>
-                )}
-                {props.scene === "nocturne" && (
-                  <p className="source-help">
-                    Bass drives magenta fixtures, mids drive cyan windows, high
-                    mids drive the left cyan panel, and treble drives violet
-                    accents. Low hits send light across the bridge, and overall
-                    intensity lights the distant gate and haze. Builds light the
-                    street toward you. Drops send amber light back and call an
-                    express train when the track is free. Bass hits sweep outward
-                    along the railway. The towers fill with light over a whole
-                    section. Builds charge their vertical shafts. A drop or
-                    sustained groove lights their outlines and sends light
-                    between them. Breakdowns darken the upper floors first.
-                  </p>
-                )}
+              <section className="options-section" aria-labelledby="scene-heading">
+                {/* Folded by default to keep the panel short; stays as left across landscapes. */}
+                <h3 id="scene-heading">
+                  <button type="button" className="reactions-toggle" aria-expanded={reactionsOpen}
+                    aria-controls="scene-reactions" onClick={() => setReactionsOpen((open) => !open)}>
+                    {sceneNames[props.scene]} · how it reacts
+                    <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4" /></svg>
+                  </button>
+                </h3>
+                <dl id="scene-reactions" className="scene-reactions" hidden={!reactionsOpen}>
+                  {sceneHelp[props.scene].map(([trigger, effect]) => (
+                    <div key={trigger}>
+                      <dt>{trigger}</dt>
+                      <dd>{effect}</dd>
+                    </div>
+                  ))}
+                </dl>
                 {props.scene === "nocturne" && (
                   <NocturneLightingControls
                     mode={props.nocturneLightingMode}
@@ -407,9 +366,11 @@ export function AudioControls(props: Props) {
                       <input type="color" value={props.paint}
                         onChange={event => props.onPaint(event.target.value)} />
                     </label>
-                    <p className="source-help">Sub-bass lights the horizon and the sun expands on bass hits. Low mids sweep across grass and mountains. Midrange hits light the road edges, upper mids light turbine blades and reflectors, and treble sparkles on grass and water. Drops trigger turbo and taillight trails, which fade after 12 seconds while the car stays fast. Move the mouse to look around the car.</p>
                   </fieldset>
                 )}
+              </section>
+              <section className="options-section" aria-labelledby="display-heading">
+                <h3 id="display-heading">Display</h3>
                 <div className="quality-control">
                   <label htmlFor="graphics-quality">Graphics quality</label>
                   <select
@@ -432,7 +393,7 @@ export function AudioControls(props: Props) {
                     </p>
                   )}
                 </div>
-              </div>
+              </section>
               <p className="privacy-note">
                 Audio stays on your device. Nothing is recorded or uploaded.
                 Close this panel to enjoy the scene; Disconnect ends the source.

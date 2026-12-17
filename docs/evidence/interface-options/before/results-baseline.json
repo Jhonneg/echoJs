@@ -1,0 +1,154 @@
+{
+  "source": "Production build, fresh headless Brave/CDP profile, no audio source. Baseline: measurement only.",
+  "errors": [],
+  "screenshots": [
+    "desktop-nocturne",
+    "desktop-bloom",
+    "desktop-lavender-peaks",
+    "desktop-crimson-horizon",
+    "desktop-starsector",
+    "desktop-redline",
+    "portrait-nocturne",
+    "portrait-bloom",
+    "portrait-lavender-peaks",
+    "portrait-crimson-horizon",
+    "portrait-starsector",
+    "portrait-redline"
+  ],
+  "panel": {
+    "desktop": {
+      "nocturne": {
+        "contentHeight": 664,
+        "visibleHeight": 610,
+        "scrolls": true,
+        "inside": true,
+        "pageOverflow": false
+      },
+      "bloom": {
+        "contentHeight": 420,
+        "visibleHeight": 422,
+        "scrolls": false,
+        "inside": true,
+        "pageOverflow": false
+      },
+      "lavender-peaks": {
+        "contentHeight": 420,
+        "visibleHeight": 422,
+        "scrolls": false,
+        "inside": true,
+        "pageOverflow": false
+      },
+      "crimson-horizon": {
+        "contentHeight": 382,
+        "visibleHeight": 384,
+        "scrolls": false,
+        "inside": true,
+        "pageOverflow": false
+      },
+      "starsector": {
+        "contentHeight": 439,
+        "visibleHeight": 441,
+        "scrolls": false,
+        "inside": true,
+        "pageOverflow": false
+      },
+      "redline": {
+        "contentHeight": 534,
+        "visibleHeight": 536,
+        "scrolls": false,
+        "inside": true,
+        "pageOverflow": false
+      }
+    },
+    "portrait": {
+      "nocturne": {
+        "contentHeight": 664,
+        "visibleHeight": 592,
+        "scrolls": true,
+        "inside": true,
+        "pageOverflow": false
+      },
+      "bloom": {
+        "contentHeight": 420,
+        "visibleHeight": 422,
+        "scrolls": false,
+        "inside": true,
+        "pageOverflow": false
+      },
+      "lavender-peaks": {
+        "contentHeight": 420,
+        "visibleHeight": 422,
+        "scrolls": false,
+        "inside": true,
+        "pageOverflow": false
+      },
+      "crimson-horizon": {
+        "contentHeight": 382,
+        "visibleHeight": 384,
+        "scrolls": false,
+        "inside": true,
+        "pageOverflow": false
+      },
+      "starsector": {
+        "contentHeight": 439,
+        "visibleHeight": 441,
+        "scrolls": false,
+        "inside": true,
+        "pageOverflow": false
+      },
+      "redline": {
+        "contentHeight": 534,
+        "visibleHeight": 536,
+        "scrolls": false,
+        "inside": true,
+        "pageOverflow": false
+      }
+    },
+    "narrow": {
+      "nocturne": {
+        "contentHeight": 769,
+        "visibleHeight": 316,
+        "scrolls": true,
+        "inside": true,
+        "pageOverflow": false
+      },
+      "bloom": {
+        "contentHeight": 479,
+        "visibleHeight": 316,
+        "scrolls": true,
+        "inside": true,
+        "pageOverflow": false
+      },
+      "lavender-peaks": {
+        "contentHeight": 498,
+        "visibleHeight": 316,
+        "scrolls": true,
+        "inside": true,
+        "pageOverflow": false
+      },
+      "crimson-horizon": {
+        "contentHeight": 441,
+        "visibleHeight": 316,
+        "scrolls": true,
+        "inside": true,
+        "pageOverflow": false
+      },
+      "starsector": {
+        "contentHeight": 518,
+        "visibleHeight": 316,
+        "scrolls": true,
+        "inside": true,
+        "pageOverflow": false
+      },
+      "redline": {
+        "contentHeight": 613,
+        "visibleHeight": 316,
+        "scrolls": true,
+        "inside": true,
+        "pageOverflow": false
+      }
+    }
+  },
+  "checks": [],
+  "status": "passed"
+}

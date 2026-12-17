@@ -2,6 +2,22 @@
 
 Owner workflow from 2026-12-17 onward — commit each completed task locally. Push only with separate explicit permission.
 
+## UI06 · Shorter, clearer Options panel — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-17
+
+[Folded](evidence/interface-options/portrait-nocturne.jpg) · [open](evidence/interface-options/desktop-bloom-open.jpg) · [before](evidence/interface-options/before/portrait-nocturne.jpg). Added `sceneHelp.ts` with the approved lists and replaced the six help paragraphs in `AudioControls.tsx`. The panel has the source part at the top, a landscape part and Display. The landscape heading is a disclosure button, closed by default and kept across landscapes, which opens the list. Nocturne lighting and Redline paint sit below it; Redline's help moved out of the paint picker into the list. Updated `index.css`, the README and DECISIONS.
+
+The first version showed every list and was taller than before: at 1440 × 810, Bloom grew from 420 to 561 px and Nocturne from 664 to 841 px. Redline at desktop and Lavender Peaks at 390 px began to scroll. The owner chose to fold the list. Folded, the content heights measured against `3856ac7` are:
+
+| Landscape | 1440 × 810 and 390 × 844 | 320 × 568 |
+|---|---|---|
+| Nocturne | 664 → 500 px, no longer scrolls | 769 → 548 px |
+| Bloom, Lavender Peaks | 420 → 333 px | 479 / 498 → 354 px |
+| Crimson Horizon | 382 → 333 px | 441 → 354 px |
+| Starsector | 439 → 333 px | 518 → 354 px |
+| Redline | 534 → 468 px | 613 → 488 px |
+
+At 320 × 568 every panel still scrolls inside itself, as before. With Bloom's list open the panel is 569 px. Passed typecheck, lint, build, 92 test files (541 tests: 539 pass, 2 known voice misses) including `tests/sceneHelp.test.ts`, and headless `verify-options-panel.ts`, `verify-auto-hide.ts` and `verify-file-player.ts`. The panel check covered headings, exact wording, the fold, the Nocturne Manual slider, Redline paint and the High note. [Results](evidence/interface-options/results.json). Next is owner review of the wording and the fold.
+
 ## UI05 · Fuller file player — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-17
 
 [Desktop](evidence/interface-file-player/desktop-player.png) · [320 px](evidence/interface-file-player/narrow-player.png). Added `PlayerProgress.tsx` and `time.ts`, and `position()` / `seek()` in `localFile.ts`. The player card shows elapsed and total time and a position bar. Dragging jumps on release. ← / → on the bar jump 5 s and Home / End go to the ends, without switching landscape. Space in `App.tsx` plays and pauses a local file, also in fullscreen, but not on focused buttons, fields or a shared tab. A jump back after the end offers Play and continues from there. A paused jump to the very end fires no browser ended event, so `localFile.ts` reports ended when that jump lands and the button reads Replay. The position is read every 250 ms. Analysis is unchanged and already resets on seek. Updated `AudioControls.tsx`, `index.css`, the README and VERIFICATION.

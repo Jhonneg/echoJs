@@ -67,7 +67,18 @@ main.experience:has(> .experience-controls[data-idle]) { cursor: none; }
 .disconnect-button { margin-top: 0.75rem; }
 /* APP02: Play/Pause stays reachable inside Options when the player is hidden. */
 .options-playback { display: none; margin-top: 0.75rem; }
-.experience-settings { display: grid; gap: 0.75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #454056; }
+/* UI06: Options parts. The source part is the top of the panel under its existing heading. */
+.options-section { display: grid; gap: 0.75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #454056; }
+.options-section h3 { margin: 0; color: #a99db6; font-size: 0.7rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; }
+.reactions-toggle { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; width: 100%; min-height: 44px; margin: -0.6rem 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; }
+.reactions-toggle svg { flex-shrink: 0; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.2; }
+.reactions-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.scene-reactions[hidden] { display: none; }
+.scene-reactions { display: grid; gap: 0.3rem; margin: 0; line-height: 1.35; }
+.scene-reactions > div { display: grid; grid-template-columns: 6.5rem 1fr; gap: 0.6rem; }
+.scene-reactions dt { color: #f6d5ec; }
+.scene-reactions dd { margin: 0; color: #cfc0d6; }
+@media (max-width: 360px) { .scene-reactions > div { grid-template-columns: 1fr; gap: 0; } }
 .slider-control { display: flex; align-items: center; gap: 0.6rem; color: #d2c5da; }
 .slider-control input { flex: 1; width: 0; min-width: 2rem; accent-color: #c69ab7; }
 .slider-control output { min-width: 2.5rem; text-align: right; font-variant-numeric: tabular-nums; }

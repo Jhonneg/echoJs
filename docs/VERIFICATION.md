@@ -207,6 +207,10 @@ Use the shared capture harness with `ECHO_NOCTURNE_REFINEMENT_PHASE=r5` for four
 
 Run41 test files/lint/typecheck/build and preserve all91 R3/R4 source hashes. Do not use8Hz captures/25fps composites as device-FPS or sample-accurate onset evidence; R4 hardware measurements remain applicable. Existing request brackets and analyser scheduling differences stay explicit. Update the existing NT13 review with the five criteria, timing table, owner's current live/text-only cases and decision. Automated comparison is not owner artistic approval, and prior positive visual/native-window feedback is not a substitute for unreviewed real-song cases. Stop at R5 pending that gate; do not auto-close NT13/start NT14/commit.
 
+## UI06 Options panel — 2026-12-17
+
+Run `node --test tests/sceneHelp.test.ts`, then after build `node scripts/verify-options-panel.ts`. Headless Brave over CDP, no audio source. It measures the panel for all six landscapes at 1440 × 810, 390 × 844 and 320 × 568. It checks the headings, that each list matches `sceneHelp.ts` exactly and is folded by default, and that the fold opens, persists across landscapes and closes. It also checks the Nocturne Manual slider, Redline paint and the linked High note. `ECHO_OPTIONS_BASELINE=1` only measures, for comparing older code; the pre-UI06 numbers are in `docs/evidence/interface-options/before/`. The wording remains an owner check.
+
 ## UI05 file player — 2026-12-17
 
 Run `node --test tests/localFile.test.ts tests/time.test.ts`, then after build `node scripts/verify-file-player.ts`. Headless Brave over CDP with the generated 45 s WAV and a mocked generated tab stream. It checks the 0:00 / 0:45 labels and their advance, a real mouse drag that jumps only on release, ← / → / Home / End on the bar, Space with nothing focused and on a focused button, paused and ended jumps, a shared tab ignoring Space, and the layout at three sizes. Evidence is in `docs/evidence/interface-file-player/`. Mouse and touch feel and scene recovery after a jump in a real song remain owner checks.

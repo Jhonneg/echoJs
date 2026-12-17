@@ -124,6 +124,12 @@ Owner approved on 2026-12-17. Add elapsed / total time and a position bar to the
 
 - Acceptance: unit tests for time formatting and seek; headless browser check of times, drag, keyboard, Space, paused and ended jumps, a shared tab and layout at 1440 × 810, 390 × 844 and 320 × 568; typecheck, lint, build and tests pass. Stop for owner review.
 
+## UI06 — Shorter, clearer Options panel
+
+Owner approved on 2026-12-17. Replace each landscape's help paragraph with an approved "trigger → effect" list, and split the panel into the source part, the landscape part and Display. The first version was taller than before, so the owner chose to fold the list behind its heading: a disclosure button, closed by default, that stays as left across landscapes. Scene controls and quality behave as before.
+
+- Acceptance: unit test for the lists; headless check of headings, exact wording, the fold, scene controls, the quality note and panel heights against the code before UI06 at 1440 × 810, 390 × 844 and 320 × 568; typecheck, lint, build and tests pass. Stop for owner review.
+
 ## L01 — Lavender Peaks static landscape
 
 Owner approved the first new landscape as a static selectable preview, using the misty lavender mountain reference. This is one bounded task; motion, audio response and the other reference directions need separate review.

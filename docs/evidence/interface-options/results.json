@@ -1,0 +1,236 @@
+{
+  "source": "Production build, fresh headless Brave/CDP profile, no audio source.",
+  "errors": [],
+  "screenshots": [
+    "desktop-nocturne",
+    "desktop-bloom",
+    "desktop-lavender-peaks",
+    "desktop-crimson-horizon",
+    "desktop-starsector",
+    "desktop-redline",
+    "portrait-nocturne",
+    "portrait-bloom",
+    "portrait-lavender-peaks",
+    "portrait-crimson-horizon",
+    "portrait-starsector",
+    "portrait-redline",
+    "desktop-bloom-open"
+  ],
+  "panel": {
+    "desktop": {
+      "nocturne": {
+        "contentHeight": 500,
+        "visibleHeight": 502,
+        "scrolls": false,
+        "inside": true,
+        "pageOverflow": false
+      },
+      "bloom": {
+        "contentHeight": 333,
+        "visibleHeight": 335,
+        "scrolls": false,
+        "inside": true,
+        "pageOverflow": false
+      },
+      "lavender-peaks": {
+        "contentHeight": 333,
+        "visibleHeight": 335,
+        "scrolls": false,
+        "inside": true,
+        "pageOverflow": false
+      },
+      "crimson-horizon": {
+        "contentHeight": 333,
+        "visibleHeight": 335,
+        "scrolls": false,
+        "inside": true,
+        "pageOverflow": false
+      },
+      "starsector": {
+        "contentHeight": 333,
+        "visibleHeight": 335,
+        "scrolls": false,
+        "inside": true,
+        "pageOverflow": false
+      },
+      "redline": {
+        "contentHeight": 468,
+        "visibleHeight": 470,
+        "scrolls": false,
+        "inside": true,
+        "pageOverflow": false
+      }
+    },
+    "portrait": {
+      "nocturne": {
+        "contentHeight": 500,
+        "visibleHeight": 502,
+        "scrolls": false,
+        "inside": true,
+        "pageOverflow": false
+      },
+      "bloom": {
+        "contentHeight": 333,
+        "visibleHeight": 335,
+        "scrolls": false,
+        "inside": true,
+        "pageOverflow": false
+      },
+      "lavender-peaks": {
+        "contentHeight": 333,
+        "visibleHeight": 335,
+        "scrolls": false,
+        "inside": true,
+        "pageOverflow": false
+      },
+      "crimson-horizon": {
+        "contentHeight": 333,
+        "visibleHeight": 335,
+        "scrolls": false,
+        "inside": true,
+        "pageOverflow": false
+      },
+      "starsector": {
+        "contentHeight": 333,
+        "visibleHeight": 335,
+        "scrolls": false,
+        "inside": true,
+        "pageOverflow": false
+      },
+      "redline": {
+        "contentHeight": 468,
+        "visibleHeight": 470,
+        "scrolls": false,
+        "inside": true,
+        "pageOverflow": false
+      }
+    },
+    "narrow": {
+      "nocturne": {
+        "contentHeight": 548,
+        "visibleHeight": 316,
+        "scrolls": true,
+        "inside": true,
+        "pageOverflow": false
+      },
+      "bloom": {
+        "contentHeight": 354,
+        "visibleHeight": 316,
+        "scrolls": true,
+        "inside": true,
+        "pageOverflow": false
+      },
+      "lavender-peaks": {
+        "contentHeight": 354,
+        "visibleHeight": 316,
+        "scrolls": true,
+        "inside": true,
+        "pageOverflow": false
+      },
+      "crimson-horizon": {
+        "contentHeight": 354,
+        "visibleHeight": 316,
+        "scrolls": true,
+        "inside": true,
+        "pageOverflow": false
+      },
+      "starsector": {
+        "contentHeight": 354,
+        "visibleHeight": 316,
+        "scrolls": true,
+        "inside": true,
+        "pageOverflow": false
+      },
+      "redline": {
+        "contentHeight": 488,
+        "visibleHeight": 316,
+        "scrolls": true,
+        "inside": true,
+        "pageOverflow": false
+      }
+    }
+  },
+  "checks": [
+    {
+      "scene": "nocturne",
+      "headings": [
+        "H2:Choose your audio",
+        "H3:Nocturne · how it reacts",
+        "H3:Display"
+      ],
+      "pairs": 10
+    },
+    {
+      "scene": "bloom",
+      "headings": [
+        "H2:Choose your audio",
+        "H3:Bloom · how it reacts",
+        "H3:Display"
+      ],
+      "pairs": 8
+    },
+    {
+      "scene": "lavender-peaks",
+      "headings": [
+        "H2:Choose your audio",
+        "H3:Lavender Peaks · how it reacts",
+        "H3:Display"
+      ],
+      "pairs": 7
+    },
+    {
+      "scene": "crimson-horizon",
+      "headings": [
+        "H2:Choose your audio",
+        "H3:Crimson Horizon · how it reacts",
+        "H3:Display"
+      ],
+      "pairs": 7
+    },
+    {
+      "scene": "starsector",
+      "headings": [
+        "H2:Choose your audio",
+        "H3:Starsector · how it reacts",
+        "H3:Display"
+      ],
+      "pairs": 7
+    },
+    {
+      "scene": "redline",
+      "headings": [
+        "H2:Choose your audio",
+        "H3:Redline · how it reacts",
+        "H3:Display"
+      ],
+      "pairs": 8
+    },
+    {
+      "case": "Heading opened the list (aria-expanded true), it stayed open on Nocturne, and closed again",
+      "expanded": {
+        "desktop": {
+          "bloomContentHeight": 569,
+          "inside": true
+        },
+        "narrow": {
+          "bloomContentHeight": 728,
+          "inside": true
+        }
+      }
+    },
+    "Nocturne Manual magenta slider set to 30% inside the scene part",
+    "Redline paint selection still works; its help is in the list, not the paint picker",
+    "High note still linked to the quality menu, inside Display"
+  ],
+  "expanded": {
+    "desktop": {
+      "bloomContentHeight": 569,
+      "inside": true
+    },
+    "narrow": {
+      "bloomContentHeight": 728,
+      "inside": true
+    }
+  },
+  "status": "passed"
+}
