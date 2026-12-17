@@ -2,6 +2,14 @@
 
 Owner workflow from 2026-12-17 onward — commit each completed task locally. Push only with separate explicit permission.
 
+## Crimson Horizon V03 · Mist between the ridges — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-17
+
+[V02 above V03](evidence/crimson/mist/comparison.mp4) · [eclipse](evidence/crimson/mist/eclipse.png) · [drop](evidence/crimson/mist/drop.png) · [maximum density and warmth](evidence/crimson/mist/warm.png). In `src/scenes/crimson-horizon/material.ts`, low crimson mist follows the banks and gathers in the hollows. The existing slow atmosphere controls its density and warmth. The farthest peaks now sink into the haze before the next terrain chunk arrives. Updated the vertex check in `tests/crimsonContours.test.ts`. No sun, camera, audio or valley floor changes.
+
+At 1152 × 648 with density and warmth held at maximum, moving from 47.99999 to 48 units of travel revealed a jump in the far silhouettes beside the sun in V02. Across that boundary 4,045 pixels changed by up to 34 levels before the taper, 50 by at most one level afterward. Inspected rest, drop, wide, Low portrait and held atmosphere frames in headless Playwright Chromium. Two longer browser runs stopped early, so the final 100 frames were rendered in two batches. The silent 5 s comparison uses controlled inputs at 768 × 432 and 20 fps. All 105 paired views matched on camera, disc scale, ignition, triangles (81,522) and calls (7). The central 71 × 71 pixels matched throughout the clip and the bottom quarter differed by at most one level. No final browser errors.
+
+Passed typecheck, lint, build, 95 test files, production `verify-crimson-candidate.ts` with generated audio, local documentation links and whitespace. Existing bundle size and Three.Clock warnings remain. Real music and device performance remain manual. Next is owner review before V04, the valley floor.
+
 ## Crimson Horizon V02 · Smoother mountains — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-17
 
 [V01 above V02 in motion](evidence/crimson/mountains/comparison.mp4) · [eclipse](evidence/crimson/mountains/eclipse.png) · [drop](evidence/crimson/mountains/drop.png). In `src/scenes/crimson-horizon/`, `terrain.ts` concentrates vertices on the inner banks, filters isolated peaks and derives the bank normals from the resulting heights. `material.ts` blends the light continuously over those slopes and adds soft crimson light along existing crests. The first version rounded the peaks too much and lost shadow detail, so the final version keeps 28% of the original height in the strongest smoothing region. No change to the V01 pass, sun, corona, bass response, camera or audio code.

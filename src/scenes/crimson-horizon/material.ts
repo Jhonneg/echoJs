@@ -30,6 +30,9 @@ void main() {
   // Roll the far side under the largest bass pulse (radius 11.04 at depth 88).
   float saddle = .02 * lateral * lateral - 9. * smoothstep(64., 92., ahead);
   world.y = mix(world.y, saddle, opening);
+  // A fully fogged peak can still occlude the clouds when a new chunk
+  // arrives. Sink the far edge below the pass before the 112-unit load limit.
+  world.y = mix(world.y, -12., smoothstep(90., 108., ahead));
   vWorld = world.xyz;
   vGround = vec2(position.z, position.z * .08 + valleyOrigin);
   vec3 passNormal = vec3(-.04 * (world.x - sunPosition.x), 1., 0.);
@@ -120,6 +123,19 @@ void main() {
   float atmosphereDepth = smoothstep(25.0, 85.0, depth);
   color = mix(color, vec3(.04, .011, .034) + vec3(.012, .004, .001) * atmosphereWarmth,
     atmosphereDepth * (.08 + atmosphereDensity * .22));
+  // Low mist gathers between the banks. Use the valley's continuous phase
+  // so the height of each wisp stays fixed to the terrain across chunk seams.
+  float mistDepth = smoothstep(15., 49., depth);
+  float mistBank = smoothstep(.1, .65, vFeatures.z);
+  float driftHeight = .62 * sin(vGround.y + .22 * vWorld.x)
+                    + .25 * sin(2. * vGround.y - .46 * vWorld.x);
+  float altitude = vWorld.y - driftHeight;
+  float pooled = 1. - smoothstep(2., 5.8, altitude);
+  float wispHeight = altitude - 2.8 - .4 * vFeatures.y;
+  float wisps = exp(-2. * wispHeight * wispHeight) * (.55 + .45 * sin(vGround.y - .35 * vWorld.x));
+  float mist = mistBank * mistDepth * (.08 + .18 * pooled + .21 * wisps);
+  vec3 mistLight = mix(vec3(.3, .026, .093), vec3(.48, .045, .097), atmosphereWarmth);
+  color = mix(color, mistLight, mist * (1. + .35 * atmosphereDensity));
   // Selected primary contours carry the light; secondary details mostly stay resting.
   float bankMask = pow(max(vFeatures.z, 0.0), 1.5) * slopes * (0.35 + 0.65 * smoothstep(-0.15, 0.7, facing));
   float primarySelection = smoothstep(0.55, 0.85, vFeatures.w);

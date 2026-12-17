@@ -59,14 +59,16 @@ test('contour output ignores bass, overall intensity, broad onset events and tre
     assert.equal(pilots[0].contours.light,pilots[1].contours.light);assert.equal(pilots[0].contours.streak,pilots[1].contours.streak);assert.equal(pilots[0].contours.progress,pilots[1].contours.progress)
   }
 })
-test('only the distant pass reshapes the terrain, independent of music',()=>{
-  // Keep the foreground and outer banks on the authored mesh. The vertex stage
+test('the distant pass and far haze taper are independent of music',()=>{
+  // Keep the foreground on the authored mesh. The vertex stage
   // can read the fixed sun position and chunk origins, never the audio envelopes.
   assert.deepEqual([...terrainVertex.matchAll(/uniform \w+ (\w+);/g)].map(m=>m[1]).sort(),
     ['contourOrigin','sunPosition','valleyOrigin'])
   assert.match(terrainVertex,/float ahead = cameraPosition.z - world.z;/)
   assert.ok(terrainVertex.includes('smoothstep(32., 64., ahead) * (1. - smoothstep(12., 21., lateral))'))
   assert.ok(terrainVertex.includes('world.y = mix(world.y, saddle, opening)'))
+  // Hide the far silhouette by the full haze depth, before a new chunk arrives.
+  assert.ok(terrainVertex.includes('world.y = mix(world.y, -12., smoothstep(90., 108., ahead))'))
   assert.ok(terrainVertex.includes('mix(mat3(modelMatrix) * normal, normalize(passNormal), opening)'))
 })
 

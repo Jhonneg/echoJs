@@ -1166,6 +1166,10 @@ The owner could barely see the painted halo and chose to make it the focus of th
 
 The owner found the disc too static and approved subtle expansion, a changing corona and passing clouds. Allow up to 8% expansion on the existing halo response, preserving the centre and orientation. Use the sky’s animation phases for the silver wisps and thin cloud so both pause with reduced motion. Keep the painted crater pattern and the previous drop timing.
 
+## 2026-12-17 — Crimson Horizon mist between ridges (V03)
+
+Use the existing terrain shader and slow atmosphere signals. The mist fades in from 15 to 49 units away, with its height tied to the continuous valley coordinate and the secondary ridge field. Keep it off the valley floor and apply it before the musical contour lights. A peak at full haze can still hide the clouds when its chunk loads. Taper the far terrain below the pass from 90 to 108 units ahead, inside the stream's 112-unit safety margin.
+
 ## 2026-12-17 — Crimson Horizon mountain shading (V02)
 
 Keep the 1 m grid within six units of the center so the valley floor and horizon retain their shape. Use 0.4 m spacing out to 20 units on each bank, then widen the spacing gradually. This gives 152 × 64 cells and 19,456 triangles per chunk, within the existing 20,000 limit. The worker samples two extra rows at each end so height filtering and slope normals agree at chunk boundaries. Continuous directional light on the banks replaces the three brightness bands there. The softer light over the crests follows the existing drop front.
