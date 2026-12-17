@@ -96,6 +96,8 @@ export function createLocalFile(onChange: (state: LocalFileState) => void, analy
       const playing = () => publish('playing', 'Playing local audio')
       const paused = () => { if (!current.ended) publish('paused', 'Playback paused') }
       const ended = () => publish('ended', 'Playback ended. Play to restart.')
+      // A paused jump to the very end fires no ended event, so report it once the jump lands.
+      const seeked = () => { if (current.paused && current.ended) ended() }
       const failed = () => {
         release()
         selected = undefined
@@ -104,6 +106,7 @@ export function createLocalFile(onChange: (state: LocalFileState) => void, analy
       current.addEventListener('playing', playing)
       current.addEventListener('pause', paused)
       current.addEventListener('ended', ended)
+      current.addEventListener('seeked', seeked)
       current.addEventListener('error', failed)
       const restore = () => {
         if (element === current && resume && Number.isFinite(resume.time)) current.currentTime = resume.time
@@ -113,6 +116,7 @@ export function createLocalFile(onChange: (state: LocalFileState) => void, analy
         current.removeEventListener('playing', playing)
         current.removeEventListener('pause', paused)
         current.removeEventListener('ended', ended)
+        current.removeEventListener('seeked', seeked)
         current.removeEventListener('error', failed)
         current.removeEventListener('loadedmetadata', restore)
       }
@@ -159,6 +163,18 @@ export function createLocalFile(onChange: (state: LocalFileState) => void, analy
     // The loaded file and position, so a source switch can put it back.
     snapshot() { return selected ? { file: selected, time: element?.currentTime ?? 0 } : null },
     pause() { element?.pause() },
+    // Current position and length in seconds; the length is NaN until the browser knows it.
+    position() { return { time: element?.currentTime ?? 0, duration: element?.duration ?? NaN } },
+    // Jump within the loaded file. Ignored without a file or before its length is known.
+    // After the end, moving back leaves it paused there so Play continues from that point.
+    seek(seconds: number) {
+      const current = element
+      if (!current || disposed || !Number.isFinite(seconds) || !Number.isFinite(current.duration)) return
+      const time = Math.max(0, Math.min(current.duration, seconds))
+      const wasEnded = current.ended
+      current.currentTime = time
+      if (wasEnded && time < current.duration) publish('paused', 'Playback paused')
+    },
     setVolume(value: number) {
       volume = Math.max(0, Math.min(1, value))
       if (element) element.volume = volume

@@ -55,6 +55,12 @@ main.experience:has(> .experience-controls[data-idle]) { cursor: none; }
 .fullscreen-button { font-size: 0.8rem; }
 .scene-player { pointer-events: auto; margin-left: auto; width: min(20rem, calc(100vw - var(--scene-gutter) - var(--scene-gutter))); display: grid; gap: 0.45rem; padding: 0.65rem 0.75rem; border: 1px solid #65546f; border-radius: 0.75rem; background: rgb(18 19 31 / 88%); box-shadow: 0 8px 32px rgb(0 0 0 / 22%); font-size: 0.75rem; }
 .scene-player-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #f6d5ec; }
+/* UI05: elapsed time, position bar, total time. */
+.player-progress { display: flex; align-items: center; gap: 0.5rem; color: #d2c5da; font-variant-numeric: tabular-nums; }
+.player-progress input { flex: 1; width: 0; min-width: 2rem; height: 2rem; margin: 0; accent-color: #c69ab7; cursor: pointer; }
+.player-progress input:disabled { cursor: default; opacity: 0.5; }
+.player-time { min-width: 2.4rem; }
+.player-time:last-child { text-align: right; }
 .scene-player-actions { display: flex; align-items: center; gap: 0.65rem; }
 .scene-player-actions .slider-control { flex: 1; min-width: 0; }
 .scene-player-actions .slider-control output { min-width: 2rem; }

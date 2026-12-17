@@ -1,0 +1,98 @@
+{
+  "source": "Production build, fresh headless Brave/CDP profile, generated 45 s local WAV and an explicitly mocked generated tab stream. Native picker, audibility, touch hardware and real songs not verified.",
+  "errors": [],
+  "screenshots": [
+    "desktop-playing",
+    "desktop-player",
+    "portrait-player",
+    "narrow-player"
+  ],
+  "checks": [
+    {
+      "case": "Loaded file reads 0:00 / 0:45; time advances while playing",
+      "state": {
+        "time": 2.413333,
+        "paused": false,
+        "ended": false,
+        "labels": [
+          "0:02",
+          "0:45"
+        ],
+        "button": "Pause",
+        "status": "Playing local audio.",
+        "scene": "Bloom"
+      }
+    },
+    {
+      "case": "Drag from 25% to 50%: label followed, file jumped only on release, kept playing",
+      "during": {
+        "time": 3.416,
+        "paused": false,
+        "ended": false,
+        "labels": [
+          "0:22",
+          "0:45"
+        ],
+        "button": "Pause",
+        "status": "Playing local audio.",
+        "scene": "Bloom"
+      },
+      "after": {
+        "time": 22.905333,
+        "paused": false,
+        "ended": false,
+        "labels": [
+          "0:22",
+          "0:45"
+        ],
+        "button": "Pause",
+        "status": "Playing local audio.",
+        "scene": "Bloom"
+      }
+    },
+    "Bar focused: ArrowRight/ArrowLeft jumped 5 s, Home went to the start; landscape stayed Bloom",
+    "Space paused and resumed with nothing focused; on the focused Next button it pressed the button only (Lavender Peaks), playback continued",
+    {
+      "case": "End reached the end (Replay); ArrowLeft moved to 40 s and offered Play; Space continued from 40 s",
+      "state": {
+        "time": 40.298667,
+        "paused": false,
+        "ended": false,
+        "labels": [
+          "0:40",
+          "0:45"
+        ],
+        "button": "Pause",
+        "status": "Playing local audio.",
+        "scene": "Lavender Peaks"
+      }
+    },
+    "Space after the end replayed from the start",
+    {
+      "viewport": "desktop",
+      "overflow": false,
+      "barWidth": 201,
+      "barHeight": 32,
+      "hit": true,
+      "inside": true
+    },
+    {
+      "viewport": "portrait",
+      "overflow": false,
+      "barWidth": 231,
+      "barHeight": 32,
+      "hit": true,
+      "inside": true
+    },
+    {
+      "viewport": "narrow",
+      "overflow": false,
+      "barWidth": 161,
+      "barHeight": 32,
+      "hit": true,
+      "inside": true
+    },
+    "Mocked generated tab: Space started no playback and the tab stayed connected"
+  ],
+  "status": "passed"
+}

@@ -13,6 +13,7 @@ function setup() {
     ended = false
     src = ''
     currentTime = 0
+    duration = NaN
     volume = 1
     plays = 0
     rejectPlay = false
@@ -163,4 +164,40 @@ test('APP02: probe accepts openable files, rejects failures and timeouts, and cl
   assert.equal(await probeAudioFile(fakeFile('slow.wav'), 5), false)
   assert.equal(revoked.length, 3)
   assert.equal(elements.at(-1).plays, 0)
+})
+
+test('UI05: position and seek stay within the file and continue after the end', async () => {
+  const { file, elements, states } = setup()
+  assert.deepEqual(file.position(), { time: 0, duration: NaN })
+  file.seek(10)
+  assert.equal(elements.length, 0, 'no file: nothing happens')
+  file.select(fakeFile('song.wav'))
+  const audio = elements[0]
+  file.seek(10)
+  assert.equal(audio.currentTime, 0, 'length unknown: ignored')
+  audio.duration = 60
+  file.seek(12.5)
+  assert.deepEqual(file.position(), { time: 12.5, duration: 60 })
+  file.seek(-5); assert.equal(audio.currentTime, 0)
+  file.seek(500); assert.equal(audio.currentTime, 60)
+  // The browser marks it ended and finishes the jump; a paused jump to the end reads as ended (Replay).
+  audio.ended = true; audio.dispatchEvent(new Event('seeked'))
+  assert.equal(states.at(-1).status, 'ended')
+  audio.ended = false
+  file.seek(NaN); assert.equal(audio.currentTime, 60)
+  await file.play()
+  audio.ended = true
+  audio.dispatchEvent(new Event('ended'))
+  assert.equal(states.at(-1).status, 'ended')
+  file.seek(30)
+  assert.equal(audio.currentTime, 30)
+  assert.equal(states.at(-1).status, 'paused', 'moving back after the end offers Play, not Replay')
+  // The browser clears ended once the position is before the end; Play then continues from 30 s.
+  audio.ended = false
+  await file.play()
+  assert.equal(audio.currentTime, 30)
+  assert.equal(states.at(-1).status, 'playing')
+  file.dispose()
+  file.seek(5)
+  assert.equal(audio.currentTime, 30, 'disposed: ignored')
 })

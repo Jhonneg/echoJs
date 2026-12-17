@@ -13,6 +13,7 @@ import { sceneNames, sceneOrder, stepScene, supportsHighQuality, type SceneId } 
 import { musicFeaturesFresh } from "../audio/musicFeatures";
 import { audioFeedback, type SwitchNotice } from "./audioFeedback";
 import { canAutoHide, useAutoHide } from "./autoHide";
+import { PlayerProgress, type PlayerPosition } from "./PlayerProgress";
 
 type Props = {
   bloomFloating: boolean;
@@ -41,6 +42,9 @@ type Props = {
   onPlay(): void;
   onPause(): void;
   onVolume(value: number): void;
+  // Local file position and jumping (UI05).
+  position(): PlayerPosition;
+  onSeek(seconds: number): void;
   // Absent when the browser cannot go fullscreen.
   onFullscreen?(): void;
 };
@@ -455,6 +459,8 @@ export function AudioControls(props: Props) {
             <span className="scene-player-title" title={local.name}>
               {local.name}
             </span>
+            {/* Remount per file so a new file starts from its own position. */}
+            <PlayerProgress key={local.name} position={props.position} onSeek={props.onSeek} />
             <div className="scene-player-actions">
               <button
                 disabled={!playing && !canPlay}

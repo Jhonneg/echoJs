@@ -108,31 +108,6 @@ export default function App() {
     // The browser can refuse, for example without a user gesture; the menu then stays as it is.
     change.catch(() => {})
   }
-  // F toggles fullscreen; ← / → step through landscapes and 1–6 jump to one, also in fullscreen.
-  // Ignored in form fields (sliders and menus use these keys), with modifiers and on auto-repeat.
-  useEffect(() => {
-    const key = (event: KeyboardEvent) => {
-      if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return
-      const target = event.target
-      if (target instanceof HTMLElement && (target.isContentEditable || target.matches('input, select, textarea'))) return
-      if (event.key === 'f' || event.key === 'F') {
-        if (!canFullscreen) return
-        event.preventDefault()
-        toggleFullscreen()
-        return
-      }
-      // Step from the landscape last asked for, even while it is still loading.
-      const current = pending?.id ?? scene
-      const next = event.key === 'ArrowRight' ? stepScene(current, 1)
-        : event.key === 'ArrowLeft' ? stepScene(current, -1)
-          : /^[1-9]$/.test(event.key) ? sceneOrder[Number(event.key) - 1] : undefined
-      if (!next) return
-      event.preventDefault()
-      if (next !== current) requestScene(next)
-    }
-    document.addEventListener('keydown', key)
-    return () => document.removeEventListener('keydown', key)
-  })
   const [volume, setVolume] = useState(0.5)
   const localController = useRef<ReturnType<typeof createLocalFile> | null>(null)
   const [analysis] = useState(() => createAnalysis({ musicIntelligence: true }))
@@ -166,6 +141,41 @@ export default function App() {
       controller.current = null
     }
   }, [analysis])
+  // F toggles fullscreen; ← / → step through landscapes and 1–6 jump to one; Space plays or
+  // pauses a local file. All work in fullscreen.
+  // Ignored in form fields (sliders and menus use these keys), with modifiers and on auto-repeat.
+  useEffect(() => {
+    const key = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return
+      const target = event.target
+      if (target instanceof HTMLElement && (target.isContentEditable || target.matches('input, select, textarea'))) return
+      // Space plays or pauses a local file, but not where Space already presses a control.
+      if (event.key === ' ') {
+        if (target instanceof Element && target.closest('button, summary, a, label, [role="button"]')) return
+        if (source !== 'file' || local.status === 'empty' || local.status === 'error') return
+        event.preventDefault()
+        if (local.status === 'playing') localController.current?.pause()
+        else void localController.current?.play()
+        return
+      }
+      if (event.key === 'f' || event.key === 'F') {
+        if (!canFullscreen) return
+        event.preventDefault()
+        toggleFullscreen()
+        return
+      }
+      // Step from the landscape last asked for, even while it is still loading.
+      const current = pending?.id ?? scene
+      const next = event.key === 'ArrowRight' ? stepScene(current, 1)
+        : event.key === 'ArrowLeft' ? stepScene(current, -1)
+          : /^[1-9]$/.test(event.key) ? sceneOrder[Number(event.key) - 1] : undefined
+      if (!next) return
+      event.preventDefault()
+      if (next !== current) requestScene(next)
+    }
+    document.addEventListener('keydown', key)
+    return () => document.removeEventListener('keydown', key)
+  })
 
   // The selection is kept across landscapes; Options says when this one renders Standard instead.
   const quality = renderedQuality(selectedQuality, supportsHighQuality(scene))
@@ -249,6 +259,8 @@ export default function App() {
           onPlay={() => { void localController.current?.play() }}
           onPause={() => localController.current?.pause()}
           onVolume={(value) => { setVolume(value); localController.current?.setVolume(value) }}
+          position={() => localController.current?.position() ?? { time: 0, duration: NaN }}
+          onSeek={(seconds) => localController.current?.seek(seconds)}
           onFullscreen={canFullscreen ? toggleFullscreen : undefined} />
       </main>
 

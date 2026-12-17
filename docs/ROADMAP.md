@@ -118,6 +118,12 @@ Owner approved on 2026-12-17. Add previous / next buttons beside the landscape m
 
 - Acceptance: unit tests for the order and stepping; browser check of keys, guards, buttons, rapid presses, audio continuity and layout at 1440 × 810, 390 × 844 and 320 × 568; typecheck, lint, build and tests pass. Stop for owner review.
 
+## UI05 — Fuller file player
+
+Owner approved on 2026-12-17. Add elapsed / total time and a position bar to the local file player; dragging jumps on release, ← / → on the bar jump 5 s and Home / End go to the ends. Space plays and pauses a local file anywhere except on focused controls, and never for a shared tab. Jumping while paused or after the end continues from that point. Read the position at 250 ms; keep analysis unchanged (it already resets on seek).
+
+- Acceptance: unit tests for time formatting and seek; headless browser check of times, drag, keyboard, Space, paused and ended jumps, a shared tab and layout at 1440 × 810, 390 × 844 and 320 × 568; typecheck, lint, build and tests pass. Stop for owner review.
+
 ## L01 — Lavender Peaks static landscape
 
 Owner approved the first new landscape as a static selectable preview, using the misty lavender mountain reference. This is one bounded task; motion, audio response and the other reference directions need separate review.
