@@ -13,7 +13,11 @@
     "narrow-toolbar",
     "narrow-options",
     "short-toolbar",
-    "short-options"
+    "short-options",
+    "phone-landscape-toolbar",
+    "phone-landscape-options",
+    "small-landscape-toolbar",
+    "small-landscape-options"
   ],
   "checks": [
     "External landscape/source controls; four matching scene titles; generated playback and same audio element retained across all scenes/quality",
@@ -31,20 +35,20 @@
         "items": [
           {
             "selector": "#scene-select",
-            "x": 20,
-            "y": 621.640625,
-            "right": 253.125,
-            "bottom": 665.640625,
-            "width": 233.125,
+            "x": 69.59375,
+            "y": 528.859375,
+            "right": 320.40625,
+            "bottom": 572.859375,
+            "width": 250.8125,
             "height": 44,
             "hit": true
           },
           {
             "selector": ".primary-button",
             "x": 20,
-            "y": 675.234375,
+            "y": 636.046875,
             "right": 190.203125,
-            "bottom": 719.234375,
+            "bottom": 680.046875,
             "width": 170.203125,
             "height": 44,
             "hit": true
@@ -52,19 +56,19 @@
           {
             "selector": ".file-button",
             "x": 199.796875,
-            "y": 675.234375,
+            "y": 636.046875,
             "right": 370,
-            "bottom": 719.234375,
+            "bottom": 680.046875,
             "width": 170.203125,
             "height": 44,
             "hit": true
           },
           {
             "selector": ".chooser-trigger",
-            "x": 262.71875,
-            "y": 621.640625,
-            "right": 370,
-            "bottom": 665.640625,
+            "x": 20,
+            "y": 582.453125,
+            "right": 127.28125,
+            "bottom": 626.453125,
             "width": 107.28125,
             "height": 44,
             "hit": true
@@ -86,20 +90,20 @@
         "items": [
           {
             "selector": "#scene-select",
-            "x": 20,
-            "y": 345.640625,
-            "right": 183.125,
-            "bottom": 389.640625,
-            "width": 163.125,
+            "x": 69.59375,
+            "y": 252.859375,
+            "right": 250.40625,
+            "bottom": 296.859375,
+            "width": 180.8125,
             "height": 44,
             "hit": true
           },
           {
             "selector": ".primary-button",
             "x": 20,
-            "y": 399.234375,
+            "y": 360.046875,
             "right": 155.203125,
-            "bottom": 443.234375,
+            "bottom": 404.046875,
             "width": 135.203125,
             "height": 44,
             "hit": true
@@ -107,19 +111,19 @@
           {
             "selector": ".file-button",
             "x": 164.796875,
-            "y": 399.234375,
+            "y": 360.046875,
             "right": 300,
-            "bottom": 443.234375,
+            "bottom": 404.046875,
             "width": 135.203125,
             "height": 44,
             "hit": true
           },
           {
             "selector": ".chooser-trigger",
-            "x": 192.71875,
-            "y": 345.640625,
-            "right": 300,
-            "bottom": 389.640625,
+            "x": 20,
+            "y": 306.453125,
+            "right": 127.28125,
+            "bottom": 350.453125,
             "width": 107.28125,
             "height": 44,
             "hit": true
@@ -141,46 +145,186 @@
         "items": [
           {
             "selector": "#scene-select",
-            "x": 33.75,
-            "y": 207.484375,
-            "right": 232.75,
-            "bottom": 251.484375,
-            "width": 199,
+            "x": 83.34375,
+            "y": 168.296875,
+            "right": 225.34375,
+            "bottom": 212.296875,
+            "width": 142,
             "height": 44,
             "hit": true
           },
           {
             "selector": ".primary-button",
-            "x": 242.34375,
-            "y": 207.484375,
-            "right": 334.515625,
-            "bottom": 251.484375,
+            "x": 284.53125,
+            "y": 168.296875,
+            "right": 376.703125,
+            "bottom": 212.296875,
             "width": 92.171875,
             "height": 44,
             "hit": true
           },
           {
             "selector": ".file-button",
-            "x": 344.109375,
-            "y": 207.484375,
-            "right": 456.203125,
-            "bottom": 251.484375,
+            "x": 386.296875,
+            "y": 168.296875,
+            "right": 498.390625,
+            "bottom": 212.296875,
             "width": 112.09375,
             "height": 44,
             "hit": true
           },
           {
             "selector": ".chooser-trigger",
-            "x": 465.796875,
-            "y": 207.484375,
-            "right": 573.078125,
-            "bottom": 251.484375,
+            "x": 507.984375,
+            "y": 168.296875,
+            "right": 615.265625,
+            "bottom": 212.296875,
             "width": 107.28125,
             "height": 44,
             "hit": true
           }
         ]
       }
+    },
+    {
+      "viewport": "short",
+      "options": "beside the controls",
+      "toolbarApart": true,
+      "statusApart": true,
+      "player": false,
+      "playback": true,
+      "text": 96,
+      "room": 96
+    },
+    {
+      "viewport": "phone-landscape",
+      "bounds": {
+        "viewport": [
+          667,
+          375
+        ],
+        "page": [
+          667,
+          375
+        ],
+        "items": [
+          {
+            "selector": "#scene-select",
+            "x": 76.265625,
+            "y": 106.78125,
+            "right": 379.234375,
+            "bottom": 150.78125,
+            "width": 302.96875,
+            "height": 44,
+            "hit": true
+          },
+          {
+            "selector": ".primary-button",
+            "x": 26.671875,
+            "y": 160.375,
+            "right": 328.703125,
+            "bottom": 204.375,
+            "width": 302.03125,
+            "height": 44,
+            "hit": true
+          },
+          {
+            "selector": ".file-button",
+            "x": 338.296875,
+            "y": 160.375,
+            "right": 640.328125,
+            "bottom": 204.375,
+            "width": 302.03125,
+            "height": 44,
+            "hit": true
+          },
+          {
+            "selector": ".chooser-trigger",
+            "x": 438.421875,
+            "y": 106.78125,
+            "right": 545.703125,
+            "bottom": 150.78125,
+            "width": 107.28125,
+            "height": 44,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "viewport": "phone-landscape",
+      "options": "beside the controls",
+      "toolbarApart": true,
+      "statusApart": true,
+      "player": false,
+      "playback": true,
+      "text": 96,
+      "room": 148
+    },
+    {
+      "viewport": "small-landscape",
+      "bounds": {
+        "viewport": [
+          568,
+          320
+        ],
+        "page": [
+          568,
+          320
+        ],
+        "items": [
+          {
+            "selector": "#scene-select",
+            "x": 72.3125,
+            "y": 55.734375,
+            "right": 284.1875,
+            "bottom": 99.734375,
+            "width": 211.875,
+            "height": 44,
+            "hit": true
+          },
+          {
+            "selector": ".primary-button",
+            "x": 22.71875,
+            "y": 109.328125,
+            "right": 279.203125,
+            "bottom": 153.328125,
+            "width": 256.484375,
+            "height": 44,
+            "hit": true
+          },
+          {
+            "selector": ".file-button",
+            "x": 288.796875,
+            "y": 109.328125,
+            "right": 545.28125,
+            "bottom": 153.328125,
+            "width": 256.484375,
+            "height": 44,
+            "hit": true
+          },
+          {
+            "selector": ".chooser-trigger",
+            "x": 343.375,
+            "y": 55.734375,
+            "right": 450.65625,
+            "bottom": 99.734375,
+            "width": 107.28125,
+            "height": 44,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "viewport": "small-landscape",
+      "options": "beside the controls",
+      "toolbarApart": true,
+      "statusApart": true,
+      "player": false,
+      "playback": true,
+      "text": 96,
+      "room": 105
     },
     "Keyboard Options open/Escape focus, responsive action hit targets/panel bounds, real generated pause/play/disconnect and file focus restore, external Share action with mocked denial"
   ],

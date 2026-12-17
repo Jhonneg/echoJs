@@ -50,11 +50,21 @@ try{
  assert.equal(await evaluate(`Array.from(document.querySelectorAll('button,label')).some(e=>e.textContent.trim()==='Reactivity'||e.textContent.trim()==='Enter fullscreen')`),false)
  await assertVisible();await screenshot('desktop-options')
  await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});await wait('!document.querySelector("details").open');assert.equal(await evaluate('document.activeElement===document.querySelector("summary")'),true)
- for(const [width,height,label]of [[390,844,'portrait'],[320,568,'narrow'],[844,390,'short']] as const){
+ for(const [width,height,label]of [[390,844,'portrait'],[320,568,'narrow'],[844,390,'short'],[667,375,'phone-landscape'],[568,320,'small-landscape']] as const){
   await metrics(width,height);report.checks.push({viewport:label,bounds:await assertVisible()});await screenshot(label+'-toolbar')
   await evaluate('document.querySelector("details").open=true;true');await pause(150)
   const r=await evaluate(`(()=>{const r=document.querySelector('.audio-controls').getBoundingClientRect();return{x:r.x,y:r.y,right:r.right,bottom:r.bottom,w:innerWidth,h:innerHeight}})()`)
   assert.ok(r.x>=0&&r.y>=0&&r.right<=r.w+1&&r.bottom<=r.h+1,JSON.stringify(r));await assertVisible();await screenshot(label+'-options')
+  // UI08: on short screens the open panel sits beside the controls, never over them,
+  // and the longest landscape name still fits the narrower menu.
+  if(height<=420){
+   const side=await evaluate(`(()=>{const a=document.querySelector('.audio-controls').getBoundingClientRect(),b=document.querySelector('.experience-toolbar').getBoundingClientRect(),f=document.querySelector('.audio-feedback').getBoundingClientRect(),select=document.getElementById('scene-select'),style=getComputedStyle(select),c=document.createElement('canvas').getContext('2d');c.font=style.font
+    const text=Math.max(...[...select.options].map(o=>c.measureText(o.text).width)),room=select.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)-20
+    const apart=(x,y)=>x.right<=y.left||y.right<=x.left||x.bottom<=y.top||y.bottom<=x.top
+    return{toolbarApart:apart(a,b),statusApart:f.height<=1||apart(a,f),player:!!document.querySelector('.scene-player')&&getComputedStyle(document.querySelector('.scene-player')).display!=='none',playback:getComputedStyle(document.querySelector('.options-playback')).display!=='none',text:Math.ceil(text),room:Math.floor(room)}})()`)
+   assert.equal(side.toolbarApart,true);assert.equal(side.statusApart,true);assert.equal(side.player,false);assert.equal(side.playback,true);assert.ok(side.text<=side.room,JSON.stringify(side))
+   report.checks.push({viewport:label,options:'beside the controls',...side})
+  }
   await evaluate('document.querySelector("details").open=false;true')
  }
  await metrics(1440,810)

@@ -130,6 +130,12 @@ Owner approved on 2026-12-17. Replace each landscape's help paragraph with an ap
 
 - Acceptance: unit test for the lists; headless check of headings, exact wording, the fold, scene controls, the quality note and panel heights against the code before UI06 at 1440 × 810, 390 × 844 and 320 × 568; typecheck, lint, build and tests pass. Stop for owner review.
 
+## UI08 — Options beside the controls on short screens
+
+Owner approved on 2026-12-17. On screens 420 px tall or less, open Options takes the right edge in place of the file player and the controls wrap beside it, so the panel no longer covers the landscape switcher or Share a tab. Taller screens and the closed layout are unchanged.
+
+- Acceptance: `verify-quick-actions.ts` passes, extended to 667 × 375 and 568 × 320 with no overlap between panel and controls; Options, auto-hide, file-player and status checks still pass; typecheck, lint, build and tests pass. Stop for owner review.
+
 ## UI07 — Quieter status message
 
 Owner approved on 2026-12-17. In normal states, replace the always-visible status sentence with a dot and a short word, and show nothing when no source is connected. Errors, recovery buttons and source-switch messages keep the full box, as APP01 requires. The full sentence stays available in Options, as a tooltip and to screen readers.

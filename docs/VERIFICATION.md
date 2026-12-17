@@ -207,6 +207,10 @@ Use the shared capture harness with `ECHO_NOCTURNE_REFINEMENT_PHASE=r5` for four
 
 Run41 test files/lint/typecheck/build and preserve all91 R3/R4 source hashes. Do not use8Hz captures/25fps composites as device-FPS or sample-accurate onset evidence; R4 hardware measurements remain applicable. Existing request brackets and analyser scheduling differences stay explicit. Update the existing NT13 review with the five criteria, timing table, owner's current live/text-only cases and decision. Automated comparison is not owner artistic approval, and prior positive visual/native-window feedback is not a substitute for unreviewed real-song cases. Stop at R5 pending that gate; do not auto-close NT13/start NT14/commit.
 
+## UI08 short-screen Options — 2026-12-17
+
+After build, run `node scripts/verify-quick-actions.ts`. Since UI08 it passes in full. For 844 × 390, 667 × 375 and 568 × 320 with Options open it checks that the panel touches neither the controls nor the status, that every control is still clickable, that the player is hidden and Options shows playback, and that the longest landscape name fits the menu. Evidence is in `docs/evidence/interface-quick-actions/`. A real phone held sideways, including its safe areas, remains an owner check.
+
 ## UI07 status message — 2026-12-17
 
 Run `node --test tests/audioFeedback.test.ts`, then after build `node scripts/verify-status-message.ts`. Headless Brave over CDP with the generated 45 s WAV, a text file named `.wav` and an explicitly mocked generated tab stream. It checks nothing shown and no room taken with no source; Ready to play, Playing, Paused and Ended for a file; the full error box with its button for an unplayable replacement; Receiving and Waiting for sound for the tab. In each normal state it also checks the dot, the tooltip, the visually hidden sentence, the announcement region and Options. Evidence is in `docs/evidence/interface-status/`. `verify-app01.ts` accepts the small form in normal states since UI07. It, `verify-app02.ts` and `verify-app04.ts` fail on mocked capture before and after UI07. The native tooltip, real tab sharing and screen readers remain owner checks.
