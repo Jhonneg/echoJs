@@ -40,10 +40,31 @@ test('reduced motion holds the current pose and long frames cannot skip a gust',
   assert.deepEqual(pose, held)
 })
 
+test('drop speeds advance continuously and return to ambient rates without resetting phase', () => {
+  const results = [30, 60, 120].map(hz => {
+    const m = run(2, hz)
+    const idle = run(3, hz)
+    for (let i = 0; i < hz; i++) advanceWindflowerMotion(m, 1 / hz, 0, false, .7)
+    const held = { ...m }
+    advanceWindflowerMotion(m, 1 / hz, 0, true, 1)
+    assert.deepEqual(m, held)
+    advanceWindflowerMotion(m, 1 / hz, 0, false, 0)
+    const next = { ...idle }
+    advanceWindflowerMotion(next, 1 / hz, 0, false)
+    for (const key of ['clouds', 'fog', 'wind', 'flies', 'curtain'] as const) {
+      assert.ok(held[key] > idle[key], key)
+      assert.ok(Math.abs((m[key] - held[key]) - (next[key] - idle[key])) < 1e-9, key)
+    }
+    return held
+  })
+  for (const key of Object.keys(results[0]) as (keyof typeof results[0])[])
+    assert.ok(Math.abs(results[0][key] - results[2][key]) < 1e-9, key)
+})
+
 test('drift stays small through repeated wraps and all shader phases stay bounded', () => {
   const m = createWindflowerMotion()
   for (let i = 0; i < 12000; i++) {
-    advanceWindflowerMotion(m, 1 / 30, .7, false)
+    advanceWindflowerMotion(m, 1 / 30, .7, false, .8)
     assert.ok(Math.abs(m.driftX) <= .65 && Math.abs(m.driftY) <= .42)
     assert.ok(m.clouds >= 0 && m.clouds < 1 && m.fog >= 0 && m.fog < 1)
     for (const phase of [m.wind, m.flies, m.curtain])

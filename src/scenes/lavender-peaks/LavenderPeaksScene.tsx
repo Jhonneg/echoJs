@@ -44,6 +44,8 @@ function Ridge({ quality, reduced, musicFeatures, reactivity, pointer }: Props &
   const aurora = useMemo(() => new Vector2(), [])
   const aim = useMemo(() => new Vector2(), [])
   const weather = useMemo(() => new Vector2(), [])
+  const movement = useMemo(() => new Vector2(), [])
+  const halo = useMemo(() => new Vector2(), [])
   const look = useMemo(() => new Vector2(), [])
   const accents = useMemo(() => new Vector4(), [])
   const light = useMemo(() => new Vector4(), [])
@@ -53,11 +55,11 @@ function Ridge({ quality, reduced, musicFeatures, reactivity, pointer }: Props &
     return {
       frame: { value: frame }, phases: { value: phases }, aurora: { value: aurora },
       pixels: { value: height * dpr / 600 },
-      weather: { value: weather }, accents: { value: accents }, look: { value: look },
-      moon: { value: new Vector3(...moonFrame) }, light: { value: light },
+      weather: { value: weather }, movement: { value: movement }, accents: { value: accents }, look: { value: look },
+      moon: { value: new Vector3(...moonFrame) }, light: { value: light }, halo: { value: halo },
       sky: { value: sky }, valley: { value: valley }, meadow: { value: meadow },
     }
-  }, [accents, phases, aurora, weather, look, width, height, dpr, light, sky, valley, meadow])
+  }, [accents, phases, aurora, weather, movement, look, width, height, dpr, light, halo, sky, valley, meadow])
   useFrame((_, delta) => {
     updateLavenderResponse(response.current, musicFeatures, delta, performance.now() / 1000, reactivity, reduced)
     updateWindflowerResponse(field, response.current, delta, reactivity, reduced)
@@ -66,11 +68,13 @@ function Ridge({ quality, reduced, musicFeatures, reactivity, pointer }: Props &
     const valleyLight = valley * visible
     const meadowLight = meadow * visible
     light.set(build, opening, valleyLight, meadowLight)
+    halo.set(field.halo, response.current.light.wave)
     // The plant shader uses clusters and waves for unlit movement only.
     // The plant shader lights petal edges with the pulse in .w, scaled by meadow light.
     accents.set(field.horizon * valleyLight, field.silver * valleyLight, field.clusters, field.silver)
     weather.set(field.mist, field.fireflyLift * meadowLight)
-    advanceWindflowerMotion(motion, delta, field.mist, reduced)
+    movement.set(field.surge, field.push)
+    advanceWindflowerMotion(motion, delta, field.mist, reduced, field.surge)
     phases.set(motion.clouds, motion.fog, motion.wind, motion.flies)
     aurora.set(motion.curtain, motion.energy)
     if (reduced) aim.set(0, 0)

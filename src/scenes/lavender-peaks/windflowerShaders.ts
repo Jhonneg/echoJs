@@ -1,11 +1,20 @@
 import { GUST_SAMPLES } from './windflowerResponse.ts'
 
+export const MAX_MOON_EXPANSION = .08
+
 // The fixed Blender camera allows the fine, painted details to be sampled
 // in camera space. The terrain and stems still have true depth.
 const projection = `
 uniform vec4 frame;
 uniform vec4 phases;
 uniform vec2 look;
+// Strength of the post-drop motion and the slower forward camera travel.
+uniform vec2 movement;
+// Keep each painting and its geometry on the same reference plane.
+// The sky stays at infinity, so the moon holds its size and position.
+vec2 approach(vec2 point, float distanceToPlane) {
+  return frame.zw + (point-frame.zw) / (1.-.82*movement.y/distanceToPlane);
+}
 // At five metres a unit of look moves the view by 0.8% horizontally and 0.5% vertically.
 // Account for the crop so a narrow window doesn't amplify the displacement.
 vec2 parallax(float depth) {
@@ -41,12 +50,23 @@ float noise2(vec2 p){
 }
 `
 
-export const skyFragment = noise + `
+// The same soft front passes through the sky, ranges, then the meadow.
+// Start behind the moon and finish beyond the closest flowers.
+const moonWave = `
+uniform vec2 halo;
+float moonWave(float distanceFromMoon){
+  float front = 1.5*halo.y-.22;
+  return 1.-smoothstep(.015,.205,abs(front-distanceFromMoon));
+}
+`
+
+export const skyFragment = noise + moonWave + `
 varying vec2 coord;
 uniform vec4 phases;
 uniform vec3 moon;
 uniform vec4 light;
 uniform vec2 aurora;
+uniform vec2 movement;
 uniform sampler2D sky;
 
 float turbulence(vec2 p){
@@ -68,10 +88,16 @@ float cloudFlow(vec2 uv){
 }
 
 vec3 nightSky(vec2 p, float roll, float billows){
-  // Follow the painted diagonal banks and anchor the moon and frame edges.
+  // Magnify the painted disc about its own centre. Fade the resampling
+  // outside its rim so the surrounding sky keeps its original framing.
+  float pulse = halo.x;
+  float scale = 1.+${MAX_MOON_EXPANSION}*smoothstep(.14,.67,pulse);
+  float radius = length(p)/moon.z;
+  float r = radius/scale;
+  float zoom = (1.-1./scale)*(1.-smoothstep(1.12,1.7,radius));
   float distanceToBank = abs(1.-coord.y+.722*coord.x-.484);
   float bank = smoothstep(.074,.195,distanceToBank)*smoothstep(.605,.68,coord.y);
-  float clear = smoothstep(moon.z*1.25,.16,length(p));
+  float clear = smoothstep(moon.z*1.25*scale,.16,length(p));
   vec2 margin = smoothstep(vec2(0.),vec2(.06),min(coord,1.-coord));
   float current = roll-.5+.42*(billows-.5);
   vec2 wind = bank * vec2(.034*current,.047*current+.009*(billows-.5));
@@ -83,9 +109,9 @@ vec3 nightSky(vec2 p, float roll, float billows){
   float veil = smoothstep(.74,.90,coord.y)*smoothstep(.425,.56,x)
              * (1.-smoothstep(.68,.82,x))*(1.-bank);
   float fold = sin(24.*x-2.*a)+.38*sin(49.*x-5.*a+.8*sin(a));
-  float swell = .72+.58*aurora.y;
+  float swell = .72+.58*aurora.y+1.15*movement.x;
   wind += veil*swell*vec2(.018*fold,.026*sin(17.*x-3.*a)+.008*fold);
-  vec2 uv = coord + clear*margin*wind;
+  vec2 uv = coord - (coord-moon.xy)*zoom + clear*margin*wind;
   // Carry the painted detail along the rim. Blend the two offsets only
   // while the nearer one is passing through the centre of its travel.
   float t = fract(4.*phases.x);
@@ -97,7 +123,47 @@ vec3 nightSky(vec2 p, float roll, float billows){
   color += vec3(.085,.018,.18)*veil*clear*thread*(.5+.28*fold+.84*aurora.y);
   // Wisps of moonlit vapour pass over the outer banks.
   float wisp = smoothstep(.52,.79,roll+.38*(billows-.5));
-  return mix(color,vec3(.42,.32,.68),.22*bank*clear*wisp);
+  color = mix(color,vec3(.42,.32,.68),(.22+.27*movement.x)*bank*clear*wisp);
+
+  // Follow the moving limb with the silver inner glow.
+  float outside = smoothstep(1.,1.09,r);
+  float d = max(0.,r-1.);
+  float breath = sin(3.*phases.z+.8*sin(phases.z));
+  float spread = .85+1.65*pulse+.19*pulse*breath;
+  // Let passing wisps break up the outer light, leaving the inner edge soft.
+  float wisps = current*smoothstep(0.,1.5,d);
+  float haze = exp(-d/(spread*(1.+.42*wisps)));
+  float inner = exp(-d*3.4);
+  float vapor = .94+.68*wisps;
+  vec3 glow = vec3(.41,.44,.53)*inner*(.62+.38*pulse)
+            + vec3(.31,.23,.59)*haze*vapor*(.52+.78*pulse);
+  float wave = moonWave(.14*d+.24*wisps)*(1.-smoothstep(2.,5.,d));
+  glow += vec3(.17,.135,.36)*wave*vapor*(1.-.55*bank);
+  if(r < 3.5){
+    // Sample along the radial direction without an angular seam. The two
+    // noise scales drift independently, leaving the crater map unrotated.
+    vec2 dir = p/max(length(p),.0001);
+    vec2 drift = vec2(cos(a),sin(a));
+    float lobe = noise2(dir*3.1+1.7*drift);
+    float strand = noise2(dir*10.+dir.yx*(1.8*d)+2.*drift.yx);
+    float reach = .16+.47*lobe+.17*strand+.19*pulse;
+    float plume = 1.-smoothstep(.05,reach,d);
+    glow += vec3(.35,.37,.52)*plume*(.22+.65*lobe+.5*strand);
+  }
+  color += outside*glow*max(vec3(0.),1.-color);
+
+  // A thin bank drifts diagonally across the face. Use whole cycles of
+  // the cloud clock to keep the passage continuous at the texture wrap.
+  if(radius < 4.){
+    vec2 local = p/moon.z;
+    float detail = cloudFlow(vec2(.95*local.x,3.4*(local.y-.31*local.x)))-.5;
+    float height = local.y-.31*local.x+.58*current+.38*detail;
+    float band = 1.-cos(18.849556*phases.x+.94*height);
+    float ribbon = (1.-smoothstep(.002,.12,band))*(1.-smoothstep(1.4,4.,radius));
+    vec3 silver = mix(vec3(.105,.09,.23),vec3(.74,.69,1.),smoothstep(.86,1.42,r));
+    color = mix(color,silver,ribbon*clamp(.38+.45*current+.68*detail,.07,.52));
+  }
+  return color;
 }
 
 vec3 skyColor(vec2 p){
@@ -145,14 +211,16 @@ void main(){
   ridge = slope;
   coord = projectPoint(position);
   // All ranges share one painting. Move them together to keep its seams closed.
-  gl_Position = clipPoint(coord + parallax(32.), position.y);
+  gl_Position = clipPoint(approach(coord + parallax(32.),32.), position.y);
 }`
 
-export const valleyFragment = noise + `
+export const valleyFragment = noise + moonWave + `
 uniform vec4 light, accents;
+uniform vec3 moon;
 uniform sampler2D valley;
 uniform vec4 phases;
 uniform vec2 weather;
+uniform vec2 movement;
 varying vec2 coord;
 varying vec2 ridge;
 varying float depth;
@@ -172,10 +240,13 @@ void main(){
   vec2 p = coord*mix(vec2(16.,49.),vec2(10.,33.),nearSlope);
   p.y += 1.1*sin(11.*coord.x+layer)+19.*layer-.85*lift;
   vec2 travel = vec2(3.8+.85*layer,.55*sin(layer));
+  // Let the leading edge climb and fall as it crosses each pass.
+  float roll = sin(17.*coord.x-18.849556*t+2.3*layer);
+  p.y += movement.x*.83*roll;
   float bank = mix(wisps(p-travel*t),
                    wisps(p-travel*(fract(t+.5)-.5)), .5+.5*cos(6.2831853*t));
-  float pool = smoothstep(.05,.185,ridge.y+.036*lift);
-  float fog = pool*smoothstep(.32,.83,bank+.085*lift)*(.28+.14*lift);
+  float pool = smoothstep(.05,.185,ridge.y+.036*lift+.065*movement.x*roll);
+  float fog = pool*smoothstep(.32,.83,bank+.085*lift)*(.28+.14*lift+.42*movement.x);
   fog *= smoothstep(0.,1.,layer);
   // Keep the shadows between layers as the snow and fog catch the light.
   float value = dot(paint.rgb,vec3(.49,.38,.13));
@@ -187,6 +258,11 @@ void main(){
   color += accents.x*distanceGlow*vec3(.135,.028,.255);
   color += accents.y*(.30*haze+.70*snow)*vec3(.36,.39,.52);
   vec3 vapor = vec3(.11,.10,.32)+vec3(.29,.23,.36)*light.z;
+  // Catch the snow first, then let the mist carry the light down each pass.
+  float path = .22+.39*nearSlope+.34*abs(coord.x-moon.x)+.05*ridge.y;
+  float wave = moonWave(path)*light.z;
+  color += wave*(.22*haze+.78*snow)*vec3(.38,.37,.55);
+  vapor += wave*vec3(.33,.28,.48);
   gl_FragColor = vec4(mix(color,vapor,fog), paint.a);
   #include <colorspace_fragment>
 }`
@@ -196,14 +272,16 @@ uniform sampler2D meadow;
 uniform vec4 light;
 varying vec2 coord;
 void main(){
-  vec2 margin = smoothstep(vec2(0.),vec2(.06),min(coord,1.-coord));
-  vec4 paint = texture2D(meadow,coord-parallax(7.)*margin);
+  // Inverse of the foreground projection used by stems and fireflies.
+  vec2 ground = frame.zw + (coord-frame.zw)*(1.-.82*movement.y/7.);
+  vec2 margin = smoothstep(vec2(0.),vec2(.06),min(ground,1.-ground));
+  vec4 paint = texture2D(meadow,ground-parallax(7.)*margin);
   vec3 tint = mix(vec3(.38,.45,.72),vec3(1.),light.w);
   gl_FragColor = vec4(paint.rgb*tint,paint.a);
   #include <colorspace_fragment>
 }`
 
-export const plantsVertex = projection + `
+export const plantsVertex = projection + moonWave + `
 attribute vec3 root, baseTint, tipTint, petal, headTint;
 attribute vec4 stalk;
 uniform float bend, lag, lavender;
@@ -235,7 +313,7 @@ void main(){
   float wave = mix(gusts[i],gusts[i+1],sampleAt-float(i));
   float group = .5+.5*sin(4.2*root.x+2.7*root.y+1.5*sin(root.y));
   float cluster = lavender*accents.z*smoothstep(.16,.9,group);
-  float gust = .45*wave + .65*cluster;
+  float gust = (.45+.83*movement.x)*wave + .65*cluster;
   float angle = wind*(.77+.39*seed.z) + gust*(.39+.25*wind)*(.83+.3*seed.z);
   angle *= bend*f;
   float c = cos(angle), s = sin(angle);
@@ -248,8 +326,12 @@ void main(){
     // shared bass pulse. Varying the strength per plant keeps the swell organic.
     float edge = smoothstep(.02,.5,paint.b);
     tint += light.w*edge*accents.w*(.55+.45*seed.x)*vec3(.31,.09,.44);
+    // Use the root so each flower catches the light as a single head.
+    vec2 ground = projectPoint(root);
+    float path = .65+.28*across+.14*clamp(1.-2.*ground.y,0.,1.);
+    tint += light.w*edge*moonWave(path)*vec3(.24,.15,.34);
   }
-  gl_Position = clipPoint(projectPoint(p)+parallax(root.y),p.y);
+  gl_Position = clipPoint(approach(projectPoint(p)+parallax(root.y),7.),p.y);
 }`
 
 export const plantsFragment = `
@@ -277,8 +359,12 @@ void main(){
   float lift = weather.y*(.35+.65*seed.z);
   p.x += (.072+.055*seed.y)*sin(a+.64*sin(b))+.046*cos(b)+lift*.075*cos(a);
   p.z += .045*sin(a+b)+.024*cos(3.*a)+lift*.18+flight*(.11+.11*seed.z);
+  // Two flights overlap as they rise from the slope and fan out.
+  float flock = smoothstep(.05,.95,sin(3.*t+floor(group*.5)*2.6+.55*seed.y));
+  p.z += movement.x*flock*(.44+.28*seed.z);
+  p.x += movement.x*flock*.33*cos(a);
   glow = .63+.23*sin(2.*a)+.14*cos(3.*a+b)+lift*.5;
-  gl_Position = clipPoint(projectPoint(p)+parallax(p.y),p.y);
+  gl_Position = clipPoint(approach(projectPoint(p)+parallax(p.y),7.),p.y);
   gl_PointSize = max(5.,pixels*radius*(6.8+1.4*glow));
 }`
 

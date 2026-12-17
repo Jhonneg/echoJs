@@ -46,6 +46,7 @@ test('build-up lights the clouds without exposing the disc, even on a single har
   assert.equal(light.song.drops, 1, 'exercise a false positive from a loud transient')
   run(1.2, 0, .16)
   assert.equal(light.opening, 0)
+  assert.equal(light.wave, 1)
   assert.equal(light.pending, false)
 })
 
@@ -82,6 +83,22 @@ test('a drop parts the clouds, then lights the valley and meadow once across cad
   }
 })
 
+test('one 3.2 second light wave follows each confirmed opening at every cadence', () => {
+  for (const hz of [30, 60, 120]) {
+    const { run, light } = fixture(hz)
+    run(10)
+    assert.equal(light.wave, 1)
+    for (let i = 0; i < hz && light.wave === 1; i++) run(1 / hz, .6)
+    assert.equal(light.wave, 0)
+    run(1.6, .6)
+    assert.ok(Math.abs(light.wave - .5) < 1e-8)
+    run(1.6, .6)
+    assert.ok(Math.abs(light.wave - 1) < 1e-8)
+    run(3, .6)
+    assert.equal(light.wave, 1)
+  }
+})
+
 test('a short rest preserves the moon and another qualified drop renews the hold', () => {
   const { run, light } = fixture()
   run(10)
@@ -90,9 +107,11 @@ test('a short rest preserves the moon and another qualified drop renews the hold
   run(.8, 0, 0)
   assert.equal(light.holdUntil, first)
   run(6)
+  assert.equal(light.wave, 1)
   run(1, .6)
   assert.equal(light.song.drops, 2)
   assert.ok(light.holdUntil > first + 9)
+  assert.ok(light.wave > 0 && light.wave < .32)
   run(10, .6)
   assert.ok(light.opening > .999)
 })
@@ -110,6 +129,7 @@ test('silence or stale input releases the light, and zero gain, reduced motion o
       if (mode === 'session') input.session++
       run(.1, .6, .12, mode === 'zero' ? 0 : 1, mode === 'reduced')
       assert.deepEqual([light.build, light.opening, light.valley, light.meadow], [0,0,0,0])
+      assert.equal(light.wave, 1)
       assert.equal(run(2, .6).opening, 0)
     }
   }
@@ -120,11 +140,14 @@ test('pausing during a reveal cancels the hold and closes the sky gradually', ()
   run(10)
   run(2, .6)
   const before = light.opening
+  const wave = light.wave
   input.session++
   Object.assign(input, { status: 'inactive' })
   run(.1, 0, 0)
   assert.equal(light.holdUntil, 0)
+  assert.ok(light.wave > wave && light.wave < 1)
   assert.ok(light.opening > .7 && light.opening < before)
   run(5, 0, 0)
+  assert.equal(light.wave, 1)
   assert.ok(light.opening < .001 && light.meadow < .002)
 })

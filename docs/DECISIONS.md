@@ -1153,3 +1153,15 @@ The owner wanted more movement after the moon reveal. Give the clouds, valley mi
 ## 2026-12-16 — Lavender highlights follow the sun pulse
 
 The owner felt the moonlit meadow lit up too often and lost the rhythm. Use the Crimson and Redline sun pulse for every moonlit highlight in Lavender Peaks: 75% smoothed bass body and 25% low-hit attack, with the same rise and fall times. The valley snow and petal edges follow this pulse. Treble sparkle, high-mid groups and low-mid waves still move the flowers and fireflies but no longer light them. Sub-bass distance glow, moon timing and ambient motion are unchanged.
+
+## 2026-12-17 — Sustained motion after the Lavender Peaks reveal
+
+The owner found the valley too still once the clouds parted. Use the existing opening, musical intensity and bass body to vary the speed of each layer continuously. Let the camera ease forward more slowly, with the meadow moving farther than the ridges and the moon anchored. Give low hits room in the existing 400 ms meadow wave even when the low mids are strong. Keep the light pulse and shared audio analysis unchanged so a stronger sense of movement adds no extra flashes.
+
+## 2026-12-17 — Lavender Peaks moon halo
+
+The owner could barely see the painted halo and chose to make it the focus of the second pass. Keep the lunar disc and cloud reveal intact. Give the surrounding glow a silver inner edge, a softer lavender falloff and a smoothed bass response. Only a confirmed drop launches a broad wave from the moon through the ridges and mist to the flowers. Individual kicks expand the halo without restarting that wave. The first pass's motion and shared audio analysis stay unchanged.
+
+## 2026-12-17 — Motion within the Lavender Peaks moon
+
+The owner found the disc too static and approved subtle expansion, a changing corona and passing clouds. Allow up to 8% expansion on the existing halo response, preserving the centre and orientation. Use the sky’s animation phases for the silver wisps and thin cloud so both pause with reduced motion. Keep the painted crater pattern and the previous drop timing.

@@ -3,11 +3,12 @@ import { clampSignal, smooth, type SixBandValues } from '../../audio/signal.ts'
 
 const holdSeconds = 15
 const returnSeconds = 5
+const waveSeconds = 3.2
 
 export function createMoonlight() {
   return {
     song: createStructure(), pending: false, bassTime: 0, holdUntil: 0,
-    build: 0, opening: 0, valley: 0, meadow: 0,
+    build: 0, opening: 0, valley: 0, meadow: 0, wave: 1,
   }
 }
 type Moonlight = ReturnType<typeof createMoonlight>
@@ -25,7 +26,10 @@ export function resetMoonlight(light: Moonlight, fade: boolean) {
   light.bassTime = light.holdUntil = 0
   // Pausing ends the analysis session. Cancel the trigger immediately,
   // but let the sky close naturally instead of cutting to darkness.
-  if (!fade) light.build = light.opening = light.valley = light.meadow = 0
+  if (!fade) {
+    light.build = light.opening = light.valley = light.meadow = 0
+    light.wave = 1
+  }
 }
 
 // Use the same soft knee as the shared song detector's calibration. Apply
@@ -43,6 +47,9 @@ export function updateMoonlight(light: Moonlight, six: Readonly<SixBandValues>,
   updateStructure(song, bass, knee((six.lowMids + six.highMids) / 2),
     knee((six.presence + six.air) / 2), live, dt, now)
 
+  // One wave per confirmed drop. Let an in-flight wave fade with the
+  // closing landscape on pause. A value of one leaves the scene unlit by it.
+  light.wave = Math.min(1, light.wave + dt / waveSeconds)
   // A single hard kick can cross the song detector's threshold. Listen for
   // continuing or returning bass after that transient before moving the clouds.
   if (song.drops !== drops) {
@@ -56,6 +63,7 @@ export function updateMoonlight(light: Moonlight, six: Readonly<SixBandValues>,
     if (light.bassTime >= .09) {
       light.pending = false
       light.holdUntil = now + holdSeconds
+      light.wave = 0
     }
   }
   // The song detector already tolerates short musical rests.
