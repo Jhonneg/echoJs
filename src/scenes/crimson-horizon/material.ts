@@ -43,6 +43,7 @@ export const terrainFragment = `#define BASE_SWELL 0.6
 #define FLOOR_RIM_BUILD ${SONG_SHAPE.floorRimLift.toFixed(2)}
 uniform float songRim;
 uniform float ignition;
+uniform float afterglow;
 uniform float front;
 uniform float atmosphereDensity;
 uniform float atmosphereWarmth;
@@ -130,31 +131,43 @@ void main() {
   litContours += vec3(1.0, 0.32, 0.46) * contourStreak * headMask * (selectedCore * 5.2 + selectedHalo * 1.6);
   litContours += vec3(0.8, 0.025, 0.09) * contourStreak * trailMask * (selectedCore * .95 + selectedHalo * .25);
   color += musicWeight * litContours;
-  // One narrow continuous path on the authored valley surface. No extra geometry/pass.
-  float channelDistance = abs(vWorld.x - sin(vGround.y) * 1.2);
-  float channel = exp(-pow(channelDistance / .18, 2.0));
+  // Split and rejoin along the valley. Integer harmonics keep both banks
+  // continuous where the logical ground angle wraps between terrain chunks.
+  float z = vGround.y;
+  float x = vWorld.x - sin(z) * 1.2;
+  float channelDistance = abs(x);
+  float bend = sin(3.*z + .65*x) + .38*sin(7.*z - 1.3*x);
+  float bed = x + .52*bend + .09*sin(14.*z + 2.*x);
+  float forks = 1.25 + 1.15*sin(2.*z + .45*bend);
+  float tributary = abs(bed + .44*sin(5.*z + x)) - forks;
+  float veinDistance = min(abs(bed),abs(tributary));
+  // Limit subpixel shimmer in the distance and keep the cores narrow up close.
+  float width = max(.035, .7*fwidth(veinDistance));
+  float core = (1.-smoothstep(.0,1.7*width,veinDistance))*(.035/width);
+  float filament = core + .27*exp(-veinDistance*6.);
   float floorMask = 1.0 - smoothstep(.02, .3, vFeatures.z);
   float waveHeadLight = 0.0;
   float waveTailLight = 0.0;
   for (int i = 0; i < 4; i++) {
     vec4 wave = valleyWaves[i];
     // A finite curved front spans the valley floor; the existing channel stays faint.
-    float span = 1.3 + wave.z * .65;
+    float span = 2.2 + wave.z * .65;
     float across = channelDistance / span;
     float footprint = exp(-across * across * across * across);
-    float behind = wave.x - vGround.x + channelDistance * channelDistance * .16;
+    float behind = wave.x - vGround.x + channelDistance * channelDistance * .35;
     float headDistance = behind / wave.z;
     float head = exp(-headDistance * headDistance);
     float tail = smoothstep(0.0, wave.z, behind) * exp(-max(0.0, behind) / wave.w);
     waveHeadLight = max(waveHeadLight, wave.y * head * footprint);
     waveTailLight = max(waveTailLight, wave.y * tail * footprint);
   }
-  vec3 groundLight = vec3(.35, .002, .025) * channel * (.012 + valleyGlow * .09);
+  vec3 groundLight = vec3(.58,.003,.047) * filament * (.045 + valleyGlow * .25);
   // Glow-band pass: waves fade in with distance (valley.ts WAVE_FADE), so no far slivers stack.
   float waveFade = 1.0 - smoothstep(${WAVE_FADE.near.toFixed(1)}, ${WAVE_FADE.far.toFixed(1)}, depth);
-  groundLight += vec3(1.0, .12, .29) * waveHeadLight * 3.5 * waveFade;
-  groundLight += vec3(.7, .018, .09) * waveTailLight * .65 * waveFade;
-  color += musicWeight * floorMask * groundLight;
+  float scatter = exp(-veinDistance*2.);
+  groundLight += vec3(1.,.16,.29)*waveHeadLight*(2.6*filament+.14*scatter);
+  groundLight += vec3(.83,.018,.075)*waveTailLight*(.94*filament+.09*scatter);
+  color += musicWeight * floorMask * groundLight * waveFade;
   float glintCell = floor(vContourCoordinate * 24.0);
   float glintPick = fract(sin(glintCell * 127.1 + floor(vWorld.x * .45) * 311.7) * 43758.5453);
   float glint = step(.97, glintPick) * (selectedCore + selectedHalo * .65) * smoothstep(28.0, 45.0, depth) * (1.0 - smoothstep(65.0, 90.0, depth));
@@ -198,6 +211,9 @@ void main() {
   color += vec3(.78,.012,.082)*reflected*(.055+.34*lit+.65*wash);
   color += vec3(.65,.038,.095)*rim*(lit+wash);
   color += vec3(.12,.002,.026)*middleDistance*rimMask*wash;
+  // Sunward rock keeps a red edge while the eclipse closes.
+  color += vec3(.84,.009,.056)*afterglow*(.34*reflected+.6*rim+.035*rimMask*sunward);
+  color += vec3(.68,.004,.037)*floorMask*waveFade*filament*(.13*afterglow+.42*wash+.16*lit);
 
   // Reflect the sun in broken ribbons following the authored folds.
   // Integer harmonics of the valley coordinate stay aligned across chunks.

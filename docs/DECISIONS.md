@@ -1169,3 +1169,7 @@ The owner found the disc too static and approved subtle expansion, a changing co
 ## 2026-12-17 — Crimson Horizon from eclipse to plasma
 
 The owner chose Dark Eclipse for calm passages and Living Plasma for drops, then approved lighting the full landscape with that transition. Drive the sun, sky and terrain from the existing build and drop signals. Leave room during builds for the drop to fill the disc. Carry the extra light from the pass to the foreground over 1.8 seconds, keeping the build light ahead of it. Preserve the terrain, camera, bass response and beat constellations. Reduced motion holds the solar pattern still and allows slow build changes only. The concept images are references. The scene renders the effect procedurally.
+
+## 2026-12-17 — Crimson Horizon valley and afterglow
+
+The owner approved a second pass after the recording review. Keep the existing bass attacks and wave timing. Concentrate each travelling highlight along branching veins on the authored floor so the space between them stays dark. Use a separate terrain response with a 0.85 s attack and 4 s release so the ridges can retain light when the sun closes. A build alone cannot trigger it. Pause accelerates the fade and reduced motion suppresses the afterglow. The cloud edges, granular plasma and changing prominence shapes share the existing solar phase. Camera speed, palette, terrain, beat constellations and audio analysis stay unchanged.

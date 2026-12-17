@@ -55,10 +55,16 @@ void main() {
     vec2 strand=q+.96*flow;
     float swirl=field(strand*1.3+.38*t.yx);
     float detail=field(3.2*strand+swirl*2.+t);
-    float heat=.72*swirl+.28*detail;
-    float thread=1.-smoothstep(.004,.038,abs(heat-.59));
+    // Fine convection breaks up the flow without stretching the bright
+    // patches into the same two spirals as the underlying currents.
+    float grain=noiseSolar(24.*p+2.6*flow+t);
+    float heat=.64*swirl+.31*detail+.05*grain;
+    float thread=1.-smoothstep(.003,.028,abs(heat-.59));
+    float filaments=1.-smoothstep(.01,.065,abs(detail+.14*(grain-.5)-.54));
+    float hot=smoothstep(.59,.75,heat+.1*(grain-.5));
     vec3 plasma=mix(vec3(.055,.0003,.01),vec3(.96,.012,.091),smoothstep(.29,.65,heat));
-    plasma+=vec3(.95,.18,.29)*(thread*.69+smoothstep(.56,.76,heat));
+    plasma+=vec3(.98,.18,.29)*(thread*.76+filaments*.38*swirl);
+    plasma+=vec3(1.,.82,.79)*hot*(.85+.3*pulse);
     float front=1.47*ignition-edge+.53*(heat-.53);
     float reveal=smoothstep(.04,.29,front)*smoothstep(0.,.23,ignition);
     color=mix(color,plasma*(.84+.3*activity+.18*pulse),reveal);
@@ -79,9 +85,9 @@ float prominence(vec2 p, vec2 axis, float reach, float bend) {
   vec2 q=vec2(dot(p,vec2(axis.y,-axis.x)),dot(p,axis));
   q.x+=bend*(q.y-1.);
   q.y=(q.y-.94)/reach;
-  float arc=length(vec2(q.x/.29,q.y));
   float filament=noiseSolar(q*vec2(14.,4.)+vec2(cos(phase),sin(phase)));
-  float d=abs(arc-1.+.14*(filament-.5));
+  float arc=length(vec2(q.x/.29,q.y));
+  float d=abs(arc-1.+.21*(filament-.5)+.07*sin(7.*q.y+phase));
   return (.75*exp(-42.*d)+.26*exp(-8.*d))*(.4+filament);
 }
 
@@ -103,8 +109,9 @@ void main() {
   float rim=exp(-d*72.);
   float loops=0.;
   if(ignition>.08 && r<2.2) {
-    loops=prominence(p,vec2(.7071,.7071),.37+.48*ignition+.08*sin(2.*phase),-.3)
-         +.62*prominence(p,vec2(-.28,.96),.44+.06*cos(3.*phase),.2);
+    float burst=smoothstep(-.45,.94,sin(2.*phase+.8*t.y));
+    loops=(.43+.85*burst)*prominence(p,vec2(.7071,.7071),.32+.36*ignition+.24*burst,-.3+.16*t.x)
+         +(.95-.57*burst)*prominence(p,vec2(-.28,.96),.46+.13*cos(3.*phase),.2);
     loops*=smoothstep(.08,.84,ignition)*(1.-smoothstep(1.95,2.2,r));
   }
   float halo=(.17+.18*glowActivity+.06*pulse)*exp(-3.4*d*d);

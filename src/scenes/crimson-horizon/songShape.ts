@@ -26,7 +26,7 @@ export const SONG_SHAPE = {
 const knee = (x: number) => clampSignal(x) / (clampSignal(x) + 0.18)
 
 export function createSongShape() {
-  return { session: -1, structure: createStructure(), ignition: 0, front: 1, phase: 0, build: 0, surge: 0,
+  return { session: -1, structure: createStructure(), ignition: 0, afterglow: 0, front: 1, phase: 0, build: 0, surge: 0,
     // Derived each frame for the shaders; `wave` is non-zero only on the frame a drop lands.
     rim: 0, haze: 0, warmth: 0, glow: 0, corona: 0, wave: 0 }
 }
@@ -39,7 +39,7 @@ export function updateSongShape(state: SongShape, view: MusicFeaturesV1, deltaSe
     state.session = view.session
     state.front = 1
     state.build = state.surge = 0
-    if (view.status !== 'inactive') state.ignition = 0
+    if (view.status !== 'inactive') state.ignition = state.afterglow = 0
   }
   const gain = clampSignal(reactivity)
   const dt = Number.isFinite(deltaSeconds) ? Math.max(0, Math.min(0.05, deltaSeconds)) : 0
@@ -52,7 +52,7 @@ export function updateSongShape(state: SongShape, view: MusicFeaturesV1, deltaSe
   state.wave = 0
   if (!enabled || gain === 0) {
     state.front = 1
-    state.ignition = state.build = state.surge = state.rim = state.haze = state.warmth = state.glow = state.corona = 0
+    state.ignition = state.afterglow = state.build = state.surge = state.rim = state.haze = state.warmth = state.glow = state.corona = 0
     return state
   }
   state.build = clampSignal(state.structure.build) * gain
@@ -69,6 +69,9 @@ export function updateSongShape(state: SongShape, view: MusicFeaturesV1, deltaSe
   // a softer drop, then let the existing drop decay draw the eclipse back.
   const heat = live ? Math.max(.65 * state.build, Math.min(gain, 3.4 * state.surge)) : 0
   state.ignition = smooth(state.ignition, heat, dt, reducedMotion ? 1.5 : state.surge > 0 ? .18 : .5, 1.2)
+  // The valley takes longer to cool than the disc. A build alone leaves no embers.
+  state.afterglow = reducedMotion ? 0 : smooth(state.afterglow, live ? Math.min(gain, 2 * state.surge) : 0,
+    dt, .85, live ? 4 : 1.2)
   if (!reducedMotion)
     state.phase = (state.phase + dt * (.16 + .28 * state.ignition + .45 * state.surge)) % (2 * Math.PI)
   state.rim = clampSignal(state.build + SONG_SHAPE.surgeRim * state.surge)

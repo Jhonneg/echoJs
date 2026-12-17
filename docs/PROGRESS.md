@@ -2,6 +2,12 @@
 
 Owner workflow from 2026-12-17 onward — commit each completed task locally. Push only with separate explicit permission.
 
+## Crimson Horizon · Branching valley light — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-17
+
+[Second pass](evidence/crimson/eclipse/veins.mp4) and [first pass](evidence/crimson/eclipse/transition.mp4) share the same generated music and 20 fps replay in Chromium. Compare the bass wave around 8 s and the ridge light around 15 s. In `src/scenes/crimson-horizon/`, `material.ts` directs the wave into narrow veins, `songShape.ts` separates terrain cooling from solar ignition, `solarShaders.ts` adds hot filaments and uneven loops, and `CrimsonHorizonScene.tsx` lights drifting cloud edges. Updated README, its image and the song shape tests. Terrain geometry, camera, constellations and audio analysis are unchanged.
+
+Passed typecheck, lint, build, 88 test files, generated production and valley browser checks. The older valley probe initially failed against the existing bass curve. Updated its inputs, sampling and lifetime checks in `scripts/verify-vm03.ts` and recorded [measurements](reports/crimson/VM03_REVIEW.md). Inspected desktop, portrait and wide in both qualities. Existing bundle size and Three.Clock warnings remain. The next step is owner review of the foreground, afterglow and timing with real music.
+
 ## Crimson Horizon · Eclipse to plasma — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-17
 
 The owner selected B into A and approved the full landscape pass. In `src/scenes/crimson-horizon/`, `songShape.ts` drives the transition, `solarShaders.ts` draws the evolving corona and plasma, `CrimsonHorizonScene.tsx` lights the sky and aligns the halo, and `material.ts` carries light across the ridges and valley folds. The terrain, camera, beat constellations and audio analysis are unchanged. Updated AudioControls help, README and the Crimson song-shape tests.

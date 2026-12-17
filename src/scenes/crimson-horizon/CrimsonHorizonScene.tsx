@@ -84,12 +84,16 @@ void main() {
   float wisp = field(uv*vec2(1.6,2.3)+1.7*veil+.36*wind.yx);
   float horizon = 1.-smoothstep(.035,.37,ray.y);
   float spill = exp(-4.*abs(ray.x)) * horizon;
-  float cloud = smoothstep(.26,.78,.52*veil+.48*wisp);
+  // Backlit edges move across a slower bank of cloud, below the figures.
+  float cloud = smoothstep(.32,.72,.55*veil+.45*wisp);
+  float streak = noiseSolar(uv*vec2(2.7,5.2)+vec2(.9*wind.x,3.1*veil+.55*wind.y));
+  float fringe = smoothstep(.4,.78,wisp+.19*(streak-.5))*(1.-smoothstep(.48,.68,veil));
   vec3 night = atmosphericNight(ray, atmosphereDensity, atmosphereWarmth);
   night *= mix(vec3(.63,.45,.84),vec3(1.,.62,.95),ignition);
   night += vec3(.042,.001,.009)*horizon*(.18+.82*cloud);
   night += vec3(.35,.008,.038)*spill*(.15+.85*ignition)*(.23+cloud);
-  night += vec3(.075,.002,.02)*ignition*horizon*cloud;
+  night += vec3(.09,.002,.02)*ignition*horizon*cloud;
+  night += vec3(.21,.009,.038)*fringe*horizon*(.14+.86*ignition);
   gl_FragColor = vec4(night + stars + figureLines, 1.0);
   #include <colorspace_fragment>
   #include <dithering_fragment>
@@ -114,7 +118,8 @@ function TerrainChunk({ entry, meshes, materials }: { entry: TerrainEntry, meshe
     return value
   }, [entry.data])
   useEffect(() => () => geometry.dispose(), [geometry])
-  const uniforms = useMemo(() => ({ front: { value: 1 }, ignition: { value: 0 }, atmosphereDensity: { value: 0 }, atmosphereWarmth: { value: 0 }, presenceAccent: { value: 0 }, activity: { value: 0 }, contourLight: { value: 0 }, contourStreak: { value: 0 },
+  const uniforms = useMemo(() => ({ front: { value: 1 }, ignition: { value: 0 }, afterglow: { value: 0 },
+    atmosphereDensity: { value: 0 }, atmosphereWarmth: { value: 0 }, presenceAccent: { value: 0 }, activity: { value: 0 }, contourLight: { value: 0 }, contourStreak: { value: 0 },
     valleyWaves: { value: new Float32Array(16) }, valleyGlow: { value: 0 }, songRim: { value: 0 }, baseSwell: { value: 0 }, valleyOrigin: { value: valleyOrigin(entry.index) },
     contourProgress: { value: 0 }, contourOrigin: { value: contourOrigin(entry.index) },
     musicHaze: { value: 0 }, musicWeight: { value: 0 }, sunPosition: { value: new Vector3(0, 6, -64) } }), [entry.index])
@@ -196,6 +201,7 @@ function Composition({ quality, target, reducedMotion, signal, reactivity, attem
     for (const [index, material] of materials.current) {
       writeValleyUniforms(valley.current, index, now / 1000, reactivity, material.uniforms.valleyWaves.value)
       material.uniforms.front.value = shape.front
+      material.uniforms.afterglow.value = shape.afterglow
       material.uniforms.ignition.value = shape.ignition
       material.uniforms.valleyGlow.value = valley.current.glow
       material.uniforms.baseSwell.value = valley.current.swell * Math.min(1, Math.max(0, reactivity))

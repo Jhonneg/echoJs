@@ -15,7 +15,7 @@ const song = (t: number): Levels => t < 14 ? { bass: 0.23, mids: 0.12, highs: 0 
   : t < 46 ? { bass: pulse(t, 0.41), mids: 0.15, highs: 0.08 }
   : { bass: 0.12, mids: 0.1, highs: 0 }
 const raw = (k: number) => (0.18 * k) / (1 - k)
-type Row = { t: number; front: number; ignition: number; phase: number; build: number; surge: number; rim: number; haze: number; warmth: number; glow: number; corona: number; wave: number }
+type Row = { t: number; front: number; afterglow: number; ignition: number; phase: number; build: number; surge: number; rim: number; haze: number; warmth: number; glow: number; corona: number; wave: number }
 
 function run(seconds: number, levels: (t: number) => Levels, options: { reactivity?: number; reduced?: boolean; enabled?: boolean } = {}) {
   const store = createMusicFeatureStore(), state = createSongShape(), reader = store.reader
@@ -30,7 +30,7 @@ function run(seconds: number, levels: (t: number) => Levels, options: { reactivi
     store.publish(input)
     updateSongShape(state, reader.read(), 1 / 60, t, options.reactivity ?? 1, options.reduced ?? false, options.enabled ?? true)
     const { build, surge, rim, haze, warmth, glow, corona, wave } = state
-    rows.push({ t, front: state.front, ignition: state.ignition, phase: state.phase, build, surge, rim, haze, warmth, glow, corona, wave })
+    rows.push({ t, front: state.front, afterglow: state.afterglow, ignition: state.ignition, phase: state.phase, build, surge, rim, haze, warmth, glow, corona, wave })
   }
   return rows
 }
@@ -64,13 +64,13 @@ test('a drop launches one large wave and one soft sun flare that fades', () => {
 })
 
 test('Reactivity 0, Legacy and steady music never react; reduced motion keeps the build only', () => {
-  const zero = (r: Row) => r.build === 0 && r.surge === 0 && r.rim === 0 && r.haze === 0 && r.glow === 0 && r.wave === 0
+  const zero = (r: Row) => r.afterglow === 0 && r.build === 0 && r.surge === 0 && r.rim === 0 && r.haze === 0 && r.glow === 0 && r.wave === 0
   assert.ok(run(40, song, { reactivity: 0 }).every(zero), 'Reactivity 0 is unchanged')
   assert.ok(run(40, song, { enabled: false }).every(zero), 'the Legacy profile is unchanged')
   const steady = run(60, t => ({ bass: pulse(t, 0.4), mids: 0.16, highs: 0.12 }))
   assert.ok(steady.every(r => r.surge === 0 && r.wave === 0) && Math.max(...steady.filter(r => r.t > 20).map(r => r.build)) < 0.2, 'steady music never builds or drops')
   const reduced = run(40, song, { reduced: true })
-  assert.ok(reduced.every(r => r.surge === 0 && r.wave === 0 && r.corona === 0), 'no wave or flare in reduced motion')
+  assert.ok(reduced.every(r => r.surge === 0 && r.wave === 0 && r.afterglow === 0 && r.corona === 0), 'no wave or flare in reduced motion')
   assert.ok(at(reduced, 29.5).build > 0.5 && at(reduced, 29.5).rim > 0.5, 'the slow build response remains')
 })
 
@@ -111,11 +111,24 @@ test('the eclipse opens from the rim during builds, ignites on a drop and cools 
   assert.ok(run(40, song, { reactivity: 0 }).every(r => r.front === 1 && r.ignition === 0))
 })
 
+test('only a drop heats the terrain and the ridges cool more slowly than the disc', () => {
+  const rows = run(56, song)
+  assert.ok(rows.slice(0, 29 * 60).every(r => r.afterglow === 0))
+  assert.ok(at(rows, 32).afterglow > .7)
+  const late = at(rows, 39)
+  assert.ok(late.afterglow > .15 && late.afterglow > late.ignition)
+  assert.ok(at(rows, 55).afterglow < .01)
+  const half = run(40, song, { reactivity: .5 })
+  assert.ok(half.every((r, i) => Math.abs(r.afterglow - .5 * rows[i].afterglow) < 1e-6))
+})
+
 test('pause fades the star while a new live session clears the previous ignition', () => {
   const state = createSongShape(), view = createMusicFeatureStore().reader.read()
-  state.ignition = 1
+  state.afterglow = state.ignition = 1
   updateSongShape(state, view, .03, 0, 1, false, true)
+  assert.ok(state.afterglow > .95 && state.afterglow < 1)
   assert.ok(state.ignition > .95 && state.ignition < 1)
   updateSongShape(state, { ...view, status: 'active', session: 2 }, .03, .03, 1, false, true)
+  assert.equal(state.afterglow, 0)
   assert.equal(state.ignition, 0)
 })

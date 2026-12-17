@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createServer } from 'node:net'
 import assert from 'node:assert/strict'
+import { VALLEY_LIFETIME } from '../src/scenes/crimson-horizon/valley.ts'
 const temporary = await mkdtemp(join(tmpdir(), 'echo-vm03-'))
 const freePort = () => new Promise<any>(resolve => { const s = createServer(); s.listen(0,'127.0.0.1',()=>{const p=(s.address() as {port:number}).port;s.close(()=>resolve(p))}) })
 const [port, browserPort] = await Promise.all([freePort(),freePort()])
@@ -31,14 +32,22 @@ try {
   const capture=async name=>{const result=await send('Page.captureScreenshot');await writeFile(join(temporary,name+'.png'),Buffer.from(result.data,'base64'));evidence.screenshots.push(name+'.png')}
   await pause(1500);await capture('resting');const camera=(await read()).camera
   evidence.levels=[]
-  for(const strength of [.2,.8]) {
+  // Width and trail encode the soft-knee drive independent of screenshot latency.
+  // Sample all three amplitudes at the same delay before taking screenshots.
+  for(const [strength,drive] of [[.05,.24],[.2,.6],[.8,.96]] as const) {
     await evaluate('window.__mi05.reset()');await pause(100)
-    await evaluate(`window.__mi05.event(${strength})`);await pause(700);if(strength===.8)await capture('wave-early');await pause(1000)
+    await evaluate(`window.__mi05.event(${strength})`);await pause(1700)
     const state=await read();assert.deepEqual(state.camera,camera);assert.ok(state.valleyWaves[1]>0)
+    assert.ok(Math.abs(state.valleyWaves[2]-(.85+2*drive))<1e-5)
+    assert.ok(Math.abs(state.valleyWaves[3]-(1.5+3*drive))<1e-5)
     evidence.levels.push({strength,state});await capture('wave-'+strength)
   }
-  assert.ok(evidence.levels[1].state.valleyWaves[1]>evidence.levels[0].state.valleyWaves[1]*3)
-  await pause(2000);assert.ok((await read()).valleyWaves.every((v,i)=>i%4!==1||v===0))
+  const [quiet,medium,loud]=evidence.levels.map(level=>level.state.valleyWaves[1])
+  assert.ok(loud>medium && medium>quiet && loud>quiet*3)
+  await pause(VALLEY_LIFETIME*1000-1700+250)
+  assert.ok((await read()).valleyWaves.every((v,i)=>i%4!==1||v===0))
+  await evaluate('window.__mi05.event(.8)');await pause(700);await capture('wave-early')
+  await evaluate('window.__mi05.reset()');await pause(300)
   for(const band of ['mid','high']) {
     await evaluate(`window.__mi05.event(1,'${band}')`);await pause(200)
     assert.ok((await read()).valleyWaves.every((v,i)=>i%4!==1||v===0))
