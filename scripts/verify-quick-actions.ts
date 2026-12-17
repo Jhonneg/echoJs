@@ -20,19 +20,22 @@ try{
  const send=(method,params={})=>new Promise<any>((r,j)=>{const n=++id;pending.set(n,m=>m.error?j(Error(JSON.stringify(m.error))):r(m.result));ws.send(JSON.stringify({id:n,method,params}));setTimeout(()=>{if(pending.delete(n))j(Error(method+' timeout'))},30000).unref()})
  const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true,userGesture:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description);return r.result.value}
  const wait=async expression=>{for(let i=0;i<200;i++){if(await evaluate(expression))return;await pause(100)}throw Error('Timed out '+expression)}
- const select=async(id,value)=>{await evaluate(`document.getElementById(${JSON.stringify(id)}).value=${JSON.stringify(value)};document.getElementById(${JSON.stringify(id)}).dispatchEvent(new Event('change',{bubbles:true}));true`);await pause(500)}
+ // UI12: landscapes are chosen by card; other menus keep their own control.
+ const pickLandscape=async(scene:string)=>{await evaluate(`document.querySelector('.landscape-card[data-scene=${scene}]').click();true`);await pause(500)}
+ const select=(id:string,value:string)=>id==='scene-select'?pickLandscape(value):selectControl(id,value)
+ const selectControl=async(id,value)=>{await evaluate(`document.getElementById(${JSON.stringify(id)}).value=${JSON.stringify(value)};document.getElementById(${JSON.stringify(id)}).dispatchEvent(new Event('change',{bubbles:true}));true`);await pause(500)}
  const metrics=async(width,height)=>{await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});await pause(300)}
  const screenshot=async name=>{await pause(500);const shot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});await writeFile(`${output}/${name}.png`,Buffer.from(shot.data,'base64'));report.screenshots.push(name)}
- const bounds=async()=>evaluate(`(()=>{const selectors=['#scene-select','.primary-button','.file-button','.chooser-trigger'];return {viewport:[innerWidth,innerHeight],page:[document.documentElement.scrollWidth,document.documentElement.scrollHeight],items:selectors.map(s=>{const e=document.querySelector(s),r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {selector:s,x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height,hit:hit===e||e.contains(hit)}})}})()`)
+ const bounds=async()=>evaluate(`(()=>{const selectors=['.landscape-picker','.primary-button','.file-button','.chooser-trigger'];return {viewport:[innerWidth,innerHeight],page:[document.documentElement.scrollWidth,document.documentElement.scrollHeight],items:selectors.map(s=>{const e=document.querySelector(s),r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {selector:s,x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height,hit:hit===e||e.contains(hit)}})}})()`)
  // UI01: controls hide after 3 s without input while audio plays, so move the pointer over the scene first.
  const assertVisible=async()=>{await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:5+Math.random(),y:5});await pause(300);const b=await bounds();assert.ok(b.page[0]<=b.viewport[0]&&b.page[1]<=b.viewport[1]);for(const r of b.items)assert.ok(r.width>0&&r.height>=40&&r.x>=0&&r.y>=0&&r.right<=b.viewport[0]+1&&r.bottom<=b.viewport[1]+1&&r.hit,JSON.stringify(r));return b}
  await send('Runtime.enable');await send('Page.enable');await send('DOM.enable');await metrics(1440,810)
  await send('Page.addScriptToEvaluateOnNewDocument',{source:`const play=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){window.__uiAudio=this;window.__uiPlayCalls=(window.__uiPlayCalls||0)+1;return play.call(this)}`})
  for(let i=0;i<100;i++){try{if((await fetch(`http://127.0.0.1:${httpPort}/`)).ok)break}catch{}await pause(100)}
- await send('Page.navigate',{url:`http://127.0.0.1:${httpPort}/`});await wait('!!document.getElementById("scene-select")')
+ await send('Page.navigate',{url:`http://127.0.0.1:${httpPort}/`});await wait('!!document.querySelector(".landscape-picker")')
  for(const [scene,name]of [['bloom','Bloom'],['nocturne','Nocturne'],['lavender-peaks','Lavender Peaks'],['crimson-horizon','Crimson Horizon']] as const){
   await select('scene-select',scene);await wait(`document.querySelector('[class$="-brand"]')?.textContent===${JSON.stringify(name)}`)
-  assert.equal(await evaluate(`['#scene-select','.primary-button','input[type=file]'].every(s=>!document.querySelector(s).closest('details'))`),true)
+  assert.equal(await evaluate(`['.landscape-picker','.primary-button','input[type=file]'].every(s=>!document.querySelector(s).closest('.audio-chooser'))`),true)
   assert.equal(await evaluate('document.querySelector(".audio-chooser").open'),false)
   assert.equal(await evaluate(`document.querySelector('main h1').textContent`),name+' — music visualizer')
   await assertVisible();await screenshot(scene+'-toolbar')
@@ -56,13 +59,13 @@ try{
   const r=await evaluate(`(()=>{const r=document.querySelector('.audio-controls').getBoundingClientRect();return{x:r.x,y:r.y,right:r.right,bottom:r.bottom,w:innerWidth,h:innerHeight}})()`)
   assert.ok(r.x>=0&&r.y>=0&&r.right<=r.w+1&&r.bottom<=r.h+1,JSON.stringify(r));await assertVisible();await screenshot(label+'-options')
   // UI08: on short screens the open panel sits beside the controls, never over them,
-  // and the longest landscape name still fits the narrower menu.
+  // and the longest landscape name still fits the narrower picker (UI12: without its grid icon below 600 px).
   if(height<=420){
-   const side=await evaluate(`(()=>{const a=document.querySelector('.audio-controls').getBoundingClientRect(),b=document.querySelector('.experience-toolbar').getBoundingClientRect(),f=document.querySelector('.audio-feedback').getBoundingClientRect(),select=document.getElementById('scene-select'),style=getComputedStyle(select),c=document.createElement('canvas').getContext('2d');c.font=style.font
-    const text=Math.max(...[...select.options].map(o=>c.measureText(o.text).width)),room=select.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)-20
+   const side=await evaluate(`(()=>{const a=document.querySelector('.audio-controls').getBoundingClientRect(),b=document.querySelector('.experience-toolbar').getBoundingClientRect(),f=document.querySelector('.audio-feedback').getBoundingClientRect()
+    const n=document.querySelector('.picker-name'),st=getComputedStyle(n),c=document.createElement('canvas').getContext('2d');c.font=st.font;const text=Math.ceil(Math.max(...[...document.querySelectorAll('.landscape-card-name')].map(e=>c.measureText(e.textContent).width))),room=Math.floor(n.clientWidth)
     const apart=(x,y)=>x.right<=y.left||y.right<=x.left||x.bottom<=y.top||y.bottom<=x.top
     return{toolbarApart:apart(a,b),statusApart:f.height<=1||apart(a,f),player:!!document.querySelector('.scene-player')&&getComputedStyle(document.querySelector('.scene-player')).display!=='none',playback:getComputedStyle(document.querySelector('.options-playback')).display!=='none',text:Math.ceil(text),room:Math.floor(room)}})()`)
-   assert.equal(side.toolbarApart,true);assert.equal(side.statusApart,true);assert.equal(side.player,false);assert.equal(side.playback,true);assert.ok(side.text<=side.room,JSON.stringify(side))
+   assert.equal(side.toolbarApart,true);assert.equal(side.statusApart,true);assert.equal(side.player,false);assert.equal(side.playback,true);assert.ok(side.text<=side.room,`${label}: ${JSON.stringify(side)}`)
    report.checks.push({viewport:label,options:'beside the controls',...side})
   }
   await evaluate('document.querySelector(".audio-chooser").open=false;true')

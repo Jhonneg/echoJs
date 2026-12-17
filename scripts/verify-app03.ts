@@ -33,7 +33,7 @@ try{
  HTMLCanvasElement.prototype.getContext=function(t,...r){const c=original.call(this,t,...r);if(c&&/webgl/.test(t)&&!c.__tracked){c.__tracked=true;c.__lose=c.getExtension('WEBGL_lose_context');for(const k of ['drawArrays','drawElements']){const f=c[k].bind(c);c[k]=(...a)=>{window.__firstDraw??=performance.now();return f(...a)}}window.__gl.push(c)}return c};
  window.__audios=[];const NativeAudio=window.Audio;window.Audio=function(...a){const x=new NativeAudio(...a);window.__audios.push(x);return x};
  window.__state=()=>{const q=s=>document.querySelector(s),a=[...window.__audios].reverse().find(a=>a.getAttribute('src'));
-  return{stage:q('main section')?.className,select:q('#scene-select')?.value,status:q('.scene-status p')?.textContent??null,tone:q('.scene-status')?.dataset.tone??null,
+  return{stage:q('main section')?.className,select:(q('.landscape-card[aria-current=true]') as HTMLElement|null)?.dataset.scene,status:q('.scene-status p')?.textContent??null,tone:q('.scene-status')?.dataset.tone??null,
   buttons:[...document.querySelectorAll('.scene-status button')].map(b=>b.textContent),polite:q('main > [role=status]')?.textContent,alert:q('main > [role=alert]')?.textContent,
   audio:a?{time:+a.currentTime.toFixed(2),paused:a.paused}:null,live:window.__gl.filter(c=>!c.isContextLost()).length,
   chunks:performance.getEntriesByType('resource').filter(e=>/Scene-.*\\.js/.test(e.name)).map(e=>({name:e.name.split('/').pop().split('-')[0],start:Math.round(e.startTime)}))}};
@@ -41,7 +41,7 @@ try{
  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false})
  const state=()=>ev('__state()')
  const shot=async name=>{const row=await state(),s=await send('Page.captureScreenshot',{format:'png'});await writeFile(join(output,name+'.png'),Buffer.from(s.data,'base64'));report.screenshots.push({name,row});console.log('shot',name);return row}
- const pick=scene=>ev(`{const x=document.getElementById('scene-select');x.value='${scene}';x.dispatchEvent(new Event('change',{bubbles:true}))};true`)
+ const pick=scene=>ev(`{document.querySelector('.landscape-card[data-scene=${scene}]').click()};true`)
  const click=label=>ev(`[...document.querySelectorAll('button')].find(b=>b.textContent===${JSON.stringify(label)}).click(),true`)
  const play=async()=>{await ev(`{const rate=48000,n=rate*120,b=new ArrayBuffer(44+2*n),d=new DataView(b),txt=(o,t)=>[...t].forEach((c,i)=>d.setUint8(o+i,c.charCodeAt(0)));txt(0,'RIFF');d.setUint32(4,36+2*n,true);txt(8,'WAVE');txt(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,rate,true);d.setUint32(28,rate*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);txt(36,'data');d.setUint32(40,2*n,true);for(let i=0;i<n;i++)d.setInt16(44+2*i,Math.sin(i*2*Math.PI*110/rate)*6000,true);const dt=new DataTransfer();dt.items.add(new File([b],'generated.wav',{type:'audio/wav'}));const x=document.querySelector('input[type=file]');x.files=dt.files;x.dispatchEvent(new Event('change',{bubbles:true}))};true`);await wait(`!!document.querySelector('.scene-player button')`);await ev(`document.querySelector('.scene-player button').click();true`);await wait(`__state().audio&&__state().audio.time>.5`)}
  const advancing=async()=>{const a=(await state()).audio.time;await pause(600);const b=await state();assert.equal(b.audio.paused,false);assert.ok(b.audio.time>a,'audio stopped')}

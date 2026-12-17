@@ -23,7 +23,10 @@ try {
   const send=(method,params={})=>new Promise<any>((resolve,reject)=>{const n=++id;pending.set(n,m=>m.error?reject(Error(JSON.stringify(m.error))):resolve(m.result));ws.send(JSON.stringify({id:n,method,params}));setTimeout(()=>{if(pending.delete(n))reject(Error(`${method} timed out`))},30000).unref()})
   const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true,userGesture:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description);return r.result.value}
   const wait=async expression=>{for(let i=0;i<150;i++){if(await evaluate(expression))return;await pause(100)}throw Error(`Timed out ${expression}`)}
-  const select=async(id,value)=>evaluate(`(()=>{const e=document.getElementById(${JSON.stringify(id)});e.value=${JSON.stringify(value)};e.dispatchEvent(new Event('change',{bubbles:true}));})()`)
+  // UI12: landscapes are chosen by card; other menus keep their own control.
+  const pickLandscape=async(scene:string)=>{await evaluate(`document.querySelector('.landscape-card[data-scene=${scene}]').click();true`);}
+  const select=(id:string,value:string)=>id==='scene-select'?pickLandscape(value):selectControl(id,value)
+  const selectControl=async(id,value)=>evaluate(`(()=>{const e=document.getElementById(${JSON.stringify(id)});e.value=${JSON.stringify(value)};e.dispatchEvent(new Event('change',{bubbles:true}));})()`)
   await send('Runtime.enable');await send('Page.enable')
   await send('Page.addScriptToEvaluateOnNewDocument',{source:`(()=>{
     window.__values={};window.__peaks={};window.__elements=[];window.__contexts=[];window.__frequencyReads=0;window.__timeReads=0;
@@ -38,7 +41,7 @@ try {
     }
   })()`})
   await send('Emulation.setDeviceMetricsOverride',{width:1440,height:810,deviceScaleFactor:1,mobile:false})
-  await send('Page.navigate',{url:`http://127.0.0.1:${port}/`});await wait(`!!document.getElementById('scene-select')`)
+  await send('Page.navigate',{url:`http://127.0.0.1:${port}/`});await wait(`!!document.querySelector('.landscape-picker')`)
   await select('scene-select','crimson-horizon')
   await wait(`window.__values.musicWeight===1`)
   assert.equal(await evaluate(`!!document.getElementById('crimson-profile')||!!document.getElementById('baseline')`),false)

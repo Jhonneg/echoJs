@@ -1174,6 +1174,10 @@ The owner chose Dark Eclipse for calm passages and Living Plasma for drops, then
 
 The owner approved a second pass after the recording review. Keep the existing bass attacks and wave timing. Concentrate each travelling highlight along branching veins on the authored floor so the space between them stays dark. Use a separate terrain response with a 0.85 s attack and 4 s release so the ridges can retain light when the sun closes. A build alone cannot trigger it. Pause accelerates the fade and reduced motion suppresses the afterglow. The cloud edges, granular plasma and changing prominence shapes share the existing solar phase. Camera speed, palette, terrain, beat constellations and audio analysis stay unchanged.
 
+## 2026-12-17 — Picture cards replace the landscape menu (UI12)
+
+The owner asked for the cards to be the main selector. This reverses UI11's choice to keep the menu. The picker button between ‹ and › names the current landscape, so nothing is lost at a glance; ‹ ›, ← / → and keys 1–6 remain the quick keyboard routes. The cards stay in the page while closed so check scripts can choose a landscape by clicking `.landscape-card[data-scene=…]` without opening the panel; pictures still load only on first opening. On short screens under 600 px wide the grid icon hides while a panel is open, so the longest name keeps its room.
+
 ## 2026-12-17 — Landscape cards beside the menu (UI11)
 
 The owner approved picture cards for choosing a landscape. They are added beside the existing menu rather than replacing it: about eighty check scripts select landscapes through `#scene-select`, and the menu stays the quickest keyboard route. The pictures are captured from the running app so they match the landscapes, and are fetched only when the cards are first opened. The cards button comes before Options in the page so keyboard order matches what is on screen; check scripts name Options explicitly instead of taking the first `details`.

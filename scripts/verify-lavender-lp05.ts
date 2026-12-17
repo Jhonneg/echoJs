@@ -89,8 +89,8 @@ try{
  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:810,deviceScaleFactor:1,mobile:false})
  await send('Page.addScriptToEvaluateOnNewDocument',{source:`const originalPlay=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(...args){window.__lp05Audio=this;return originalPlay.apply(this,args)}`})
  for(let i=0;i<150;i++){try{if((await fetch(`http://127.0.0.1:${httpPort}/`)).ok)break}catch{}await pause(100)}
- await send('Page.navigate',{url:`http://127.0.0.1:${httpPort}/`});await wait('!!document.getElementById("scene-select")')
- await evaluate(`document.getElementById('scene-select').value='lavender-peaks';document.getElementById('scene-select').dispatchEvent(new Event('change',{bubbles:true}));true`)
+ await send('Page.navigate',{url:`http://127.0.0.1:${httpPort}/`});await wait('!!document.querySelector(".landscape-picker")')
+ await evaluate(`document.querySelector('.landscape-card[data-scene=lavender-peaks]').click();true`)
  await wait('!!window.__lp05Latest');await pause(800)
  const snapshot=async name=>{const row=await evaluate('window.__lp05Latest');const shot=await send('Page.captureScreenshot',{format:'png'});await writeFile(join(output,name+'.png'),Buffer.from(shot.data,'base64'));report.snapshots.push({name,row});return row}
  await evaluate('window.__lp05Control={freeze:true,offsets:[0,0,0,0,0,0]};true');await pause(150)
@@ -194,8 +194,8 @@ try{
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]})
   await evaluate('window.__lp05Control={freeze:true,offsets:[0,0,0,0,0,0],time:1.4};true')
   await evaluate('document.getElementById("graphics-quality").value="low";document.getElementById("graphics-quality").dispatchEvent(new Event("change",{bubbles:true}));true');await pause(500);await pair('low-quality')
-  await evaluate('document.getElementById("graphics-quality").value="standard";document.getElementById("graphics-quality").dispatchEvent(new Event("change",{bubbles:true}));delete window.__lp05Override;delete window.__lp05OverrideFresh;delete window.__lp05Control;delete window.__lp05Latest;document.getElementById("scene-select").value="nocturne";document.getElementById("scene-select").dispatchEvent(new Event("change",{bubbles:true}));true');await pause(300)
-  await evaluate('document.getElementById("scene-select").value="lavender-peaks";document.getElementById("scene-select").dispatchEvent(new Event("change",{bubbles:true}));true');await wait('!!window.__lp05Latest')
+  await evaluate('document.getElementById("graphics-quality").value="standard";document.getElementById("graphics-quality").dispatchEvent(new Event("change",{bubbles:true}));delete window.__lp05Override;delete window.__lp05OverrideFresh;delete window.__lp05Control;delete window.__lp05Latest;document.querySelector(".landscape-card[data-scene=nocturne]").click();true');await pause(300)
+  await evaluate('document.querySelector(".landscape-card[data-scene=lavender-peaks]").click();true');await wait('!!window.__lp05Latest')
   const reentry=await snapshot('scene-reentry');assert.equal(reentry.corona.lowAccent+reentry.corona.midAccent+reentry.corona.highAccent,0)
   // Active lighting must stay at the same world sun position across tile translations.
   const active=structuredClone(strongState)

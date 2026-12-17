@@ -96,7 +96,7 @@ try{
  // 8. Help text for every landscape.
  const helps:Record<string,any>={}
  for(const scene of ['bloom','lavender-peaks','nocturne','crimson-horizon']){
-  await ev(`{const x=document.getElementById('scene-select');x.value='${scene}';x.dispatchEvent(new Event('change',{bubbles:true}))};true`);await pause(500);await options(true);await pause(100)
+  await ev(`{document.querySelector('.landscape-card[data-scene=${scene}]').click()};true`);await pause(500);await options(true);await pause(100)
   row=await shot(`help-${scene}`);helps[scene]=row.help;assert.ok(row.help.length>0,scene+' has no help');await options(false)
  }
  assert.ok(helps.bloom.some(t=>t.includes('monolith floats')));assert.ok(helps['lavender-peaks'].some(t=>t.includes('Each ridge')));assert.ok(!JSON.stringify(helps).includes('all mountains move together'))

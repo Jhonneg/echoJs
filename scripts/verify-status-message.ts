@@ -47,7 +47,7 @@ try{
  await send('Page.addScriptToEvaluateOnNewDocument',{source:`const play=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){window.__audio=this;return window.__playBlocked?Promise.reject(new DOMException('Generated block','NotAllowedError')):play.call(this)}
   const Native=window.AudioContext;window.__contexts=[];window.AudioContext=class extends Native{constructor(...a){super(...a);window.__contexts.push(this)}}`})
  for(let i=0;i<100;i++){try{if((await fetch(`http://127.0.0.1:${httpPort}/`)).ok)break}catch{}await pause(100)}
- await send('Page.navigate',{url:`http://127.0.0.1:${httpPort}/`});await wait('!!document.getElementById("scene-select")')
+ await send('Page.navigate',{url:`http://127.0.0.1:${httpPort}/`});await wait('!!document.querySelector(".landscape-picker")')
 
  // 1. No source: nothing on screen, and the status takes no room.
  for(const [width,height,label] of [[1440,810,'desktop'],[390,844,'portrait']] as const){

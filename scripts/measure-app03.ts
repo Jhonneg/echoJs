@@ -51,7 +51,7 @@ try{
  report.initialBytes=report.requests.reduce((a,b)=>a+b,0)
  await send('Network.setCacheDisabled',{cacheDisabled:false})
  // Switch gaps: select → new stage painting two frames. First visit vs later visits.
- const pick=scene=>ev(`(()=>{const x=document.getElementById('scene-select');x.value='${scene}';x.dispatchEvent(new Event('change',{bubbles:true}));return performance.now()})()`)
+ const pick=scene=>ev(`(()=>{document.querySelector('.landscape-card[data-scene=${scene}]').click();return performance.now()})()`)
  const stalls:any[]=[]
  const switchTo=async scene=>{await ev(`(()=>{window.__gaps=[];let last=performance.now();window.__stop=false;const f=t=>{window.__gaps.push(t-last);last=t;if(!window.__stop)requestAnimationFrame(f)};requestAnimationFrame(f);return true})()`);const t0=await pick(scene);await waitReady(scene);const t=(await ev('__frames(2)'))-t0;stalls.push(await ev('(window.__stop=true,Math.max(0,...window.__gaps))'));return t}
  await pause(1500)

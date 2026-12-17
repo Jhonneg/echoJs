@@ -207,6 +207,10 @@ Use the shared capture harness with `ECHO_NOCTURNE_REFINEMENT_PHASE=r5` for four
 
 Run41 test files/lint/typecheck/build and preserve all91 R3/R4 source hashes. Do not use8Hz captures/25fps composites as device-FPS or sample-accurate onset evidence; R4 hardware measurements remain applicable. Existing request brackets and analyser scheduling differences stay explicit. Update the existing NT13 review with the five criteria, timing table, owner's current live/text-only cases and decision. Automated comparison is not owner artistic approval, and prior positive visual/native-window feedback is not a substitute for unreviewed real-song cases. Stop at R5 pending that gate; do not auto-close NT13/start NT14/commit.
 
+## UI12 landscape picker — 2026-12-17
+
+`node scripts/verify-landscape-cards.ts` also covers the picker since UI12: no `<select>` in the page, six closed cards present at start, the picker's name and its label "Landscape: <name>, browse landscapes" at start and after choosing, and the longest name fitting the picker at five sizes. `verify-quick-actions.ts` checks the same fit beside open Options on short screens. Check scripts choose a landscape by clicking `.landscape-card[data-scene=<id>]`, which works with the panel closed, and read the current one from `.landscape-card[aria-current=true]`; there is no `#scene-select` any more.
+
 ## UI11 landscape cards — 2026-12-17
 
 Run `node --test tests/landscapeCards.test.ts`, then after build `node scripts/verify-landscape-cards.ts`. Headless Brave over CDP with the generated 45 s WAV. It checks that no `.webp` is fetched before the panel opens, the six cards and their order, keys and current mark, choosing by mouse and Enter, Escape, Options and cards closing each other, the controls staying visible while open, and five screen sizes; evidence is in `docs/evidence/interface-landscape-cards/`. To refresh the pictures after a landscape changes, build and run `node scripts/capture-landscape-cards.ts`, then rebuild. Scripts must open Options with `.audio-chooser` / `.chooser-trigger`, not the first `details` or `summary`. Whether the pictures represent each landscape is an owner check.

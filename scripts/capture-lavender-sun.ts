@@ -29,8 +29,8 @@ try{
  for(const [view,width,height] of [['desktop',1440,900],['portrait',390,844]] as const)for(const reduced of [false,true]){
   await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false})
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:reduced?'reduce':'no-preference'}]})
-  await send('Page.navigate',{url:`http://127.0.0.1:${http}/`});await wait('!!document.getElementById("scene-select")')
-  await ev(`document.getElementById('scene-select').value='lavender-peaks';document.getElementById('scene-select').dispatchEvent(new Event('change',{bubbles:true}));true`)
+  await send('Page.navigate',{url:`http://127.0.0.1:${http}/`});await wait('!!document.querySelector(".landscape-picker")')
+  await ev(`document.querySelector('.landscape-card[data-scene=lavender-peaks]').click();true`)
   await pause(1500)
   const name=`${view}-${reduced?'reduced':'opening'}`,d=(await send('Page.captureScreenshot',{format:'png'})).data
   await writeFile(join(output,name+'.png'),Buffer.from(d,'base64'));console.log('shot',name)

@@ -47,8 +47,8 @@ try{
  await send('Runtime.enable');await send('Page.enable')
  await send('Emulation.setDeviceMetricsOverride',{width:960,height:540,deviceScaleFactor:1,mobile:false})
  for(let i=0;i<100;i++){try{if((await fetch(`http://127.0.0.1:${httpPort}/`)).ok)break}catch{}await pause(100)}
- await send('Page.navigate',{url:`http://127.0.0.1:${httpPort}/`});await wait('!!document.getElementById("scene-select")')
- await evaluate(`(()=>{const s=document.createElement('style');s.textContent='.experience-controls,.scene-status,[class$="-brand"]{display:none!important}';document.head.append(s);window.__moonProbe={pulse:0};const e=document.getElementById('scene-select');e.value='lavender-peaks';e.dispatchEvent(new Event('change',{bubbles:true}));return true})()`)
+ await send('Page.navigate',{url:`http://127.0.0.1:${httpPort}/`});await wait('!!document.querySelector(".landscape-picker")')
+ await evaluate(`(()=>{const s=document.createElement('style');s.textContent='.experience-controls,.scene-status,[class$="-brand"]{display:none!important}';document.head.append(s);window.__moonProbe={pulse:0};document.querySelector('.landscape-card[data-scene=lavender-peaks]').click();return true})()`)
  await wait(`document.querySelector('main h1').textContent.startsWith('Lavender Peaks')&&!!document.querySelector('main canvas')`)
  await pause(4000)
  const rest=await shot('pulse-0');await pause(1500);const again=await shot('pulse-0-again')

@@ -23,13 +23,16 @@ try{
  const send=(method,params={})=>new Promise<any>((resolve,reject)=>{const n=++id;pending.set(n,m=>m.error?reject(Error(JSON.stringify(m.error))):resolve(m.result));ws.send(JSON.stringify({id:n,method,params}));setTimeout(()=>{if(pending.delete(n))reject(Error(method+' timed out'))},30000).unref()})
  const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true,userGesture:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value}
  const wait=async expression=>{for(let i=0;i<150;i++){if(await evaluate(expression))return;await pause(100)}throw Error('Timed out '+expression)}
- const select=async(id,value)=>{await evaluate(`document.getElementById(${JSON.stringify(id)}).value=${JSON.stringify(value)};document.getElementById(${JSON.stringify(id)}).dispatchEvent(new Event('change',{bubbles:true}));true`);await pause(200)}
+ // UI12: landscapes are chosen by card; other menus keep their own control.
+ const pickLandscape=async(scene:string)=>{await evaluate(`document.querySelector('.landscape-card[data-scene=${scene}]').click();true`);}
+ const select=(id:string,value:string)=>id==='scene-select'?pickLandscape(value):selectControl(id,value)
+ const selectControl=async(id,value)=>{await evaluate(`document.getElementById(${JSON.stringify(id)}).value=${JSON.stringify(value)};document.getElementById(${JSON.stringify(id)}).dispatchEvent(new Event('change',{bubbles:true}));true`);await pause(200)}
  const slider=async(selector,value)=>{await evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${JSON.stringify(String(value))});e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));return true})()`);await pause(150)}
  const capture=async name=>{await evaluate("document.querySelector('details.audio-chooser').open=false");await pause(350);const shot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});await writeFile(join(out,name+'.png'),Buffer.from(shot.data,'base64'));evidence.captures.push({name,...await evaluate(`({width:innerWidth,height:innerHeight,canvas:[document.querySelector('canvas').width,document.querySelector('canvas').height],audio:window.__nt04Audio?{time:window.__nt04Audio.currentTime,paused:window.__nt04Audio.paused}:null})`)});console.log(label,name)}
  const dimensions=async(width,height)=>{await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});await pause(250)}
  await send('Runtime.enable');await send('Page.enable');await send('DOM.enable')
  await dimensions(1440,810)
- await send('Page.navigate',{url:`http://127.0.0.1:${port}/`});await wait('!!document.getElementById("scene-select")')
+ await send('Page.navigate',{url:`http://127.0.0.1:${port}/`});await wait('!!document.querySelector(".landscape-picker")')
  await select('scene-select','nocturne');await wait('!!document.querySelector(".nocturne-stage canvas")');await pause(500)
  await capture('audio-idle')
  await select('nocturne-lighting-mode','manual')

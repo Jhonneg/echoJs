@@ -64,10 +64,13 @@ try{
  const send=(method,params={})=>new Promise<any>((r,j)=>{const n=++id;pending.set(n,m=>m.error?j(Error(JSON.stringify(m.error))):r(m.result));ws.send(JSON.stringify({id:n,method,params}));setTimeout(()=>{if(pending.delete(n))j(Error(method+' timeout'))},30000).unref()})
  const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true,userGesture:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description);return r.result.value}
  const wait=async expression=>{for(let i=0;i<200;i++){if(await evaluate(expression))return;await pause(100)}throw Error('Timed out '+expression)}
- const select=async(id,value)=>{await evaluate(`document.getElementById(${JSON.stringify(id)}).value=${JSON.stringify(value)};document.getElementById(${JSON.stringify(id)}).dispatchEvent(new Event('change',{bubbles:true}));true`);await pause(250)}
+ // UI12: landscapes are chosen by card; other menus keep their own control.
+ const pickLandscape=async(scene:string)=>{await evaluate(`document.querySelector('.landscape-card[data-scene=${scene}]').click();true`);await pause(500)}
+ const select=(id:string,value:string)=>id==='scene-select'?pickLandscape(value):selectControl(id,value)
+ const selectControl=async(id,value)=>{await evaluate(`document.getElementById(${JSON.stringify(id)}).value=${JSON.stringify(value)};document.getElementById(${JSON.stringify(id)}).dispatchEvent(new Event('change',{bubbles:true}));true`);await pause(250)}
  await send('Runtime.enable');await send('Page.enable');await send('DOM.enable');await send('Emulation.setDeviceMetricsOverride',{width:1440,height:810,deviceScaleFactor:1,mobile:false})
  for(let i=0;i<100;i++){try{if((await fetch(`http://127.0.0.1:${httpPort}/`)).ok)break}catch{}await pause(100)}
- await send('Page.navigate',{url:`http://127.0.0.1:${httpPort}/`});await wait('!!document.getElementById("scene-select")');await select('scene-select','nocturne');await wait('!!window.__r4Perf')
+ await send('Page.navigate',{url:`http://127.0.0.1:${httpPort}/`});await wait('!!document.querySelector(".landscape-picker")');await select('scene-select','nocturne');await wait('!!window.__r4Perf')
  const dom=await send('DOM.getDocument',{depth:-1}),input=await send('DOM.querySelector',{nodeId:dom.root.nodeId,selector:'input[type=file]'});await send('DOM.setFileInputFiles',{nodeId:input.nodeId,files:['/tmp/echo-nocturne-r4-review.wav']});await wait('!!document.querySelector(".scene-player button")');await evaluate('document.querySelector(".scene-player button").click();true');await wait('window.__r4Audio && !window.__r4Audio.paused && window.__r4Audio.currentTime>.1')
  const stats=a=>{const sorted=[...a].sort((x,y)=>x-y);return{samples:a.length,mean:a.reduce((x,y)=>x+y,0)/a.length,p50:sorted[Math.floor(a.length*.5)],p95:sorted[Math.floor(a.length*.95)],p99:sorted[Math.floor(a.length*.99)],max:sorted.at(-1)}}
  for(const quality of ['standard','low']){

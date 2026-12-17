@@ -46,11 +46,11 @@ try{
  `})
  const size=async(width,height,mobile=false)=>{await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile});await pause(120)}
  await size(1440,900)
- const open=async(query='')=>{await send('Page.navigate',{url:`http://127.0.0.1:${http}/${query}`});await wait(`!!document.querySelector('main canvas')&&!!document.getElementById('scene-select')`);await pause(800)}
+ const open=async(query='')=>{await send('Page.navigate',{url:`http://127.0.0.1:${http}/${query}`});await wait(`!!document.querySelector('main canvas')&&!!document.querySelector('.landscape-picker')`);await pause(800)}
  const state=()=>ev('__state()')
  const raw=async()=>(await send('Page.captureScreenshot',{format:'png'})).data
  const shot=async name=>{const data=await raw();await writeFile(join(output,name+'.png'),Buffer.from(data,'base64'));report.screenshots.push(name);console.log('shot',name);return data}
- const pick=scene=>ev(`{const x=document.getElementById('scene-select');x.value='${scene}';x.dispatchEvent(new Event('change',{bubbles:true}))};true`)
+ const pick=scene=>ev(`{document.querySelector('.landscape-card[data-scene=${scene}]').click()};true`)
  const share=()=>ev(`document.querySelector('.source-actions button').click();true`)
  const disconnect=()=>ev(`document.querySelector('.audio-chooser').open=true;document.querySelector('.disconnect-button').click();document.querySelector('.audio-chooser').open=false;true`)
  const loadFile=async(seconds=60)=>{await ev(`{const rate=48000,n=rate*${seconds},b=new ArrayBuffer(44+2*n),d=new DataView(b),txt=(o,t)=>[...t].forEach((c,i)=>d.setUint8(o+i,c.charCodeAt(0)));txt(0,'RIFF');d.setUint32(4,36+2*n,true);txt(8,'WAVE');txt(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,rate,true);d.setUint32(28,rate*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);txt(36,'data');d.setUint32(40,2*n,true);for(let i=0;i<n;i++)d.setInt16(44+2*i,Math.sin(i*2*Math.PI*110/rate)*6000,true);const dt=new DataTransfer();dt.items.add(new File([b],'generated.wav',{type:'audio/wav'}));const x=document.querySelector('input[type=file]');x.files=dt.files;x.dispatchEvent(new Event('change',{bubbles:true}))};true`);await wait(`!!document.querySelector('.scene-player button')`)}

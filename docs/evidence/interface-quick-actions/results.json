@@ -34,7 +34,7 @@
         ],
         "items": [
           {
-            "selector": "#scene-select",
+            "selector": ".landscape-picker",
             "x": 69.59375,
             "y": 528.859375,
             "right": 320.40625,
@@ -89,7 +89,7 @@
         ],
         "items": [
           {
-            "selector": "#scene-select",
+            "selector": ".landscape-picker",
             "x": 69.59375,
             "y": 252.859375,
             "right": 250.40625,
@@ -144,20 +144,20 @@
         ],
         "items": [
           {
-            "selector": "#scene-select",
+            "selector": ".landscape-picker",
             "x": 83.34375,
             "y": 168.296875,
-            "right": 225.34375,
+            "right": 267.34375,
             "bottom": 212.296875,
-            "width": 142,
+            "width": 184,
             "height": 44,
             "hit": true
           },
           {
             "selector": ".primary-button",
-            "x": 284.53125,
+            "x": 326.53125,
             "y": 168.296875,
-            "right": 376.703125,
+            "right": 418.703125,
             "bottom": 212.296875,
             "width": 92.171875,
             "height": 44,
@@ -165,9 +165,9 @@
           },
           {
             "selector": ".file-button",
-            "x": 386.296875,
+            "x": 428.296875,
             "y": 168.296875,
-            "right": 498.390625,
+            "right": 540.390625,
             "bottom": 212.296875,
             "width": 112.09375,
             "height": 44,
@@ -175,9 +175,9 @@
           },
           {
             "selector": ".chooser-trigger",
-            "x": 507.984375,
+            "x": 549.984375,
             "y": 168.296875,
-            "right": 615.265625,
+            "right": 657.265625,
             "bottom": 212.296875,
             "width": 107.28125,
             "height": 44,
@@ -194,7 +194,7 @@
       "player": false,
       "playback": true,
       "text": 96,
-      "room": 96
+      "room": 117
     },
     {
       "viewport": "phone-landscape",
@@ -209,7 +209,7 @@
         ],
         "items": [
           {
-            "selector": "#scene-select",
+            "selector": ".landscape-picker",
             "x": 76.265625,
             "y": 106.78125,
             "right": 379.234375,
@@ -259,7 +259,7 @@
       "player": false,
       "playback": true,
       "text": 96,
-      "room": 148
+      "room": 128
     },
     {
       "viewport": "small-landscape",
@@ -274,7 +274,7 @@
         ],
         "items": [
           {
-            "selector": "#scene-select",
+            "selector": ".landscape-picker",
             "x": 72.3125,
             "y": 55.734375,
             "right": 284.1875,
@@ -324,7 +324,7 @@
       "player": false,
       "playback": true,
       "text": 96,
-      "room": 105
+      "room": 106
     },
     "Keyboard Options open/Escape focus, responsive action hit targets/panel bounds, real generated pause/play/disconnect and file focus restore, external Share action with mocked denial"
   ],

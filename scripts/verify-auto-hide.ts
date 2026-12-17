@@ -42,7 +42,7 @@ try{
   window.__lastInput=0;for(const t of ['pointermove','pointerdown','keydown','wheel'])document.addEventListener(t,()=>{window.__lastInput=performance.now()},{capture:true});
   new MutationObserver(()=>{const c=document.querySelector('.experience-controls');if(c&&c.hasAttribute('data-idle')&&!window.__wasIdle)window.__idleAt=performance.now();window.__wasIdle=!!c&&c.hasAttribute('data-idle')}).observe(document,{subtree:true,attributes:true,attributeFilter:['data-idle']})`})
  for(let i=0;i<100;i++){try{if((await fetch(`http://127.0.0.1:${httpPort}/`)).ok)break}catch{}await pause(100)}
- await send('Page.navigate',{url:`http://127.0.0.1:${httpPort}/`});await wait('!!document.getElementById("scene-select")')
+ await send('Page.navigate',{url:`http://127.0.0.1:${httpPort}/`});await wait('!!document.querySelector(".landscape-picker")')
 
  // 1. Without a source the controls never hide.
  await restAway();await staysVisible(4000)

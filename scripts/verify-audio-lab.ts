@@ -302,7 +302,7 @@ try {
   const partial = JSON.parse(await readFile(join(temporary, downloads.at(-1)), 'utf8'))
   assert.equal(partial.complete,false)
   await send('Page.navigate', { url: `http://127.0.0.1:${port}/` })
-  await waitFor(`!!document.getElementById('scene-select')`)
+  await waitFor(`!!document.querySelector('.landscape-picker')`)
   await evaluate(`(async()=>{
     const nativeAudio = window.Audio; window.__mi01Elements = [];
     window.Audio = class extends nativeAudio { constructor(...args){super(...args); window.__mi01Elements.push(this)} };
@@ -316,13 +316,13 @@ try {
   await waitFor(`!!document.querySelector('.scene-player button')`)
   await evaluate(`document.querySelector('.scene-player button').click()`)
   await waitFor(`window.__mi01Elements.length===1 && !window.__mi01Elements[0].paused`)
-  const scenes = await evaluate(`Array.from(document.querySelector('#scene-select').options,o=>o.value)`)
+  const scenes = await evaluate(`Array.from(document.querySelectorAll('.landscape-card'),b=>b.dataset.scene)`)
   assert.equal(scenes.length,4)
   let previousTime = 0
   for (const scene of scenes) {
-    await evaluate(`(()=>{const s=document.getElementById('scene-select');if(Array.from(s.options).some(o=>o.value===${JSON.stringify(scene)})){s.value=${JSON.stringify(scene)};s.dispatchEvent(new Event('change',{bubbles:true}));}})()`)
+    await evaluate(`document.querySelector('.landscape-card[data-scene=${scene}]')?.click()`)
     await pause(300)
-    const playback = await evaluate(`({count:window.__mi01Elements.length,time:window.__mi01Elements[0].currentTime,paused:window.__mi01Elements[0].paused,selected:document.querySelector('#scene-select').value})`)
+    const playback = await evaluate(`({count:window.__mi01Elements.length,time:window.__mi01Elements[0].currentTime,paused:window.__mi01Elements[0].paused,selected:document.querySelector('.landscape-card[aria-current=true]')?.dataset.scene})`)
     assert.equal(playback.count,1); assert.equal(playback.paused,false); assert.equal(playback.selected,scene)
     assert.ok(playback.time>previousTime); previousTime=playback.time
   }

@@ -38,7 +38,7 @@ try{
    const m=(a,b,w,h)=>{const d=x.getImageData(a,b,w,h).data;let s=0;for(let k=0;k<d.length;k+=4)s+=.2126*d[k]+.7152*d[k+1]+.0722*d[k+2];return +(s/(d.length/4)).toFixed(2)};
    r({frame:m(0,0,1440,700),walls:m(0,100,350,500),floor:m(450,600,600,100),gate:m(650,400,140,150),bridge:m(480,150,480,130)})};i.src='data:image/png;base64,${data}'})`)}
  await send('Page.navigate',{url:`http://127.0.0.1:${http}/`});await pause(2500)
- await ev(`{const s=document.getElementById('scene-select');s.value='nocturne';s.dispatchEvent(new Event('change',{bubbles:true}))};true`)
+ await ev(`{document.querySelector('.landscape-card[data-scene=nocturne]').click()};true`)
  for(let i=0;i<100&&!(await ev(`!!document.querySelector('.nocturne-stage canvas')`));i++)await pause(100)
  await pause(4000)
  await luma('idle',await shot('idle'))

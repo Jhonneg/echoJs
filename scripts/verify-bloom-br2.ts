@@ -51,7 +51,7 @@ try{
  report.cadence.low=summary([...(await cadence()),...(await cadence()),...(await cadence())])
  await ev(`{document.querySelector('.audio-chooser').open=true;const x=document.getElementById('graphics-quality');x.value='standard';x.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('.audio-chooser').open=false};true`);await pause(800)
  console.log('cadence',JSON.stringify(report.cadence))
- for(const scene of ['nocturne','lavender-peaks','crimson-horizon','bloom']){await ev(`{const x=document.getElementById('scene-select');x.value='${scene}';x.dispatchEvent(new Event('change',{bubbles:true}))};true`);await wait(`!!document.querySelector('main section canvas')&&!document.querySelector('.scene-status')`);await pause(500)}
+ for(const scene of ['nocturne','lavender-peaks','crimson-horizon','bloom']){await ev(`{document.querySelector('.landscape-card[data-scene=${scene}]').click()};true`);await wait(`!!document.querySelector('main section canvas')&&!document.querySelector('.scene-status')`);await pause(500)}
  await wait(`!!document.querySelector('.bloom-stage canvas')`);await pause(500);assert.equal(await ev('__live()'),1,'live WebGL contexts');report.checks.push('Switched Nocturne → Lavender → Crimson → Bloom: Bloom redraws, one live WebGL context.')
  const unexpected=report.errors.filter(Boolean);assert.deepEqual(unexpected,[]);report.status='BR2 capture PASS';console.log(report.status)
 }catch(e:any){report.failure=String(e);throw e}finally{await writeFile(join(output,'capture.json'),JSON.stringify(report,null,2));ws?.close();browser.kill();server.kill();await new Promise(r=>setTimeout(r,500));await rm(temporary,{recursive:true,force:true}).catch(()=>{}) /* removeProfile */}

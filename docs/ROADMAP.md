@@ -130,6 +130,12 @@ Owner approved on 2026-12-17. Replace each landscape's help paragraph with an ap
 
 - Acceptance: unit test for the lists; headless check of headings, exact wording, the fold, scene controls, the quality note and panel heights against the code before UI06 at 1440 × 810, 390 × 844 and 320 × 568; typecheck, lint, build and tests pass. Stop for owner review.
 
+## UI12 — Picture cards as the landscape selector
+
+Owner approved on 2026-12-17. Remove the landscape menu; the cards button sits between ‹ and ›, shows the current landscape and opens the cards. ‹ ›, ← / →, keys 1–6, Options and the scenes are unchanged. Check scripts choose landscapes through the cards.
+
+- Acceptance: headless cards check updated for the picker (no dropdown, name and label, fit at five sizes); quick-actions, Options, auto-hide, file-player, status, colour and moon checks still pass; one older check per landscape rerun as a sample, the rest linted; typecheck, lint, build and tests pass. Stop for owner review.
+
 ## UI11 — Landscape picture cards
 
 Owner approved on 2026-12-17. Add a "Browse landscapes" button beside the landscape menu that opens a panel of picture cards; choosing one switches. The menu, ‹ ›, keys 1–6 and the scenes are unchanged. Pictures are captured from each landscape at rest and load only when the panel opens.

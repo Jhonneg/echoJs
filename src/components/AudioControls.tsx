@@ -251,21 +251,7 @@ export function AudioControls(props: Props) {
             >
               <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m10 4-4 4 4 4" /></svg>
             </button>
-            <label className="sr-only" htmlFor="scene-select">
-              Change landscape
-            </label>
-            <select
-              id="scene-select"
-              value={currentScene}
-              title="Change landscape (← / → or 1–6)"
-              onChange={(event) =>
-                props.onScene(event.currentTarget.value as SceneId)
-              }
-            >
-              {sceneOrder.map((id) => (
-                <option key={id} value={id}>{sceneNames[id]}</option>
-              ))}
-            </select>
+            <LandscapeCards current={currentScene} onPick={props.onScene} open={cardsOpen} onOpenChange={openCards} />
             <button
               type="button"
               className="scene-step"
@@ -276,7 +262,6 @@ export function AudioControls(props: Props) {
               <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 4 4 4-4 4" /></svg>
             </button>
           </div>
-          <LandscapeCards current={currentScene} onPick={props.onScene} open={cardsOpen} onOpenChange={openCards} />
           <div className="source-actions">
             <button
               ref={shareButton}

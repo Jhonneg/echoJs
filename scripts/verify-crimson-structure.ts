@@ -38,8 +38,8 @@ try{
  await send('Runtime.enable');await send('Page.enable')
  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false})
  const shot=async name=>{const d=(await send('Page.captureScreenshot',{format:'png'})).data;await writeFile(join(output,name+'.png'),Buffer.from(d,'base64'));console.log('shot',name)}
- const open=async()=>{await send('Page.navigate',{url:`http://127.0.0.1:${http}/`});await wait(`!!document.querySelector('#scene-select')`)
-  await ev(`{const s=document.querySelector('#scene-select');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(s,'crimson-horizon');s.dispatchEvent(new Event('change',{bubbles:true}))};true`)
+ const open=async()=>{await send('Page.navigate',{url:`http://127.0.0.1:${http}/`});await wait(`!!document.querySelector('.landscape-picker')`)
+  await ev(`{document.querySelector('.landscape-card[data-scene=crimson-horizon]').click()};true`)
   await wait('!!window.__crimson?.terrain',300);await pause(1500)}
  // The generated song (48 kHz mono, deterministic noise). 120 bpm.
  const loadTrack=()=>ev(`{const rate=48000,secs=62,n=rate*secs,b=new ArrayBuffer(44+2*n),d=new DataView(b),txt=(o,t)=>[...t].forEach((c,i)=>d.setUint8(o+i,c.charCodeAt(0)));txt(0,'RIFF');d.setUint32(4,36+2*n,true);txt(8,'WAVE');txt(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,rate,true);d.setUint32(28,rate*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);txt(36,'data');d.setUint32(40,2*n,true);

@@ -98,7 +98,7 @@ try {
     throw Error('Timed out: ' + expression)
   }
   const resize = (width: number, height: number) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < height })
-  const choose = (sceneId: string) => ev(`{const s=document.querySelector('#scene-select');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(s,'${sceneId}');s.dispatchEvent(new Event('change',{bubbles:true}))};true`)
+  const choose = (sceneId: string) => ev(`{document.querySelector('.landscape-card[data-scene=${sceneId}]').click()};true`)
   const modelLoaded = `performance.getEntriesByType('resource').some(r=>r.name.endsWith('/models/starsector/cockpit.glb'))`
   const frameInfo = `new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>{const g=window.__gl;r({calls:g.info.render.calls,triangles:g.info.render.triangles,geometries:g.info.memory.geometries,textures:g.info.memory.textures,programs:g.info.programs.length})})))`
   await send('Runtime.enable')
@@ -108,7 +108,7 @@ try {
   for (const [w, h] of sizes) {
     await resize(w, h)
     await send('Page.navigate', { url: `http://127.0.0.1:${http}/#frozen` })
-    await wait(`!!document.querySelector('#scene-select')`)
+    await wait(`!!document.querySelector('.landscape-picker')`)
     await choose('starsector')
     await wait('!!window.__gl')
     if (mode === 'after' && w > h) await wait(modelLoaded)
@@ -127,7 +127,7 @@ try {
   // Resources stay flat across three switches away and back (1920×1080).
   await resize(1920, 1080)
   await send('Page.navigate', { url: `http://127.0.0.1:${http}/` })
-  await wait(`!!document.querySelector('#scene-select')`)
+  await wait(`!!document.querySelector('.landscape-picker')`)
   await choose('starsector')
   await wait('!!window.__gl')
   await pause(2500)

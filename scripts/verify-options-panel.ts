@@ -26,11 +26,14 @@ try{
  const wait=async(expression:string,ms=20000)=>{for(let i=0;i<ms/50;i++){if(await evaluate(expression))return;await pause(50)}throw Error('Timed out '+expression)}
  const metrics=async(width:number,height:number)=>{await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});await pause(300)}
  const screenshot=async(name:string)=>{const shot=await send('Page.captureScreenshot',{format:'jpeg',quality:80,captureBeyondViewport:false});await writeFile(`${output}/${name}.jpg`,Buffer.from(shot.data,'base64'));report.screenshots.push(name)}
- const select=async(id:string,value:string)=>{await evaluate(`(()=>{const e=document.getElementById(${JSON.stringify(id)});e.value=${JSON.stringify(value)};e.dispatchEvent(new Event('change',{bubbles:true}));return true})()`);await pause(300)}
+ // UI12: landscapes are chosen by card; other menus keep their own control.
+ const pickLandscape=async(scene:string)=>{await evaluate(`document.querySelector('.landscape-card[data-scene=${scene}]').click();true`);await pause(500)}
+ const select=(id:string,value:string)=>id==='scene-select'?pickLandscape(value):selectControl(id,value)
+ const selectControl=async(id:string,value:string)=>{await evaluate(`(()=>{const e=document.getElementById(${JSON.stringify(id)});e.value=${JSON.stringify(value)};e.dispatchEvent(new Event('change',{bubbles:true}));return true})()`);await pause(300)}
  const open=async()=>{await evaluate('document.querySelector("details.audio-chooser").open=true;true');await pause(250)}
  await send('Runtime.enable');await send('Page.enable')
  for(let i=0;i<100;i++){try{if((await fetch(`http://127.0.0.1:${httpPort}/`)).ok)break}catch{}await pause(100)}
- await send('Page.navigate',{url:`http://127.0.0.1:${httpPort}/`});await wait('!!document.getElementById("scene-select")')
+ await send('Page.navigate',{url:`http://127.0.0.1:${httpPort}/`});await wait('!!document.querySelector(".landscape-picker")')
  for(const [width,height,label] of [[1440,810,'desktop'],[390,844,'portrait'],[320,568,'narrow']] as const){
   await metrics(width,height);report.panel[label]={}
   for(const [scene,name] of scenes){

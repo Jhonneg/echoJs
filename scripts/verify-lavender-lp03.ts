@@ -78,8 +78,8 @@ try{
  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:810,deviceScaleFactor:1,mobile:false})
  await send('Page.addScriptToEvaluateOnNewDocument',{source:`const originalPlay=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(...args){window.__lp03Audio=this;return originalPlay.apply(this,args)}`})
  for(let i=0;i<150;i++){try{if((await fetch(`http://127.0.0.1:${httpPort}/`)).ok)break}catch{}await pause(100)}
- await send('Page.navigate',{url:`http://127.0.0.1:${httpPort}/`});await wait('!!document.getElementById("scene-select")')
- await evaluate(`document.getElementById('scene-select').value='lavender-peaks';document.getElementById('scene-select').dispatchEvent(new Event('change',{bubbles:true}));true`)
+ await send('Page.navigate',{url:`http://127.0.0.1:${httpPort}/`});await wait('!!document.querySelector(".landscape-picker")')
+ await evaluate(`document.querySelector('.landscape-card[data-scene=lavender-peaks]').click();true`)
  await wait('!!window.__lp03Latest');await pause(800)
  const snapshot=async name=>{const row=await evaluate('window.__lp03Latest');const shot=await send('Page.captureScreenshot',{format:'png'});await writeFile(join(output,name+'.png'),Buffer.from(shot.data,'base64'));report.snapshots.push({name,row});return row}
  await evaluate('window.__lp03Control={freeze:true,offsets:[0,0,0,0,0,0]};true');await pause(150)
@@ -148,8 +148,8 @@ try{
  // Quality changes and scene re-entry keep the generated source alive.
  await evaluate("document.getElementById('graphics-quality').value='low';document.getElementById('graphics-quality').dispatchEvent(new Event('change',{bubbles:true}));true");await pause(350)
  const low=await snapshot('low-quality');assert.equal(low.renderer.dpr,.75)
- await evaluate("document.getElementById('graphics-quality').value='standard';document.getElementById('graphics-quality').dispatchEvent(new Event('change',{bubbles:true}));delete window.__lp03Latest;document.getElementById('scene-select').value='nocturne';document.getElementById('scene-select').dispatchEvent(new Event('change',{bubbles:true}));true");await pause(350)
- await evaluate("document.getElementById('scene-select').value='lavender-peaks';document.getElementById('scene-select').dispatchEvent(new Event('change',{bubbles:true}));true");await wait('!!window.__lp03Latest')
+ await evaluate("document.getElementById('graphics-quality').value='standard';document.getElementById('graphics-quality').dispatchEvent(new Event('change',{bubbles:true}));delete window.__lp03Latest;document.querySelector('.landscape-card[data-scene=nocturne]').click();true");await pause(350)
+ await evaluate("document.querySelector('.landscape-card[data-scene=lavender-peaks]').click();true");await wait('!!window.__lp03Latest')
  const reentry=await snapshot('scene-reentry');assert.ok(reentry.response.ridges.every(x=>x.accent===0));assert.ok(await evaluate('!!window.__lp03Audio&&window.__lp03Audio.currentTime>63'))
  report.checks.push('Standard/Low and scene re-entry retain generated local source; retained events do not accent on re-entry')
  // Paired render replay: same recorded offsets, sun and response on both sides.

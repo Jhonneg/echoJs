@@ -26,11 +26,11 @@ try{
  await send('Runtime.enable');await send('Page.enable')
  await send('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false})
  for(let i=0;i<100;i++){try{if((await fetch(`http://127.0.0.1:${httpPort}/`)).ok)break}catch{}await pause(100)}
- await send('Page.navigate',{url:`http://127.0.0.1:${httpPort}/`});await wait('!!document.getElementById("scene-select")')
+ await send('Page.navigate',{url:`http://127.0.0.1:${httpPort}/`});await wait('!!document.querySelector(".landscape-picker")')
  // Only the landscape: no controls, title or loading message.
  await evaluate(`(()=>{const s=document.createElement('style');s.textContent='.experience-controls,.scene-status,[class$="-brand"],.starsector-stage>div:last-child{visibility:hidden!important}';document.head.appendChild(s);return true})()`)
  for(const scene of sceneOrder){
-  await evaluate(`(()=>{const s=document.getElementById('scene-select');s.value='${scene}';s.dispatchEvent(new Event('change',{bubbles:true}));return true})()`)
+  await evaluate(`(()=>{document.querySelector('.landscape-card[data-scene=${scene}]').click();return true})()`)
   await wait(`document.querySelector('main h1')?.textContent.startsWith(${JSON.stringify(sceneNames[scene])})&&!!document.querySelector('main canvas')`)
   await pause(6000) // let textures, fog and idle motion settle
   const shot=await send('Page.captureScreenshot',{format:'webp',quality:82,clip:{x:0,y:0,width:1280,height:720,scale:.5}})

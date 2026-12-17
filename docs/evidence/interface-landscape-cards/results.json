@@ -16,6 +16,30 @@
   ],
   "checks": [
     {
+      "case": "Start: no dropdown, picker named for the landscape, six closed cards",
+      "open": false,
+      "options": false,
+      "count": 6,
+      "names": [
+        "Nocturne",
+        "Bloom",
+        "Lavender Peaks",
+        "Crimson Horizon",
+        "Starsector",
+        "Redline"
+      ],
+      "current": [
+        "Bloom"
+      ],
+      "keys": "123456",
+      "loaded": false,
+      "focus": "BODY",
+      "scene": "Bloom",
+      "trigger": "Landscape: Bloom, browse landscapes",
+      "dropdown": false,
+      "name": "Bloom"
+    },
+    {
       "case": "Opened by mouse: six pictures loaded only now, menu order, current marked",
       "open": true,
       "options": false,
@@ -33,35 +57,59 @@
       ],
       "keys": "123456",
       "loaded": true,
-      "focus": "cards-trigger",
+      "focus": "landscape-picker",
       "scene": "Bloom",
-      "trigger": "Browse landscapes"
+      "trigger": "Landscape: Bloom, browse landscapes",
+      "dropdown": false,
+      "name": "Bloom"
     },
     {
       "case": "Chose Starsector: switched, closed, focus on the button",
       "open": false,
       "options": false,
-      "count": 0,
-      "names": [],
-      "current": [],
-      "keys": "",
+      "count": 6,
+      "names": [
+        "Nocturne",
+        "Bloom",
+        "Lavender Peaks",
+        "Crimson Horizon",
+        "Starsector",
+        "Redline"
+      ],
+      "current": [
+        "Starsector"
+      ],
+      "keys": "123456",
       "loaded": true,
-      "focus": "cards-trigger",
+      "focus": "landscape-picker",
       "scene": "Starsector",
-      "trigger": "Browse landscapes"
+      "trigger": "Landscape: Starsector, browse landscapes",
+      "dropdown": false,
+      "name": "Starsector"
     },
     {
       "case": "Keyboard: Enter opened, Enter on a card chose Redline, Escape closed, focus returned",
       "open": false,
       "options": false,
-      "count": 0,
-      "names": [],
-      "current": [],
-      "keys": "",
+      "count": 6,
+      "names": [
+        "Nocturne",
+        "Bloom",
+        "Lavender Peaks",
+        "Crimson Horizon",
+        "Starsector",
+        "Redline"
+      ],
+      "current": [
+        "Redline"
+      ],
+      "keys": "123456",
       "loaded": true,
-      "focus": "cards-trigger",
+      "focus": "landscape-picker",
       "scene": "Redline",
-      "trigger": "Browse landscapes"
+      "trigger": "Landscape: Redline, browse landscapes",
+      "dropdown": false,
+      "name": "Redline"
     },
     {
       "case": "Options and cards closed each other by mouse and by Enter"
@@ -73,7 +121,7 @@
       "viewport": "desktop",
       "menu": {
         "text": 96,
-        "room": 96
+        "room": 117
       },
       "panel": [
         48,
@@ -84,7 +132,6 @@
       "inside": true,
       "apart": true,
       "hits": [
-        true,
         true,
         true,
         true,
@@ -99,7 +146,7 @@
       "viewport": "portrait",
       "menu": {
         "text": 96,
-        "room": 151
+        "room": 184
       },
       "panel": [
         20,
@@ -110,7 +157,6 @@
       "inside": true,
       "apart": true,
       "hits": [
-        true,
         true,
         true,
         true,
@@ -125,7 +171,7 @@
       "viewport": "narrow",
       "menu": {
         "text": 96,
-        "room": 135
+        "room": 114
       },
       "panel": [
         20,
@@ -136,7 +182,6 @@
       "inside": true,
       "apart": true,
       "hits": [
-        true,
         true,
         true,
         true,
@@ -151,7 +196,7 @@
       "viewport": "short",
       "menu": {
         "text": 96,
-        "room": 96
+        "room": 117
       },
       "panel": [
         458,
@@ -162,7 +207,6 @@
       "inside": true,
       "apart": true,
       "hits": [
-        true,
         true,
         true,
         true,
@@ -177,7 +221,7 @@
       "viewport": "phone-landscape",
       "menu": {
         "text": 96,
-        "room": 203
+        "room": 236
       },
       "panel": [
         347,
@@ -188,7 +232,6 @@
       "inside": true,
       "apart": true,
       "hits": [
-        true,
         true,
         true,
         true,

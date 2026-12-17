@@ -59,8 +59,8 @@ try{
  // Bloom mount: switch from Nocturne to Bloom, time until Bloom's canvas has drawn two frames.
  const mounts:any[]=[]
  for(let i=0;i<3;i++){
-  await ev(`{const x=document.getElementById('scene-select');x.value='nocturne';x.dispatchEvent(new Event('change',{bubbles:true}))};true`);await pause(1200)
-  mounts.push(await ev(`new Promise<any>(r=>{const t0=performance.now();const x=document.getElementById('scene-select');x.value='bloom';x.dispatchEvent(new Event('change',{bubbles:true}));const check=()=>{const c=document.querySelector('.bloom-stage canvas');if(c&&c.width>0){requestAnimationFrame(()=>requestAnimationFrame(()=>r(performance.now()-t0)))}else requestAnimationFrame(check)};check()})`))
+  await ev(`{document.querySelector('.landscape-card[data-scene=nocturne]').click()};true`);await pause(1200)
+  mounts.push(await ev(`new Promise<any>(r=>{const t0=performance.now();document.querySelector('.landscape-card[data-scene=bloom]').click();const check=()=>{const c=document.querySelector('.bloom-stage canvas');if(c&&c.width>0){requestAnimationFrame(()=>requestAnimationFrame(()=>r(performance.now()-t0)))}else requestAnimationFrame(check)};check()})`))
  }
  report.bloomMountMs={samples:mounts.map(x=>Math.round(x)),median:Math.round(mounts.sort((a,b)=>a-b)[1])};console.log('Bloom mount (from Nocturne)'.padEnd(34),report.bloomMountMs.median,'ms')
 }finally{await writeFile(outFile,JSON.stringify(report,null,2));ws?.close();browser.kill();server.kill();await new Promise(r=>setTimeout(r,500));await rm(profile,{recursive:true,force:true}).catch(()=>{}) /* removeProfile */;await rm(build,{recursive:true,force:true}).catch(()=>{})}

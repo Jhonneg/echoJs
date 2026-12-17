@@ -38,8 +38,8 @@ try{
  const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true,userGesture:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description);return r.result.value}
  const wait=async expression=>{for(let i=0;i<150;i++){if(await evaluate(expression))return;await pause(100)}throw Error(`Timed out ${expression}`)}
  await send('Runtime.enable');await send('Page.enable');await send('DOM.enable');await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:reduced?'reduce':'no-preference'}]});await send('Emulation.setDeviceMetricsOverride',{width:1440,height:810,deviceScaleFactor:1,mobile:false})
- await send('Page.navigate',{url:`http://127.0.0.1:${port}/`});await wait('!!document.getElementById("scene-select")')
- await evaluate(`document.querySelector('details.audio-chooser').open=true;document.getElementById('scene-select').value='nocturne';document.getElementById('scene-select').dispatchEvent(new Event('change',{bubbles:true}));true`)
+ await send('Page.navigate',{url:`http://127.0.0.1:${port}/`});await wait('!!document.querySelector(".landscape-picker")')
+ await evaluate(`document.querySelector('details.audio-chooser').open=true;document.querySelector('.landscape-card[data-scene=nocturne]').click();true`)
  await wait('!!window.__nocturneReview')
  assert.equal(await evaluate('matchMedia("(prefers-reduced-motion: reduce)").matches'),reduced)
  const dom=await send('DOM.getDocument',{depth:-1});const file=await send('DOM.querySelector',{nodeId:dom.root.nodeId,selector:'input[type=file]'})
@@ -71,7 +71,10 @@ try{
  if(reduced)assert.ok(trace.every(x=>x.review.panel.accent===0))
  else assert.ok(Math.max(...section(9.2,12.3).map(x=>x.review.panel.accent))>.02)
  await evaluate('window.__originalReviewAudio=window.__reviewAudio')
- async function select(id,value){await evaluate(`document.getElementById(${JSON.stringify(id)}).value=${JSON.stringify(value)};document.getElementById(${JSON.stringify(id)}).dispatchEvent(new Event('change',{bubbles:true}));true`);await pause(200)}
+ // UI12: landscapes are chosen by card; other menus keep their own control.
+ async function pickLandscape(scene:string){await evaluate(`document.querySelector('.landscape-card[data-scene=${scene}]').click();true`);await pause(500)}
+ function select(id:string,value:string){return id==='scene-select'?pickLandscape(value):selectControl(id,value)}
+ async function selectControl(id,value){await evaluate(`document.getElementById(${JSON.stringify(id)}).value=${JSON.stringify(value)};document.getElementById(${JSON.stringify(id)}).dispatchEvent(new Event('change',{bubbles:true}));true`);await pause(200)}
  for(const scene of ['bloom','lavender-peaks','crimson-horizon','nocturne']){
   await select('scene-select',scene)
   assert.equal(await evaluate('window.__reviewAudio===window.__originalReviewAudio'),true)
