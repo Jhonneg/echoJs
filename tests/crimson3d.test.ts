@@ -43,14 +43,14 @@ test('terrain chunks are finite three-dimensional meshes with open matching ends
   }
 })
 
-test('the inner banks get finer spacing while the original floor grid stays intact', () => {
+test('the floor uses square cells and the inner banks retain their finer spacing', () => {
   const { positions, normals } = createTerrainChunk(0)
   const row = new Map<number, number>()
   for (let i = 0; i < positions.length; i += 3) {
     if (positions[i + 2] === -24) row.set(positions[i], i)
   }
   const columns = [...row.keys()].sort((a, b) => a - b)
-  assert.deepEqual(columns.filter(x => Math.abs(x) <= 6), Array.from({ length: 13 }, (_, i) => i - 6))
+  assert.deepEqual(columns.filter(x => Math.abs(x) <= 6), Array.from({ length: 17 }, (_, i) => (i - 8) * .75))
   for (const [x, i] of row) {
     if (Math.abs(x) > 6) continue
     assert.equal(positions[i + 1], Math.fround(terrainHeight(x, -24)))
@@ -58,7 +58,7 @@ test('the inner banks get finer spacing while the original floor grid stays inta
   }
   for (const side of [-1, 1]) {
     const bank = columns.filter(x => x * side >= 6 && x * side <= 20)
-    assert.ok(bank.length >= 29)
+    assert.equal(bank.length, 36)
     for (let i = 1; i < bank.length; i++) assert.ok(bank[i] - bank[i - 1] <= .5)
   }
 })

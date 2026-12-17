@@ -9,6 +9,22 @@ vec3 atmosphericNight(vec3 ray, float density, float warmth) {
   float horizon = exp(-elevation * elevation);
   return nightColor(ray) + horizon * (vec3(.014, .003, .009) * density + vec3(.008, .003, .001) * warmth);
 }`
+// Shared by the vertex cut and the luminous seams. All harmonics of the
+// wrapped valley phase are integral, so adjacent terrain chunks agree.
+const channels = `
+float veinDistanceAt(float x, float z) {
+  float bend = sin(3.*z + .65*x) + .38*sin(7.*z - 1.3*x);
+  float bed = x + .52*bend + .09*sin(14.*z + 2.*x);
+  float forks = 1.25 + 1.15*sin(2.*z + .45*bend);
+  float tributary = abs(bed + .44*sin(5.*z + x)) - forks;
+  return min(abs(bed),abs(tributary));
+}
+float stoneRidge(float x, float z) {
+  return sin(3.1*x + sin(3.*z) + .42*sin(7.*z + 2.*x));
+}
+float floorExtent(float x, float ahead) {
+  return (1.-smoothstep(4.,6.,abs(x))) * (1.-smoothstep(24.,44.,ahead));
+}`
 export const terrainVertex = `attribute vec4 terrainFeatures;
 attribute float terrainFold;
 varying vec3 vWorld;
@@ -20,12 +36,29 @@ varying vec2 vGround;
 uniform float contourOrigin;
 varying float vContourCoordinate;
 uniform vec3 sunPosition;
+${channels}
 void main() {
   vec4 world = modelMatrix * vec4(position, 1.0);
   // Ease the moving floor into a shallow saddle before it reaches the sun.
   // Use camera-relative depth so the pass survives every chunk rebase.
   float ahead = cameraPosition.z - world.z;
   float lateral = abs(world.x - sunPosition.x);
+  vGround = vec2(position.z, position.z * .08 + valleyOrigin);
+  // Blender V04 cross section. Carve the bed and raise rounded shelves
+  // before the pass takes over. Audio only changes the light in the cut.
+  float extent = floorExtent(world.x, ahead);
+  if (extent > 0.) {
+    float z = vGround.y;
+    float d = veinDistanceAt(world.x - 1.2*sin(z), z);
+    float cut = 1. - smoothstep(.015,.76,d);
+    float lip = exp(-9.*(d-.78)*(d-.78));
+    float bench = smoothstep(-.45,.75,stoneRidge(world.x,z));
+    float shelf = smoothstep(1.6,4.3,lateral) * (.24*bench-.08);
+    // At grazing angles a full-depth channel would hide the light behind
+    // its own lip on the coarser runtime grid. Ease into surface shading.
+    float relief = mix(.66,.10,smoothstep(7.,21.,ahead));
+    world.y += extent * (relief*(-.29*cut + .085*lip + shelf) - .3*(world.y-.4));
+  }
   float opening = smoothstep(32., 64., ahead) * (1. - smoothstep(12., 21., lateral));
   // Roll the far side under the largest bass pulse (radius 11.04 at depth 88).
   float saddle = .02 * lateral * lateral - 9. * smoothstep(64., 92., ahead);
@@ -34,7 +67,6 @@ void main() {
   // arrives. Sink the far edge below the pass before the 112-unit load limit.
   world.y = mix(world.y, -12., smoothstep(90., 108., ahead));
   vWorld = world.xyz;
-  vGround = vec2(position.z, position.z * .08 + valleyOrigin);
   vec3 passNormal = vec3(-.04 * (world.x - sunPosition.x), 1., 0.);
   vNormal = normalize(mix(mat3(modelMatrix) * normal, normalize(passNormal), opening));
   vContourCoordinate = position.x * .065 + position.z * .045 + contourOrigin;
@@ -78,6 +110,7 @@ varying vec4 vFeatures;
 varying float vFold;
 varying float vContourCoordinate;
 ${nightshade}
+${channels}
 float ridgeLine(float value) {
   float width = max(fwidth(value) * 0.65, 0.00005);
   return 1.0 - smoothstep(width, width * 2.0, abs(value));
@@ -164,16 +197,13 @@ void main() {
   float z = vGround.y;
   float x = vWorld.x - sin(z) * 1.2;
   float channelDistance = abs(x);
-  float bend = sin(3.*z + .65*x) + .38*sin(7.*z - 1.3*x);
-  float bed = x + .52*bend + .09*sin(14.*z + 2.*x);
-  float forks = 1.25 + 1.15*sin(2.*z + .45*bend);
-  float tributary = abs(bed + .44*sin(5.*z + x)) - forks;
-  float veinDistance = min(abs(bed),abs(tributary));
+  float veinDistance = veinDistanceAt(x,z);
   // Limit subpixel shimmer in the distance and keep the cores narrow up close.
   float width = max(.035, .7*fwidth(veinDistance));
   float core = (1.-smoothstep(.0,1.7*width,veinDistance))*(.035/width);
   float filament = core + .27*exp(-veinDistance*6.);
   float floorMask = 1.0 - smoothstep(.02, .3, vFeatures.z);
+  float extent = floorExtent(vWorld.x, cameraPosition.z - vWorld.z);
   float waveHeadLight = 0.0;
   float waveTailLight = 0.0;
   for (int i = 0; i < 4; i++) {
@@ -189,7 +219,7 @@ void main() {
     waveHeadLight = max(waveHeadLight, wave.y * head * footprint);
     waveTailLight = max(waveTailLight, wave.y * tail * footprint);
   }
-  vec3 groundLight = vec3(.58,.003,.047) * filament * (.045 + valleyGlow * .25);
+  vec3 groundLight = vec3(.58,.003,.047) * filament * (.045 + .065*extent + valleyGlow * .25);
   // Glow-band pass: waves fade in with distance (valley.ts WAVE_FADE), so no far slivers stack.
   float waveFade = 1.0 - smoothstep(${WAVE_FADE.near.toFixed(1)}, ${WAVE_FADE.far.toFixed(1)}, depth);
   float scatter = exp(-veinDistance*2.);
@@ -225,7 +255,7 @@ void main() {
   float foldCrest = 1.0 - smoothstep(foldWidth * 0.5, foldWidth, abs(vFold));
   float floorMaskRim = (1.0 - smoothstep(0.1, 0.4, vFeatures.z)) * (1.0 - smoothstep(35.0, 60.0, depth));
   float floorRim = foldCrest * sunward * floorMaskRim * (FLOOR_RIM_REST + activity * FLOOR_RIM_ACTIVE + songRim * FLOOR_RIM_BUILD);
-  color += vec3(0.85, 0.02, 0.1) * floorRim;
+  color += vec3(0.85, 0.02, 0.1) * floorRim * (1.-.62*extent);
   // Light travels toward the viewer from the pass. The existing beat waves
   // still occupy the centre, while this wider front reaches the valley walls.
   float distanceFromSun = clamp((72.-depth)/72.,0.,1.);
@@ -258,6 +288,19 @@ void main() {
   float reflection = (.45*sheen+.7*path)*(.035+.29*lit+.42*wash);
   color += vec3(.84,.008,.079)*floorMask*reflection*(1.-smoothstep(45.,76.,depth));
   color += vec3(.38,.009,.044)*lit*baseGlow;
+  // Recess the hot cores in shadow. Broken rims catch the wave and the
+  // existing drop light, with finer strata confined to the near shoulders.
+  if (extent > 0.) {
+    float stone = stoneRidge(vWorld.x,z);
+    float strata = sin(16.*vWorld.x + 2.2*stone + sin(11.*z+vWorld.x) + .74*sin(4.*vWorld.x+7.*z));
+    float ledge = smoothstep(1.6,4.3,abs(vWorld.x)) * (.66+.34*strata);
+    float edge = exp(-5.*abs(stone-.35));
+    float lip = exp(-8.*abs(veinDistance-.49)) * (.65+.35*stone);
+    float inner = smoothstep(.05,.17,veinDistance) * (1.-smoothstep(.17,.44,veinDistance));
+    color *= 1. - .45*inner*extent;
+    float rock = ledge*(.024+.11*edge)*(.27+.73*lit);
+    color += vec3(.84,.025,.12)*extent*(rock + lip*(.018+.062*lit+.24*waveHeadLight));
+  }
   gl_FragColor = vec4(color, 1.0);
   #include <colorspace_fragment>
 }`

@@ -2,7 +2,23 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createMusicFeatureStore } from '../src/audio/musicFeatures.ts'
 import { createValley, updateValley, writeValleyUniforms, valleyOrigin, VALLEY_LIFETIME, VALLEY_SPEED, VALLEY_ORIGIN_DISTANCE, WAVE_FADE, waveVisibility, SWELL_DECAY } from '../src/scenes/crimson-horizon/valley.ts'
-import { terrainFragment } from '../src/scenes/crimson-horizon/material.ts'
+import { terrainFragment, terrainVertex } from '../src/scenes/crimson-horizon/material.ts'
+
+test('the light and the cuts follow one branching path with the same phase across chunks',()=>{
+  const field = (shader: string) => shader.match(/float veinDistanceAt\([^}]+}/)?.[0]
+  assert.ok(field(terrainVertex))
+  assert.equal(field(terrainVertex),field(terrainFragment))
+  for (const shader of [terrainVertex,terrainFragment]) {
+    assert.equal(shader.match(/veinDistanceAt\(/g)?.length,2)
+    assert.ok(shader.includes('float z = vGround.y;'))
+  }
+  for (const index of [-1,0,17,99000]) {
+    const end=valleyOrigin(index)-48*.08, start=valleyOrigin(index+1)
+    for (const harmonic of [1,2,3,5,7,11,14]) {
+      assert.ok(Math.abs(Math.sin(harmonic*end)-Math.sin(harmonic*start))<1e-8)
+    }
+  }
+})
 function harness() {
   const store=createMusicFeatureStore(),state=createValley(),out=new Float32Array(16)
   let now=1,sequence=0,session=1,events:any[]=[]

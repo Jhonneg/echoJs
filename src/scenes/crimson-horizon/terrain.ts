@@ -2,23 +2,24 @@ import { gradientNoise, ridgedMultifractal } from './noise.ts'
 
 export const CHUNK_LENGTH = 48
 export const CHUNK_WIDTH = 128
-const FLOOR_COLUMNS = 6
+const FLOOR_COLUMNS = 8
+const FLOOR_HALF_WIDTH = 6
 const BANK_COLUMNS = 35
 const INNER_RANGE = 20
 export const CHUNK_COLUMNS = 2 * (FLOOR_COLUMNS + 2 * BANK_COLUMNS)
 export const CHUNK_ROWS = 64
 const ROW_STEP = CHUNK_LENGTH / CHUNK_ROWS
 
-// Keep the metre grid down the middle. Spend most of the remaining columns
-// on the close slopes, then increase the spacing gradually beyond them.
+// Square 0.75 m cells on the carved floor. Keep the bank positions and
+// triangle diagonals unchanged, including the shared edge at x = ±6.
 function columnX(column: number) {
   const offset = column - CHUNK_COLUMNS / 2
   const distance = Math.abs(offset)
-  if (distance <= FLOOR_COLUMNS) return offset
+  if (distance <= FLOOR_COLUMNS) return offset * FLOOR_HALF_WIDTH / FLOOR_COLUMNS
   const t = (distance - FLOOR_COLUMNS) / BANK_COLUMNS
-  const span = INNER_RANGE - FLOOR_COLUMNS
+  const span = INNER_RANGE - FLOOR_HALF_WIDTH
   const extra = CHUNK_WIDTH / 2 - INNER_RANGE - span
-  return Math.sign(offset) * (FLOOR_COLUMNS + span * t + extra * Math.max(0, t - 1) ** 2)
+  return Math.sign(offset) * (FLOOR_HALF_WIDTH + span * t + extra * Math.max(0, t - 1) ** 2)
 }
 // Fold frequency across (x) and along (z) the valley, and how sharp each fold's crest is.
 export const FOLD_FREQUENCY = { x: 0.12, z: 0.014 }
@@ -73,7 +74,7 @@ export function createTerrainChunk(index: number) {
   const across = (j: number) => samples[j - 1].height + 2 * samples[j].height + samples[j + 1].height
   for (let row = -1; row <= CHUNK_ROWS + 1; row++) {
     for (let column = 1; column < CHUNK_COLUMNS; column++) {
-      if (Math.abs(xs[column]) <= FLOOR_COLUMNS) continue
+      if (Math.abs(xs[column]) <= FLOOR_HALF_WIDTH) continue
       const i = (row + 2) * stride + column
       // A 1:2:1 filter along each axis rounds isolated spikes without
       // moving the signed ridge fields used for the musical contours.
@@ -88,7 +89,7 @@ export function createTerrainChunk(index: number) {
       const i = (row + 2) * stride + column
       const sample = samples[i]
       let normal: number[]
-      if (Math.abs(x) <= FLOOR_COLUMNS || column === 0 || column === CHUNK_COLUMNS) {
+      if (Math.abs(x) <= FLOOR_HALF_WIDTH || column === 0 || column === CHUNK_COLUMNS) {
         normal = sampleNormal(x, -index * CHUNK_LENGTH + localZ)
       } else {
         const dx = (heights[i - 1] - heights[i + 1]) / (xs[column + 1] - xs[column - 1])

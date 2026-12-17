@@ -2,6 +2,16 @@
 
 Owner workflow from 2026-12-17 onward — commit each completed task locally. Push only with separate explicit permission.
 
+## Crimson Horizon V04 · Carved valley floor — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-17
+
+[V03 above V04 in motion](evidence/crimson/floor/comparison.mp4) · [eclipse](evidence/crimson/floor/eclipse.png) · [drop](evidence/crimson/floor/drop.png) · [held valley pulse](evidence/crimson/floor/pulse.png) · [Blender render](evidence/crimson/floor/study.png) · [editable study](../references/crimson-horizon/valley/Crimson-Horizon-V04.blend).
+
+Built a separate Blender 5.3 study from ECHO's terrain and camera, then reopened and rendered the saved study. The eclipse marks scale. The browser keeps the existing sun, corona, bass response, pass, mountains and mist. In `src/scenes/crimson-horizon/`, `terrain.ts` adds four columns across the floor and `material.ts` carves shallow branching channels with shadows and broken edges that catch the light. The first browser pass hid parts of the veins. The cuts now become shallower with distance. Updated `tests/crimson3d.test.ts`, `tests/crimsonContours.test.ts` and `tests/crimsonValley.test.ts` for spacing, independence from audio and continuity across chunks.
+
+Headless Playwright Chromium matched camera, disc scale, ignition and seven draw calls across 105 paired views, including wide and Low portrait. The frame rose from 81,522 to 83,570 triangles. The silent 5 s clip uses 100 controlled frames in two batches at 768 × 432 and 20 fps. A 72 × 72 crop inside the sun matched pixel for pixel throughout. Five more views used a held synthetic wave. No final browser errors.
+
+Passed typecheck, lint, build, all 95 test files, production `verify-crimson-candidate.ts` with generated audio, documentation links and whitespace checks. Existing bundle size and Three.Clock warnings remain. Real music and hardware performance remain manual. Next is owner review of V04 in motion.
+
 ## Crimson Horizon V03 · Mist between the ridges — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-17
 
 [V02 above V03](evidence/crimson/mist/comparison.mp4) · [eclipse](evidence/crimson/mist/eclipse.png) · [drop](evidence/crimson/mist/drop.png) · [maximum density and warmth](evidence/crimson/mist/warm.png). In `src/scenes/crimson-horizon/material.ts`, low crimson mist follows the banks and gathers in the hollows. The existing slow atmosphere controls its density and warmth. The farthest peaks now sink into the haze before the next terrain chunk arrives. Updated the vertex check in `tests/crimsonContours.test.ts`. No sun, camera, audio or valley floor changes.
