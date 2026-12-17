@@ -21,6 +21,13 @@ button, select { cursor: pointer; }
 button:disabled { opacity: 0.5; cursor: default; }
 button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid #f6d5ec; outline-offset: 3px; }
 .experience-controls { position: absolute; z-index: 2; left: max(var(--scene-gutter), env(safe-area-inset-left)); right: max(var(--scene-gutter), env(safe-area-inset-right)); bottom: max(var(--scene-gutter), env(safe-area-inset-bottom)); display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 0.8rem; pointer-events: none; }
+/* UI01: while music plays without input the controls fade out and stop taking clicks, so
+   the first click or tap reaches the scene and only reveals them. They stay in the
+   accessibility tree and focusable; any input, including Tab, shows them again. */
+.experience-controls > * { transition: opacity 0.2s ease-out; }
+.experience-controls[data-idle] > * { opacity: 0; pointer-events: none; transition: opacity 0.8s ease-in; }
+main.experience:has(> .experience-controls[data-idle]) { cursor: none; }
+@media (prefers-reduced-motion: reduce) { .experience-controls > *, .experience-controls[data-idle] > * { transition: none; } }
 .experience-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; max-width: 100%; pointer-events: auto; }
 .landscape-switcher { min-width: 0; }
 .landscape-switcher select { max-width: 100%; font-size: 0.8rem; }

@@ -2,6 +2,14 @@
 
 Owner workflow from 2026-12-17 onward — commit each completed task locally. Push only with separate explicit permission.
 
+## UI01 · Auto-hide controls — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-17
+
+[Hidden](evidence/interface-auto-hide/desktop-hidden.png) and [revealed](evidence/interface-auto-hide/desktop-revealed.png). Added `src/components/autoHide.ts` and its tests, and connected it in `AudioControls.tsx` and `index.css`. While a file plays or a shared tab is receiving sound, the toolbar, status and player fade out after 3 s without input and the pointer hides. Any mouse movement, click, touch, wheel or key press brings them back. They stay up with no source, when paused or ended, with an error, while Options is open, or while the pointer or keyboard focus is on a control. Reduced motion switches instantly. Scenes, audio and fullscreen are unchanged.
+
+Passed typecheck, lint, build, all 88 test files (533 tests: 531 pass, 2 known voice misses) and the new `node scripts/verify-auto-hide.ts` in headless Brave with generated audio. Measured hide delays were 3001 ms for the file and 3002 ms for a mocked generated tab. The first run showed a tap on hidden controls pressed Pause because touch sends its click after the controls return; the hook now discards it. `verify-quick-actions.ts` now moves the pointer before each layout check. It still fails at 844 × 390 with Options open, where the panel covers the landscape selector. The unchanged code at `bfbf920` fails at the same point, so that predates UI01. Existing bundle size warning remains.
+
+Found while testing, not fixed: an error notice about an unplayable replacement file returns after pause and resume, because `App.tsx` hides notices by source state instead of clearing them. It would also keep the controls visible. Next is owner review of the timing and fade with real music, real tab sharing, a touch device and a screen reader.
+
 ## Crimson Horizon · Branching valley light — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-17
 
 [Second pass](evidence/crimson/eclipse/veins.mp4) and [first pass](evidence/crimson/eclipse/transition.mp4) share the same generated music and 20 fps replay in Chromium. Compare the bass wave around 8 s and the ridge light around 15 s. In `src/scenes/crimson-horizon/`, `material.ts` directs the wave into narrow veins, `songShape.ts` separates terrain cooling from solar ignition, `solarShaders.ts` adds hot filaments and uneven loops, and `CrimsonHorizonScene.tsx` lights drifting cloud edges. Updated README, its image and the song shape tests. Terrain geometry, camera, constellations and audio analysis are unchanged.

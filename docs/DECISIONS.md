@@ -1173,3 +1173,7 @@ The owner chose Dark Eclipse for calm passages and Living Plasma for drops, then
 ## 2026-12-17 — Crimson Horizon valley and afterglow
 
 The owner approved a second pass after the recording review. Keep the existing bass attacks and wave timing. Concentrate each travelling highlight along branching veins on the authored floor so the space between them stays dark. Use a separate terrain response with a 0.85 s attack and 4 s release so the ridges can retain light when the sun closes. A build alone cannot trigger it. Pause accelerates the fade and reduced motion suppresses the afterglow. The cloud edges, granular plasma and changing prominence shapes share the existing solar phase. Camera speed, palette, terrain, beat constellations and audio analysis stay unchanged.
+
+## 2026-12-17 — Auto-hide controls (UI01)
+
+The owner approved hiding the controls while music plays so they do not compete with the scenes. Use 3 s without input and wake on any mouse movement, even though moving the mouse to look around also brings them back; a bottom-only reveal zone was considered and rejected as harder to discover. Hide only by opacity and pointer events, so the controls stay focusable and in the accessibility tree. Touch sends its mouse events and click after the controls reappear, so the hook discards those from the revealing tap when they land on a control. Hover and keyboard focus keep them visible, but focus left by a mouse click does not. Fullscreen keeps hiding the menu completely.

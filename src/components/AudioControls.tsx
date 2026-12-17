@@ -12,6 +12,7 @@ import type { GraphicsQuality } from "../engine/quality";
 import { sceneNames, type SceneId } from "../scenes/scene";
 import { musicFeaturesFresh } from "../audio/musicFeatures";
 import { audioFeedback, type SwitchNotice } from "./audioFeedback";
+import { canAutoHide, useAutoHide } from "./autoHide";
 
 type Props = {
   bloomFloating: boolean;
@@ -49,6 +50,7 @@ export function AudioControls(props: Props) {
   const controls = useRef<HTMLDivElement>(null);
   const chooser = useRef<HTMLDetailsElement>(null);
   const trigger = useRef<HTMLElement>(null);
+  const [optionsOpen, setOptionsOpen] = useState(false);
   useEffect(() => {
     const close = (returnFocus = true) => {
       if (!chooser.current?.open) return;
@@ -131,6 +133,10 @@ export function AudioControls(props: Props) {
   const showPlayer = hasFile && local.status !== "error";
   const playLabel = playing ? "Pause" : local.status === "ended" ? "Replay" : "Play";
   const feedback = audioFeedback(source, capture, local, analysis.health, activity.receiving, props.notice);
+  const idle = useAutoHide(controls, canAutoHide({
+    source, filePlaying: playing, tabConnected: source === "tab" && capture.status === "connected",
+    receiving: activity.receiving, alerting: feedback.tone === "error" || feedback.action !== null, optionsOpen,
+  }));
   useEffect(() => {
     if (feedback.action || !restoreRecoveryFocus.current) return;
     restoreRecoveryFocus.current = false;
@@ -166,7 +172,7 @@ export function AudioControls(props: Props) {
 
   return (
     <>
-      <div className="experience-controls" ref={controls}>
+      <div className="experience-controls" ref={controls} data-idle={idle ? "" : undefined}>
         {/* Both regions stay mounted so screen readers announce changes:
             routine updates politely, failures immediately. */}
         <p className="sr-only" role="status" aria-atomic="true">{feedback.tone === "error" ? "" : feedback.text}</p>
@@ -227,7 +233,7 @@ export function AudioControls(props: Props) {
               />
             </label>
           </div>
-          <details ref={chooser} className="audio-chooser">
+          <details ref={chooser} className="audio-chooser" onToggle={(event) => setOptionsOpen(event.currentTarget.open)}>
             <summary
               ref={trigger}
               className="chooser-trigger"

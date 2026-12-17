@@ -1,0 +1,85 @@
+{
+  "source": "Production build, fresh headless Brave/CDP profile, generated local WAV and an explicitly mocked generated tab stream. Native picker, audibility, touch hardware and screen readers not verified.",
+  "errors": [],
+  "screenshots": [
+    "desktop-hidden",
+    "desktop-revealed",
+    "portrait-hidden",
+    "portrait-revealed",
+    "short-hidden",
+    "short-revealed",
+    "desktop-error-visible"
+  ],
+  "checks": [
+    "No source: controls stayed visible for 4 s without input",
+    {
+      "case": "Playing file hides controls and pointer",
+      "delayMs": 3001,
+      "hidden": {
+        "opacity": 0,
+        "pointerEvents": "none",
+        "transition": "0.8s",
+        "cursor": "none",
+        "buttonHit": false
+      }
+    },
+    {
+      "case": "First tap reveals without pressing the hidden Pause button",
+      "shown": {
+        "opacity": 1,
+        "pointerEvents": "auto",
+        "transition": "0.2s",
+        "cursor": "auto",
+        "buttonHit": true
+      }
+    },
+    "Pointer resting on Play/Pause kept controls visible for 4.5 s; hid 3 s after moving away",
+    "Tab revealed controls with visible focus; kept for 4.5 s while focused; hid after focus left",
+    "Wheel and mouse move revealed hidden controls",
+    "Options open kept controls visible for 4.5 s; after Escape, keyboard focus on Options kept them visible for 4 s; they hid once focus left",
+    "Paused file kept controls visible for 4.5 s",
+    {
+      "case": "Reduced motion: no transition, opacity 0 at the moment of hiding and 1 at the moment of input",
+      "instant": {
+        "opacity": 0,
+        "pointerEvents": "none",
+        "transition": "0s",
+        "cursor": "none",
+        "buttonHit": false
+      },
+      "back": {
+        "opacity": 1,
+        "pointerEvents": "auto",
+        "transition": "0s",
+        "cursor": "auto",
+        "buttonHit": true
+      }
+    },
+    {
+      "viewport": "portrait",
+      "hidden": {
+        "opacity": 0,
+        "pointerEvents": "none",
+        "transition": "0.8s",
+        "cursor": "none",
+        "buttonHit": false
+      }
+    },
+    {
+      "viewport": "short",
+      "hidden": {
+        "opacity": 0,
+        "pointerEvents": "none",
+        "transition": "0.8s",
+        "cursor": "none",
+        "buttonHit": false
+      }
+    },
+    "Unplayable replacement file: error and recovery button kept controls visible for 4.5 s while the original file kept playing",
+    {
+      "case": "Mocked generated tab: hid while receiving, reappeared when silent",
+      "delayMs": 3002
+    }
+  ],
+  "status": "passed"
+}

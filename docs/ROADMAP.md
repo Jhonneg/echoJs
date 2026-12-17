@@ -94,6 +94,12 @@ Owner approved the revised scope: no developer access, full-screen landscape, an
 - Preserve privacy, source teardown, reduced motion, native fullscreen and keyboard/mobile access. Keep the page free of scrolling; allow internal chooser scrolling on short screens. Verify closing the chooser preserves playback and focus returns coherently.
 - Acceptance: closed view contains the full landscape, ECHO and Bloom only; all existing end-user functionality is reachable through the chooser. Run relevant checks, report limitations and stop for owner visual/functional review. No dependency, hosting or publishing.
 
+## UI01 — Auto-hide controls
+
+Owner approved on 2026-12-17. While a local file plays or a shared tab is receiving sound, the toolbar, audio status and player fade out after 3 s without input, and the pointer hides with them. Any mouse movement, click, touch, wheel or key press shows them again. They stay visible with no source, when paused or ended, with an error or recovery action, while Options is open, and while the pointer rests on a control or one has keyboard focus. A tap on hidden controls only reveals them. Reduced motion switches instantly. Fullscreen still hides the menu entirely. No changes to scenes, audio or fullscreen.
+
+- Acceptance: unit tests for the hide rule; browser check of file, mocked tab, hover, keyboard, wheel, Options, error, pause, reduced motion, portrait and short layouts; typecheck, lint, build and tests pass. Owner reviews timing and feel with real music, real tab sharing, touch and a screen reader. Stop for owner review.
+
 ## L01 — Lavender Peaks static landscape
 
 Owner approved the first new landscape as a static selectable preview, using the misty lavender mountain reference. This is one bounded task; motion, audio response and the other reference directions need separate review.
