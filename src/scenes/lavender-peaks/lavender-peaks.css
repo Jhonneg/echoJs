@@ -5,6 +5,6 @@
 .lavender-stage ~ .experience-controls .chooser-trigger {
   padding-inline: .75rem;
   border-radius: .4rem;
-  background: rgb(30 26 48 / 88%);
-  color: #f6d5ec;
+  background: color-mix(in srgb, var(--ui-surface, #1e1a30) 88%, transparent);
+  color: var(--ui-text, #f6d5ec);
 }

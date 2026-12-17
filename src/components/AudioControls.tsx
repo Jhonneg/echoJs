@@ -12,6 +12,7 @@ import type { GraphicsQuality } from "../engine/quality";
 import { sceneNames, sceneOrder, stepScene, supportsHighQuality, type SceneId } from "../scenes/scene";
 import { musicFeaturesFresh } from "../audio/musicFeatures";
 import { audioFeedback, type SwitchNotice } from "./audioFeedback";
+import { controlStyle } from "./controlPalette";
 import { canAutoHide, useAutoHide } from "./autoHide";
 import { PlayerProgress, type PlayerPosition } from "./PlayerProgress";
 import { sceneHelp } from "./sceneHelp";
@@ -199,7 +200,13 @@ export function AudioControls(props: Props) {
 
   return (
     <>
-      <div className="experience-controls" ref={controls} data-idle={idle ? "" : undefined}>
+      <div
+        className="experience-controls"
+        ref={controls}
+        data-idle={idle ? "" : undefined}
+        // UI10: the landscape on screen, not the one still loading, colours the controls.
+        style={controlStyle(props.scene)}
+      >
         {/* Both regions stay mounted so screen readers announce changes:
             routine updates politely, failures immediately. */}
         <p className="sr-only" role="status" aria-atomic="true">{feedback.tone === "error" ? "" : feedback.text}</p>

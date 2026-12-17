@@ -1,0 +1,168 @@
+{
+  "source": "Production build, fresh headless Brave/CDP profile, generated 45 s local WAV. Colours read with getComputedStyle; whether each palette suits its landscape is an owner judgement.",
+  "errors": [],
+  "screenshots": [
+    "nocturne-desktop",
+    "nocturne-portrait",
+    "bloom-desktop",
+    "bloom-portrait",
+    "lavender-peaks-desktop",
+    "lavender-peaks-portrait",
+    "crimson-horizon-desktop",
+    "crimson-horizon-portrait",
+    "starsector-desktop",
+    "starsector-portrait",
+    "redline-desktop",
+    "redline-portrait"
+  ],
+  "checks": [
+    {
+      "case": "nocturne",
+      "colours": {
+        "share": "rgb(79, 211, 224)",
+        "shareText": "rgb(6, 19, 23)",
+        "button": "rgb(27, 36, 48)",
+        "buttonText": "rgb(210, 216, 220)",
+        "buttonEdge": "rgb(95, 116, 128)",
+        "trigger": "rgb(210, 216, 220)",
+        "player": "rgb(62, 80, 92)",
+        "playerBack": "color(srgb 0.0431373 0.0666667 0.0941176 / 0.88)",
+        "time": "rgb(195, 204, 210)",
+        "slider": "rgb(79, 211, 224)",
+        "brief": "rgb(230, 236, 239)",
+        "briefBack": "color(srgb 0.0431373 0.0666667 0.0941176 / 0.94)",
+        "panel": "color(srgb 0.0431373 0.0666667 0.0941176 / 0.97)",
+        "panelEdge": "rgb(62, 80, 92)",
+        "heading": "rgb(150, 163, 171)",
+        "divider": "rgb(44, 58, 68)",
+        "help": "rgb(188, 198, 204)",
+        "scene": "nocturne"
+      }
+    },
+    {
+      "case": "bloom",
+      "colours": {
+        "share": "rgb(198, 154, 183)",
+        "shareText": "rgb(23, 20, 33)",
+        "button": "rgb(41, 40, 60)",
+        "buttonText": "rgb(246, 213, 236)",
+        "buttonEdge": "rgb(131, 113, 143)",
+        "trigger": "rgb(246, 213, 236)",
+        "player": "rgb(101, 84, 111)",
+        "playerBack": "color(srgb 0.0705882 0.0745098 0.121569 / 0.88)",
+        "time": "rgb(210, 197, 218)",
+        "slider": "rgb(198, 154, 183)",
+        "brief": "rgb(238, 229, 240)",
+        "briefBack": "color(srgb 0.0705882 0.0745098 0.121569 / 0.94)",
+        "panel": "color(srgb 0.0705882 0.0745098 0.121569 / 0.97)",
+        "panelEdge": "rgb(101, 84, 111)",
+        "heading": "rgb(169, 157, 182)",
+        "divider": "rgb(69, 64, 86)",
+        "help": "rgb(207, 192, 214)",
+        "scene": "bloom"
+      }
+    },
+    {
+      "case": "lavender-peaks",
+      "colours": {
+        "share": "rgb(169, 156, 240)",
+        "shareText": "rgb(20, 18, 43)",
+        "button": "rgb(38, 38, 71)",
+        "buttonText": "rgb(227, 220, 255)",
+        "buttonEdge": "rgb(127, 120, 176)",
+        "trigger": "rgb(227, 220, 255)",
+        "player": "rgb(87, 80, 133)",
+        "playerBack": "color(srgb 0.0705882 0.0745098 0.188235 / 0.88)",
+        "time": "rgb(212, 205, 240)",
+        "slider": "rgb(169, 156, 240)",
+        "brief": "rgb(239, 234, 255)",
+        "briefBack": "color(srgb 0.0705882 0.0745098 0.188235 / 0.94)",
+        "panel": "color(srgb 0.0705882 0.0745098 0.188235 / 0.97)",
+        "panelEdge": "rgb(87, 80, 133)",
+        "heading": "rgb(170, 162, 208)",
+        "divider": "rgb(61, 58, 102)",
+        "help": "rgb(203, 196, 234)",
+        "scene": "lavender-peaks"
+      }
+    },
+    {
+      "case": "crimson-horizon",
+      "colours": {
+        "share": "rgb(224, 96, 127)",
+        "shareText": "rgb(26, 7, 16)",
+        "button": "rgb(46, 22, 34)",
+        "buttonText": "rgb(244, 198, 216)",
+        "buttonEdge": "rgb(142, 90, 111)",
+        "trigger": "rgb(244, 198, 216)",
+        "player": "rgb(106, 58, 78)",
+        "playerBack": "color(srgb 0.0901961 0.0392157 0.0705882 / 0.88)",
+        "time": "rgb(226, 195, 208)",
+        "slider": "rgb(224, 96, 127)",
+        "brief": "rgb(246, 228, 236)",
+        "briefBack": "color(srgb 0.0901961 0.0392157 0.0705882 / 0.94)",
+        "panel": "color(srgb 0.0901961 0.0392157 0.0705882 / 0.97)",
+        "panelEdge": "rgb(106, 58, 78)",
+        "heading": "rgb(184, 151, 168)",
+        "divider": "rgb(74, 38, 54)",
+        "help": "rgb(220, 188, 203)",
+        "scene": "crimson-horizon"
+      }
+    },
+    {
+      "case": "starsector",
+      "colours": {
+        "share": "rgb(124, 252, 255)",
+        "shareText": "rgb(4, 18, 26)",
+        "button": "rgb(17, 34, 53)",
+        "buttonText": "rgb(220, 250, 255)",
+        "buttonEdge": "rgb(79, 127, 145)",
+        "trigger": "rgb(220, 250, 255)",
+        "player": "rgb(47, 84, 102)",
+        "playerBack": "color(srgb 0.0235294 0.0431373 0.101961 / 0.88)",
+        "time": "rgb(194, 227, 234)",
+        "slider": "rgb(124, 252, 255)",
+        "brief": "rgb(233, 251, 255)",
+        "briefBack": "color(srgb 0.0235294 0.0431373 0.101961 / 0.94)",
+        "panel": "color(srgb 0.0235294 0.0431373 0.101961 / 0.97)",
+        "panelEdge": "rgb(47, 84, 102)",
+        "heading": "rgb(143, 183, 194)",
+        "divider": "rgb(31, 58, 74)",
+        "help": "rgb(184, 220, 228)",
+        "scene": "starsector"
+      }
+    },
+    {
+      "case": "redline",
+      "colours": {
+        "share": "rgb(255, 122, 82)",
+        "shareText": "rgb(28, 11, 20)",
+        "button": "rgb(52, 32, 63)",
+        "buttonText": "rgb(255, 230, 210)",
+        "buttonEdge": "rgb(154, 97, 117)",
+        "trigger": "rgb(255, 230, 210)",
+        "player": "rgb(111, 69, 96)",
+        "playerBack": "color(srgb 0.113725 0.0627451 0.156863 / 0.88)",
+        "time": "rgb(240, 210, 196)",
+        "slider": "rgb(255, 122, 82)",
+        "brief": "rgb(255, 241, 230)",
+        "briefBack": "color(srgb 0.113725 0.0627451 0.156863 / 0.94)",
+        "panel": "color(srgb 0.113725 0.0627451 0.156863 / 0.97)",
+        "panelEdge": "rgb(111, 69, 96)",
+        "heading": "rgb(201, 163, 160)",
+        "divider": "rgb(76, 47, 72)",
+        "help": "rgb(233, 201, 187)",
+        "scene": "redline"
+      }
+    },
+    {
+      "case": "Starsector to Redline: accent read right after the landscape appeared, then 0.7 s later",
+      "first": "rgb(124, 252, 255)",
+      "later": "rgb(255, 122, 82)"
+    },
+    {
+      "case": "Reduced motion: Nocturne accent in place as soon as the landscape appeared",
+      "accent": "rgb(79, 211, 224)"
+    }
+  ],
+  "status": "passed"
+}

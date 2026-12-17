@@ -1174,6 +1174,10 @@ The owner chose Dark Eclipse for calm passages and Living Plasma for drops, then
 
 The owner approved a second pass after the recording review. Keep the existing bass attacks and wave timing. Concentrate each travelling highlight along branching veins on the authored floor so the space between them stays dark. Use a separate terrain response with a 0.85 s attack and 4 s release so the ridges can retain light when the sun closes. A build alone cannot trigger it. Pause accelerates the fade and reduced motion suppresses the afterglow. The cloud edges, granular plasma and changing prominence shapes share the existing solar phase. Camera speed, palette, terrain, beat constellations and audio analysis stay unchanged.
 
+## 2026-12-17 — Control colours follow the landscape (UI10)
+
+The owner approved per-landscape control colours. Each set has the same twelve roles so only colour changes, never layout. Bloom keeps the original palette, which came from it. Contrast minimums are enforced by a test rather than by eye: 4.5 : 1 for text, 3 : 1 for accents and edges. The landscape on screen sets the colours, not the one still loading. The landscape loading message and the scenes keep their own colours.
+
 ## 2026-12-17 — Problem messages can be closed (UI09)
 
 The owner approved a close button on problem messages. This relaxes APP01's rule that a problem stays visible: it stays until it is fixed or closed. Analysis faults while a source is connected cannot be closed, because the landscape has silently stopped responding. A closed message also drops its recovery button, since the same action stays on the player, Share or Open, and is not announced again. It is forgotten when the source state changes, following the switch notices since UI02.

@@ -1,0 +1,71 @@
+import type { CSSProperties } from 'react'
+import type { SceneId } from '../scenes/scene.ts'
+
+// UI10: the controls take their colours from the landscape on screen. Bloom keeps the
+// original colours. tests/controlPalette.test.ts holds every set to its contrast minimums.
+export interface ControlPalette {
+  text: string      // button labels, titles, focus ring
+  body: string      // status and panel text
+  label: string     // slider and time labels
+  soft: string      // help text and the status line in Options
+  faint: string     // Options section headings and the privacy note
+  accent: string    // Share a tab, sliders, the edge of a problem message
+  onAccent: string  // text on the accent
+  border: string    // button edges
+  surface: string   // button backgrounds
+  line: string      // panel and player edges
+  divider: string   // lines between Options sections
+  panel: string     // panel, player and status backgrounds, drawn slightly see-through
+}
+
+export const controlPalettes: Record<SceneId, ControlPalette> = {
+  bloom: {
+    text: '#f6d5ec', body: '#eee5f0', label: '#d2c5da', soft: '#cfc0d6', faint: '#a99db6', accent: '#c69ab7',
+    onAccent: '#171421', border: '#83718f', surface: '#29283c', line: '#65546f', divider: '#454056', panel: '#12131f',
+  },
+  // Silver lavender title, periwinkle meadow light, deep indigo night.
+  'lavender-peaks': {
+    text: '#e3dcff', body: '#efeaff', label: '#d4cdf0', soft: '#cbc4ea', faint: '#aaa2d0', accent: '#a99cf0',
+    onAccent: '#14122b', border: '#7f78b0', surface: '#262647', line: '#575085', divider: '#3d3a66', panel: '#121330',
+  },
+  // Rose title, crimson ridge light, burgundy shadow.
+  'crimson-horizon': {
+    text: '#f4c6d8', body: '#f6e4ec', label: '#e2c3d0', soft: '#dcbccb', faint: '#b897a8', accent: '#e0607f',
+    onAccent: '#1a0710', border: '#8e5a6f', surface: '#2e1622', line: '#6a3a4e', divider: '#4a2636', panel: '#170a12',
+  },
+  // Cool grey title, cyan window light, wet blue-grey steel.
+  nocturne: {
+    text: '#d2d8dc', body: '#e6ecef', label: '#c3ccd2', soft: '#bcc6cc', faint: '#96a3ab', accent: '#4fd3e0',
+    onAccent: '#061317', border: '#5f7480', surface: '#1b2430', line: '#3e505c', divider: '#2c3a44', panel: '#0b1118',
+  },
+  // Ice title, HUD cyan, deep space navy.
+  starsector: {
+    text: '#dcfaff', body: '#e9fbff', label: '#c2e3ea', soft: '#b8dce4', faint: '#8fb7c2', accent: '#7cfcff',
+    onAccent: '#04121a', border: '#4f7f91', surface: '#112235', line: '#2f5466', divider: '#1f3a4a', panel: '#060b1a',
+  },
+  // Warm white, sunset coral, dusk purple road.
+  redline: {
+    text: '#ffe6d2', body: '#fff1e6', label: '#f0d2c4', soft: '#e9c9bb', faint: '#c9a3a0', accent: '#ff7a52',
+    onAccent: '#1c0b14', border: '#9a6175', surface: '#34203f', line: '#6f4560', divider: '#4c2f48', panel: '#1d1028',
+  },
+}
+
+// CSS variables for the controls, read by index.css as --ui-<role>.
+export function controlStyle(scene: SceneId): CSSProperties {
+  const palette = controlPalettes[scene]
+  return Object.fromEntries(Object.entries(palette).map(([role, value]) =>
+    [`--ui-${role.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase())}`, value])) as CSSProperties
+}
+
+// WCAG relative luminance and contrast ratio of two #rrggbb colours.
+export function contrast(a: string, b: string): number {
+  const luminance = (hex: string) => {
+    const [r, g, bl] = [1, 3, 5].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+    })
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl
+  }
+  const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (high + 0.05) / (low + 0.05)
+}

@@ -130,6 +130,12 @@ Owner approved on 2026-12-17. Replace each landscape's help paragraph with an ap
 
 - Acceptance: unit test for the lists; headless check of headings, exact wording, the fold, scene controls, the quality note and panel heights against the code before UI06 at 1440 × 810, 390 × 844 and 320 × 568; typecheck, lint, build and tests pass. Stop for owner review.
 
+## UI10 — Control colours per landscape
+
+Owner approved on 2026-12-17. Give each landscape its own colours for the toolbar, status, player and Options, from its title colour and main light; Bloom keeps today's colours. Shapes, sizes, layout and wording are unchanged. Colours change when the landscape appears, over 0.4 s, instantly with reduced motion.
+
+- Acceptance: unit test that every landscape has a set meeting 4.5 : 1 for text and 3 : 1 for accents and edges; headless check of the colours in use for all six at 1440 × 810 and 390 × 844, the fade and reduced motion; typecheck, lint, build and tests pass. Stop for owner review.
+
 ## UI09 — Close button for problem messages
 
 Owner approved on 2026-12-17. Add a close button to problem messages that do not mean the landscape has stopped responding: a failed replacement, a file that could not be opened or played, a denied, unsupported, failed or ended share, and a blocked Play. Analysis faults while a source is connected and messages in progress keep no close button. A closed message is forgotten when the source state changes.

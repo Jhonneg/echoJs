@@ -16,18 +16,33 @@ main.experience:fullscreen { width: 100%; height: 100%; }
 main.experience:fullscreen .experience-controls { display: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 button, select, input { font: inherit; }
-button, .file-button, select { min-height: 44px; border: 1px solid #83718f; border-radius: 0.4rem; background: #29283c; color: #f6d5ec; padding: 0.55rem 0.75rem; }
+button, .file-button, select { min-height: 44px; border: 1px solid var(--ui-border, #83718f); border-radius: 0.4rem; background: var(--ui-surface, #29283c); color: var(--ui-text, #f6d5ec); padding: 0.55rem 0.75rem; }
 button, select { cursor: pointer; }
 button:disabled { opacity: 0.5; cursor: default; }
-button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid #f6d5ec; outline-offset: 3px; }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--ui-text, #f6d5ec); outline-offset: 3px; }
 .experience-controls { position: absolute; z-index: 2; left: max(var(--scene-gutter), env(safe-area-inset-left)); right: max(var(--scene-gutter), env(safe-area-inset-right)); bottom: max(var(--scene-gutter), env(safe-area-inset-bottom)); display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 0.8rem; pointer-events: none; }
 /* UI01: while music plays without input the controls fade out and stop taking clicks, so
    the first click or tap reaches the scene and only reveals them. They stay in the
    accessibility tree and focusable; any input, including Tab, shows them again. */
+/* UI10: each landscape colours the controls through --ui-* variables (controlPalette.ts).
+   Registered as colours so a landscape change fades over 0.4 s. */
+@property --ui-text { syntax: '<color>'; inherits: true; initial-value: #f6d5ec; }
+@property --ui-body { syntax: '<color>'; inherits: true; initial-value: #eee5f0; }
+@property --ui-label { syntax: '<color>'; inherits: true; initial-value: #d2c5da; }
+@property --ui-soft { syntax: '<color>'; inherits: true; initial-value: #cfc0d6; }
+@property --ui-faint { syntax: '<color>'; inherits: true; initial-value: #a99db6; }
+@property --ui-accent { syntax: '<color>'; inherits: true; initial-value: #c69ab7; }
+@property --ui-on-accent { syntax: '<color>'; inherits: true; initial-value: #171421; }
+@property --ui-border { syntax: '<color>'; inherits: true; initial-value: #83718f; }
+@property --ui-surface { syntax: '<color>'; inherits: true; initial-value: #29283c; }
+@property --ui-line { syntax: '<color>'; inherits: true; initial-value: #65546f; }
+@property --ui-divider { syntax: '<color>'; inherits: true; initial-value: #454056; }
+@property --ui-panel { syntax: '<color>'; inherits: true; initial-value: #12131f; }
+.experience-controls { color: var(--ui-body, #eee5f0); transition: --ui-text 0.4s ease, --ui-body 0.4s ease, --ui-label 0.4s ease, --ui-soft 0.4s ease, --ui-faint 0.4s ease, --ui-accent 0.4s ease, --ui-on-accent 0.4s ease, --ui-border 0.4s ease, --ui-surface 0.4s ease, --ui-line 0.4s ease, --ui-divider 0.4s ease, --ui-panel 0.4s ease; }
 .experience-controls > * { transition: opacity 0.2s ease-out; }
 .experience-controls[data-idle] > * { opacity: 0; pointer-events: none; transition: opacity 0.8s ease-in; }
 main.experience:has(> .experience-controls[data-idle]) { cursor: none; }
-@media (prefers-reduced-motion: reduce) { .experience-controls > *, .experience-controls[data-idle] > * { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .experience-controls, .experience-controls > *, .experience-controls[data-idle] > * { transition: none; } }
 .experience-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; max-width: 100%; pointer-events: auto; }
 .landscape-switcher { display: flex; align-items: center; gap: 0.35rem; min-width: 0; }
 .landscape-switcher select { min-width: 0; max-width: 100%; font-size: 0.8rem; }
@@ -35,29 +50,29 @@ main.experience:has(> .experience-controls[data-idle]) { cursor: none; }
 .scene-step { display: inline-flex; align-items: center; justify-content: center; width: 44px; flex-shrink: 0; padding: 0; }
 .scene-step svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .audio-chooser { position: static; }
-.chooser-trigger { display: flex; align-items: center; gap: 0.7rem; min-height: 44px; width: fit-content; padding: 0.4rem 0.15rem; color: #f6d5ec; font-size: 0.8rem; letter-spacing: 0.22em; text-transform: uppercase; cursor: pointer; list-style: none; text-shadow: 0 1px 8px #101322; }
+.chooser-trigger { display: flex; align-items: center; gap: 0.7rem; min-height: 44px; width: fit-content; padding: 0.4rem 0.15rem; color: var(--ui-text, #f6d5ec); font-size: 0.8rem; letter-spacing: 0.22em; text-transform: uppercase; cursor: pointer; list-style: none; text-shadow: 0 1px 8px #101322; }
 .chooser-trigger::-webkit-details-marker { display: none; }
 .chooser-trigger svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.2; }
 .audio-chooser[open] > .chooser-trigger svg { transform: rotate(180deg); }
-.audio-controls { position: absolute; bottom: calc(100% + 0.65rem); left: 0; width: min(22rem, calc(100vw - var(--scene-gutter) - var(--scene-gutter))); max-height: max(3rem, calc(100dvh - var(--scene-gutter) - var(--scene-gutter) - var(--controls-height, 8rem) - 0.65rem)); overflow-y: auto; overscroll-behavior: contain; padding: 1rem; border: 1px solid #65546f; border-radius: 0.75rem; background: rgb(18 19 31 / 97%); box-shadow: 0 12px 48px rgb(0 0 0 / 25%); font-size: 0.8rem; }
+.audio-controls { position: absolute; bottom: calc(100% + 0.65rem); left: 0; width: min(22rem, calc(100vw - var(--scene-gutter) - var(--scene-gutter))); max-height: max(3rem, calc(100dvh - var(--scene-gutter) - var(--scene-gutter) - var(--controls-height, 8rem) - 0.65rem)); overflow-y: auto; overscroll-behavior: contain; padding: 1rem; border: 1px solid var(--ui-line, #65546f); border-radius: 0.75rem; background: color-mix(in srgb, var(--ui-panel, #12131f) 97%, transparent); box-shadow: 0 12px 48px rgb(0 0 0 / 25%); font-size: 0.8rem; }
 .chooser-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .chooser-header h2 { margin: 0; font-size: 1rem; font-weight: 500; }
 .chooser-close { width: 44px; flex-shrink: 0; padding: 0; font-size: 1.4rem; border-color: transparent; background: transparent; }
 .audio-controls p { margin: 0.5rem 0 0; }
-.source-status, .source-help { color: #cfc0d6; }
-.file-name { color: #f6d5ec; overflow-wrap: anywhere; }
+.source-status, .source-help { color: var(--ui-soft, #cfc0d6); }
+.file-name { color: var(--ui-text, #f6d5ec); overflow-wrap: anywhere; }
 .source-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0; }
 .source-actions > * { font-size: 0.8rem; }
-.primary-button { background: #c69ab7; border-color: #c69ab7; color: #171421; }
+.primary-button { background: var(--ui-accent, #c69ab7); border-color: var(--ui-accent, #c69ab7); color: var(--ui-on-accent, #171421); }
 .file-button { position: relative; display: inline-flex; align-items: center; overflow: hidden; cursor: pointer; }
 .file-button input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.file-button:focus-within { outline: 2px solid #f6d5ec; outline-offset: 3px; }
+.file-button:focus-within { outline: 2px solid var(--ui-text, #f6d5ec); outline-offset: 3px; }
 .fullscreen-button { font-size: 0.8rem; }
-.scene-player { pointer-events: auto; margin-left: auto; width: min(20rem, calc(100vw - var(--scene-gutter) - var(--scene-gutter))); display: grid; gap: 0.45rem; padding: 0.65rem 0.75rem; border: 1px solid #65546f; border-radius: 0.75rem; background: rgb(18 19 31 / 88%); box-shadow: 0 8px 32px rgb(0 0 0 / 22%); font-size: 0.75rem; }
-.scene-player-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #f6d5ec; }
+.scene-player { pointer-events: auto; margin-left: auto; width: min(20rem, calc(100vw - var(--scene-gutter) - var(--scene-gutter))); display: grid; gap: 0.45rem; padding: 0.65rem 0.75rem; border: 1px solid var(--ui-line, #65546f); border-radius: 0.75rem; background: color-mix(in srgb, var(--ui-panel, #12131f) 88%, transparent); box-shadow: 0 8px 32px rgb(0 0 0 / 22%); font-size: 0.75rem; }
+.scene-player-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ui-text, #f6d5ec); }
 /* UI05: elapsed time, position bar, total time. */
-.player-progress { display: flex; align-items: center; gap: 0.5rem; color: #d2c5da; font-variant-numeric: tabular-nums; }
-.player-progress input { flex: 1; width: 0; min-width: 2rem; height: 2rem; margin: 0; accent-color: #c69ab7; cursor: pointer; }
+.player-progress { display: flex; align-items: center; gap: 0.5rem; color: var(--ui-label, #d2c5da); font-variant-numeric: tabular-nums; }
+.player-progress input { flex: 1; width: 0; min-width: 2rem; height: 2rem; margin: 0; accent-color: var(--ui-accent, #c69ab7); cursor: pointer; }
 .player-progress input:disabled { cursor: default; opacity: 0.5; }
 .player-time { min-width: 2.4rem; }
 .player-time:last-child { text-align: right; }
@@ -68,23 +83,23 @@ main.experience:has(> .experience-controls[data-idle]) { cursor: none; }
 /* APP02: Play/Pause stays reachable inside Options when the player is hidden. */
 .options-playback { display: none; margin-top: 0.75rem; }
 /* UI06: Options parts. The source part is the top of the panel under its existing heading. */
-.options-section { display: grid; gap: 0.75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #454056; }
-.options-section h3 { margin: 0; color: #a99db6; font-size: 0.7rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; }
+.options-section { display: grid; gap: 0.75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--ui-divider, #454056); }
+.options-section h3 { margin: 0; color: var(--ui-faint, #a99db6); font-size: 0.7rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; }
 .reactions-toggle { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; width: 100%; min-height: 44px; margin: -0.6rem 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; }
 .reactions-toggle svg { flex-shrink: 0; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.2; }
 .reactions-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
 .scene-reactions[hidden] { display: none; }
 .scene-reactions { display: grid; gap: 0.3rem; margin: 0; line-height: 1.35; }
 .scene-reactions > div { display: grid; grid-template-columns: 6.5rem 1fr; gap: 0.6rem; }
-.scene-reactions dt { color: #f6d5ec; }
-.scene-reactions dd { margin: 0; color: #cfc0d6; }
+.scene-reactions dt { color: var(--ui-text, #f6d5ec); }
+.scene-reactions dd { margin: 0; color: var(--ui-soft, #cfc0d6); }
 @media (max-width: 360px) { .scene-reactions > div { grid-template-columns: 1fr; gap: 0; } }
-.slider-control { display: flex; align-items: center; gap: 0.6rem; color: #d2c5da; }
-.slider-control input { flex: 1; width: 0; min-width: 2rem; accent-color: #c69ab7; }
+.slider-control { display: flex; align-items: center; gap: 0.6rem; color: var(--ui-label, #d2c5da); }
+.slider-control input { flex: 1; width: 0; min-width: 2rem; accent-color: var(--ui-accent, #c69ab7); }
 .slider-control output { min-width: 2.5rem; text-align: right; font-variant-numeric: tabular-nums; }
-.quality-control { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; color: #d2c5da; }
+.quality-control { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; color: var(--ui-label, #d2c5da); }
 .audio-controls .quality-control .source-help { flex: 1 1 100%; margin: 0; }
-.audio-controls .privacy-note { margin-top: 1rem; color: #a99db6; font-size: 0.7rem; }
+.audio-controls .privacy-note { margin-top: 1rem; color: var(--ui-faint, #a99db6); font-size: 0.7rem; }
 @media (max-width: 360px) { .audio-controls { padding: 0.8rem; } }
 @media (max-width: 740px) {
   /* Landscape + Options share a row, sources below. With large text, Options wraps
@@ -103,15 +118,15 @@ main.experience:has(> .experience-controls[data-idle]) { cursor: none; }
 
 /* APP01: low-rate source health stays visible outside the Options disclosure. */
 .audio-feedback { flex: 0 0 100%; pointer-events: auto; }
-.audio-feedback-body { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; width: fit-content; max-width: min(38rem, 100%); padding: .5rem .75rem; border: 1px solid #65546f; border-radius: .5rem; background: rgb(18 19 31 / 94%); color: #eee5f0; font-size: .8rem; }
+.audio-feedback-body { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; width: fit-content; max-width: min(38rem, 100%); padding: .5rem .75rem; border: 1px solid var(--ui-line, #65546f); border-radius: .5rem; background: color-mix(in srgb, var(--ui-panel, #12131f) 94%, transparent); color: var(--ui-body, #eee5f0); font-size: .8rem; }
 .audio-feedback p { margin: 0; flex: 1; min-width: min(12rem, 100%); overflow-wrap: anywhere; }
 .audio-feedback button { font-size: .8rem; }
-.audio-feedback[data-tone="error"] .audio-feedback-body { border-color: #c69ab7; }
+.audio-feedback[data-tone="error"] .audio-feedback-body { border-color: var(--ui-accent, #c69ab7); }
 /* UI09: close a problem message; same look as the Options close button. */
 .audio-feedback .feedback-close { width: 44px; min-height: 44px; flex-shrink: 0; margin: -.35rem -.45rem -.35rem 0; padding: 0; font-size: 1.4rem; line-height: 1; border-color: transparent; background: transparent; }
 /* UI07: normal states show a dot and a word; with no source, nothing. The sentence stays for screen readers. */
 .audio-feedback[data-display="hidden"], .audio-feedback[data-display="brief"] .audio-feedback-body { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
-.audio-feedback .audio-brief { display: flex; align-items: center; gap: .45rem; flex: none; min-width: 0; width: fit-content; padding: .3rem .65rem; border-radius: .5rem; background: rgb(18 19 31 / 94%); color: #eee5f0; font-size: .8rem; }
+.audio-feedback .audio-brief { display: flex; align-items: center; gap: .45rem; flex: none; min-width: 0; width: fit-content; padding: .3rem .65rem; border-radius: .5rem; background: color-mix(in srgb, var(--ui-panel, #12131f) 94%, transparent); color: var(--ui-body, #eee5f0); font-size: .8rem; }
 .audio-dot { width: .5rem; height: .5rem; border: 1.5px solid currentColor; border-radius: 50%; }
 .audio-dot[data-live] { background: currentColor; }
 @media (max-height: 420px) {
