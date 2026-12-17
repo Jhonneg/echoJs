@@ -10,7 +10,13 @@ export const bladeX = 3.75, bladeY = 4.26, bladeZ = -1.77
 const letters = {
   N: [0, 0, 0, 1, 1, 0, 1, 1],
   O: [0.2, 0, 0, 0.2, 0, 0.8, 0.2, 1, 0.8, 1, 1, 0.8, 1, 0.2, 0.8, 0, 0.2, 0],
-  V: [0, 1, 0.5, 0, 1, 1],
+  D: [0, 0, 0, 1, 0.64, 1, 1, 0.75, 1, 0.25, 0.64, 0, 0, 0],
+  U: [0, 1, 0, 0.2, 0.2, 0, 0.8, 0, 1, 0.2, 1, 1],
+  L: [0, 1, 0, 0, 1, 0],
+  S: [1, 1, 0.18, 1, 0, 0.84, 0, 0.65, 0.18, 0.5, 0.82, 0.5, 1, 0.35, 1, 0.16, 0.82, 0, 0, 0],
+  F: [1, 1, 0, 1, 0, 0.5, 0.8, 0.5, 0, 0.5, 0, 0],
+  W: [0, 1, 0.18, 0, 0.5, 0.55, 0.82, 0, 1, 1],
+  K: [0, 1, 0, 0, 0, 0.46, 1, 1, 0, 0.46, 1, 0],
   A: [0, 0, 0.5, 1, 1, 0, 0.84, 0.32, 0.16, 0.32],
   R: [0, 0, 0, 1, 0.82, 1, 1, 0.83, 1, 0.63, 0.82, 0.47, 0, 0.47, 0.5, 0.47, 1, 0],
   B: [0, 0, 0, 1, 0.82, 1, 1, 0.84, 1, 0.65, 0.8, 0.5, 0, 0.5, 0.8, 0.5, 1, 0.35, 1, 0.15, 0.82, 0, 0, 0],
@@ -45,9 +51,15 @@ function signShader(vertical: boolean) {
   }
   float textDistance(vec2 p){
     float d=10.;
-    ${vertical ? lettering(['N', 'O', 'V', 'A'], true) : lettering(['O', 'R', 'B', 'I', 'T'], false)}
+    ${vertical ? lettering(['B', 'I', 'D', 'U'], true) : lettering(['L', 'A', 'I', 'N'], false)}
     return d;
   }
+  ${vertical ? '' : `
+  float softworksDistance(vec2 p){
+    float d=10.;
+    ${lettering(['S', 'O', 'F', 'T', 'W', 'O', 'R', 'K', 'S'], false)}
+    return d;
+  }`}
   float neon(float d,float w){
     return 1.-smoothstep(w*.5,w*1.4,d)+.34*exp(-d*0.42/w);
   }
@@ -75,8 +87,11 @@ function signShader(vertical: boolean) {
       float face=(1.-smoothstep(-.012,0.,disk))*(.08+.23*stripes);
       color=vec3(.03,.69,1.)*(face+neon(abs(disk),.006));
       color+=mask*vec3(1.,.32,.1)*(neon(band,.009)+neon(length(r-moon),.02));
-      float label=textDistance((p+vec2(0.,.28))*vec2(7.1,7.7));
-      color+=vec3(.38,.92,1.)*neon(label,.078);
+      if(p.y<-.14){
+        float name=textDistance((p+vec2(0.,.255))*vec2(6.8,8.4));
+        float subtitle=softworksDistance((p+vec2(0.,.406))*vec2(11.2,11.8));
+        color+=vec3(.38,.92,1.)*(neon(name,.078)+neon(subtitle,.075));
+      }
       color*=.84+.16*sin(vUv.y*312.-time*3.);
     `
     }
@@ -85,8 +100,8 @@ function signShader(vertical: boolean) {
     #include <colorspace_fragment>
   }`
 }
-const orbit = signShader(false),
-  nova = signShader(true)
+const lainSoftworks = signShader(false),
+  bidu = signShader(true)
 export function NeonAds({ district, reduced }: { district: RefObject<District>; reduced: boolean }) {
   const left = useRef<ShaderMaterial>(null),
     right = useRef<ShaderMaterial>(null)
@@ -103,7 +118,7 @@ export function NeonAds({ district, reduced }: { district: RefObject<District>; 
         <shaderMaterial
           ref={left}
           vertexShader={vertex}
-          fragmentShader={orbit}
+          fragmentShader={lainSoftworks}
           uniforms={{ time: { value: 0 }, power: { value: 1 } }}
           transparent
           depthWrite={false}
@@ -115,7 +130,7 @@ export function NeonAds({ district, reduced }: { district: RefObject<District>; 
         <shaderMaterial
           ref={right}
           vertexShader={vertex}
-          fragmentShader={nova}
+          fragmentShader={bidu}
           uniforms={{ time: { value: 0 }, power: { value: 1 } }}
           transparent
           depthWrite={false}

@@ -1,6 +1,6 @@
 import { clampSignal, smooth, type SixBandName } from '../../audio/signal.ts'
 import { musicFeaturesFresh, type MusicFeatureReader, type OnsetEvent } from '../../audio/musicFeatures.ts'
-import { onsetEnvelope } from '../crimson-horizon/musicPilot.ts'
+import { crimsonVisualDrive, onsetEnvelope } from '../crimson-horizon/musicPilot.ts'
 import { crimsonLowAccentDrive } from '../crimson-horizon/response.ts'
 import { RIDGE_SHADING } from './shading.ts'
 import { createMoonlight, resetMoonlight, updateMoonlight } from './moonlight.ts'
@@ -18,7 +18,7 @@ export function createLavenderResponse() {
   return {
     session: -1, sequence: 0, frame: -1, sampleTime: -1, cursor: 0, count: 0,
     fresh: false, moonEnabled: false, light: createMoonlight(),
-    lowHits: [] as OnsetEvent[], lowPulse: 0,
+    lowHits: [] as OnsetEvent[], lowPulse: 0, bassBody: 0, pulse: 0,
     context: { intensity: 0, brightness: 0, brightnessValid: false, activity: 0 },
     ridges: RIDGE_BANDS.map(band => ({ band: band as SixBandName, target: 0, sustained: 0, accent: 0,
       onsetSequence: 0, onsetTimeSeconds: 0, onsetStrength: 0 })),
@@ -126,6 +126,13 @@ export function updateLavenderResponse(state: LavenderResponse, reader: MusicFea
     if (age > 2) state.lowHits.splice(i, 1)
     else state.lowPulse = Math.max(state.lowPulse, crimsonLowAccentDrive(hit.strength) * onsetEnvelope(age) * gain)
   }
+  // Breathe on the same beat as the Crimson and Redline suns: held bass sets
+  // the body and each low hit adds a smaller attack on top.
+  const body = enabled && !reducedMotion ? crimsonVisualDrive(view.energy.six.bass) * gain : 0
+  state.bassBody = smooth(state.bassBody, body, dt, .18, .65)
+  if (!body && state.bassBody < .0001) state.bassBody = 0
+  if (reset || gain === 0 || reducedMotion) state.bassBody = 0
+  state.pulse = .75 * state.bassBody + .25 * state.lowPulse
   state.sequence = Math.max(state.sequence, view.sequence)
   return state
 }

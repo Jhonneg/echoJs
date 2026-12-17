@@ -2,6 +2,14 @@
 
 Owner workflow from 2026-12-15 onward — commit each task locally when the owner approves the result. Push only with separate explicit permission.
 
+## Lavender Peaks · Highlights on the sun pulse — OWNER REVIEW PENDING — 2026-12-16
+
+- Committed the earlier Lavender work locally as `d75e8f1` at the owner’s request. The separate Nocturne sign change in `NeonAds.tsx` remains uncommitted.
+- Updated `response.ts`, `windflowerResponse.ts`, `windflowerShaders.ts`, `LavenderPeaksScene.tsx`, the Lavender and Windflower response tests, Options help and README. Lavender now computes the Redline sun pulse: 75% smoothed bass body with 0.18 s rise and 0.65 s fall, plus 25% low-hit attack. Valley snow and petal edges light only on this pulse. Removed light from treble sparkle, high-mid groups and low-mid waves. These still bend the flowers, and treble still lifts the fireflies. Sub-bass distance glow, moon timing, mist and camera drift are unchanged.
+- A new test plays rapid kicks, held bass, hats and mids through the shared analysis at 30, 60 and 120 Hz. The Lavender pulse matched Redline’s `sunPulse` within 1e-8 on every frame and released to zero under reduced motion.
+- Played the generated night track in muted headless Brave on Linux via Playwright on production builds at 1280 × 720 on Standard, before (`d75e8f1`) and after. Temporary instrumentation sampled lighting uniforms each frame. With the meadow lit from 17.23 s to 25.4 s across 13 kicks, before showed 26 distinct highlight peaks, 13 between kicks, excluding the uncaptured low-mid wave. After showed 13 peaks, all within 0.3 s of a kick. Petal highlight peak was 0.48 versus 0.53 before. No browser errors. The screenshot showed the same composition.
+- Passed 520 tests with the two known voice misses, typecheck, lint and build. Existing bundle size warning remains. Next is owner review with permitted music. Low, mobile, physical devices and performance were not retested. No commit or push.
+
 ## Lavender Peaks · Atmospheric motion — OWNER REVIEW PENDING — 2026-12-16
 
 - Updated `LavenderPeaksScene.tsx`, `windflowerGeometry.ts` and `windflowerShaders.ts`. Added `windflowerMotion.ts` and expanded the Windflower tests. Wind moves up the slope in broader waves, fireflies lift in small groups, mist rolls between ridges and cloud detail continues traveling during the reveal. Slow camera drift adds more movement to nearby flowers than to distant peaks. The existing midrange envelope controls the curtain’s speed. The Blender artwork, band assignments and moon timing are unchanged.

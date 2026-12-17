@@ -244,13 +244,10 @@ void main(){
   vec3 paint = stem ? mix(baseTint,tipTint,f) : petal*headTint;
   tint = paint*mix(vec3(.23,.24,.47),vec3(1.),light.w);
   if(!stem && lavender > .5){
-    float sparkle = smoothstep(.68,.97,seed.z)*smoothstep(.65,.98,f);
-    // Preserve each petal's painted folds and pick out its lit edge.
+    // Preserve each petal's painted folds and pick out its lit edge on the
+    // shared bass pulse. Varying the strength per plant keeps the swell organic.
     float edge = smoothstep(.02,.5,paint.b);
-    tint += light.w*edge*(
-      vec3(.28,.048,.44)*wave*(.55+.45*seed.x) +
-      vec3(.33,.15,.43)*cluster +
-      vec3(.69,.56,.34)*accents.w*sparkle);
+    tint += light.w*edge*accents.w*(.55+.45*seed.x)*vec3(.31,.09,.44);
   }
   gl_Position = clipPoint(projectPoint(p)+parallax(root.y),p.y);
 }`

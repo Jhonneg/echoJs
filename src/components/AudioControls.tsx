@@ -307,9 +307,9 @@ export function AudioControls(props: Props) {
                   <p className="source-help">
                     Mids sway the lavender and lift the mist. Clouds glow as the music
                     builds, then part on a drop to reveal the moon and aurora.
-                    In moonlight, bass lights the ridges, mids send violet waves
-                    across the flowers and treble lifts the fireflies and lights
-                    the petal tips.
+                    In moonlight, the ridges and lavender glow on the bass beat,
+                    like the Crimson and Redline suns, and treble lifts the
+                    fireflies.
                     Move the mouse to shift your view.
                   </p>
                 )}

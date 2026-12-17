@@ -1149,3 +1149,7 @@ The owner chose live review in ECHO using the Blender study. Keep the Lavender P
 ## 2026-12-16 — Independent motion in Lavender Peaks
 
 The owner wanted more movement after the moon reveal. Give the clouds, valley mist, flowers and fireflies different periods so the whole scene no longer repeats every eight seconds. Let the existing midrange response gradually change the aurora’s pace. Keep the moon fixed and use depth for restrained camera drift. Reduced motion holds the ambient pose. No new audio signals or changes to the drop detector.
+
+## 2026-12-16 — Lavender highlights follow the sun pulse
+
+The owner felt the moonlit meadow lit up too often and lost the rhythm. Use the Crimson and Redline sun pulse for every moonlit highlight in Lavender Peaks: 75% smoothed bass body and 25% low-hit attack, with the same rise and fall times. The valley snow and petal edges follow this pulse. Treble sparkle, high-mid groups and low-mid waves still move the flowers and fireflies but no longer light them. Sub-bass distance glow, moon timing and ambient motion are unchanged.

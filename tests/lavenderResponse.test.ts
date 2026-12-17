@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createLavenderResponse, updateLavenderResponse, RIDGE_BANDS, lavenderDrive} from '../src/scenes/lavender-peaks/response.ts'
 import {createMusicFeatureStore, type OnsetBand} from '../src/audio/musicFeatures.ts'
+import {createMusicAnalysis} from '../src/audio/music/analysis.ts'
+import {createLighting, updateLighting} from '../src/scenes/redline/music.ts'
 import type {SixBandValues} from '../src/audio/signal.ts'
 import {RIDGE_SHADING} from '../src/scenes/lavender-peaks/shading.ts'
 
@@ -156,4 +158,28 @@ test('Lavender retains its MI input alongside the migrated Bloom and existing Cr
   }
   assert.match(app,/<BloomScene[^>]*musicFeatures=\{analysis.musicFeatures!\}/)
   assert.match(app,/<CrimsonHorizonScene.*signal=\{analysis.signal\}/)
+})
+
+test('the Lavender pulse keeps the Redline sun rhythm on rapid kicks, held bass and release', () => {
+  for (const hz of [30, 60, 120]) {
+    const music = createMusicAnalysis(), bins = new Float32Array(1024).fill(-Infinity)
+    const lavender = createLavenderResponse(), redline = createLighting()
+    let peak = 0
+    for (let i = 0; i < 6 * hz; i++) {
+      const now = i / hz
+      const kicks = now >= 1 && now < 2 && now % .2 < .09
+      bins[4] = kicks || (now >= 2 && now < 3) ? -26 : -Infinity
+      // Treble and mids must not add highlights of their own.
+      bins[60] = bins[300] = now % .125 < .03 ? -26 : -Infinity
+      music.update(bins, 48000, 2048, now * 1000, true)
+      updateLavenderResponse(lavender, music.reader, 1 / hz, now, 1, false)
+      updateLighting(redline, music.reader.read(), now, 1 / hz, 1, false)
+      assert.ok(Math.abs(lavender.pulse - redline.sunPulse) < 1e-8, `${hz} Hz at ${now}: ${lavender.pulse} vs ${redline.sunPulse}`)
+      peak = Math.max(peak, lavender.pulse)
+    }
+    assert.ok(peak > .5)
+    assert.ok(lavender.pulse < .01)
+    updateLavenderResponse(lavender, music.reader, 1 / hz, 6, 1, true)
+    assert.equal(lavender.pulse, 0)
+  }
 })

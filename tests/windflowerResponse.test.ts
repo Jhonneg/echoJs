@@ -19,14 +19,14 @@ test('each of the six bands reaches only its intended landscape effect', () => {
   for (let band = 0; band < 6; band++) {
     const { response, run } = fixture()
     response.ridges[band].target = .4
-    const { gust, wave, mist, fireflyLift, horizon, silver, clusters, glint } = run(36)
+    const { gust, wave, mist, fireflyLift, horizon, silver, clusters } = run(36)
     assert.equal(gust > 0, band === 3)
     assert.ok(wave.every(value => (value > 0) === (band === 3)))
     assert.equal(mist > 0, band === 2 || band === 3)
     assert.equal(horizon > 0, band === 5)
-    assert.equal(silver > 0, band === 4)
+    // Bass light comes only from the shared pulse, never from a ridge level.
+    assert.equal(silver, 0)
     assert.equal(clusters > 0, band === 2)
-    assert.equal(glint > 0, band < 2)
     assert.equal(fireflyLift > 0, band < 2)
   }
 })
@@ -55,7 +55,7 @@ test('mid and high attacks stir the meadow before mist builds, then release on s
     assert.ok(value > .95 && value <= 1)
   response.fresh = false
   run(600)
-  assert.ok(Math.max(...state.wave, state.mist, state.fireflyLift, state.horizon, state.silver, state.clusters, state.glint) < .001)
+  assert.ok(Math.max(...state.wave, state.mist, state.fireflyLift, state.horizon, state.silver, state.clusters) < .001)
 })
 
 test('reduced motion, zero gain and session changes clear the extra movement', () => {
@@ -71,10 +71,12 @@ test('reduced motion, zero gain and session changes clear the extra movement', (
   run(30)
   response.session++
   response.fresh = false
-  const before = state.silver
+  // The shared pulse releases on its own after the music stops.
+  response.pulse = .3
   run(1)
-  assert.ok(state.silver > 0 && state.silver < before)
+  assert.equal(state.silver, .3)
   response.fresh = true
+  response.pulse = 0
   for (const ridge of response.ridges) ridge.target = 0
   run(1)
   assert.deepEqual(state, { ...createWindflowerResponse(), session: response.session, elapsed: 1 / 60 })
@@ -86,7 +88,7 @@ test('the response stays consistent across display rates', () => {
     for (const ridge of response.ridges) ridge.target = .6
     return run(hz / 2)
   })
-  for (const key of ['gust', 'mist', 'fireflyLift', 'horizon', 'silver', 'clusters', 'glint'] as const) {
+  for (const key of ['gust', 'mist', 'fireflyLift', 'horizon', 'silver', 'clusters'] as const) {
     const values = results.map(r => r[key])
     assert.ok(Math.max(...values) - Math.min(...values) < .01)
   }
@@ -113,4 +115,17 @@ test('a short low-mid accent travels across the slope without losing its peak', 
     assert.ok(state.gust < .06)
     assert.ok(state.mist > 0 && state.mist < .1)
   }
+})
+
+test('moonlit highlights follow only the shared bass pulse', () => {
+  const { response, state, run } = fixture()
+  for (const ridge of response.ridges) { ridge.target = .8; ridge.accent = 1 }
+  run(30)
+  assert.equal(state.silver, 0)
+  response.pulse = .62
+  run(1)
+  assert.equal(state.silver, .62)
+  response.pulse = 0
+  run(1)
+  assert.equal(state.silver, 0)
 })

@@ -7,7 +7,7 @@ const step = .05
 
 export function createWindflowerResponse() {
   return {
-    session: -1, horizon: 0, bassGlow: 0, silver: 0, clusters: 0, glint: 0,
+    session: -1, horizon: 0, silver: 0, clusters: 0,
     gust: 0, mist: 0, fireflyLift: 0, elapsed: 0,
     history: new Float32Array(GUST_SAMPLES), wave: new Float32Array(GUST_SAMPLES),
   }
@@ -40,7 +40,7 @@ export function updateWindflowerResponse(
   const disabled = reduced || clampSignal(reactivity) === 0
   // Let a stopped source fade. A new live source starts without the old wave.
   if (disabled || (state.session !== response.session && response.fresh)) {
-    state.horizon = state.bassGlow = state.silver = state.clusters = state.glint = 0
+    state.horizon = state.silver = state.clusters = 0
     state.session = response.session
     state.gust = state.mist = state.fireflyLift = state.elapsed = 0
     state.history.fill(0)
@@ -49,7 +49,7 @@ export function updateWindflowerResponse(
   }
 
   // The existing reader has already applied gain and qualified each accent.
-  const [air, presence, highMid, lowMid, bass, sub] = response.ridges
+  const [air, presence, highMid, lowMid, , sub] = response.ridges
   const dt = Number.isFinite(delta) ? Math.min(step, Math.max(0, delta)) : 0
   const live = response.fresh
   const gust = 1.55 * lowMid.target + 1.2 * lowMid.accent
@@ -59,13 +59,12 @@ export function updateWindflowerResponse(
   const high = Math.max(0, Math.max(air.target, presence.target) - .002)
   const treble = high / (.043 + high) + .55 * Math.max(air.accent, presence.accent)
 
-  // Reserve the bright silver for individual hits. Only the dim underlying
-  // glow needs smoothing, since the shared pulse already has its own attack.
   state.horizon = smooth(state.horizon, live ? .22 * sub.target : 0, dt, .18, .65)
-  state.bassGlow = smooth(state.bassGlow, live ? .15 * bass.target : 0, dt, .18, .65)
-  state.silver = state.bassGlow + (live ? .85 * response.lowPulse : 0)
+  // All moonlit highlights share the suns' bass pulse so the meadow keeps one
+  // beat. It carries its own attack and release, including after the music stops.
+  state.silver = response.pulse
+  // High mids still bend flower groups, but no longer light them.
   state.clusters = smooth(state.clusters, live ? clampSignal(2.2 * highMid.target + .8 * highMid.accent) : 0, dt, .045, .19)
-  state.glint = smooth(state.glint, live ? clampSignal(treble) : 0, dt, .025, .11)
   moveGust(state, live ? clampSignal(gust) : 0, dt)
   state.mist = smooth(state.mist, live ? mist : 0, dt, .4, .8)
   state.fireflyLift = smooth(state.fireflyLift, live ? clampSignal(treble) : 0, dt, .045, .32)

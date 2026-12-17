@@ -66,8 +66,9 @@ function Ridge({ quality, reduced, musicFeatures, reactivity, pointer }: Props &
     const valleyLight = valley * visible
     const meadowLight = meadow * visible
     light.set(build, opening, valleyLight, meadowLight)
-    // The plant shader also uses clusters and waves for unlit movement.
-    accents.set(field.horizon * valleyLight, field.silver * valleyLight, field.clusters, field.glint)
+    // The plant shader uses clusters and waves for unlit movement only.
+    // The plant shader lights petal edges with the pulse in .w, scaled by meadow light.
+    accents.set(field.horizon * valleyLight, field.silver * valleyLight, field.clusters, field.silver)
     weather.set(field.mist, field.fireflyLift * meadowLight)
     advanceWindflowerMotion(motion, delta, field.mist, reduced)
     phases.set(motion.clouds, motion.fog, motion.wind, motion.flies)
