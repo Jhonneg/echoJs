@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createTerrainChunk, terrainHeight, sampleTerrain, CHUNK_LENGTH, CHUNK_WIDTH } from '../src/scenes/crimson-horizon/terrain.ts'
+import { createTerrainChunk, terrainHeight, sampleTerrain, sampleNormal, CHUNK_LENGTH, CHUNK_WIDTH } from '../src/scenes/crimson-horizon/terrain.ts'
 import { gradientNoise, ridgedMultifractal } from '../src/scenes/crimson-horizon/noise.ts'
 import { createViewMotion, updateViewMotion, VIEW_LIMITS } from '../src/scenes/crimson-horizon/cameraMotion.ts'
 
@@ -40,6 +40,47 @@ test('terrain chunks are finite three-dimensional meshes with open matching ends
       assert.ok((a[0] === b[0] && Math.abs(a[0]) === CHUNK_WIDTH / 2)
         || (a[2] === b[2] && [0, -CHUNK_LENGTH].includes(a[2])), 'only outer boundaries may be open')
     }
+  }
+})
+
+test('the inner banks get finer spacing while the original floor grid stays intact', () => {
+  const { positions, normals } = createTerrainChunk(0)
+  const row = new Map<number, number>()
+  for (let i = 0; i < positions.length; i += 3) {
+    if (positions[i + 2] === -24) row.set(positions[i], i)
+  }
+  const columns = [...row.keys()].sort((a, b) => a - b)
+  assert.deepEqual(columns.filter(x => Math.abs(x) <= 6), Array.from({ length: 13 }, (_, i) => i - 6))
+  for (const [x, i] of row) {
+    if (Math.abs(x) > 6) continue
+    assert.equal(positions[i + 1], Math.fround(terrainHeight(x, -24)))
+    assert.deepEqual(normals.slice(i, i + 3), new Float32Array(sampleNormal(x, -24)))
+  }
+  for (const side of [-1, 1]) {
+    const bank = columns.filter(x => x * side >= 6 && x * side <= 20)
+    assert.ok(bank.length >= 29)
+    for (let i = 1; i < bank.length; i++) assert.ok(bank[i] - bank[i - 1] <= .5)
+  }
+})
+
+test('mountain filtering softens abrupt changes without flattening the ridges', () => {
+  const { positions } = createTerrainChunk(0)
+  for (const x of [-12, 12]) {
+    const heights = new Map<number, number>()
+    for (let i = 0; i < positions.length; i += 3) {
+      if (positions[i] === x) heights.set(positions[i + 2], positions[i + 1])
+    }
+    const depths = [...heights.keys()].sort((a, b) => a - b)
+    const raw = depths.map(z => terrainHeight(x, z))
+    const filtered = depths.map(z => heights.get(z)!)
+    const roughness = (h: number[]) => {
+      let sum = 0
+      for (let i = 1; i < h.length - 1; i++) sum += Math.abs(h[i - 1] - 2 * h[i] + h[i + 1])
+      return sum
+    }
+    assert.ok(roughness(filtered) < .85 * roughness(raw))
+    const range = (h: number[]) => Math.max(...h) - Math.min(...h)
+    assert.ok(range(filtered) > .9 * range(raw))
   }
 })
 

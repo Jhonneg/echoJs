@@ -84,11 +84,13 @@ void main() {
   vec3 ray = normalize(vWorld - cameraPosition);
   float depth = distance(cameraPosition, vWorld);
   float facing = dot(normal, normalize(sunPosition - vWorld));
-  float directional = floor(clamp(facing, 0.0, 0.999) * 3.0) / 2.0;
+  // Keep the dark floor shading and let light roll continuously over the banks.
+  float floorLight = floor(clamp(facing, 0.0, 0.999) * 3.0) / 2.0;
+  float directional = mix(floorLight, smoothstep(-.36, .78, facing), smoothstep(.02, .22, vFeatures.z));
   vec3 color = vec3(0.022, 0.006, 0.012) + vec3(0.045, 0.008, 0.016) * directional;
   // A restrained warm fill keeps upward slopes readable without washing them gray.
   color += vec3(0.006, 0.002, 0.005) * smoothstep(0.0, 1.0, normal.y);
-  // Static bank tones separate middle-distance facets from the dark near valley.
+  // Static bank tones separate middle-distance slopes from the dark near valley.
   float middleDistance = smoothstep(12.0, 35.0, depth) * (1.0 - smoothstep(55.0, 95.0, depth));
   float bankFill = middleDistance * vFeatures.z * (0.4 + 0.6 * max(normal.y, 0.0));
   color += vec3(.012, .0035, .013) * bankFill;
@@ -217,6 +219,12 @@ void main() {
   float lit = mix(min(.65,ignition),ignition,smoothstep(arrival-.17,arrival+.07,front));
   float side = .18+.82*sunward;
   float ridge = exp(-abs(vFeatures.x)*6.)*rimMask;
+  // A soft spill over both sets of crests reveals the folds on the shaded
+  // side. Follow the light front so the near slopes never light up early.
+  float spur = exp(-abs(vFeatures.y)*10.)*rimMask;
+  float wrap = smoothstep(-.72, .45, facing + .24 * normal.y);
+  float relief = (.60 * ridge + .24 * spur + .16 * ridge * spur) * (.22 + .78 * wrap);
+  color += vec3(.28, .008, .04) * relief * (.28 + .72 * lit);
   float reflected = side*(ridge*.52+rimMask*(.04+.14*directional));
   color += vec3(.78,.012,.082)*reflected*(.055+.34*lit+.65*wash);
   color += vec3(.65,.038,.095)*rim*(lit+wash);
