@@ -1,8 +1,10 @@
 # Landscape ideas
 
-Owner ideas for future landscapes, recorded 2026-12-17. Ideas only: none is planned or approved. Each needs its own plan and owner approval before any work.
+Owner ideas recorded 2026-12-17. Each landscape needs its own plan and owner approval.
 
-## 1. Crystal Skies (working name, from the concept's caption)
+## 1. Delirium (original working name Crystal Skies)
+
+On 2026-12-18 the owner chose [direction A with a larger skyline](evidence/crystal-skies/preview/desktop.webp) for a static preview. The original inspiration below informed the palette. The new composition opens up the sky and places the palms on the right.
 
 Concept art: [crystal-skies-concept.png](../references/landscape-ideas/crystal-skies-concept.png).
 

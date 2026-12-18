@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createTerrainChunk, terrainHeight, sampleTerrain, sampleNormal, CHUNK_LENGTH, CHUNK_WIDTH } from '../src/scenes/crimson-horizon/terrain.ts'
 import { gradientNoise, ridgedMultifractal } from '../src/scenes/crimson-horizon/noise.ts'
-import { createViewMotion, updateViewMotion, VIEW_LIMITS } from '../src/scenes/crimson-horizon/cameraMotion.ts'
+import { createViewMotion, updateViewMotion, VIEW_LIMITS, SUN_HEIGHT, hoveringSunY, haloY } from '../src/scenes/crimson-horizon/cameraMotion.ts'
 
 test('terrain chunks are finite three-dimensional meshes with open matching ends', () => {
   const { positions, features, normals, folds } = createTerrainChunk(0)
@@ -146,5 +146,30 @@ test('neighboring chunk boundaries share exact height, normals and shader featur
     const end = boundary(createTerrainChunk(index), -CHUNK_LENGTH)
     const start = boundary(createTerrainChunk(index + 1), 0)
     assert.deepEqual(end, start)
+  }
+})
+
+test('low hover stays continuous across chunk boundaries and freezes at the preview height', () => {
+  assert.equal(SUN_HEIGHT, 11)
+  assert.equal(hoveringSunY(72, false), 11.38)
+  assert.equal(hoveringSunY(216, false), 10.62)
+  for (let chunk = 1; chunk <= 12; chunk++) {
+    const distance = chunk * CHUNK_LENGTH
+    assert.equal(hoveringSunY(distance, true), SUN_HEIGHT)
+    assert.equal(hoveringSunY(distance, false), hoveringSunY(distance + 288, false))
+    assert.ok(Math.abs(hoveringSunY(distance - .001, false) - hoveringSunY(distance, false)) < .00001)
+  }
+})
+
+test('the halo tracks the sun and even the full bass disc clears the centre of the pass', () => {
+  for (const cameraY of [3.5 - VIEW_LIMITS.y, 3.5, 3.5 + VIEW_LIMITS.y]) {
+    for (const distance of [0, 72, 216]) {
+      const y = hoveringSunY(distance, false)
+      assert.ok(Math.abs((haloY(y, cameraY) - cameraY) / 99 - (y - cameraY) / 88) < 1e-10)
+      // The centre of the saddle is at height zero 64 units ahead. Measure
+      // the perpendicular distance from the sphere centre to that sightline.
+      const separation = (64 * (y - cameraY) + 88 * cameraY) / Math.hypot(64, cameraY)
+      assert.ok(separation > 9.2 * 1.2)
+    }
   }
 })

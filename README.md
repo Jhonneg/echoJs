@@ -11,14 +11,14 @@ There is nothing to sign up for and no server. Your audio is analysed on your ow
 
 ## Landscapes
 
-Pick one of the six landscapes from the toolbar at the bottom of the screen. You can switch while music plays without interrupting it. Every landscape follows the shape of a song as well as its sound: build-ups and drops look clearly different from verses and quiet passages.
+Pick a landscape from the toolbar at the bottom of the screen. You can switch while music plays without interrupting it. Six landscapes respond to music. The seventh, [Delirium](docs/evidence/delirium/environment/desktop.webp), is a static preview of a neon city across a palm-framed bay.
 
 | | |
 |---|---|
 | ![Bloom](docs/images/bloom.jpg) | ![Nocturne](docs/images/nocturne.jpg) |
 | **Bloom.** A cracked monolith with a glowing seam floats over a mirror-still lake. Snow-capped ranges rise behind it under green and pink aurora, with glowing rivers in the valleys. Bass fills the sky with aurora light and low hits ripple the lake. A build-up quickens the aurora, darkens the sky and lifts the mist, and the drop breaks into an aurora storm over the land and the lake. | **Nocturne.** A rainy industrial crossing at night under a railway bridge, with distant towers. Magenta, cyan and violet lights each answer to a different part of the music. Builds light the street toward you, drops call an express train across the bridge, and the towers slowly fill with light over a whole section. |
 | ![Lavender Peaks](docs/images/enchanted-lavender.jpg) | ![Crimson Horizon](docs/images/crimson-horizon.jpg) |
-| **Lavender Peaks.** A drop parts the clouds and draws the view into the valley. Mist rolls beneath a rippling aurora as amber fireflies rise in groups. Moonlight sweeps from the snowy peaks into the lavender. Thin clouds cross the steady moon, with silver wisps flowing around its rim. | **Crimson Horizon.** Glide through a valley beneath an eclipsed sun that pulses with the bass. Plasma curls inward during a build-up. Bass hits light branching veins along the valley floor. Treble accents lift glowing embers above the banks. On a drop the sun ignites and the clouds turn crimson. A red glow lingers on the ridges as the eclipse returns. Four low hits trace a constellation. It shines for four more hits, then scatters into stardust as the next one appears. |
+| **Lavender Peaks.** A drop parts the clouds and draws the view into the valley. Mist rolls beneath a rippling aurora as amber fireflies rise in groups. Moonlight sweeps from the snowy peaks into the lavender. Thin clouds cross the steady moon, with silver wisps flowing around its rim. | **Crimson Horizon.** An eclipsed sun hovers above the valley, drifting slowly as it pulses with the bass. Plasma curls inward during a build-up. Bass hits light branching veins along the valley floor. Treble accents lift glowing embers above the banks. On a drop the sun ignites and the clouds turn crimson. A red glow lingers on the ridges as the eclipse returns. Four low hits trace a constellation. It shines for four more hits, then scatters into stardust as the next one appears. |
 | **Starsector.** The view from an interceptor's cockpit, flying between four destinations: Aurelia, Vesper, Glacialis and The Abyss. Fast rhythms send debris and star trails rushing past, and the dashboard meters follow the music. A build-up charges the hyperdrive, and a big enough drop launches a jump to the next destination. | **Redline.** A chase view behind a wedge-shaped sports car on an endless drive at sunset, through golden plains, sandstone mesas, a lake causeway and a pine pass. The car speeds up with the intensity of the music. Bass lights the horizon and expands the sun, and a drop kicks in turbo, a rear wing and taillight trails. You can choose the car's paint. |
 
 ## Videos 
@@ -38,16 +38,16 @@ https://github.com/user-attachments/assets/5ad2cbf9-6c7c-4cfa-acf2-f77a67a16bd1
 
 1. **Choose a source.** Either *Share a tab* (a browser tab that is playing music) or *Open audio file* (a file from your computer).
 2. **ECHO listens.** The audio is split into frequency bands. ECHO also tracks overall energy, onsets (the moments a note or beat starts) and slower context such as how dense or bright the music is. Nothing leaves your browser.
-3. **The landscape responds.** Each scene maps those signals to light, motion, fog, colour and camera, so a quiet passage and a drop look clearly different.
+3. **The landscape responds.** The six reactive scenes map those signals to light, motion, fog, colour and camera, so a quiet passage and a drop look clearly different.
 
 ECHO is a companion to your music, not a player or a streaming service. It does not connect to Spotify, YouTube or any other service. It only sees audio you choose to share.
 
 ### Controls
 
-- **Landscape picker:** the button between ‹ and › shows the current landscape; press it for picture cards of Nocturne, Bloom, Lavender Peaks, Crimson Horizon, Starsector and Redline, and pick one to switch. The ‹ › buttons, or the ← / → keys, step to the previous or next landscape; keys 1–6 jump straight to one in card order. The keys also work in fullscreen.
+- **Landscape picker** opens picture cards for Nocturne, Bloom, Lavender Peaks, Crimson Horizon, Starsector, Redline and Delirium. Use ‹ › or the ← / → keys to step between landscapes. Keys 1–7 jump straight to one in card order and also work in fullscreen.
 - **Share a tab:** in the browser's picker, choose a tab and turn on *Share tab audio*. Keep playing in that tab. The browser also asks for video; ECHO does not read or show it.
 - **Open audio file:** pick a local file. A small player appears on the scene with Play/Pause/Replay, the elapsed and total time, a position bar to jump within the track (drag it, or focus it and use ← / → for 5 seconds and Home / End) and a volume slider. Space plays and pauses the file, also in fullscreen, unless a button or field has focus.
-- **Colours:** the controls take their colours from the landscape on screen: Bloom's pink, Lavender's periwinkle, Crimson's rose, Nocturne's window cyan, Starsector's HUD cyan and Redline's sunset coral. They change when the new landscape appears.
+- **Colours** change with the landscape. The controls use Bloom's pink, Lavender's periwinkle, Crimson's rose, Nocturne's window cyan, Starsector's HUD cyan, Redline's sunset coral and Delirium's violet.
 - **Status:** above the controls, a dot and a word show what is happening: *Playing*, *Paused*, *Receiving* from a tab, *Waiting for sound* and so on. The dot is filled while sound is flowing. Hover over it, or open Options, for the full sentence. With no source connected nothing is shown. Problems, such as a file that cannot be played or a tab without audio, appear in full with a button to recover. Most can be closed with ×; a problem with the audio analysis itself stays until it is fixed, because the landscape has stopped responding.
 - **Options:** status and *Disconnect* / *Cancel sharing* at the top; then the landscape, whose *how it reacts* heading opens a short list of what each part of the music does, with Nocturne lighting or Redline paint below it; then *Display* with graphics quality. On short screens, such as a phone held sideways, Options opens along the right edge in place of the player and the other controls move beside it:
   - *High (Nocturne only)* renders Nocturne at up to twice the resolution on high-density screens, with richer rain, reflections and steam. Other landscapes have no High setting yet and use Standard, which Options points out; your choice is kept for when you return to Nocturne.
@@ -72,7 +72,7 @@ Built and tested on **desktop Chrome on Linux**. Tab-audio sharing needs a Chrom
 | UI | [React](https://react.dev/) 19 |
 | Graphics | [three.js](https://threejs.org/) with [React Three Fiber](https://r3f.docs.pmnd.rs/), plus custom GLSL shaders |
 | Audio | Web Audio API for analysis, with local analysis code for bands, onsets, music context and song structure (build-ups and drops) |
-| 3D models | [Blender](https://www.blender.org/) 5.3, driven by Python scripts, for Nocturne's street, Starsector's cockpit hull and Redline's car body and wing |
+| 3D models | [Blender](https://www.blender.org/) 5.3 for Nocturne's street, Starsector's cockpit hull, Redline's car body and wing, and the Delirium skyline |
 | Build | [Vite](https://vite.dev/) 8 |
 | Lint / tests | [oxlint](https://oxc.rs/docs/guide/usage/linter), Node's built-in test runner |
 
@@ -115,7 +115,7 @@ src/
   engine/          shared canvas, camera tilt, quality and performance
   components/      toolbar, player, status and settings UI
   scenes/
-    bloom/  nocturne/  lavender-peaks/  crimson-horizon/  starsector/  redline/
+    bloom/  nocturne/  lavender-peaks/  crimson-horizon/  starsector/  redline/  delirium/
   dev/             development-only audio lab
 public/models/     3D models exported from Blender
 tests/             unit tests for audio maths and scene logic

@@ -43,6 +43,10 @@ export const controlPalettes: Record<SceneId, ControlPalette> = {
     text: '#dcfaff', body: '#e9fbff', label: '#c2e3ea', soft: '#b8dce4', faint: '#8fb7c2', accent: '#7cfcff',
     onAccent: '#04121a', border: '#4f7f91', surface: '#112235', line: '#2f5466', divider: '#1f3a4a', panel: '#060b1a',
   },
+  delirium: {
+    text: '#ede3ff', body: '#f3eaff', label: '#dacbf7', soft: '#cbc3f0', faint: '#a7a0cf', accent: '#b7a6ff',
+    onAccent: '#100b28', border: '#817ab5', surface: '#222042', line: '#534f85', divider: '#373454', panel: '#100e28',
+  },
   // Warm white, sunset coral, dusk purple road.
   redline: {
     text: '#ffe6d2', body: '#fff1e6', label: '#f0d2c4', soft: '#e9c9bb', faint: '#c9a3a0', accent: '#ff7a52',

@@ -2,6 +2,32 @@
 
 Owner workflow from 2026-12-17 onward — commit each completed task locally. Push only with separate explicit permission.
 
+## Crystal Skies · Static preview — OWNER REVIEW PENDING — 2026-12-18
+
+[Desktop](evidence/crystal-skies/preview/desktop.webp) · [Portrait](evidence/crystal-skies/preview/portrait.webp) · [Wide](evidence/crystal-skies/preview/wide.webp) · [Low with controls](evidence/crystal-skies/preview/low.webp) · [Picker](evidence/crystal-skies/preview/picker.webp)
+
+Press **7** or pick Crystal Skies. Direction A's generated shoreline forms the backdrop in `src/scenes/crystal-skies/`. The [Blender harbour](../references/delirium/Harbour.blend) adds the more prominent skyline. ECHO loads `public/models/crystal-skies/harbour.glb` and uses the same tower faces and lights for the reflection. The model has its own framing in portrait. No animation or music mapping in this phase.
+
+Updated the app, scene order, picker thumbnail, help, colours, tests, three browser checks and README. Four desktop columns keep the seventh card visible during playback at 1280 × 720. Smaller layouts retain the two-column scrolling picker.
+
+Passed typecheck, lint, build, 96 test files and whitespace checks. Blender 5.3 reopened the standalone file with the harbour mesh, UVs and camera. Production Playwright Chromium 159 checked desktop, wide, square, portrait, Low, reduced motion, key 7, wraparound and switching during generated WAV playback. Two stills taken during playback with pointer movement matched byte for byte. Headless Brave passed the card checks across five layouts, control colours and Options. Verification output went to a temporary directory to preserve earlier evidence. Existing Vite chunk size and Three.js Clock warnings remain. Native device performance and real music were not tested.
+
+Next step is owner review of the skyline size, reflections and framing before motion or audio work.
+
+## Crimson Horizon V08 · Final visual review — OWNER APPROVED — 2026-12-18
+
+The owner approved the final Crimson Horizon visuals, including the [hovering sun](evidence/crimson/hover/hover.mp4), [ridge and mist lighting](evidence/crimson/lighting/comparison.mp4) and [treble embers](evidence/crimson/embers/comparison.mp4). This closes the V01–V08 visual pass and supersedes the pending visual reviews below. No further Crimson work is scheduled.
+
+Recorded the approval in `docs/PROGRESS.md` and `docs/DECISIONS.md`. Verified evidence links and whitespace. No application changes or new runtime tests for this checkpoint. The low-hover checks below stand. Real-music response and performance in a normal browser remain unverified.
+
+## Crimson Horizon · Low hover — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-18
+
+[One hover cycle](evidence/crimson/hover/hover.mp4) · [eclipse](evidence/crimson/hover/eclipse.png) · [drop](evidence/crimson/hover/drop.png) · [Low portrait](evidence/crimson/hover/portrait.png). The owner chose the middle height from the preview. The disc now floats above the pass, drifting ±0.38 units over 12 seconds of travel. Bass still changes its size. Reduced motion holds the middle height.
+
+In `src/scenes/crimson-horizon/`, `cameraMotion.ts` and `CrimsonHorizonScene.tsx` align the disc, corona and terrain light and fit the central constellations above the corona. Moved the ember exclusion area in `embers.ts`. Updated the MI05 stationary fixture, README, scene help and `tests/crimson3d.test.ts`. No camera path or audio changes.
+
+Passed typecheck, lint, build, 96 test files and production `verify-crimson-candidate.ts` with generated audio. Headless Playwright Chromium checked 240 controlled frames and 15 stills, including maximum bass, pointer extremes, all four figures on wide and Low portrait, and reduced motion. The halo projection and four terrain light heights matched the sun throughout. The silent 960 × 540 clip runs at 20 fps. Existing bundle size warning remains. Real music and normal browser performance remain manual. V08 awaits owner review.
+
 ## Crimson Horizon V07 · Ridge and mist lighting — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-18
 
 [V06 above V07 in motion](evidence/crimson/lighting/comparison.mp4) · [calm](evidence/crimson/lighting/calm.png) · [build](evidence/crimson/lighting/build.png) · [drop](evidence/crimson/lighting/drop.png) · [wide](evidence/crimson/lighting/wide.png) · [Low portrait](evidence/crimson/lighting/portrait.png) · [timing](evidence/crimson/lighting/timing.json). The three desktop stills hold the same viewpoint. In the clip, watch the inner slopes as the sun opens around 3 s.

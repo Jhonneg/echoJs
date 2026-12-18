@@ -43,16 +43,16 @@ try{
   focus:document.activeElement?.className||document.activeElement?.tagName,scene:document.querySelector('main h1').textContent.replace(' — music visualizer',''),
   trigger:document.querySelector('.landscape-picker').getAttribute('aria-label'),dropdown:!!document.querySelector('select#scene-select,#scene-select'),
   name:document.querySelector('.picker-name').textContent}})()`)
- const expectedNames=['Nocturne','Bloom','Lavender Peaks','Crimson Horizon','Starsector','Redline']
+ const expectedNames=['Nocturne','Bloom','Lavender Peaks','Crimson Horizon','Starsector','Redline','Delirium']
  // 1. Nothing is loaded before the panel opens.
  await pause(3000);assert.equal(await pictures(),0,'pictures loaded before opening')
  // UI12: the dropdown is gone; the picker names the landscape and the cards wait, closed, in the page.
- const start=await cards();assert.equal(start.dropdown,false);assert.equal(start.count,6);assert.equal(start.open,false);assert.equal(start.trigger,`Landscape: ${start.scene}, browse landscapes`);assert.equal(start.name,start.scene)
- report.checks.push({case:'Start: no dropdown, picker named for the landscape, six closed cards',...start})
- // 2. Opening by mouse shows six loaded cards in menu order, the current one marked.
- await mouse('.landscape-picker');await wait(`[...document.querySelectorAll('.landscape-card img')].length===6&&[...document.querySelectorAll('.landscape-card img')].every(i=>i.complete&&i.naturalWidth>0)`)
- let c=await cards();assert.equal(c.open,true);assert.deepEqual(c.names,expectedNames);assert.equal(c.keys,'123456');assert.equal(c.loaded,true);assert.deepEqual(c.current,[c.scene])
- assert.equal(await pictures(),6);await screenshot('desktop-cards');report.checks.push({case:'Opened by mouse: six pictures loaded only now, menu order, current marked',...c})
+ const start=await cards();assert.equal(start.dropdown,false);assert.equal(start.count,7);assert.equal(start.open,false);assert.equal(start.trigger,`Landscape: ${start.scene}, browse landscapes`);assert.equal(start.name,start.scene)
+ report.checks.push({case:'Start: no dropdown, picker named for the landscape, seven closed cards',...start})
+ // 2. Opening by mouse shows seven loaded cards in menu order, the current one marked.
+ await mouse('.landscape-picker');await wait(`[...document.querySelectorAll('.landscape-card img')].length===7&&[...document.querySelectorAll('.landscape-card img')].every(i=>i.complete&&i.naturalWidth>0)`)
+ let c=await cards();assert.equal(c.open,true);assert.deepEqual(c.names,expectedNames);assert.equal(c.keys,'1234567');assert.equal(c.loaded,true);assert.deepEqual(c.current,[c.scene])
+ assert.equal(await pictures(),7);await screenshot('desktop-cards');report.checks.push({case:'Opened by mouse: seven pictures loaded only now, menu order, current marked',...c})
  // 3. Choosing a card switches, closes the panel and returns focus to the button.
  await mouse('.landscape-card[aria-keyshortcuts="5"]');await wait(`document.querySelector('main h1').textContent.startsWith('Starsector')`,30000)
  c=await cards();assert.equal(c.open,false);assert.equal(c.focus,'landscape-picker');assert.equal(c.name,'Starsector');assert.equal(c.trigger,'Landscape: Starsector, browse landscapes');report.checks.push({case:'Chose Starsector: switched, closed, focus on the button',...c})

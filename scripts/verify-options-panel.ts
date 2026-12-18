@@ -16,7 +16,7 @@ const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','
 const browser=spawn(process.env.ECHO_BROWSER||'brave',['--headless','--enable-gpu','--use-angle=gl','--mute-audio','--no-sandbox','--disable-dev-shm-usage',`--user-data-dir=${join(temporary,'profile')}`,`--remote-debugging-port=${debugPort}`,'about:blank'],{stdio:'ignore'})
 let ws:WebSocket|undefined
 const report:Record<string,any>={source:`Production build, fresh headless Brave/CDP profile, no audio source.${baseline?' Baseline: measurement only.':''}`,errors:[],screenshots:[],panel:{},checks:[]}
-const scenes=[['nocturne','Nocturne'],['bloom','Bloom'],['lavender-peaks','Lavender Peaks'],['crimson-horizon','Crimson Horizon'],['starsector','Starsector'],['redline','Redline']] as const
+const scenes=[['nocturne','Nocturne'],['bloom','Bloom'],['lavender-peaks','Lavender Peaks'],['crimson-horizon','Crimson Horizon'],['starsector','Starsector'],['redline','Redline'],['delirium','Delirium']] as const
 try{
  let pages;for(let i=0;i<120;i++){try{pages=await(await fetch(`http://127.0.0.1:${debugPort}/json`)).json();break}catch{}await pause(100)}assert.ok(pages)
  const socket=new WebSocket(pages[0].webSocketDebuggerUrl);ws=socket;await new Promise(r=>socket.addEventListener('open',r,{once:true}));let id=0;const pending=new Map()
@@ -52,7 +52,7 @@ try{
   for(const [scene,name] of scenes){
    await select('scene-select',scene);await wait(`document.querySelector('main h1').textContent.startsWith(${JSON.stringify(name+' —')})`);await open()
    const s=await evaluate(`(()=>{const p=document.querySelector('.audio-controls'),t=p.querySelector('#scene-heading button'),l=p.querySelector('#scene-reactions');return{expanded:t.getAttribute('aria-expanded'),controls:t.getAttribute('aria-controls'),listShown:l.getClientRects().length>0,headings:[...p.querySelectorAll('h2,h3')].map(h=>h.tagName+':'+h.textContent),pairs:[...p.querySelectorAll('.scene-reactions > div')].map(d=>[d.querySelector('dt').textContent,d.querySelector('dd').textContent]),paragraphs:[...p.querySelectorAll('.source-help')].map(e=>e.textContent.length)}})()`)
-   assert.deepEqual(s.headings.slice(1),[`H3:${name} · how it reacts`,'H3:Display'],scene)
+   assert.deepEqual(s.headings.slice(1),[`H3:${name} · ${scene==='delirium'?'static preview':'how it reacts'}`,'H3:Display'],scene)
    // Folded by default, and it stays folded across landscapes until opened.
    assert.equal(s.expanded,'false',scene);assert.equal(s.controls,'scene-reactions');assert.equal(s.listShown,false,scene)
    assert.deepEqual(s.pairs,sceneHelp[scene].map(([t,e])=>[t,e]),scene)

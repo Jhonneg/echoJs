@@ -1166,6 +1166,16 @@ The owner could barely see the painted halo and chose to make it the focus of th
 
 The owner found the disc too static and approved subtle expansion, a changing corona and passing clouds. Allow up to 8% expansion on the existing halo response, preserving the centre and orientation. Use the sky’s animation phases for the silver wisps and thin cloud so both pause with reduced motion. Keep the painted crater pattern and the previous drop timing.
 
+## 2026-12-18 — Crystal Skies static preview
+
+The owner chose synthwave direction A with a more prominent city across the bay. Use the generated Neon Shores artwork for the shore, water, palms and sky, with a separate Blender skyline. Rendering the skyline once per requested frame lets the water reflect the same buildings and keeps the spires visible when the view narrows. Keep the preview on key 7 so existing shortcuts stay put. Motion and music response await visual review.
+
+## 2026-12-18 — Low hover above Crimson Horizon
+
+The owner approved the final visual review (V08). Keep the low hover as the Crimson Horizon baseline.
+
+The owner chose the middle preview, raising the centre from 6 to 11. Keep the disc clear of the pass even at the bottom of the drift and maximum bass expansion. Tie the slow motion to logical travel so terrain rebasing never resets it. Keep the halo on the same sightline and make room for the corona by lifting and vertically compressing only the figures projected near the centre.
+
 ## 2026-12-18 — Crimson Horizon ridge and mist lighting (V07)
 
 The first pass lit a broad strip of mist across the valley walls. Give the ridges and mist different falloff from the base of the eclipse. Sun-facing crests catch a grazing rose light farther out. Squaring the same falloff for mist confines its glow to the hollows near the pass. Both use the existing build and drop lighting and fade out before the foreground. No extra draw pass or change to musical timing.

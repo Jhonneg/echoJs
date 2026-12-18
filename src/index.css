@@ -63,8 +63,8 @@ main.experience:has(> .experience-controls[data-idle]) { cursor: none; }
 .picker-name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .landscape-browser[open] .picker-chevron { transform: rotate(180deg); }
 .landscape-browser[open] > .landscape-picker { border-color: var(--ui-accent, #c69ab7); }
-.landscape-cards { position: absolute; bottom: calc(100% + 0.65rem); left: 0; width: min(36rem, calc(100vw - var(--scene-gutter) - var(--scene-gutter))); max-height: max(3rem, calc(100dvh - var(--scene-gutter) - var(--scene-gutter) - var(--controls-height, 8rem) - 0.65rem)); overflow-y: auto; overscroll-behavior: contain; padding: 1rem; border: 1px solid var(--ui-line, #65546f); border-radius: 0.75rem; background: color-mix(in srgb, var(--ui-panel, #12131f) 97%, transparent); box-shadow: 0 12px 48px rgb(0 0 0 / 25%); font-size: 0.8rem; }
-.landscape-card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; margin: 0.75rem 0 0; padding: 0; list-style: none; }
+.landscape-cards { position: absolute; bottom: calc(100% + 0.65rem); left: 0; width: min(44rem, calc(100vw - var(--scene-gutter) - var(--scene-gutter))); max-height: max(3rem, calc(100dvh - var(--scene-gutter) - var(--scene-gutter) - var(--controls-height, 8rem) - 0.65rem)); overflow-y: auto; overscroll-behavior: contain; padding: 1rem; border: 1px solid var(--ui-line, #65546f); border-radius: 0.75rem; background: color-mix(in srgb, var(--ui-panel, #12131f) 97%, transparent); box-shadow: 0 12px 48px rgb(0 0 0 / 25%); font-size: 0.8rem; }
+.landscape-card-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; margin: 0.75rem 0 0; padding: 0; list-style: none; }
 .landscape-card { display: grid; gap: 0.3rem; width: 100%; padding: 0.35rem 0.35rem 0.45rem; text-align: left; font-size: 0.8rem; }
 .landscape-card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 0.25rem; background: var(--ui-surface, #29283c); }
 .landscape-card-name { color: var(--ui-text, #f6d5ec); }

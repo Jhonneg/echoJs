@@ -364,7 +364,7 @@ export function AudioControls(props: Props) {
                 <h3 id="scene-heading">
                   <button type="button" className="reactions-toggle" aria-expanded={reactionsOpen}
                     aria-controls="scene-reactions" onClick={() => setReactionsOpen((open) => !open)}>
-                    {sceneNames[props.scene]} · how it reacts
+                    {sceneNames[props.scene]} · {props.scene === "delirium" ? "static preview" : "how it reacts"}
                     <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4" /></svg>
                   </button>
                 </h3>

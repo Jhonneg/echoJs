@@ -1,5 +1,5 @@
 // UI10 per-landscape control colours. Production build, fresh headless Brave, generated 45 s WAV.
-// Checks the colours in use against controlPalette.ts for all six landscapes and takes screenshots.
+// Checks the colours in use against controlPalette.ts for all seven landscapes and takes screenshots.
 import {spawn,spawnSync} from 'node:child_process'
 import {mkdir,mkdtemp,writeFile} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
@@ -44,13 +44,13 @@ try{
   brief:rgb(p.body),briefBack:rgb(p.panel,.94),panel:rgb(p.panel,.97),panelEdge:rgb(p.line),heading:rgb(p.faint),divider:rgb(p.divider),help:rgb(p.soft)})
  const choose=(scene:string)=>evaluate(`(()=>{document.querySelector('.landscape-card[data-scene=${scene}]').click();return true})()`)
  // Shown landscape: its brand title is on screen.
- const names:Record<string,string>={bloom:'Bloom','lavender-peaks':'Lavender Peaks','crimson-horizon':'Crimson Horizon',nocturne:'Nocturne',starsector:'Starsector',redline:'Redline'}
+ const names:Record<string,string>={bloom:'Bloom','lavender-peaks':'Lavender Peaks','crimson-horizon':'Crimson Horizon',nocturne:'Nocturne',starsector:'Starsector',redline:'Redline',delirium:'Delirium'}
  const shown=(scene:string)=>wait(`[...document.querySelectorAll('main [aria-hidden=true]')].some(e=>e.textContent===${JSON.stringify(names[scene])})||document.querySelector('main h1')?.textContent.startsWith(${JSON.stringify(names[scene])})`,30000)
  // color-mix() reports color(srgb r g b / a) with channels from 0 to 1.
  const close=(a:string,b:string)=>{const n=(s:string)=>{const v=s.match(/[\d.]+/g)!.map(Number);return s.startsWith('color(srgb')?v.map((x,i)=>i<3?x*255:x):v};const x=n(a),y=n(b);return x.length===y.length&&x.every((v,i)=>Math.abs(v-y[i])<=(i===3?.01:1))}
  await setFile(fixture);await wait('!!document.querySelector(".scene-player")')
  await evaluate('document.querySelector(".scene-player button").click();true');await wait('window.__audio&&!window.__audio.paused')
- for(const scene of ['nocturne','bloom','lavender-peaks','crimson-horizon','starsector','redline']){
+ for(const scene of ['nocturne','bloom','lavender-peaks','crimson-horizon','starsector','redline','delirium']){
   await metrics(1440,810);await choose(scene);await shown(scene);await pause(900)
   await evaluate('document.querySelector(".audio-chooser").open=true;true');await pause(200)
   const got=await used(),want=expected((controlPalettes as any)[scene])
@@ -72,5 +72,5 @@ try{
  report.checks.push({case:'Reduced motion: Nocturne accent in place as soon as the landscape appeared',accent:instant})
  // The landscape loading message outside the controls keeps its own colours.
  assert.equal(await evaluate(`[...document.styleSheets].some(s=>{try{return[...s.cssRules].some(r=>r.selectorText==='.scene-status[data-tone="error"]'&&r.style.borderColor.includes('198, 154, 183')||r.cssText?.includes('.scene-status[data-tone="error"] { border-color: rgb(198, 154, 183)'))}catch{return false}})`),true)
- assert.deepEqual(report.errors,[]);report.status='passed';console.log('PASS UI10 control colours: six landscapes at 1440 × 810 and 390 × 844, fade and reduced motion')
+ assert.deepEqual(report.errors,[]);report.status='passed';console.log('PASS UI10 control colours: seven landscapes at 1440 × 810 and 390 × 844, fade and reduced motion')
 }catch(e:any){report.failure=String(e);console.error(report.checks.at(-1));throw e}finally{await writeFile(`${output}/results.json`,JSON.stringify(report,null,2));ws?.close();browser.kill();server.kill()}

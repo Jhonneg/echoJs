@@ -1,0 +1,8 @@
+.delirium-stage { position: absolute; inset: 0; overflow: hidden; background: #0a0a24; }
+.delirium-brand { position: absolute; top: max(var(--scene-gutter), env(safe-area-inset-top)); left: max(var(--scene-gutter), env(safe-area-inset-left)); color: #ede3ff; text-shadow: 0 1px 5px #11132f; font-size: 1.05rem; letter-spacing: .4em; pointer-events: none; }
+.delirium-fallback { position: absolute; top: 40%; left: var(--scene-gutter); right: var(--scene-gutter); max-width: 28rem; margin: 0 auto; padding: 1rem; background: #222042; color: #ede3ff; border-radius: .5rem; }
+.delirium-stage ~ .experience-controls .chooser-trigger {
+  padding-inline: .75rem;
+  border-radius: .4rem;
+  background: color-mix(in srgb, var(--ui-surface, #222042) 92%, transparent);
+}

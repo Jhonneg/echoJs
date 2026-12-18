@@ -52,7 +52,7 @@ export function LandscapeCards({ current, onPick, open, onOpenChange }: Props) {
         ref={trigger}
         className="landscape-picker"
         aria-label={`Landscape: ${sceneNames[current]}, browse landscapes`}
-        title="Browse landscapes (← / → or 1–6)"
+        title="Browse landscapes (← / → or 1–7)"
       >
         <svg className="picker-grid" aria-hidden="true" viewBox="0 0 16 16">
           <rect x="2" y="2" width="5" height="5" rx="1" /><rect x="9" y="2" width="5" height="5" rx="1" />
@@ -90,7 +90,7 @@ export function LandscapeCards({ current, onPick, open, onOpenChange }: Props) {
                 <img src={landscapePictures[id]} alt="" width={640} height={360} loading="lazy" decoding="async" />
                 <span className="landscape-card-name">{sceneNames[id]}</span>
                 <span className="landscape-card-meta" aria-hidden="true">
-                  {id === current ? "Now showing" : ""}
+                  {id === current ? "Now showing" : id === "delirium" ? "Preview" : ""}
                   <kbd>{index + 1}</kbd>
                 </span>
               </button>

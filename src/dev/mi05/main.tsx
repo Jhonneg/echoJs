@@ -1,3 +1,4 @@
+import { SUN_HEIGHT, haloY } from '../../scenes/crimson-horizon/cameraMotion'
 import { createVP00ReviewAudio, createVP05Tone, vp00Label } from './vp00Review'
 // Generated feature fixture only. No file/tab/audio nodes and no live-media inspector.
 import { createRoot } from 'react-dom/client'
@@ -76,9 +77,9 @@ export default function App() {
         for (const object of args[2].children) {
           if (object.name.startsWith('crimson-chunk-')) {
             object.position.z = -Number(object.name.slice('crimson-chunk-'.length)) * 48
-            ;(object as import('three').Mesh<import('three').BufferGeometry, import('three').ShaderMaterial>).material.uniforms.sunPosition.value.set(0, 6, -64)
-          } else if (object.name === 'crimson-sun') object.position.set(0, 6, -64)
-          else if (object.name === 'crimson-glow') object.position.set(0, 6, -75)
+            ;(object as import('three').Mesh<import('three').BufferGeometry, import('three').ShaderMaterial>).material.uniforms.sunPosition.value.set(0, SUN_HEIGHT, -64)
+          } else if (object.name === 'crimson-sun') object.position.set(0, SUN_HEIGHT, -64)
+          else if (object.name === 'crimson-glow') object.position.set(0, haloY(SUN_HEIGHT, 3.5), -75)
           else if (object.name === 'crimson-sky') object.position.copy(args[3].position)
         }
       }

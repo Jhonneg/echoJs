@@ -23,7 +23,7 @@ export const sceneHelp: Record<SceneId, readonly (readonly [trigger: string, eff
     ['Mouse', 'Shifts your view'],
   ],
   'crimson-horizon': [
-    ['Always', 'Steady travel, even in silence'],
+    ['Always', 'Steady travel and a hovering sun, even in silence'],
     ['Low hits', 'The eclipsed sun pulses and the stars trace one constellation at a time'],
     ['Low mids', 'The contours light up'],
     ['High mids', 'Brief streaks'],
@@ -52,6 +52,9 @@ export const sceneHelp: Record<SceneId, readonly (readonly [trigger: string, eff
     ['Drop', 'Amber light runs back and an express train comes when the track is free'],
     ['Drop or steady groove', 'The towers’ outlines light and send light between them'],
     ['Over a section', 'The towers fill with light; breakdowns darken the upper floors first'],
+  ],
+  delirium: [
+    ['Preview', 'The bay stays still while your music plays'],
   ],
   redline: [
     ['Sub-bass', 'The horizon lights up'],

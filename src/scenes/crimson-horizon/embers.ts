@@ -51,9 +51,9 @@ void main() {
   vec4 eye = viewMatrix * vec4(x, y, cameraPosition.z - depth, 1.);
   gl_Position = projectionMatrix * eye;
 
-  // Reserve the eclipse even at maximum bass and keep the upper sky empty.
+  // Centre on the resting eclipse with room for drift, camera sway and bass.
   vec2 ray = eye.xy / -eye.z;
-  float clear = smoothstep(.15, .2, length(ray - vec2(0., .017)));
+  float clear = smoothstep(.15, .2, length(ray - vec2(0., .074)));
   clear *= 1. - smoothstep(.03, .105, ray.y);
   float size = clamp(pixels * (.18 + .17 * heat) / depth, 6., 26.);
   gl_PointSize = size;

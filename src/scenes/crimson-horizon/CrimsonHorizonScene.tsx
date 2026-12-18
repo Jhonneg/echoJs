@@ -14,7 +14,7 @@ import { createJourney, updateJourney, type Journey } from './journey'
 import { SONG_SHAPE, createSongShape, updateSongShape } from './songShape'
 import { createTerrainStream, chunkIndexAt, localCameraZ, chunkRenderZ, type TerrainEntry, type TerrainSnapshot } from './terrainStream'
 import { terrainVertex, terrainFragment, nightshade } from './material'
-import { createViewMotion, updateViewMotion } from './cameraMotion'
+import { createViewMotion, updateViewMotion, haloY, hoveringSunY, SUN_HEIGHT } from './cameraMotion'
 import { CONSTELLATIONS, LINES_PER_FIGURE, STARS_PER_FIGURE, packConstellations } from './constellations'
 import { createConstellationBeats, updateConstellationBeats } from './constellationBeats'
 import './crimson-horizon.css'
@@ -51,9 +51,12 @@ vec3 drawFigure(vec2 q, float px, int index, float reach, float fade, float puls
   vec2 centre = constellationStars[first + 2].xy;
   // Reserve horizontal room for camera sway at the edges of the 42° view.
   float limit = max(0., .32*figureAspect-.145);
-  // Keep a low pivot clear of the corona when it moves over the eclipse.
-  q.y -= (1.-smoothstep(0.,.2,limit))*max(0.,.22-centre.y);
-  q.x -= clamp(centre.x,-limit,limit);
+  // Fit figures over the floating corona into the upper sky. Leave the
+  // silhouettes of the outer groups alone while they have room at the sides.
+  float pivot = clamp(centre.x,-limit,limit);
+  float aboveSun = 1. - smoothstep(.14,.24,abs(pivot));
+  q.y = .31 + (q.y - mix(.31,.335,aboveSun)) / mix(1.,.54,aboveSun);
+  q.x -= pivot;
   q.x = centre.x + q.x/min(1.,max(.45,figureAspect*1.95));
   if (abs(q.x-centre.x) > .17 || abs(q.y-centre.y) > .145) return vec3(0.);
 
@@ -165,7 +168,7 @@ function TerrainChunk({ entry, meshes, materials }: { entry: TerrainEntry, meshe
     atmosphereDensity: { value: 0 }, atmosphereWarmth: { value: 0 }, presenceAccent: { value: 0 }, activity: { value: 0 }, contourLight: { value: 0 }, contourStreak: { value: 0 },
     valleyWaves: { value: new Float32Array(16) }, valleyGlow: { value: 0 }, songRim: { value: 0 }, baseSwell: { value: 0 }, valleyOrigin: { value: valleyOrigin(entry.index) },
     contourProgress: { value: 0 }, contourOrigin: { value: contourOrigin(entry.index) },
-    musicHaze: { value: 0 }, musicWeight: { value: 0 }, sunPosition: { value: new Vector3(0, 6, -64) } }), [entry.index])
+    musicHaze: { value: 0 }, musicWeight: { value: 0 }, sunPosition: { value: new Vector3(0, SUN_HEIGHT, -64) } }), [entry.index])
   return <mesh name={`crimson-chunk-${entry.index}`} ref={mesh => {
     if (mesh) meshes.current.set(entry.index, mesh)
     else meshes.current.delete(entry.index)
@@ -242,6 +245,7 @@ function Composition({ quality, target, reducedMotion, signal, reactivity, attem
     updateJourney(state, signal, reactivity, reducedMotion, delta, now, limit, response)
     stream.current?.requestWindow(chunkIndexAt(state.distance))
     const z = localCameraZ(state.distance)
+    const sunY = hoveringSunY(state.distance, reducedMotion)
     updateViewMotion(view.current, target.current, delta, reducedMotion)
     camera.position.set(view.current.x, 3.5 + view.current.y, z)
     camera.lookAt(0, 4.2, z - 59)
@@ -263,17 +267,17 @@ function Composition({ quality, target, reducedMotion, signal, reactivity, attem
       material.uniforms.contourStreak.value = response?.contours.streak ?? 0
       material.uniforms.contourProgress.value = response?.contours.progress ?? 0
       material.uniforms.musicHaze.value = response?.haze ?? 0
-      material.uniforms.sunPosition.value.set(0, 6, z - 88)
+      material.uniforms.sunPosition.value.set(0, sunY, z - 88)
     }
     const candidateScale = 1 + (response?.body ?? 0) * .15 + (response?.low ?? 0) * .05
     const discScale = (1 + state.sunPulse * .05) * (1 - (response?.weight ?? 0)) + candidateScale * (response?.weight ?? 0)
     if (sun.current) {
-      sun.current.position.set(0, 6, z - 88)
+      sun.current.position.set(0, sunY, z - 88)
       sun.current.scale.setScalar(discScale)
     }
     if (glow.current) {
       // Project the centre through the sphere onto the more distant halo.
-      glow.current.position.set(-camera.position.x / 8, 6 + (6 - camera.position.y) / 8, z - 99)
+      glow.current.position.set(-camera.position.x / 8, haloY(sunY, camera.position.y), z - 99)
     }
     if (sky.current) sky.current.position.copy(camera.position)
     if (sunMaterial.current) {
