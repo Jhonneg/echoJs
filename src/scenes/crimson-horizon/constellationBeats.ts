@@ -1,16 +1,14 @@
 import { clampSignal } from '../../audio/signal.ts'
 import { musicFeaturesFresh, type MusicFeaturesV1 } from '../../audio/musicFeatures.ts'
+import { CONSTELLATIONS, LINES_PER_FIGURE } from './constellations.ts'
 
-// Crimson's constellations draw one line per beat. Each low-band onset (kick or bass hit) snaps
-// the next line in, figure after figure; the 16 lines take four bars of four beats. A complete
-// sky holds for one more bar, pulsing on each beat, then clears and starts over. A drop
-// completes everything at once. After a few quiet seconds the lines fade out and reset. Reduced
-// motion, zero reactivity and stale or paused input draw nothing.
+// Four low hits trace a figure and four let it breathe. A drop finishes the
+// current figure. Only the previous figure's fading trail overlaps the next.
 export const CONSTELLATION_BEATS = {
   debounce: 0.18, // s; a kick and its bass note often both trigger, so count one hit
-  draw: 0.12, // s for a line to draw along its length
-  hold: 4, // beats a complete sky holds before starting over
-  leave: 0.5, // s for the previous sky to fade when starting over
+  draw: 0.18, // s for a line to draw along its length
+  hold: 4, // beats before the next figure
+  leave: 1.15, // s for the connections to scatter
   pulse: 0.22, // s decay of the per-beat brightening
   silence: 3, // s without hits before the lines fade out
   fadeIn: 0.3, // s
@@ -19,18 +17,23 @@ export const CONSTELLATION_BEATS = {
 }
 
 export function createConstellationBeats() {
-  return { session: -1, sequence: 0, target: 0, drawn: 0, held: 0, lastHit: -Infinity, leaving: 0, level: 0, pulse: 0 }
+  return { session: -1, sequence: 0, figure: 0, target: 0, drawn: 0, held: 0, lastHit: -Infinity, leaving: 0, level: 0, pulse: 0 }
 }
 export type ConstellationBeats = ReturnType<typeof createConstellationBeats>
 
 export function updateConstellationBeats(state: ConstellationBeats, view: MusicFeaturesV1, now: number, delta: number,
-  total: number, reactivity: number, reducedMotion: boolean, dropped: boolean) {
+  reactivity: number, reducedMotion: boolean, dropped: boolean) {
   const dt = Number.isFinite(delta) ? Math.max(0, Math.min(0.05, delta)) : 0
   const c = CONSTELLATION_BEATS
-  if (state.session !== view.session) {
+  const disabled = reducedMotion || !clampSignal(reactivity)
+  if (state.session !== view.session || (disabled && state.target > 0)) {
     Object.assign(state, createConstellationBeats(), { session: view.session, sequence: view.sequence })
   }
-  const live = clampSignal(reactivity) > 0 && !reducedMotion && musicFeaturesFresh(view, now)
+  if (disabled) {
+    state.sequence = view.sequence
+    return state
+  }
+  const live = musicFeaturesFresh(view, now)
   let hit = false
   for (const event of view.events) {
     if (event.sequence <= state.sequence) continue
@@ -39,16 +42,16 @@ export function updateConstellationBeats(state: ConstellationBeats, view: MusicF
   }
   state.sequence = Math.max(state.sequence, view.sequence)
   if (live && dropped) {
-    state.target = total
+    state.target = LINES_PER_FIGURE
     state.held = 0
     state.lastHit = now
     state.pulse = 1
   } else if (hit) {
     state.lastHit = now
     state.pulse = 1
-    if (state.target < total) state.target += 1
+    if (state.target < LINES_PER_FIGURE) state.target += 1
     else if (++state.held > c.hold) {
-      // Start over: the complete sky fades while the first line draws.
+      state.figure = (state.figure + 1) % CONSTELLATIONS.length
       state.leaving = 1
       state.drawn = 0
       state.target = 1

@@ -3,7 +3,7 @@ import test from 'node:test'
 import type { MusicFeaturesV1, OnsetEvent } from '../src/audio/musicFeatures.ts'
 import { CONSTELLATION_BEATS, createConstellationBeats, updateConstellationBeats } from '../src/scenes/crimson-horizon/constellationBeats.ts'
 
-const TOTAL = 16
+const TOTAL = 4
 // A minimal live feature view; each `hit` publishes one onset at the current time.
 function harness() {
   let sequence = 0, now = 10
@@ -11,12 +11,12 @@ function harness() {
     energy: { low: 0, mid: 0, high: 0, overall: 0, six: { subBass: 0, bass: 0, lowMids: 0, highMids: 0, presence: 0, air: 0 } },
     sequence: 0, events: [] as OnsetEvent[], context: { intensity: 0, brightness: 0, brightnessValid: false, activity: 0 } }
   const state = createConstellationBeats()
-  const step = (seconds: number, options: { band?: OnsetEvent['band'], dropped?: boolean, reduced?: boolean, live?: boolean } = {}) => {
+  const step = (seconds: number, options: { band?: OnsetEvent['band'], dropped?: boolean, reduced?: boolean, live?: boolean, gain?: number } = {}) => {
     now += seconds
     view.updatedAtSeconds = options.live === false ? now - 1 : now
     view.events = options.band ? [{ session: 1, sequence: ++sequence, band: options.band, timeSeconds: now, emittedAtSeconds: now, strength: 0.8 }] : []
     view.sequence = sequence
-    updateConstellationBeats(state, view as unknown as MusicFeaturesV1, now, seconds, TOTAL, 1, options.reduced ?? false, options.dropped ?? false)
+    updateConstellationBeats(state, view as unknown as MusicFeaturesV1, now, seconds, options.gain ?? 1, options.reduced ?? false, options.dropped ?? false)
   }
   step(0) // the first frame of a session skips what was already published, as the music pilot does
   return { state, step }
@@ -38,7 +38,7 @@ test('each low hit draws one more line; close hits and other bands do not', () =
   assert.ok(state.level > 0.99)
 })
 
-test('a complete sky holds for a bar of beats, then starts over', () => {
+test('the current figure holds for four beats before the next begins', () => {
   const { state, step } = harness()
   for (let i = 0; i < TOTAL; i++) step(0.5, { band: 'low' })
   assert.equal(state.target, TOTAL)
@@ -46,14 +46,20 @@ test('a complete sky holds for a bar of beats, then starts over', () => {
   assert.equal(state.target, TOTAL)
   step(0.5, { band: 'low' })
   assert.equal(state.target, 1)
-  assert.ok(state.leaving > 0.85, 'the old sky starts fading this frame')
+  assert.equal(state.figure, 1)
+  assert.ok(state.leaving > 0.85, 'the previous figure starts scattering this frame')
+  for (let i = 0; i < 24; i++) step(0.05)
+  assert.equal(state.leaving, 0)
+  assert.equal(state.drawn, 1)
 })
 
-test('a drop completes the sky at once', () => {
+test('a drop finishes only the current figure', () => {
   const { state, step } = harness()
   step(0.5, { band: 'low' })
   step(0.02, { dropped: true })
   assert.equal(state.target, TOTAL)
+  assert.equal(state.figure, 0)
+  assert.equal(state.leaving, 0)
   assert.ok(state.pulse > 0.85, 'the flash starts decaying this frame')
 })
 
@@ -75,5 +81,30 @@ test('reduced motion and stale input draw nothing', () => {
     step(0.02, { dropped: true, ...options })
     assert.equal(state.target, 0)
     assert.equal(state.level, 0)
+  }
+})
+
+test('four successive groups of eight low hits visit every figure and wrap', () => {
+  const { state, step } = harness()
+  for (const figure of [0, 1, 2, 3, 0]) {
+    for (let i = 1; i <= 8; i++) {
+      step(0.4, { band: 'low' })
+      assert.equal(state.figure, figure)
+      assert.equal(state.target, Math.min(i, 4))
+    }
+  }
+})
+
+test('reduced motion and zero gain clear a transition without replaying skipped hits', () => {
+  for (const option of [{ reduced: true }, { gain: 0 }]) {
+    const { state, step } = harness()
+    for (let i = 0; i < 9; i++) step(.4, { band: 'low' })
+    assert.ok(state.leaving > 0)
+    step(.05, { ...option, band: 'low', dropped: true })
+    assert.equal(state.leaving, 0)
+    assert.equal(state.level, 0)
+    step(.05)
+    assert.equal(state.target, 0)
+    assert.equal(state.drawn, 0)
   }
 })

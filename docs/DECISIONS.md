@@ -1166,6 +1166,10 @@ The owner could barely see the painted halo and chose to make it the focus of th
 
 The owner found the disc too static and approved subtle expansion, a changing corona and passing clouds. Allow up to 8% expansion on the existing halo response, preserving the centre and orientation. Use the sky’s animation phases for the silver wisps and thin cloud so both pause with reduced motion. Keep the painted crater pattern and the previous drop timing.
 
+## 2026-12-17 — Crimson Horizon constellations (V05)
+
+The four completed figures formed a horizontal row above the eclipse. Give each its own turn. Use four low onsets to trace the stars and four more to hold them, keeping CS01's audible cues. This approximates a phrase without assuming a tempo or adding beat tracking. A drop completes only the active figure. Let the previous figure scatter for 1.15 seconds while the next starts. Anchor the grains to the arcs and use the existing moving cloud field for occlusion. On narrow views, move the figures inward and raise low stars clear of the corona.
+
 ## 2026-12-17 — Crimson Horizon valley floor (V04)
 
 Keep the dense Blender mesh as an editable study. Recreate the profile in the existing terrain shader so the floor can stream continuously and share one branching path with the light. The full 29 cm cut hid the veins at the camera's low angle. Use 66% of that relief up close, falling to 10% from 7 to 21 units ahead. Fade the detail out between 24 and 44 units to protect the distant pass. A 0.75 m grid within six units of the center keeps the bank positions and fits 19,968 triangles per chunk under the 20,000 limit. Musical pulses illuminate the edges without moving the rock.

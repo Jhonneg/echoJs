@@ -1,31 +1,36 @@
-// Crimson's constellations: four small original figures drawn in the sky shader. Points are sky
-// directions as (x, y) of the unit view ray, the same plane the sky's star grid uses. They sit
-// above the ridges (y ≥ 0.18; side ridges reach about 0.14) and clear of the sun (centred near
-// (0, 0.03) with a radius of about 0.105). The lines draw in order, one per beat
-// (constellationBeats.ts); at rest only the stars show, as faint as the others.
-type Figure = { stars: [number, number][]; lines: [number, number][] }
+// Unit sky rays and relative brightness. Each path takes four low hits.
+// Keep the middle star near the horizontal centre of its group for portrait framing.
+type Star = [x: number, y: number, light: number]
+type Link = [number, number]
+type Figure = { stars: [Star, Star, Star, Star, Star]; lines: [Link, Link, Link, Link] }
 
 export const CONSTELLATIONS: Figure[] = [
-  // Kite with a tail, left of the valley.
-  { stars: [[-0.47, 0.19], [-0.41, 0.235], [-0.345, 0.215], [-0.3, 0.26], [-0.36, 0.285]],
-    lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 1]] },
-  // Long chain above the left of the sun; partly in view on portrait screens.
-  { stars: [[-0.17, 0.27], [-0.11, 0.235], [-0.05, 0.25], [0.03, 0.23]],
-    lines: [[0, 1], [1, 2], [2, 3]] },
-  // Triangle with a tail, above the right of the sun.
-  { stars: [[0.08, 0.3], [0.13, 0.27], [0.19, 0.295], [0.16, 0.215]],
-    lines: [[0, 1], [1, 2], [2, 0], [1, 3]] },
-  // A W over the right-hand ranges.
-  { stars: [[0.3, 0.21], [0.35, 0.25], [0.4, 0.225], [0.46, 0.265], [0.52, 0.235]],
-    lines: [[0, 1], [1, 2], [2, 3], [3, 4]] },
+  // A sweep rising from the left ridge, curling back at its tip.
+  { stars: [[-.436,.181,.43], [-.364,.202,.68], [-.303,.241,1], [-.268,.291,.51], [-.277,.31,.32]],
+    lines: [[0,1], [1,2], [2,3], [3,4]] },
+  // A small fork suspended high to the right of the eclipse.
+  { stars: [[.119,.238,.46], [.106,.271,.72], [.067,.29,1], [.041,.282,.41], [.07,.31,.55]],
+    lines: [[0,1], [1,2], [2,3], [2,4]] },
+  // Two wings with a bright low pivot.
+  { stars: [[.244,.266,.51], [.281,.214,.65], [.344,.187,1], [.389,.197,.4], [.447,.239,.82]],
+    lines: [[0,1], [1,2], [2,3], [3,4]] },
+  // A crooked spear falling towards the pass.
+  { stars: [[-.164,.304,.56], [-.117,.283,.38], [-.086,.245,.83], [-.088,.223,1], [-.052,.212,.46]],
+    lines: [[0,1], [1,2], [2,3], [3,4]] },
 ]
 
-/** Packs the figures for the sky shader: star points (vec2) and line ends (vec4: from, to), in drawing order. */
-export function packConstellations(figures: Figure[] = CONSTELLATIONS) {
-  const stars = figures.flatMap(figure => figure.stars.flat())
-  const lines = figures.flatMap(figure => figure.lines.flatMap(([a, b]) => [...figure.stars[a], ...figure.stars[b]]))
+export const LINES_PER_FIGURE = CONSTELLATIONS[0].lines.length
+export const STARS_PER_FIGURE = CONSTELLATIONS[0].stars.length
+
+export function packConstellations() {
+  // Star w is the beat it first lights up. The starting star leads the stroke.
+  const stars = CONSTELLATIONS.flatMap(({ stars, lines }) =>
+    stars.flatMap(([x,y,light], i) => [x,y,light,lines.findIndex(([,end]) => end === i) + 1]))
+  const lines = CONSTELLATIONS.flatMap(figure => figure.lines.flatMap(([a, b]) => [
+    figure.stars[a][0], figure.stars[a][1], figure.stars[b][0], figure.stars[b][1],
+  ]))
   return {
     stars: new Float32Array(stars), lines: new Float32Array(lines),
-    starCount: stars.length / 2, lineCount: lines.length / 4,
+    starCount: stars.length / 4, lineCount: lines.length / 4,
   }
 }

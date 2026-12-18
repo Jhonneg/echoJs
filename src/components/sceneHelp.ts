@@ -24,7 +24,7 @@ export const sceneHelp: Record<SceneId, readonly (readonly [trigger: string, eff
   ],
   'crimson-horizon': [
     ['Always', 'Steady travel, even in silence'],
-    ['Low hits', 'The eclipsed sun pulses'],
+    ['Low hits', 'The eclipsed sun pulses and the stars trace one constellation at a time'],
     ['Low mids', 'The contours light up'],
     ['High mids', 'Brief streaks'],
     ['Build-up', 'Plasma curls inward'],

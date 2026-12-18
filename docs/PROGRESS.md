@@ -2,6 +2,16 @@
 
 Owner workflow from 2026-12-17 onward — commit each completed task locally. Push only with separate explicit permission.
 
+## Crimson Horizon V05 · Constellations — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-17
+
+[V04 above V05 in motion](evidence/crimson/sky/comparison.mp4) · [eclipse](evidence/crimson/sky/eclipse.png) · [dissolve](evidence/crimson/sky/dissolve.png) · [wide](evidence/crimson/sky/wide.png) · [Low portrait](evidence/crimson/sky/portrait.png). Around 3.8 s, the left figure breaks up as the next one forms above the sun.
+
+In `src/scenes/crimson-horizon/`, `constellations.ts` defines four asymmetric groups, `constellationBeats.ts` advances one group at a time and `CrimsonHorizonScene.tsx` adds curved threads, pale rose stars, drifting cloud cover and a dissolve into grains. Four low hits draw and four hold. Drops finish the active figure only. Zero gain and reduced motion clear it. Updated README, scene help and both constellation test files. No sun, terrain, camera or audio analysis changes.
+
+The clearance test caught a low tip too close to the sun. Raised it and lifted the low pivot on narrow screens. Two stills in both versions showed incomplete terrain after the isolated Playwright harness jumped backward. Rechecked 14 V05 stills after waiting for all four expected chunks. The silent 10 s comparison uses controlled inputs at 864 × 486 and 12 fps. Across 120 paired moving frames camera, ignition, disc scale, triangles (83,570) and draw calls (7) matched. The 72 × 72 central crop and bottom 154 rows matched pixel for pixel before encoding. No final browser errors.
+
+Passed typecheck, lint, build, 95 test files, production `verify-crimson-candidate.ts` with generated audio, local links and whitespace checks. Existing bundle size and Three.Clock warnings remain. Real music timing and device performance remain manual. Next is owner review before V06 atmospheric particles. V07 lighting and V08 final review remain proposed.
+
 ## Crimson Horizon V04 · Carved valley floor — VISUALLY APPROVED — 2026-12-17
 
 [V03 above V04 in motion](evidence/crimson/floor/comparison.mp4) · [eclipse](evidence/crimson/floor/eclipse.png) · [drop](evidence/crimson/floor/drop.png) · [held valley pulse](evidence/crimson/floor/pulse.png) · [Blender render](evidence/crimson/floor/study.png) · [editable study](../references/crimson-horizon/valley/Crimson-Horizon-V04.blend).
