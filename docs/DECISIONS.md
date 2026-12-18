@@ -1166,6 +1166,10 @@ The owner could barely see the painted halo and chose to make it the focus of th
 
 The owner found the disc too static and approved subtle expansion, a changing corona and passing clouds. Allow up to 8% expansion on the existing halo response, preserving the centre and orientation. Use the sky’s animation phases for the silver wisps and thin cloud so both pause with reduced motion. Keep the painted crater pattern and the previous drop timing.
 
+## 2026-12-18 — Crimson Horizon embers (V06)
+
+Use one depth-tested point cloud for the valley so the banks can hide sparks. Reuse the high-hit envelope that already lights the sky. A generated attack reached only 0.106, so a soft curve lifts it to about 0.397 while retaining the peak and linear reactivity. Only the embers use this curve. The mask around the eclipse left little space on a phone. Bring the nearest paths lower and closer on tall screens. Keep the upper sky clear for the constellations.
+
 ## 2026-12-17 — Crimson Horizon constellations (V05)
 
 The four completed figures formed a horizontal row above the eclipse. Give each its own turn. Use four low onsets to trace the stars and four more to hold them, keeping CS01's audible cues. This approximates a phrase without assuming a tempo or adding beat tracking. A drop completes only the active figure. Let the previous figure scatter for 1.15 seconds while the next starts. Anchor the grains to the arcs and use the existing moving cloud field for occlusion. On narrow views, move the figures inward and raise low stars clear of the corona.

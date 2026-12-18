@@ -49,7 +49,7 @@ try {
   for(const quality of ['standard','low']){
     await set({profile:'candidate',quality,gain:1,stationary:false,moving:true,repeatEvents:true,energy:.35,activity:1,intensity:1,presence:.5,air:.5,lowMids:.3,highMids:.2});await pause(800)
     await evaluate('window.__mi05.trial(true)');await pause(5000);const frames=await evaluate('window.__mi05.trial(false)');frames.sort((a,b)=>a-b)
-    const state=await read();assert.ok(state.calls<=7&&state.geometries<=7);evidence.performance.push({quality,samples:frames.length,p95:frames[Math.floor(frames.length*.95)]})
+    const state=await read();assert.ok(state.calls<=(state.points ? 8 : 7)&&state.geometries<=8);evidence.performance.push({quality,samples:frames.length,p95:frames[Math.floor(frames.length*.95)]})
   }
   evidence.environment={browser:await evaluate('navigator.userAgent'),renderer:(await read()).renderer}
   assert.deepEqual(errors,[]);evidence.status='generated checks passed; owner appearance/music review pending'

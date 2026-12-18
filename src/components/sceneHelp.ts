@@ -27,6 +27,7 @@ export const sceneHelp: Record<SceneId, readonly (readonly [trigger: string, eff
     ['Low hits', 'The eclipsed sun pulses and the stars trace one constellation at a time'],
     ['Low mids', 'The contours light up'],
     ['High mids', 'Brief streaks'],
+    ['Treble', 'Embers rise over the valley and fade'],
     ['Build-up', 'Plasma curls inward'],
     ['Drop', 'The sun ignites, the sky turns crimson and light sweeps across the ridges and valley floor'],
     ['Mouse', 'Look around'],

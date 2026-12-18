@@ -59,12 +59,12 @@ try {
     await set({quality,fixedLight:.8,fixedStreak:.9,fixedProgress:null,highMids:0});await pause(500)
     await evaluate('window.__mi05.trial(true)');await pause(10000)
     const frames=await evaluate('window.__mi05.trial(false)'),sorted=frames.slice().sort((a,b)=>a-b),state=await read()
-    assert.equal(state.calls,7);assert.equal(state.geometries,7);assert.equal(state.workerCount,1);assert.ok(state.buffers.every(b=>b.positions===0&&b.normals===0))
+    assert.equal(state.calls,7);assert.ok(state.geometries===7||state.geometries===8);assert.equal(state.workerCount,1);assert.ok(state.buffers.every(b=>b.positions===0&&b.normals===0))
     evidence.performance.push({quality,samples:frames.length,p95:sorted[Math.floor(sorted.length*.95)],max:sorted.at(-1),state})
   }
   await set({quality:'standard',fixedLight:null,fixedStreak:null,fixedProgress:null,energy:1,moving:true,lowMids:.5,highMids:0})
   const start=(await read()).distance
-  for(let i=0;i<35;i++){await pause(1000);const s=await read();assert.ok(s.chunks<=4&&s.geometries<=7&&s.workerCount===1);assert.ok(s.buffers.every(b=>b.positions===0&&b.normals===0))}
+  for(let i=0;i<35;i++){await pause(1000);const s=await read();assert.ok(s.chunks<=4&&s.geometries<=8&&s.workerCount===1);assert.ok(s.buffers.every(b=>b.positions===0&&b.normals===0))}
   const end=await read();assert.ok(end.distance-start>=480);evidence.journey={start,end:end.distance,boundaries:Math.floor((end.distance-start)/48)}
   evidence.authoredAfter=await evaluate('window.__mi05.authored()');assert.ok(evidence.authoredAfter.every(x=>x.positions&&x.normals&&!x.deforms))
   evidence.checks.push('Standard/Low desktop/portrait/wide isolated lighting frames; bounded resources, unchanged buffers and at least ten streamed chunk lengths')

@@ -162,6 +162,8 @@ Activity-driven sun halo (2026-11-21 owner request): Candidate continuous halo e
 
 VM04 upper detail: presence/air weight existing high onset envelope into short distant glints, fading sparse sky specks and subtle edge shimmer. No permanent particle travel; reduced motion suppresses accents. Quality reduces speck density; sun/corona/valley/camera timing unchanged.
 
+Crimson V06 (2026-12-18) adds short-lived embers over the valley. High hits light staggered rising paths tied to logical travel, so crossing the terrain origin keeps the motion continuous. The existing upper accent fades within 1.8 s. Zero gain, stale input and reduced motion clear the points. Standard draws up to 96 and Low uses the first 48 of the same set.
+
 VM05 atmosphere: density combines slow intensity/activity; warmth uses valid brightness×intensity.2s rise/4s release (4/6s reduced), including existing haze. Context affects horizon color and distant depth before reactive emission, without onset flashes or sun/camera changes.
 
 Owner-approved VP01 exception: Candidate body reaches15% expansion at fixed bass.35; low onset scene soft knee1.2s/(s+.2) supplies up to5% extra breath and ground-wave drive. Travel target24×gain×clamp(overall/.25)^1.2; route/easing/loaded bounds and silence/zero/reduced stop unchanged. No tempo detection or shared MI retuning.

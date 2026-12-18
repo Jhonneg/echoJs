@@ -2,6 +2,18 @@
 
 Owner workflow from 2026-12-17 onward — commit each completed task locally. Push only with separate explicit permission.
 
+## Crimson Horizon V06 · Treble embers — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-18
+
+[V05 above V06 in motion](evidence/crimson/embers/comparison.mp4) · [quiet accent](evidence/crimson/embers/quiet.png) · [strong accent](evidence/crimson/embers/accent.png) · [wide](evidence/crimson/embers/wide.png) · [Low portrait](evidence/crimson/embers/portrait.png) · [frame timing](evidence/crimson/embers/timing.json). Watch the valley banks around 3.5 s. The owner approved proceeding from V05 to V06.
+
+In `src/scenes/crimson-horizon/`, `embers.ts` and `CrimsonHorizonScene.tsx` add sparks that rise and fade on high hits. A single reusable point buffer draws 96 points on Standard and 48 on Low. On phones, lower paths bring sparks into view below the eclipse. The production generated tone reached about 0.106 on the existing accent and 0.397 after the ember curve. No changes to the sky, sun, terrain, camera or audio analysis. Updated the README, scene help, motion and decision notes, `tests/crimsonEmbers.test.ts`, MI05 point counts and affected Crimson verification scripts.
+
+Playwright Chromium rendered 120 matched moving frames and 13 paired stills. The silent 8 s clip uses controlled inputs at 960 × 540 per view and 15 fps. Camera, disc scale, ignition and 83,570 triangles matched. The upper 34% and central 72 × 72 pixels were identical before encoding. Seven pairs without an accent matched in full. Fixed the temporary harness to check every terrain index after jumping backward. At the start of the third batch a forced jump briefly reported ten geometries, returning to eight on the following frame.
+
+Headless Brave on Linux, GTX 1660 SUPER, 1440 × 810, generated hits, 2 s warm-up and about 10 s per sample. V05 and V06 both averaged about 60 fps with p95 near 17 ms on Standard (DPR 1) and Low (0.75). Draw calls rose from seven to eight while lit and returned to seven at rest. The first timing page requested a missing favicon. The isolated page now supplies its own icon.
+
+Passed typecheck, lint, build, all 96 test files, production `verify-crimson-candidate.ts`, `verify-vm04.ts` at six quality and viewport combinations, local links and whitespace. The initial high-hit check sampled too early in the attack and now waits for the envelope. Historical scripts with revised resource limits were typechecked only. Existing bundle size warning remains. Owner visual review, real music and normal browser performance remain manual. Stop before V07 lighting.
+
 ## Crimson Horizon V05 · Constellations — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-17
 
 [V04 above V05 in motion](evidence/crimson/sky/comparison.mp4) · [eclipse](evidence/crimson/sky/eclipse.png) · [dissolve](evidence/crimson/sky/dissolve.png) · [wide](evidence/crimson/sky/wide.png) · [Low portrait](evidence/crimson/sky/portrait.png). Around 3.8 s, the left figure breaks up as the next one forms above the sun.

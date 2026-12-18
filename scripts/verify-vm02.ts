@@ -69,7 +69,7 @@ try {
   evidence.recording={file:'vm02-stationary-review.webm',generatedOnly:true,videoOnly:true,nominalFps:30,seconds:21,phases:'rest, low-mid quiet/strong sustain, return, high-mid weak/strong transient, bass-only, generated mixed music'}
   for(const quality of ['standard','low'])for(const [width,height,label] of [[1440,810,'desktop'],[390,844,'portrait'],[1920,810,'wide']] as const){
     await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});await set({quality,fixedLight:.35,fixedStreak:.8,fixedProgress:.4});await pause(150);await screenshot(quality+'-'+label)
-    const state=await read();assert.equal(state.calls,7);assert.equal(state.geometries,7);assert.ok(state.buffers.every(b=>b.positions===0&&b.normals===0))
+    const state=await read();assert.equal(state.calls,7);assert.ok(state.geometries===7||state.geometries===8);assert.ok(state.buffers.every(b=>b.positions===0&&b.normals===0))
   }
   await set({fixedLight:null,fixedStreak:null,fixedProgress:null,energy:0,lowMids:.4,highMids:0});await pause(300);await set({highMids:.8});await wait(`window.__mi05.read().contours.streak>0`)
   await set({gain:0});await pause(100);assert.equal((await read()).contours.streak,0);assert.equal((await read()).contours.light,0)

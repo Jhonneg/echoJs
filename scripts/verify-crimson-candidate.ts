@@ -60,7 +60,7 @@ try {
   await wait(`!!document.querySelector('.scene-player button')`);await evaluate(`document.querySelector('.scene-player button').click()`)
   await wait(`window.__elements.length===1&&!window.__elements[0].paused`)
   await evaluate(`window.__elements[0].loop=true;window.__player=window.__elements[0];window.__context=window.__contexts[0]`)
-  await wait(`window.__peaks.pulse>0&&window.__peaks.glowActivity>0&&window.__peaks.contourLight>0&&window.__peaks.contourStreak>0`)
+  await wait(`window.__peaks.pulse>0&&window.__peaks.glowActivity>0&&window.__peaks.contourLight>0&&window.__peaks.contourStreak>0&&window.__peaks.light>0`)
   evidence.active=await evaluate(`({values:window.__values,peaks:window.__peaks,frequencyReads:window.__frequencyReads,timeReads:window.__timeReads,contexts:window.__contexts.length,elements:window.__elements.length})`)
   assert.equal(evidence.active.timeReads,0);assert.equal(evidence.active.contexts,1);assert.ok(evidence.active.frequencyReads>0)
   assert.equal(evidence.active.values.musicWeight,1);assert.ok(evidence.active.peaks.pulse<=1)

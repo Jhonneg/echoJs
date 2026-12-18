@@ -43,7 +43,7 @@ try {
     await evaluate('window.__mi05.review(false,false,true)');evidence.fixture=[];const clip:any[]=[];let next=0;const times=[1,4,9,14,17.3,20]
     for(let i=0;i<230;i++){
       await pause(100);const state=await read(),time=state.reviewTime;if(time===null)continue
-      assert.deepEqual(state.camera,{x:0,y:3.5,z:24,type:'PerspectiveCamera'});assert.ok(state.geometries<=7)
+      assert.deepEqual(state.camera,{x:0,y:3.5,z:24,type:'PerspectiveCamera'});assert.ok(state.geometries<=8)
       evidence.fixture.push({time,camera:state.camera,distance:state.distance,scale:state.scale,sun:state.sun,pulse:state.pulse,features:state.features,contours:state.contours})
       if(time>=8&&time<10){const file='clip-'+String(clip.length).padStart(3,'0')+'.jpg';const result=await send('Page.captureScreenshot',{format:'jpeg',quality:92});await writeFile(join(temporary,file),Buffer.from(result.data,'base64'));clip.push({file,time})}
       if(next<times.length&&time>=times[next]){const result=await send('Page.captureScreenshot');const file='fixed-'+times[next]+'.png';await writeFile(join(temporary,file),Buffer.from(result.data,'base64'));evidence.screenshots.push(file);next++}
@@ -56,7 +56,7 @@ try {
     await writeFile(join(temporary,'verification-partial.json'),JSON.stringify(evidence,null,2))
     for(const quality of ['standard','low']){
       await set({profile:'candidate',quality,stationary:true,moving:true,repeatEvents:true,energy:.3,activity:.7,intensity:.7,lowMids:.25,highMids:.2,presence:.3,air:.3});await pause(1500);await evaluate('window.__mi05.trial(true)');await pause(5000)
-      const frames=await evaluate('window.__mi05.trial(false)');frames.sort((a,b)=>a-b);const state=await read();assert.ok(state.geometries<=7)
+      const frames=await evaluate('window.__mi05.trial(false)');frames.sort((a,b)=>a-b);const state=await read();assert.ok(state.geometries<=8)
       evidence.performance.push({quality,samples:frames.length,p95:frames[Math.floor(frames.length*.95)],dpr:state.dpr,camera:state.camera})
     }
     evidence.authored=await evaluate('window.__mi05.authored()');assert.ok(evidence.authored.every(g=>g.positions&&g.normals&&!g.deforms))

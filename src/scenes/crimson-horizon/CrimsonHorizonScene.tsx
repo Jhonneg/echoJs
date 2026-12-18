@@ -7,7 +7,8 @@ import { createMusicPilot, updateMusicPilot, type CrimsonProfile, type MusicPilo
 import type { AudioSignal } from '../../audio/signal'
 import type { GraphicsQuality } from '../../engine/quality'
 import { LandscapeCanvas } from '../../engine/LandscapeCanvas'
-import { BackSide, BufferAttribute, BufferGeometry, Mesh, ShaderMaterial, Vector3, type Scene, type Camera, type WebGLRenderer } from 'three'
+import { AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, Mesh, type Points, ShaderMaterial, Vector3, type Scene, type Camera, type WebGLRenderer } from 'three'
+import { createEmberSeeds, emberCount, emberFragment, emberLight, emberVertex } from './embers'
 import { contourOrigin } from './contours'
 import { createJourney, updateJourney, type Journey } from './journey'
 import { SONG_SHAPE, createSongShape, updateSongShape } from './songShape'
@@ -194,6 +195,10 @@ function Composition({ quality, target, reducedMotion, signal, reactivity, attem
     constellationStars: { value: figures.stars }, constellationLines: { value: figures.lines },
     constellationDrawn: { value: 0 }, constellationLeaving: { value: 0 }, constellationLevel: { value: 0 }, constellationPulse: { value: 0 } }), [])
   const skyMaterial = useRef<ShaderMaterial>(null)
+  const embers = useRef<Points<BufferGeometry, ShaderMaterial>>(null)
+  const emberGeometry = useMemo(() => new BufferGeometry().setAttribute('position', new BufferAttribute(createEmberSeeds(), 3)), [])
+  useEffect(() => () => emberGeometry.dispose(), [emberGeometry])
+  const emberUniforms = useMemo(() => ({ travel: { value: 0 }, light: { value: 0 }, pixels: { value: 0 } }), [])
   const started = useRef(false)
   const reported = useRef<SceneStatus>('loading')
   const report = useCallback((status: SceneStatus) => {
@@ -278,6 +283,17 @@ function Composition({ quality, target, reducedMotion, signal, reactivity, attem
       sunMaterial.current.uniforms.pulse.value = state.sunPulse
     }
     const airAccent = (response?.air ?? 0) * (response?.weight ?? 0)
+    if (embers.current) {
+      const points = embers.current
+      const light = response ? emberLight(response, reactivity) : 0
+      points.visible = light > .005
+      if (points.visible) {
+        points.geometry.setDrawRange(0, emberCount(quality))
+        points.material.uniforms.travel.value = (state.distance % 240) / 240
+        points.material.uniforms.light.value = light
+        points.material.uniforms.pixels.value = gl.domElement.height
+      }
+    }
     if (skyMaterial.current) {
       skyMaterial.current.uniforms.phase.value = shape.phase
       skyMaterial.current.uniforms.ignition.value = shape.ignition
@@ -325,6 +341,10 @@ function Composition({ quality, target, reducedMotion, signal, reactivity, attem
       <planeGeometry args={[100, 100]} />
       <shaderMaterial ref={glowMaterial} uniforms={glowUniforms} vertexShader={sunVertex} fragmentShader={glowFragment} transparent depthWrite={false} toneMapped={false} />
     </mesh>
+    <points ref={embers} name="crimson-embers" geometry={emberGeometry} frustumCulled={false} renderOrder={1}>
+      <shaderMaterial uniforms={emberUniforms} vertexShader={emberVertex} fragmentShader={emberFragment}
+        blending={AdditiveBlending} transparent depthWrite={false} toneMapped={false} />
+    </points>
   </>
 }
 

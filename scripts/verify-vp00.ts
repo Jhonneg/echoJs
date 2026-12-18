@@ -38,7 +38,7 @@ try {
     const run:Record<string,any>={mode,captures,samples};evidence.runs.push(run)
     while(true){
       await pause(100);const state=await read()
-      if(state.reviewTime!==null){samples.push(state);assert.ok(state.calls<=7);assert.ok(state.geometries>=6&&state.geometries<=7);assert.equal(state.workerCount,1);assert.ok(state.chunks>=3&&state.chunks<=4)
+      if(state.reviewTime!==null){samples.push(state);assert.ok(state.calls<=(state.points ? 8 : 7));assert.ok(state.geometries>=6&&state.geometries<=8);assert.equal(state.workerCount,1);assert.ok(state.chunks>=3&&state.chunks<=4)
         if(next<times.length&&state.reviewTime>=times[next]){
           const shot=await send('Page.captureScreenshot');const file=mode+'-'+times[next]+'.png';await writeFile(join(temporary,file),Buffer.from(shot.data,'base64'));evidence.screenshots.push(file);captures.push({requested:times[next],actual:state.reviewTime,camera:state.camera,distance:state.distance,file});next++
         }
@@ -52,7 +52,7 @@ try {
     const intervals=await evaluate('window.__mi05.trial(false)');intervals.sort((a,b)=>a-b)
     run.cadence={samples:intervals.length,p95:intervals[Math.floor(intervals.length*.95)],recordingActive:true}
   }
-  evidence.checks=['Matched generated21s PCM quiet/busy/sustain/repeat/silence source in both moving and stationary views','1440x810 Standard gain1 Candidate; actual timestamps/camera/logical distance recorded for comparison','Bounded streaming window (3-4 chunks during refill), at most seven calls/geometries, one worker in both generated recordings']
+  evidence.checks=['Matched generated21s PCM quiet/busy/sustain/repeat/silence source in both moving and stationary views','1440x810 Standard gain1 Candidate; actual timestamps/camera/logical distance recorded for comparison','Bounded streaming window (3-4 chunks during refill), at most eight calls/geometries including embers, one worker in both generated recordings']
   evidence.visualEvidence={accepted:'Browser screenshot sequences with actual source time and pose',video:'Generated canvas exports are diagnostic only: observed missing scene elements; inspect before accepting any future clip',cadence:'Includes recording/readback workload, not production-only performance'}
   evidence.environment={browser:await evaluate('navigator.userAgent'),renderer:(await read()).renderer}
   assert.deepEqual(errors,[]);evidence.status='generated checks passed; owner appearance/music review pending'

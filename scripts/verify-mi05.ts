@@ -75,7 +75,7 @@ try {
   await set({profile:'candidate', energy:1, moving:true})
   await pause(1200);await evaluate('window.__mi05.peaks(true)')
   const journeyStart=(await read()).distance
-  for(let i=0;i<35;i++) {await pause(1000);const s=await read();assert.ok(s.chunks<=4&&s.geometries<=7&&s.workerCount===1)}
+  for(let i=0;i<35;i++) {await pause(1000);const s=await read();assert.ok(s.chunks<=4&&s.geometries<=8&&s.workerCount===1)}
   const journeyEnd=await read();assert.ok(journeyEnd.distance-journeyStart>=480)
   evidence.journey={from:journeyStart,to:journeyEnd.distance,boundaries:Math.floor((journeyEnd.distance-journeyStart)/48),state:journeyEnd}
   evidence.peaks=await evaluate('window.__mi05.peaks()')

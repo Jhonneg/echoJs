@@ -100,7 +100,7 @@ function read() {
     workerCount: workers.size, chunks: meshes.length, meshIds: meshes.map(mesh => mesh.uuid),
     valleyWaves: meshes.length ? Array.from((meshes[0] as import('three').Mesh<import('three').BufferGeometry, import('three').ShaderMaterial>).material.uniforms.valleyWaves.value as Float32Array) : [],
     uniforms: meshes.length ? Object.fromEntries(Object.entries((meshes[0] as import('three').Mesh<import('three').BufferGeometry, import('three').ShaderMaterial>).material.uniforms).filter(([, value]) => typeof value.value === 'number').map(([key, value]) => [key, value.value])) : {},
-    calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
+    calls: renderer.info.render.calls, points: renderer.info.render.points, triangles: renderer.info.render.triangles,
     geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures,
     dpr: renderer.getPixelRatio(), renderer: extension ? renderer.getContext().getParameter(extension.UNMASKED_RENDERER_WEBGL) : 'unavailable',
     samples: frames.length }

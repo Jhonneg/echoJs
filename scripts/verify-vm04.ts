@@ -29,24 +29,58 @@ try {
   await send('Page.navigate',{url:`http://127.0.0.1:${port}/src/dev/mi05/index.html`});await wait(`window.__mi05?.read()?.chunks===4`)
   await set({profile:'candidate',stationary:true,moving:false,repeatEvents:false,energy:0,activity:0,lowMids:0,highMids:0,presence:0,air:0});await evaluate('window.__mi05.reset()');await wait('window.__mi05.read().weight===1');await pause(1500)
   const capture=async name=>{const r=await send('Page.captureScreenshot');await writeFile(join(temporary,name+'.png'),Buffer.from(r.data,'base64'));evidence.screenshots.push(name+'.png')}
-  await capture('resting');evidence.levels=[]
+  const checkQuiet = async () => {
+    const state = await read()
+    assert.equal(state.air, 0)
+    assert.equal(state.presence, 0)
+    assert.equal(state.points, 0)
+    assert.equal(state.calls, 7)
+  }
+  await capture('resting')
+  await checkQuiet()
+  evidence.levels=[]
   for(const band of ['presence','air']) for(const strength of [.2,.8]) {
-    await set({presence:band==='presence'?strength:0,air:band==='air'?strength:0});await evaluate(`window.__mi05.event(${strength},'high')`);await pause(70)
-    const state=await read();assert.ok(state[band]>.05);assert.equal(state[band==='air'?'presence':'air'],0)
-    evidence.levels.push({band,strength,value:state[band]});await capture(band+'-'+strength);await pause(2200);assert.equal((await read())[band],0)
+    await set({presence:band==='presence'?strength:0,air:band==='air'?strength:0})
+    await evaluate(`window.__mi05.event(${strength},'high')`)
+    // A point can appear during the first 25 ms of the attack, before the
+    // strength is comparable across samples. Wait for the upper envelope.
+    await wait(`window.__mi05.read().${band} >= ${strength * .7}`)
+    const state=await read()
+    assert.equal(state.points,96)
+    assert.ok(state[band]>.05)
+    assert.equal(state[band==='air'?'presence':'air'],0)
+    evidence.levels.push({band,strength,value:state[band]})
+    await capture(band+'-'+strength)
+    await pause(2200)
+    await checkQuiet()
   }
   for(const band of ['presence','air']){const levels=evidence.levels.filter(l=>l.band===band);assert.ok(levels[1].value>levels[0].value*2)}
-  await set({presence:0,air:0,energy:1});await evaluate("window.__mi05.event(1,'low')");await pause(100);assert.equal((await read()).presence,0);assert.equal((await read()).air,0)
-  await set({energy:0,presence:1,air:1,gain:0});await evaluate("window.__mi05.event(1,'high')");await pause(100);assert.equal((await read()).air,0)
-  await set({gain:1});await pause(200);assert.equal((await read()).air,0)
-  await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});await evaluate("window.__mi05.event(1,'high')");await pause(100);assert.equal((await read()).air,0)
+  await set({presence:0,air:0,energy:1})
+  await evaluate("window.__mi05.event(1,'low')")
+  await pause(100)
+  await checkQuiet()
+  await set({energy:0,presence:1,air:1,gain:0})
+  await evaluate("window.__mi05.event(1,'high')")
+  await pause(100)
+  await checkQuiet()
+  await set({gain:1})
+  await pause(200)
+  await checkQuiet()
+  await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]})
+  await evaluate("window.__mi05.event(1,'high')")
+  await pause(100)
+  await checkQuiet()
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]})
   evidence.viewports=[]
   for(const quality of ['standard','low']) for(const [width,height] of [[1440,810],[810,1440],[1920,810]] as const) {
-    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});await set({quality});await pause(300);await evaluate("window.__mi05.event(.8,'high')");await pause(70);await capture(`${quality}-${width}x${height}`)
-    const state=await read();assert.equal(state.calls,7);assert.equal(state.geometries,7);evidence.viewports.push({quality,width,height,presence:state.presence,air:state.air})
+    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});await set({quality});await pause(300);await evaluate("window.__mi05.event(.8,'high')");await wait('window.__mi05.read().points > 0')
+    const state=await read()
+    assert.equal(state.points,quality==='low'?48:96)
+    assert.equal(state.calls,8);assert.equal(state.geometries,8)
+    await capture(`${quality}-${width}x${height}`)
+    evidence.viewports.push({quality,width,height,presence:state.presence,air:state.air,points:state.points})
   }
-  evidence.checks=['Separate presence/air high-onset accents, weak/strong response, sustain/no retrigger','Bass isolation, zero gain/reduced suppression without replay','Six quality/viewport captures; seven draw calls/geometries']
+  evidence.checks=['Separate presence/air high-onset accents, weak/strong response, sustain/no retrigger','Bass isolation, zero gain/reduced suppression without replay','Six quality/viewport captures; eight calls and geometries with 96 Standard or 48 Low embers']
   for(const quality of ['standard','low']) {
     await set({quality,repeatEvents:true,energy:.5,moving:true});await pause(800);await evaluate('window.__mi05.trial(true)');await pause(10000)
     const frames=await evaluate('window.__mi05.trial(false)');frames.sort((a,b)=>a-b);evidence.performance.push({quality,samples:frames.length,p95:frames[Math.floor(frames.length*.95)]})

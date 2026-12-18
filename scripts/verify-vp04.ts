@@ -49,7 +49,7 @@ try {
   await send('Page.navigate',{url:`http://127.0.0.1:${port}/src/dev/mi05/index.html`});await wait('window.__mi05?.read()?.chunks===4');await evaluate('window.__mi05.review(false,true,true)');evidence.mixed=[]
   let next=0;const times=[1,4,9,14,17.3,20]
   for(let i=0;i<230;i++){
-    await pause(100);const state=await read();if(state.reviewTime!==null){evidence.mixed.push(state);assert.ok(state.scale<=1.2&&state.pulse<=1&&state.calls<=7&&state.geometries<=7)
+    await pause(100);const state=await read();if(state.reviewTime!==null){evidence.mixed.push(state);assert.ok(state.scale<=1.2&&state.pulse<=1&&state.calls<=(state.points ? 8 : 7)&&state.geometries<=8)
       if(next<times.length&&state.reviewTime>=times[next]){await shot('mixed-'+times[next]+'.jpg');next++}
       if(state.reviewTime>=20.8)break
     }
