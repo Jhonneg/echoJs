@@ -1,0 +1,65 @@
+{
+  "results": [
+    {
+      "version": "v06",
+      "quality": "standard",
+      "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2)",
+      "dpr": 1,
+      "elapsed": 10023,
+      "frames": 601,
+      "fps": 59.962087199441285,
+      "p95": 16.900000005960464,
+      "travel": 240.3888000000694,
+      "calls": 8,
+      "geometries": 8,
+      "points": 96,
+      "triangles": 83570
+    },
+    {
+      "version": "v06",
+      "quality": "low",
+      "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2)",
+      "dpr": 0.75,
+      "elapsed": 10027.29999999702,
+      "frames": 601,
+      "fps": 59.93637369981736,
+      "p95": 16.900000005960464,
+      "travel": 240.4031999999196,
+      "calls": 8,
+      "geometries": 8,
+      "points": 48,
+      "triangles": 83570
+    },
+    {
+      "version": "v07",
+      "quality": "low",
+      "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2)",
+      "dpr": 0.75,
+      "elapsed": 10056.39999999851,
+      "frames": 604,
+      "fps": 60.06125452449082,
+      "p95": 17,
+      "travel": 241.58399999999773,
+      "calls": 8,
+      "geometries": 8,
+      "points": 48,
+      "triangles": 83570
+    },
+    {
+      "version": "v07",
+      "quality": "standard",
+      "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2)",
+      "dpr": 1,
+      "elapsed": 10033.80000000447,
+      "frames": 602,
+      "fps": 59.9972094320927,
+      "p95": 17,
+      "travel": 240.78720000009878,
+      "calls": 8,
+      "geometries": 8,
+      "points": 96,
+      "triangles": 83570
+    }
+  ],
+  "errors": []
+}

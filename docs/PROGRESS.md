@@ -2,6 +2,18 @@
 
 Owner workflow from 2026-12-17 onward — commit each completed task locally. Push only with separate explicit permission.
 
+## Crimson Horizon V07 · Ridge and mist lighting — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-18
+
+[V06 above V07 in motion](evidence/crimson/lighting/comparison.mp4) · [calm](evidence/crimson/lighting/calm.png) · [build](evidence/crimson/lighting/build.png) · [drop](evidence/crimson/lighting/drop.png) · [wide](evidence/crimson/lighting/wide.png) · [Low portrait](evidence/crimson/lighting/portrait.png) · [timing](evidence/crimson/lighting/timing.json). The three desktop stills hold the same viewpoint. In the clip, watch the inner slopes as the sun opens around 3 s.
+
+The owner approved proceeding to V07 and separate local commits. Saved V06 as `ca955e4`. In `src/scenes/crimson-horizon/material.ts`, rose light grazes the sun-facing ridges and falls away more quickly in the mist. The near foreground and valley floor stay dark. No changes to geometry, sun, sky, camera, embers or audio.
+
+Discarded incomplete canvas images from the temporary Brave comparison in both versions. Repeated in Playwright Chromium with controlled inputs and no browser errors. The 6 s silent comparison uses 120 frames per version at 960 × 540 and 20 fps. Across those and 20 stills, camera, ignition, disc scale, triangles (83,570), points and draw calls matched. The 72 × 72 center and top 17% matched exactly before encoding. The bottom 18% differed by at most one level. At 47.99999 and 48 units of travel under strong haze, both versions showed a maximum change of 11 levels across the chunk boundary.
+
+In headless Brave on Linux with the GTX 1660 SUPER, both versions averaged about 60 fps at 1440 × 810 with generated hits. Standard (DPR 1) and Low (0.75) each ran for 10 s after a 2 s warm-up. The 95th percentile frame interval was 16.9 ms for V06 and 17 ms for V07. Reduced motion stopped travel and cleared the embers in both.
+
+Passed typecheck, lint, build, 96 test files, production `verify-crimson-candidate.ts` with generated audio, evidence links and whitespace checks. Existing bundle size warning remains. Real music, normal browser performance and owner visual acceptance remain manual. Stop for review before V08.
+
 ## Crimson Horizon V06 · Treble embers — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-18
 
 [V05 above V06 in motion](evidence/crimson/embers/comparison.mp4) · [quiet accent](evidence/crimson/embers/quiet.png) · [strong accent](evidence/crimson/embers/accent.png) · [wide](evidence/crimson/embers/wide.png) · [Low portrait](evidence/crimson/embers/portrait.png) · [frame timing](evidence/crimson/embers/timing.json). Watch the valley banks around 3.5 s. The owner approved proceeding from V05 to V06.

@@ -1166,6 +1166,10 @@ The owner could barely see the painted halo and chose to make it the focus of th
 
 The owner found the disc too static and approved subtle expansion, a changing corona and passing clouds. Allow up to 8% expansion on the existing halo response, preserving the centre and orientation. Use the sky’s animation phases for the silver wisps and thin cloud so both pause with reduced motion. Keep the painted crater pattern and the previous drop timing.
 
+## 2026-12-18 — Crimson Horizon ridge and mist lighting (V07)
+
+The first pass lit a broad strip of mist across the valley walls. Give the ridges and mist different falloff from the base of the eclipse. Sun-facing crests catch a grazing rose light farther out. Squaring the same falloff for mist confines its glow to the hollows near the pass. Both use the existing build and drop lighting and fade out before the foreground. No extra draw pass or change to musical timing.
+
 ## 2026-12-18 — Crimson Horizon embers (V06)
 
 Use one depth-tested point cloud for the valley so the banks can hide sparks. Reuse the high-hit envelope that already lights the sky. A generated attack reached only 0.106, so a soft curve lifts it to about 0.397 while retaining the peak and linear reactivity. Only the embers use this curve. The mask around the eclipse left little space on a phone. Bring the nearest paths lower and closer on tall screens. Keep the upper sky clear for the constellations.

@@ -275,6 +275,17 @@ void main() {
   color += vec3(.78,.012,.082)*reflected*(.055+.34*lit+.65*wash);
   color += vec3(.65,.038,.095)*rim*(lit+wash);
   color += vec3(.12,.002,.026)*middleDistance*rimMask*wash;
+  // Light from the eclipse grazes the inner shoulders and scatters through
+  // the pooled mist. Keep both on the existing front and off the valley floor.
+  vec2 spread = offset * vec2(2., 4.8);
+  float reach = exp(-dot(spread, spread));
+  float backlight = reach * middleDistance * (1. - floorMask);
+  float shoulder = edgeOn * edgeOn * smoothstep(-.18, .44, facing) * (.18 + .82 * relief);
+  // The mist catches most light close to the pass. Let the crests pick
+  // it up farther out without filling the shadows between them.
+  float veil = reach * mist * (.16 + .84 * wrap) * (.48 + pooled + .62 * wisps);
+  color += backlight * (vec3(1., .105, .16) * shoulder * (.56 + .8 * lit + .42 * wash)
+                      + vec3(.92, .062, .17) * veil * (.38 + .6 * lit + .32 * wash));
   // Sunward rock keeps a red edge while the eclipse closes.
   color += vec3(.84,.009,.056)*afterglow*(.34*reflected+.6*rim+.035*rimMask*sunward);
   color += vec3(.68,.004,.037)*floorMask*waveFade*filament*(.13*afterglow+.42*wash+.16*lit);
