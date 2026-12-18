@@ -1,3 +1,6 @@
+
+
+
 # ECHO
 
 ECHO is a music visualizer that runs entirely in your browser. You play a song, and the whole window becomes a hand-crafted world that moves with it. Bass swells the sun, melodies light up the mountains, a build-up gathers tension, and the drop releases it across the whole scene.
@@ -23,10 +26,10 @@ Pick one of the six landscapes from the toolbar at the bottom of the screen. You
 https://github.com/user-attachments/assets/03625f8e-48e8-4406-8363-0666c1adacd8
 
 
-https://github.com/user-attachments/assets/e2fb5331-7b07-42f6-a838-31e85877cdfb
+
+https://github.com/user-attachments/assets/5ad2cbf9-6c7c-4cfa-acf2-f77a67a16bd1
 
 
-https://github.com/user-attachments/assets/ba12ad9d-8a6c-4321-9f54-3ca76c6ece26
 
 
 
