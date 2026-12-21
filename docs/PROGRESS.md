@@ -2,6 +2,18 @@
 
 Owner workflow from 2026-12-17 onward — commit each completed task locally. Push only with separate explicit permission.
 
+## Cleanup · Unused Lavender renderer and utility components — DONE — 2026-12-21
+
+The owner approved removing code that the app no longer reaches. Removed 43 files:
+- **Lavender:** the ten modules of the scrolling-ridge renderer that Windflower Ridge replaced, their nine tests, and eighteen LP01–LP07, corona and sun-pulse scripts. Those scripts could no longer run against the current scene.
+- **Components:** `FullscreenControls`, `PerformancePanel`, `PerformanceProbe` and `SignalDiagnostics`, plus `src/engine/performance.ts` and its test.
+
+Everything removed remains in Git at `52e427c`. `tests/lavenderResponse.test.ts` no longer reads the deleted `motion.ts`. Updated ARCHITECTURE, VERIFICATION and DECISIONS. Kept `verify-lavender-steady-moon.ts`, `capture-lavender-sun.ts` and the Blender scripts. No runtime behaviour changes.
+
+Passed typecheck, lint, production build, 90 test files (505 passing) and checks of 1,961 local links and whitespace. The two voice-detector cases are marked known misses (VC01 and VC01b) and fail the same way at `52e427c`. The existing bundle size warning remains. Browser checks were not run because nothing the app loads changed.
+
+Delirium D04 owner review remains the next step.
+
 ## Delirium D04 · Ocean and shoreline — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-21
 
 [Full bay](evidence/delirium/shore/bay.mp4) · [Shoreline comparison with D03 above and D04 below](evidence/delirium/shore/comparison.mp4) · [Portrait](evidence/delirium/shore/portrait.webp). Press **7**. Each wave reaches a different point on the beach. Fine foam recedes with the water and leaves a reflective strip on the sand. Both silent clips use 360 controlled frames at 24 fps.

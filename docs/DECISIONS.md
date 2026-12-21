@@ -1166,6 +1166,10 @@ The owner could barely see the painted halo and chose to make it the focus of th
 
 The owner found the disc too static and approved subtle expansion, a changing corona and passing clouds. Allow up to 8% expansion on the existing halo response, preserving the centre and orientation. Use the sky’s animation phases for the silver wisps and thin cloud so both pause with reduced motion. Keep the painted crater pattern and the previous drop timing.
 
+## 2026-12-21 — Remove the pre-Windflower Lavender renderer and unused utility components
+
+The owner approved deleting code that nothing in the app reaches. This reverses the earlier choice to keep the historical fullscreen, performance and signal-diagnostic components in source. Removed the ten modules of the scrolling-ridge Lavender renderer that Windflower Ridge replaced, along with their nine tests and eighteen LP01–LP07, corona and sun-pulse scripts. Those scripts could no longer run against the current scene. `verify-lavender-steady-moon.ts`, `capture-lavender-sun.ts` and the Blender scripts stay because they work with Windflower. Everything removed remains in Git at `52e427c`.
+
 ## 2026-12-21 — Delirium ocean and shoreline (D04)
 
 Keep the same mesh budget and concentrate more vertices near the beach. Interpolate the vertical gap between the two surfaces on their shared grid so the foam follows the rendered waterline on both quality levels. Near shore, the water flattens into a sheet. Foam on the incoming crest travels inland while the foam at the edge follows the water back out.

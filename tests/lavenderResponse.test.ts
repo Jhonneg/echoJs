@@ -152,7 +152,7 @@ test('equal-band rises have distinct depth dynamics without changing zero-input 
 test('Lavender retains its MI input alongside the migrated Bloom and existing Crimson delivery',()=>{
   const app=readFileSync('src/App.tsx','utf8')
   assert.match(app,/<LavenderPeaksScene quality=\{quality\} musicFeatures=\{analysis.musicFeatures!\}/)
-  for(const file of ['LavenderPeaksScene.tsx','motion.ts','response.ts'] as const){
+  for(const file of ['LavenderPeaksScene.tsx','response.ts'] as const){
     const source=readFileSync('src/scenes/lavender-peaks/'+file,'utf8')
     assert.doesNotMatch(source,/AudioSignal|signal\.(fast|slow|transient|flux|intensity|sixBands)|signal=\{/)
   }
