@@ -72,7 +72,7 @@ Built and tested on **desktop Chrome on Linux**. Tab-audio sharing needs a Chrom
 | UI | [React](https://react.dev/) 19 |
 | Graphics | [three.js](https://threejs.org/) with [React Three Fiber](https://r3f.docs.pmnd.rs/), plus custom GLSL shaders |
 | Audio | Web Audio API for analysis, with local analysis code for bands, onsets, music context and song structure (build-ups and drops) |
-| 3D models | [Blender](https://www.blender.org/) 5.3 for Nocturne's street, Starsector's cockpit hull, Redline's car body and wing, and the Delirium skyline |
+| 3D models | [Blender](https://www.blender.org/) 5.3 for Nocturne's street, Starsector's cockpit hull, Redline's car body and wing, and Delirium's [coast and skyline](references/delirium/Coast.blend) |
 | Build | [Vite](https://vite.dev/) 8 |
 | Lint / tests | [oxlint](https://oxc.rs/docs/guide/usage/linter), Node's built-in test runner |
 

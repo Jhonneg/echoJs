@@ -54,7 +54,8 @@ export const sceneHelp: Record<SceneId, readonly (readonly [trigger: string, eff
     ['Over a section', 'The towers fill with light; breakdowns darken the upper floors first'],
   ],
   delirium: [
-    ['Preview', 'The bay stays still while your music plays'],
+    ['Preview', 'Clouds drift, palms sway and waves roll ashore independently of music'],
+    ['Mouse', 'Shift the view across the beach'],
   ],
   redline: [
     ['Sub-bass', 'The horizon lights up'],

@@ -1166,6 +1166,38 @@ The owner could barely see the painted halo and chose to make it the focus of th
 
 The owner found the disc too static and approved subtle expansion, a changing corona and passing clouds. Allow up to 8% expansion on the existing halo response, preserving the centre and orientation. Use the sky’s animation phases for the silver wisps and thin cloud so both pause with reduced motion. Keep the painted crater pattern and the previous drop timing.
 
+## 2026-12-21 — Delirium ocean and shoreline (D04)
+
+Keep the same mesh budget and concentrate more vertices near the beach. Interpolate the vertical gap between the two surfaces on their shared grid so the foam follows the rendered waterline on both quality levels. Near shore, the water flattens into a sheet. Foam on the incoming crest travels inland while the foam at the edge follows the water back out.
+
+Estimate which sand is still wet by sampling the same wave function 0.75 and 1.5 seconds earlier. This keeps the wet strip deterministic at any frame rate and lets reduced motion reproduce the same still without storing a history texture. Reuse the mirror for view-dependent reflections and soften the reflected lights vertically.
+
+## 2026-12-21 — Delirium volumetric clouds (D03)
+
+Move the four existing levels of cloud detail through the repeating 3D texture at slightly different speeds. The wisps overtake the larger clouds and their edges evolve without extra texture reads. Wrap each offset on the CPU before converting it to a shader float to preserve precision during long sessions.
+
+Use the same offsets for the sky and its reflection on each frame. Reduced motion sets all offsets to zero to preserve the original composition. The clouds move independently of music.
+
+## 2026-12-21 — Delirium palm wind (D02)
+
+The owner approved ambient wind in the palms. Keep both trees in the existing Blender mesh. Export the `_WIND` point attribute with custom attributes enabled. Its sign identifies the tree, its first component's magnitude identifies the trunk or frond, and its other two components locate the vertex along the stem and across a leaflet. The smaller palm follows the taller one by 0.83 seconds. Reduced motion uses the original mesh pose.
+
+The moving crowns change the reflected scene even after the mouse stops. Refresh the mirror on each rendered frame with the same wind time as the main view. Keep the D01 camera matrices cached when the view settles.
+
+## 2026-12-21 — Delirium mouse camera (D01)
+
+The owner approved gentle mouse parallax. Translate the level camera by up to 1.55 units sideways and 0.32 vertically. This keeps the horizon steady while nearby stones travel farther across the screen than the towers. Shorten the sideways range in narrow views. Ease back to the original position on pointer exit, cancellation or window blur. Reduced motion clears the target and velocity immediately. Refresh the mirrored view during camera movement and reuse it when the camera settles.
+
+## 2026-12-21 — Delirium in perspective
+
+The owner approved a full 3D rebuild before music mapping. Render the harbour and Blender coast directly in one perspective scene. Keep the level camera fixed and shift the lens to preserve the sky above the towers. Reframe the harbour and headland on narrow views. The second camera angle is a verification view only.
+
+The beach and water share a grid. Vertex displacement moves the waves, and the depth between water and sand controls foam. A mirrored camera renders the fixed scenery when the view changes or WebGL recovers. Low uses fewer vertices and a smaller reflection. A sky sphere carries the luminous ring and stars, with clouds drawn by sampling a 3D density field along each viewing ray. The original Neon Shores painting remains in the repository as a reference.
+
+## 2026-12-21 — Delirium ambient water
+
+The owner approved the Crystal Skies composition under its current name, Delirium, and the first water animation. The skyline stays fixed. Cache its render between viewport changes and rebuild it after WebGL restoration. Drive the reflected light and surface ripples together. Measure the foam from the same painted edge on the water and sand meshes so it can cross the boundary smoothly. Reduced motion uses the approved still and renders on demand. Music response waits for a separate review.
+
 ## 2026-12-18 — Crystal Skies static preview
 
 The owner chose synthwave direction A with a more prominent city across the bay. Use the generated Neon Shores artwork for the shore, water, palms and sky, with a separate Blender skyline. Rendering the skyline once per requested frame lets the water reflect the same buildings and keeps the spires visible when the view narrows. Keep the preview on key 7 so existing shortcuts stay put. Motion and music response await visual review.

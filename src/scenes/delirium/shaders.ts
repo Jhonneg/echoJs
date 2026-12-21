@@ -1,4 +1,4 @@
-// Both passes work in the display colours of the untagged concept texture.
+// Custom materials share a display-referred synthwave palette, including the reflection pass.
 export const cityVertex = /* glsl */ `
 varying vec3 point;
 varying vec2 facade;
@@ -54,155 +54,102 @@ void main() {
     tint = mix(vec3(.81,.73,1.),vec3(1.,.58,.72),shade);
   }
   light += .9 * step(.989, wall.y) * step(.22,shade);
-  vec3 colour = base + tint * light * (.62 + .46 * row) * (1. - .55 * farBank);
+  vec3 colour = base + tint * light * (.75 + .52 * row) * (1. - .55 * farBank);
+  colour += vec3(.16,.09,.24)*(.52+.44*row+.41*shade) + vec3(.68,.39,.62)*exp(-point.y*.35);
   gl_FragColor = vec4(colour, 1.);
 }`
 
-export const landscapeVertex = /* glsl */ `
-attribute vec2 edges;
-varying vec2 pixel;
-varying vec2 margin;
+export const solidVertex = /* glsl */ `
+varying vec3 world;
+varying vec3 face;
 void main() {
-  pixel = vec2(position.x, 941. - position.y);
-  margin = edges;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+  vec4 p = modelMatrix * vec4(position,1.);
+  world = p.xyz;
+  face = normalize(mat3(modelMatrix) * normal);
+  gl_Position = projectionMatrix * viewMatrix * p;
 }`
 
-const surface = /* glsl */ `
-uniform sampler2D art;
-varying vec2 pixel;
-varying vec2 margin;
-vec3 paint(vec2 p) {
-  return texture2D(art, vec2(p.x / 1672., 1. - p.y / 941.)).rgb;
-}
-float orbit(float x) {
-  float t = x / 1672.;
-  return 385. - 374. * t + 176. * t * t;
-}
-`
-
-// Continue the night sky behind the cloud bank without the silhouettes below.
-const sky = /* glsl */ `${surface}
-void main() {
-  float gap = pixel.y - orbit(pixel.x);
-  vec3 dusk = mix(vec3(.22,.16,.62), vec3(1.,.59,.81), smoothstep(28.,220.,gap));
-  gl_FragColor = vec4(mix(paint(pixel), dusk, smoothstep(14.,33.,gap)), 1.);
-}`
-
-const clouds = /* glsl */ `${surface}
-void main() {
-  float gap = pixel.y - orbit(pixel.x);
-  // Continue a clear patch of the same clouds behind both crowns and trunks.
-  float right = 1560. + 125. * smoothstep(375.,484.,pixel.y);
-  float fill = smoothstep(1140.,1232.,pixel.x) * (1. - smoothstep(right, right + 94., pixel.x));
-  vec2 clear = vec2(860. + (pixel.x - 1420.) * .81, pixel.y);
-  clear.y += (orbit(clear.x) - orbit(pixel.x)) * (1. - smoothstep(80.,300.,gap));
-  clear.y = min(clear.y, 540.);
-  vec2 cloud = pixel - vec2(0., max(0., 7. - margin.y));
-  vec3 bank = mix(paint(cloud), paint(clear), fill);
-  float haze = max(smoothstep(477.,590.,pixel.y) * fill,1. - smoothstep(-42.,8.,margin.y));
-  vec3 colour = mix(bank,vec3(1.,.59,.82),haze);
-  gl_FragColor = vec4(colour, smoothstep(15.,32.,gap));
-}`
-
-// Light the three mountain meshes separately. A common haze at the bay
-// softens their feet. The original small buildings aren't part of the ranges.
-const mountain = /* glsl */ `${surface}
-${noise}
+export const stoneFragment = /* glsl */ `
+varying vec3 world;
+varying vec3 face;
 uniform float distanceBand;
-float rock(vec2 p) {
-  vec2 f = smoothstep(0.,1.,fract(p)), i = floor(p);
-  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),
-             mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
-}
 void main() {
-  float x = pixel.x, h = margin.y;
-  vec2 p = vec2(x - .96 * pixel.y, pixel.y) * vec2(.053,.019);
-  float rough = .48 * rock(p) + .32 * rock(p * 2.48) + .2 * rock(p * 6.1);
-  float east = smoothstep(420.,1350.,x);
-  float mist = exp(-h / 22.);
-  vec3 base = mix(vec3(.067,.056,.208),vec3(.29,.16,.52),distanceBand);
-  base += east * vec3(.33,.145,.24) * (.36 + distanceBand);
-  base += (rough - .46) * vec3(.064,.046,.13) * smoothstep(2.,36.,h);
-  vec3 haze = mix(vec3(.42,.32,.82),vec3(1.,.62,.86),east);
-  vec3 colour = mix(base,haze,mist * (.46 + .32 * distanceBand));
-  gl_FragColor = vec4(colour, smoothstep(0.,2.4,margin.x));
-}`
-
-const lights = /* glsl */ `${surface}
-uniform sampler2D harbour;
-uniform float aspect;
-uniform float left;
-uniform float span;
-vec2 harbourPoint() {
-  float portrait = 1. - smoothstep(.55, 1.77, aspect);
-  float scale = mix(1., .57, portrait);
-  float width = max(990., min(aspect, 1.777) * 941. / scale);
-  float screenX = (pixel.x / 1672. - left) / span;
-  return vec2((screenX - .19) * width + 319., (617. - pixel.y) / scale);
-}
-float visibility(vec2 p) {
-  float coast = .806 + min(p.y, 0.) * .00185;
-  return (1. - smoothstep(694.,738.,p.x)) * (1. - smoothstep(coast - .045,coast,pixel.x / 1672.));
-}
-vec3 promenade(vec2 p) {
-  return vec3(.21,.12,.21) * exp(-abs(p.y) / 5.) * smoothstep(0.,60.,p.x);
-}
-`
-
-// Premultiplied light lets the glow extend past the opaque tower edges.
-const harbour = /* glsl */ `${lights}
-void main() {
-  vec2 p = harbourPoint();
-  if (p.x < 0. || p.x > 750. || p.y > 310.) discard;
-  vec2 uv = p / vec2(800.,320.);
-  vec4 city = texture2D(harbour, uv);
-  vec3 glow = textureLod(harbour, uv, 3.).rgb;
-  vec3 haze = textureLod(harbour, uv, 5.).rgb;
-  gl_FragColor = visibility(p) * vec4(city.rgb + .22 * glow + .13 * haze + promenade(p),city.a);
-}`
-
-const water = /* glsl */ `${lights}
-${noise}
-void main() {
-  // Carry the open water under the rocks on the right.
-  float rocks = smoothstep(1110., 1170., pixel.x) * (1. - smoothstep(658.,665.,pixel.y));
-  rocks *= max(smoothstep(635.,642.,pixel.y),smoothstep(1240.,1280.,pixel.x));
-  vec3 colour = mix(paint(pixel), paint(vec2(1110. - .55 * (pixel.x - 1110.), pixel.y)),rocks);
-  vec2 p = harbourPoint();
-  float d = -p.y;
-  if (p.x >= 0. && p.x < 750. && d < 180.) {
-    float ripple = hash(vec2(floor(d * .83), 17.)) - .5;
-    float swell = sin(d * .58 + .005 * p.x) + ripple;
-    vec2 mirror = vec2(p.x + swell * (1. + d * .075), d * (1.37 + .46 * ripple));
-    vec3 reflection = textureLod(harbour, mirror / vec2(800.,320.), 1.4 + .014 * d).rgb;
-    float strength = (.55 + .42 * swell) * exp(-d / 79.);
-    colour += visibility(p) * ((1. - colour) * strength * reflection * (1. - smoothstep(98.,165.,d)) + promenade(p));
+  if (cameraPosition.y < 0. && world.y < 0.) discard;
+  vec3 n = normalize(face);
+  float rim = pow(1. - abs(dot(n, normalize(cameraPosition - world))), 3.);
+  float light = max(0.,dot(n,normalize(vec3(-.67,.44,-.62))));
+  float warmth = smoothstep(-.76,.32,world.x / -world.z);
+  float range = max(distanceBand,0.);
+  vec3 rock = vec3(.046,.033,.138) + vec3(.21,.11,.38)*range;
+  rock += vec3(.18,.04,.085)*warmth*range;
+  rock += (.032+.067*range)*vec3(.72,.41,1.)*(light+.36*rim);
+  vec3 haze = mix(vec3(.41,.32,.9),vec3(1.,.54,.84),warmth);
+  rock = mix(rock,haze,exp(-max(0.,world.y)/9.)*(.44+.43*range));
+  if (distanceBand < 0.) {
+    rock = vec3(.038,.031,.115) + vec3(.12,.051,.155)*(light*.74+rim*.34);
+    rock += vec3(.32,.15,.27)*light*rim;
+    if (distanceBand < -1.5) rock *= vec3(.55,.65,.72);
   }
-  gl_FragColor = vec4(colour, 1.);
+  gl_FragColor = vec4(rock,1.);
 }`
 
-const sand = /* glsl */ `${surface}
-void main() { gl_FragColor = vec4(paint(pixel), 1.); }`
-
-const headland = /* glsl */ `${surface}
-void main() {
-  vec3 colour = paint(pixel);
-  float shade = 1. - smoothstep(.14,.44,colour.r);
-  gl_FragColor = vec4(colour, max(shade,smoothstep(2.,15.,margin.x)));
-}`
-
-const palm = /* glsl */ `${surface}
-void main() {
-  // The painted fronds are much darker than either the violet or pink clouds.
-  vec3 colour = paint(pixel);
-  float pink = smoothstep(246., 384.,pixel.y);
-  float shadow = 1. - smoothstep(.146 + .14 * pink,.34 + .33 * pink,max(colour.r,colour.b * .63));
-  vec3 leaf = mix(vec3(.06,.045,.16), min(colour,vec3(.2,.12,.33)),.62);
-  gl_FragColor = vec4(leaf,shadow);
-}`
-
-export const materials = {
-  sky, clouds, farRange: mountain, nearRange: mountain, islands: mountain,
-  harbour, water, sand, headland, distantPalm: palm, tallPalm: palm,
+// A luminous ring on the inside of the sky sphere, behind a bank of
+// volumetric clouds. Integrate through the bank from the camera outwards.
+export const skyFragment = /* glsl */ `
+varying vec3 world;
+uniform highp sampler3D volume;
+uniform vec3 cloudDrift[4];
+${noise}
+float field(vec3 p) {
+  vec3 q = p/64.;
+  return texture(volume,q      + cloudDrift[0]).r*.49
+       + texture(volume,q*2.13 + cloudDrift[1]).r*.27
+       + texture(volume,q*4.39 + cloudDrift[2]).r*.155
+       + texture(volume,q*9.14 + cloudDrift[3]).r*.085;
 }
+void main() {
+  vec3 ray = normalize(world-cameraPosition);
+  float h = ray.y;
+  float east = smoothstep(-.91,.22,ray.x);
+  vec3 night = vec3(.024,.026,.103);
+  float sunset = exp(-max(0.,h)*5.8);
+  vec3 colour = mix(night,vec3(.42,.16,.87), sunset);
+  colour = mix(colour,vec3(1.,.39,.76), (1.-smoothstep(.02,.31,h))*(.46+.54*east));
+  colour = mix(colour,vec3(1.,.68,.83),exp(-abs(h-.008)*23.)*(.57+.43*east));
+  vec2 stars = ray.xy*126.;
+  float key = hash(floor(stars));
+  float spark = length(fract(stars)-.5);
+  colour += vec3(.54,.64,1.)*exp(-spark*spark*73.)*smoothstep(.957,1.,key)*.43;
+  float arc = abs(dot(normalize(world),normalize(vec3(-.135,1.,.59)))+.185);
+  colour += vec3(.095,.054,.75)*exp(-arc*19.) + vec3(.13,.28,1.)*exp(-arc*77.);
+  colour += vec3(.59,.63,.91)*exp(-arc*155.);
+  for (int i=0;i<5;i++) {
+    float k = float(i);
+    vec2 d = ray.xy-vec2(-.47+.255*k+.053*sin(k*4.),.398+.062*sin(2.13*k));
+    float beam = exp(-abs(d.x)*1500.-abs(d.y)*31.);
+    float core = exp(-length(d*vec2(560.,64.)));
+    colour += vec3(.59,.53,1.)*(beam*.58 + core*1.9 + .21*exp(-length(d)*54.));
+  }
+  if (h < .44 && h > 0.) {
+    float through = 1.;
+    vec3 cloud = vec3(0.);
+    for (int i=0;i<16;i++) {
+      vec3 p = cameraPosition + ray*(650. + float(i)*20.);
+      float band = (p.y - 121. - .064*p.x - 18.*sin(.008*p.x))/89.;
+      float shape = 1.-band*band;
+      if (shape < -.55) continue;
+      vec3 q = p*vec3(.017,.034,.019);
+      q.y -= q.x*.28;
+      float density = field(q) + shape*.165 - .602;
+      float opacity = smoothstep(0.,.22,density)*.64;
+      float lit = smoothstep(-.68,.77,band + .28 - density*3.2);
+      vec3 tint = mix(vec3(.19,.081,.57),vec3(1.,.28,.67),lit);
+      tint += vec3(.22,.19,.19)*smoothstep(.65,1.,lit);
+      tint = mix(tint,vec3(1.,.59,.8),1.-smoothstep(.04,.155,h));
+      cloud += tint*opacity*through;
+      through *= 1.-opacity;
+    }
+    colour = colour*through+cloud;
+  }
+  gl_FragColor = vec4(colour,1.);
+}`

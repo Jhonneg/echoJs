@@ -2,6 +2,68 @@
 
 Owner workflow from 2026-12-17 onward — commit each completed task locally. Push only with separate explicit permission.
 
+## Delirium D04 · Ocean and shoreline — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-21
+
+[Full bay](evidence/delirium/shore/bay.mp4) · [Shoreline comparison with D03 above and D04 below](evidence/delirium/shore/comparison.mp4) · [Portrait](evidence/delirium/shore/portrait.webp). Press **7**. Each wave reaches a different point on the beach. Fine foam recedes with the water and leaves a reflective strip on the sand. Both silent clips use 360 controlled frames at 24 fps.
+
+Updated `src/scenes/delirium/tide.ts` and `environment.ts`, `tests/deliriumWater.test.ts`, README and decisions. The grid gives the shoreline more detail at the same vertex count. The water now reflects more light at grazing angles. The Delirium JavaScript chunk grew from 6.99 to 7.98 kB gzipped. No new models, textures, dependencies or music mapping.
+
+Passed typecheck, lint, production build, 100 test files, local links and whitespace. An early Chromium run caught a reserved GLSL name. Renamed it and reran the checks successfully. Playwright Chromium 159 verified camera and mirror alignment, scene switching and repeatable reduced-motion stills at 1440 × 810, 2100 × 900 and 390 × 844 including Low portrait. The top 63% of each still matched D03 pixel for pixel. The updated water and beach appear in reduced motion too.
+
+Headless Chromium on Linux with a GTX 1660 SUPER averaged 60 fps without audio at 1440 × 810 over 6 s after 2 s warm-up. The 95th percentile frame interval was 16.8 ms on Standard (DPR 1) and 16.7 ms on Low (DPR 0.75). Existing bundle size and Three.js Clock warnings remain. Physical phones, normal browser performance and real music were not tested. Review D04 before D05 music-responsive city lights and reflections.
+
+## Delirium D03 · Volumetric clouds — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-21
+
+[Full bay at normal speed](evidence/delirium/clouds/bay.mp4) · [Sky at 15× speed](evidence/delirium/clouds/sky-lapse.mp4). Press **7**. Wisps drift left a little faster than the larger clouds. Both clips are silent. The first shows 15 seconds at 24 fps. The second shows 150 seconds in 10 seconds. The frame difference at the first texture wrap near 124.5 seconds stayed within the surrounding range.
+
+Updated `src/scenes/delirium/DeliriumScene.tsx`, `environment.ts` and `shaders.ts` to move four levels of detail through the existing cloud volume. Added `tests/deliriumClouds.test.ts` for relative motion, reset and wrap continuity. Updated scene help, README and decisions. Camera, water, palms, arc and music behavior are unchanged.
+
+Passed typecheck, lint, build, 100 test files, Brave Options, local links and whitespace. Playwright Chromium 159 verified matching cloud offsets across 1,377 pairs of sky and reflection draws during interaction. Reduced motion restored the previous stills byte for byte on desktop, wide, portrait and Low portrait. Animation resumed after switching away and back.
+
+Headless Chromium on Linux with a GTX 1660 SUPER averaged 60 fps at 1440 × 810 without audio over 6 s after 2 s warm-up. The 95th percentile frame interval was 16.7 ms on Standard (DPR 1) and 16.8 ms on Low (DPR 0.75). Existing bundle size and Three.js Clock warnings remain. Physical phones, normal browser performance and real music were not tested. Review cloud motion before D04 ocean and shoreline refinement.
+
+## Delirium D02 · Palm wind — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-21
+
+[Full bay](evidence/delirium/wind/breeze.mp4) · [Frond close-up](evidence/delirium/wind/fronds.mp4). Press **7**. The trunk bases stay anchored while the crowns lean, individual fronds bend and the leaflet tips flutter. The shorter tree responds 0.83 seconds later. Both silent clips show the same ten seconds at 30 fps.
+
+Added wind weights to [Coast.blend](../references/delirium/Coast.blend) and `public/models/delirium/coast.glb`. Blender 5.3 reopened and validated the nine meshes, camera and 46 wind groups. All six exported meshes retained byte-identical positions, normals and indices. The GLB grew by 180,820 bytes. Updated `src/scenes/delirium/DeliriumScene.tsx`, added `palmWind.ts` and `tests/deliriumWind.test.ts`, and updated help, README and decisions. The mirror now renders on each animated frame. Camera, wave and audio behavior are unchanged.
+
+Passed typecheck, lint, build, 99 test files, Brave Options, local links and whitespace. Playwright Chromium 159 verified mouse motion and byte-identical reduced-motion stills against the previous build on desktop, wide, portrait and Low portrait. The initial browser check counted camera matrix changes while the camera was stationary. Replacing that check with direct palm draw observations confirmed matching wind times for 1,377 pairs during interaction and 944 pairs during preview capture. Scene switching resumed animation.
+
+Headless Chromium on Linux with the GTX 1660 SUPER averaged about 60 fps at 1440 × 810 without music over 6 s after 2 s warm-up. The 95th percentile frame interval was 16.8 ms on Standard (DPR 1) and 16.7 ms on Low (DPR 0.75). Existing bundle size and Three.js Clock warnings remain. Physical mobile devices, real music and normal-browser performance were not tested. Review D02 before starting D03 cloud motion.
+
+## Delirium D01 · Mouse camera — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-21
+
+[Eight-second camera pass](evidence/delirium/camera/parallax.mp4) · [Lower left](evidence/delirium/camera/desktop-left.webp) · [Upper right](evidence/delirium/camera/desktop-right.webp) · [Low portrait](evidence/delirium/camera/low-left.webp)
+
+Press **7** and move the mouse across the bay. The camera eases toward the pointer and returns on exit or window blur. The lens stays level. The mirror follows the camera and stops redrawing when it settles. Touch leaves the view alone. Reduced motion restores the original still. Updated `src/scenes/delirium/DeliriumScene.tsx`, added `cameraMotion.ts` and `tests/deliriumCamera.test.ts`, and updated scene help, README and decisions. No changes to the scenery, wave animation or music mapping.
+
+Passed typecheck, lint, production build, 98 test files, Brave Options checks, local links and whitespace. Production Playwright Chromium 159 checked desktop, wide, portrait and Low portrait. The main and mirrored camera positions stayed aligned at opposite corners. Reduced motion restored the pre-D01 stills byte for byte on all four layouts. Desktop also passed pointer exit, simulated blur and touch input checks. The silent 1280 × 720 clip uses 240 controlled frames at 30 fps.
+
+In headless Chromium on Linux with the GTX 1660 SUPER, continuous generated pointer movement averaged about 60 fps at 1440 × 810 over 6 s after a 2 s warm-up. The 95th percentile frame interval was 16.7 ms on Standard (DPR 1) and 16.8 ms on Low (DPR 0.75). Existing bundle size and Three.js Clock warnings remain. Physical mobile devices, real music and normal browser performance were not tested. Review D01 before starting D02 palm movement.
+
+## Delirium · Full 3D bay — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-21
+
+[Watch the bay](evidence/delirium/3d/bay.mp4) · [Desktop](evidence/delirium/3d/desktop.webp) · [Second angle](evidence/delirium/3d/angle.webp) · [Wide](evidence/delirium/3d/wide.webp) · [Portrait](evidence/delirium/3d/portrait.webp) · [Low portrait](evidence/delirium/3d/low.webp)
+
+The owner approved replacing the layered preview with one perspective scene. Press **7**. The city now uses the original harbour mesh directly. [Coast.blend](../references/delirium/Coast.blend) contains the skyline, three ranges, headland, palms, stones, camera and guide surfaces for the beach and water. Exported the new scenery to `public/models/delirium/coast.glb` (1,546,828 bytes). Blender 5.3 reopened the saved file and validated the camera and nine meshes. The background export wrote the assets before the process stopped responding on exit. A separate Blender validation run exited successfully.
+
+In `src/scenes/delirium/`, `DeliriumScene.tsx` and `environment.ts` set up perspective, reflection, geometry and cloud density. `shaders.ts` and `tide.ts` draw the sky, materials, displaced waves, wet sand and foam in the browser. The painted backdrop is absent from the production build. Updated the picker image, README and `tests/deliriumWater.test.ts`. No music mapping or changes to other landscapes.
+
+Passed typecheck, lint, production build, 97 test files, Markdown links and whitespace. Playwright Chromium 159 checked 1440 × 810, 2100 × 900 and 390 × 844 including Low portrait. All four views animated and returned to byte-identical stills on reduced motion. A separate test page shifted the camera right 9 units, raised it 1.6 and turned it 0.14 radians to inspect depth. The shipping camera stays fixed. The silent 8 s clip uses 192 controlled frames at 1280 × 720 and 24 fps.
+
+Headless Chromium on Linux with a GTX 1660 SUPER averaged about 60 fps at 1440 × 810 on Standard (DPR 1) and Low (0.75). Both had a 16.8 ms 95th percentile frame interval over 6 s after 2 s warm-up without audio. Switching away and back resumed animation. Existing chunk size and Three.js Clock warnings remain. Physical mobile performance, normal browser performance and real music were not tested. Next step is owner review of the 3D view and motion.
+
+## Delirium · Ambient water — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-21
+
+[Eight seconds on desktop](evidence/delirium/water/bay.mp4) · [Portrait](evidence/delirium/water/portrait.webp). Press **7** to watch the bay without starting playback. The owner approved the static composition previously called Crystal Skies and this water phase. The current scene and model live in `src/scenes/delirium/` and `public/models/delirium/`.
+
+Two crossing wave patterns move the reflections. Foam follows the painted shoreline onto wet sand and recedes. Reduced motion returns to the still preview. Updated `DeliriumScene.tsx`, `environment.ts`, `shaders.ts`, Options and its browser check, scene help, README and `tests/deliriumWater.test.ts`. No music mapping, camera or capture changes.
+
+Passed typecheck, lint, build, 97 test files, Brave Options checks, local links and whitespace. Production Playwright Chromium 159 on Linux with a GTX 1660 SUPER checked 1440 × 810, 2100 × 900 and 390 × 844, including Low portrait. The initial Low comparison exposed a one-pixel viewport rounding difference after resize. Refreshing the harbour target on viewport changes fixed it. Reduced-motion pairs held still on all four layouts. Against the original build, Low matched exactly and Standard differed by at most one colour level. In the desktop motion comparison the upper 531 rows matched exactly while the reflected buildings, open water and foam moved. The silent clip uses 192 controlled frames at 1280 × 720 and 24 fps.
+
+Animation resumed after simulated WebGL context loss and switching away and back. Both builds logged WebGL cleanup warnings on switching scenes after forced context loss. Existing bundle size and Three.js Clock warnings remain. No real music, physical mobile device or normal-browser performance checks. Next step is owner review of the wave pace and reflections before music mapping.
+
 ## Crystal Skies · Static preview — OWNER REVIEW PENDING — 2026-12-18
 
 [Desktop](evidence/crystal-skies/preview/desktop.webp) · [Portrait](evidence/crystal-skies/preview/portrait.webp) · [Wide](evidence/crystal-skies/preview/wide.webp) · [Low with controls](evidence/crystal-skies/preview/low.webp) · [Picker](evidence/crystal-skies/preview/picker.webp)

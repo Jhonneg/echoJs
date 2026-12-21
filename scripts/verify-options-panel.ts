@@ -52,7 +52,7 @@ try{
   for(const [scene,name] of scenes){
    await select('scene-select',scene);await wait(`document.querySelector('main h1').textContent.startsWith(${JSON.stringify(name+' —')})`);await open()
    const s=await evaluate(`(()=>{const p=document.querySelector('.audio-controls'),t=p.querySelector('#scene-heading button'),l=p.querySelector('#scene-reactions');return{expanded:t.getAttribute('aria-expanded'),controls:t.getAttribute('aria-controls'),listShown:l.getClientRects().length>0,headings:[...p.querySelectorAll('h2,h3')].map(h=>h.tagName+':'+h.textContent),pairs:[...p.querySelectorAll('.scene-reactions > div')].map(d=>[d.querySelector('dt').textContent,d.querySelector('dd').textContent]),paragraphs:[...p.querySelectorAll('.source-help')].map(e=>e.textContent.length)}})()`)
-   assert.deepEqual(s.headings.slice(1),[`H3:${name} · ${scene==='delirium'?'static preview':'how it reacts'}`,'H3:Display'],scene)
+   assert.deepEqual(s.headings.slice(1),[`H3:${name} · ${scene==='delirium'?'ambient motion':'how it reacts'}`,'H3:Display'],scene)
    // Folded by default, and it stays folded across landscapes until opened.
    assert.equal(s.expanded,'false',scene);assert.equal(s.controls,'scene-reactions');assert.equal(s.listShown,false,scene)
    assert.deepEqual(s.pairs,sceneHelp[scene].map(([t,e])=>[t,e]),scene)
