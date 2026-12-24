@@ -90,6 +90,10 @@ No new visual assets or dependencies. Existing authored procedural geometry/mate
 
 `public/models/nocturne/street-mid.glb` (321,268 bytes) is generated from repository code by `scripts/nocturne-street-mid.py` in Blender 5.3, with the shared `scripts/nocturne_blender.py`. It holds geometry, vertex colours and one baked ambient occlusion map only, with no downloaded model, texture or third-party source. Project licensing applies. The owner approved it as an NB05 pilot; visual acceptance is pending.
 
+## Nocturne station entrance and figure models — 2026-12-24
+
+`public/models/nocturne/street-end.glb` (356,000 bytes) replaces the NB04 file above. Its gate is now a station entrance, built by the same script. `public/models/nocturne/figure.glb` (147,460 bytes) is generated from repository code by `scripts/nocturne-figure.py` in Blender 5.3. Both hold geometry, vertex colours and one baked ambient occlusion map, with no downloaded model, texture or third-party source. Project licensing applies. The owner approved the look of both.
+
 ## SC01 Starsector cockpit hull model — 2026-12-14
 
 `public/models/starsector/cockpit.glb` (262,060 bytes) is generated from repository code by `scripts/starsector-cockpit.py` in Blender 5.3, from the calls of `airframe()` in `src/scenes/starsector/cockpit.ts`. It holds geometry and baked vertex colours only, with no downloaded model, texture or third-party source. Project licensing applies. The owner approved it as an SC01 pilot; visual acceptance is pending.

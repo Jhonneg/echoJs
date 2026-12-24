@@ -1,9 +1,10 @@
 """Build NB04: the end of Nocturne's street and the cables across it, as a baked glTF model.
 
-The end wall, the gate under it and the service shaft above it, plus seven overhead cables (the
-four that were tubes in ArchitectureDetails.tsx and three new spans beyond the bridge). Lights
-stay in code (Atmosphere.tsx's gate light, the shaft's cyan panes): this script fits unlit steel
-around them and checks from the camera that none is hidden more than before.
+The end wall, a small station entrance under it (which replaced the old barred gate) and the
+service shaft above it, plus seven overhead cables (the four that were tubes in
+ArchitectureDetails.tsx and three new spans beyond the bridge). Lights stay in code
+(Atmosphere.tsx's doorway light and sign, the shaft's cyan panes): this script fits unlit
+structure around them and reports how much of each the camera sees. "Before" is the old gate.
 
 The structure is baked (AO, 512 px: the end sits 57 m away in heavy fog); the cables are a second
 object with vertex colour only.
@@ -17,7 +18,7 @@ Everything is in three.js world metres (Y up). The old boxes sat in the 1.8x str
 group; their x values are multiplied out here.
 """
 import sys
-from math import asin, atan2, cos, pi, sin
+from math import asin, atan2, cos, pi, radians, sin
 from pathlib import Path
 
 ROOT = Path(globals().get('NB_ROOT') or Path(__file__).resolve().parents[1])
@@ -34,15 +35,18 @@ S = 1.8  # STREET_SCALE
 # The old end-wall, post and steel colours (NocturneScene.tsx, ArchitectureDetails.tsx), plus seams,
 # concrete, cable black and bolts.
 WALL, POST, STEEL, FRAME, RECESS = 0x141e27, 0x283640, 0x343e46, 0x222c34, 0x090e13
-SEAM, CONCRETE, CABLE, BOLT, CERAMIC = 0x1b2731, 0x1f2a33, 0x0b1015, 0x3e4a55, 0x4a4e52
+SEAM, CONCRETE, CABLE, NOSING, CERAMIC = 0x1b2731, 0x1f2a33, 0x0b1015, 0x56616a, 0x4a4e52
 FACE = -51.5  # front of the end wall
 SHAFT_X = 1.05 * S
 WINDOWS = (6.45, 8.85, 11.25)  # spatial.ts GATE_WINDOWS
 BARS = [S * (-1.02 + i * .226) for i in range(10)]
 STREET_WALL = 5.4  # inner faces of the buildings
+# The station entrance (metres). Atmosphere.tsx's lit panels use the same numbers: effects.ts DOORWAY.
+STEP, FLOOR, SCREEN, DOOR = .17, .34, -51.2, 1.18  # step height, landing height, glazed front z, door jamb x
+SIGN = (0, 4.42, 2.9, .5)  # centre x, y, width, height of the lit face
 # Existing spans (ArchitectureDetails.tsx) and three new ones beyond the bridge, anchored clear of
 # the side walls' windows and neon. Seen from the camera, each new span's low middle falls above
-# the shaft, or in the dark bands between its windows, or between the hood and the first window.
+# the shaft, or in the dark bands between its windows, or just above the entrance's sign.
 # (left height, lowest, right height, z at the middle, radius, skew)
 OLD_SPANS = [(8.29, 8.12, 8.55, -1.05, .031, .6), (8.79, 8.44, 9.02, -1.25, .018, .6), (8.94, 8.41, 8.62, -.84, .022, .6),
              (5.68, 4.42, 5.22, -21, .032, .6)]
@@ -66,7 +70,7 @@ def _column(at):
 
 def build_wall(m):
     m.box((0, 9, -52), (27, 18, 1), WALL)
-    # Plinth, a ledge at the shaft's foot and vertical seams, kept off the gate and the shaft.
+    # Plinth, a ledge at the shaft's foot and vertical seams, kept off the entrance and the shaft.
     for side in (-1, 1):
         m.box((side * 4.1, .25, FACE + .05), (3.2, .5, .1), CONCRETE)
         m.box((side * 4.1 if side < 0 else 4.8, 4.92, FACE + .06), (2.6 if side < 0 else 1.4, .12, .12), SEAM)
@@ -81,37 +85,68 @@ def build_wall(m):
     m.box((-3.6, .9, FACE + .275), (.52, .6, .02), FRAME)
 
 
-def build_gate(m):
-    # I-columns on base plates, an I-beam lintel with stiffeners, a hood above it on struts.
+def build_entrance(m):
+    """A small station entrance in front of the wall: steps, a canopy on two piers, glazed screens
+    either side of two open doors, ticket barriers and the frame of a lit sign."""
+    # Two steps up to a landing, each with a paler nosing that catches the door light.
+    for width, top, front in ((6.6, STEP, -48.9), (5.9, FLOOR, -49.3)):
+        m.box((0, top - STEP / 2, (front + FACE) / 2), (width, STEP, front - FACE), CONCRETE)
+        m.box((0, top - .02, front + .012), (width, .04, .03), NOSING)
     for side in (-1, 1):
-        x = side * 1.3 * S
-        i_column(m, (x, 0, -51.2), 4.0, .3, .3, POST)
-        m.box((x, .015, -51.2), (.5, .03, .46), STEEL)
-        for dx in (-.18, .18):
-            for dz in (-.16, .16):
-                m.box((x + dx, .045, -51.2 + dz), (.05, .03, .05), BOLT)
-        # Two hinges: a knuckle on the column, a strap to the outer bar.
-        for y in (.55, 3.2):
-            m.rod((side * 2.12, y - .09, -51.25), (side * 2.12, y + .09, -51.25), .035, STEEL, 6)
-            m.box((side * 1.98, y, -51.25), (.3, .05, .03), STEEL)
-    bar(m, i_section(.4, .26, .03, .016), (0, 4.2, -51.2), 2.6 * S + .64, (0, 0, 0), POST)
-    for x in (-1.4, 0, 1.4):
-        m.box((x, 4.2, -51.2), (.016, .34, .24), POST)
-    m.box((0, 4.65, -51.025), (6.0, .04, .96), STEEL, 0, (.207, 0, 0))  # hood sheet, falling to the street
-    m.box((0, 4.5, -50.55), (6.0, .1, .04), FRAME)  # its front lip
-    for x in (-2.8, 2.8):
-        m.rod((x, 3.95, FACE + .02), (x, 4.53, -50.6), .025, STEEL, 4, caps=False)
-    # Two gate leaves meeting near the middle: the old ten bars, slimmer, between top and bottom
-    # rails, one meeting stile and a lock box. They stay in front of the gate light.
-    for x in BARS:
-        m.box((x, 1.92, -51.25), (.1, 3.48, .07), STEEL)
-    for y in (.14, 3.70):
-        m.box((-.95, y, -51.25), (1.9, .08, .08), STEEL)
-        m.box((.94, y, -51.25), (1.88, .08, .08), STEEL)
-    m.box((-.005, 1.92, -51.24), (.07, 3.5, .09), STEEL)
-    m.box((-.005, 1.8, -51.19), (.18, .26, .06), FRAME)
-    m.rod((-.13, 0, -51.2), (-.13, .2, -51.2), .015, STEEL, 6)  # drop bolt
-    m.box((0, .03, -50.99), (5.0, .06, .55), CONCRETE)  # threshold
+        x = side * 2.55
+        m.box((x, (FLOOR + 3.7) / 2, -50.3), (.32, 3.7 - FLOOR, .32), POST, .03)
+        m.box((x, FLOOR + .11, -50.3), (.42, .22, .42), STEEL, .02)
+        m.box((x, 3.62, -50.3), (.44, .1, .44), STEEL)
+    # Canopy: a slab with a deep front lip, ribs under it and a downpipe at the left.
+    m.box((0, 3.82, -50.28), (6.7, .12, 2.44), STEEL)
+    m.box((0, 3.84, -49.05), (6.78, .3, .07), FRAME, .015)
+    for side in (-1, 1):
+        m.box((side * 3.36, 3.84, -50.28), (.07, .24, 2.4), FRAME)
+    for x in (-2.1, -.7, .7, 2.1):
+        m.box((x, 3.72, -50.28), (.07, .09, 2.3), FRAME)
+    m.rod((-3.2, .1, FACE + .1), (-3.2, 3.78, FACE + .1), .045, STEEL, 8, caps=False)
+    # The glazed front: outer jambs, door jambs, a head, a transom and one rail across each screen.
+    for side in (-1, 1):
+        m.box((side * 2.1, (FLOOR + 3.62) / 2, SCREEN), (.2, 3.62 - FLOOR, .16), POST)
+        m.box((side * DOOR, (FLOOR + 3.62) / 2, SCREEN), (.1, 3.62 - FLOOR, .16), POST)
+        m.box((side * 1.62, 1.22, SCREEN), (.82, .07, .1), STEEL)
+        m.box((side * 1.62, FLOOR + .2, SCREEN), (.82, .4, .1), STEEL)
+    m.box((0, 3.62, SCREEN), (4.4, .16, .2), POST)
+    m.box((0, 2.82, SCREEN), (4.2, .09, .12), POST)
+    for side in (-1, 1):
+        door_leaf(m, side)
+    for x in (-.42, .42):  # ticket barriers just inside
+        m.box((x, FLOOR + .5, -51.12), (.15, 1.0, .3), RECESS, .02)
+    # Sign frame standing on the canopy; its lit face is in Atmosphere.tsx.
+    x, y, w, h = SIGN
+    m.box((x, y, -49.42), (w + .16, h + .16, .14), RECESS)
+    for dy in (-1, 1):
+        m.box((x, y + dy * (h / 2 + .04), -49.32), (w + .16, .08, .16), FRAME)
+    for dx in (-1, 1):
+        m.box((x + dx * (w / 2 + .04), y, -49.32), (.08, h + .16, .16), FRAME)
+        m.box((x + dx * 1.1, 3.95, -49.42), (.08, .2, .08), STEEL)
+    # Marks on the sign: a roundel and a line of blocks, too far off to be letters.
+    m.rod((x - w / 2 + .3, y, -49.32), (x - w / 2 + .3, y, -49.25), .17, RECESS, 12)
+    for k, width in enumerate((.34, .2, .42, .28)):
+        m.box((x - .62 + sum((.34, .2, .42, .28)[:k]) + k * .13 + width / 2, y, -49.28), (width, .2, .05), RECESS)
+
+
+def door_leaf(m, side):
+    """A glazed leaf hinged on the door jamb and folded back in front of the side screen."""
+    turn = radians(118)  # from closed, swinging out to the street
+    along = Vector((-side * cos(turn), 0, sin(turn)))
+    hinge = Vector((side * DOOR, 0, SCREEN + .1))
+    rotation = (0, atan2(-along.z, along.x), 0)
+    width, low, high = 1.08, FLOOR + .03, 2.74
+
+    def part(u, y, size, color):
+        at = hinge + along * u
+        m.box((at.x, y, at.z), size, color, 0, rotation)
+    for u in (.05, width - .05):
+        part(u, (low + high) / 2, (.1, high - low, .05), STEEL)
+    part(width / 2, high - .06, (width, .12, .05), STEEL)
+    part(width / 2, low + .17, (width, .34, .05), STEEL)
+    part(width / 2, 1.38, (width, .05, .09), NOSING)  # push bar
 
 
 def build_shaft(m):
@@ -131,7 +166,7 @@ def build_shaft(m):
             m.box((SHAFT_X + dx, h, -50.83), (.12, 1.88, .1), FRAME)  # mullions between the panes
         for dy in (-.31, .31):
             m.box((SHAFT_X, h + dy, -50.83), (3.2, .07, .1), FRAME)
-    # A ladder up the left of the shaft, from the hood to the top window.
+    # A ladder up the left of the shaft, from above the entrance to the top window.
     for x in (-.75, -.35):
         m.box((x, 9.95, -51.25), (.05, 10.1, .05), STEEL)
         for y in (5.4, 8.4, 11.4, 14.4):
@@ -204,7 +239,7 @@ def build_cables(m):
 def build():
     m = Model('street-end-structure')
     build_wall(m)
-    build_gate(m)
+    build_entrance(m)
     build_shaft(m)
     cables = Model('street-end-cables')
     build_cables(cables)
@@ -242,7 +277,8 @@ def lamps():
             side_windows += [((side * 2.92 * S, 5.56 + row * .64, window_z - 1.12 + column * .75), (.08 * S, .54, .63), None)
                              for column in range(4) for row in range(3)]
     return {
-        'gate light': [((0, 1.9, -51.4), (2.3 * S, 3.8, .18), None)],
+        'doorway light': [((0, 1.98, -51.4), (4.1, 3.28, .18), None)],
+        'sign light': [((SIGN[0], SIGN[1], -49.32), (SIGN[2], SIGN[3], .04), None)],
         'shaft windows': [((SHAFT_X + dx * S, h + dy, -50.84), (.43 * S, .5, .06), None)
                           for h in WINDOWS for dx in (-.56, 0, .56) for dy in (-.62, 0, .62)],
         'side windows': side_windows,
@@ -260,6 +296,6 @@ def context():
 
 
 structure, cables = build()
-publish('street-end', structure, old_parts(), lamps(), context(), ROOT / 'docs/evidence/nocturne/nb04', 'ao-street-end.jpg',
+publish('street-end', structure, old_parts(), lamps(), context(), ROOT / 'docs/evidence/nocturne/station/entrance', 'ao-street-end.jpg',
         OUT, PREVIEW, CROPS[ARGS[-1]] if PREVIEW and ARGS[-1] in CROPS else CROPS['gate'], extra=cables,
-        steps={'gate light': 40, 'shaft windows': 8}, ao_size=512)
+        steps={'doorway light': 40, 'sign light': 40, 'shaft windows': 8}, ao_size=512)

@@ -2,7 +2,7 @@
 // helpers (testable without three.js). Everything here follows levels Nocturne already
 // computes (visualState.ts); nothing adds a new music mapping. In silence only the NT18 gate
 // floor is lit: the gate glows faintly and the fixture glows and haze stay at zero.
-import type { NocturneVisualState } from './visualState.ts'
+import { GATE_FLOOR, type NocturneVisualState } from './visualState.ts'
 
 // --- Glow -------------------------------------------------------------------------------
 // The approved frame is rendered exactly as before. A second, smaller render draws only the
@@ -24,7 +24,7 @@ export const GLOW_BLUR_WEIGHTS = [1, 0.55, 0.25, 0.1, 0.04]
 // its full glow read as glare (owner feedback); it glows at a reduced level. NT18: the cyan window
 // panes glow less too, so their glow doesn't fill the mullions and merge each grid into one slab.
 // The gate already sits behind three additive haze layers. Keep the bars visible at full light.
-export const GLOW_SOURCE_GAIN: Record<string, number> = { 'nocturne-magenta': 0.55, 'nocturne-cyan': 0.6, 'nocturne-gate-light': 0.3, 'district-blade': 0.18 }
+export const GLOW_SOURCE_GAIN: Record<string, number> = { 'nocturne-magenta': 0.55, 'nocturne-cyan': 0.6, 'nocturne-gate-light': 0.3, 'nocturne-gate-sign': 0.3, 'district-blade': 0.18 }
 // How lit the scene is (highest fixture, bridge or gate level), written by LightingDriver each
 // frame. With everything off the glow passes are skipped entirely; since NT18 the gate floor
 // keeps them running at idle.
@@ -43,8 +43,28 @@ export function gateHazeGain(color: ColorLike) {
 }
 
 export function isGlowSource(name: string, emissive: ColorLike | undefined) {
-  if (name === 'nocturne-gate-light') return true
+  if (name === 'nocturne-gate-light' || name === 'nocturne-gate-sign') return true
   return !!emissive && emissive.r + emissive.g + emissive.b > 0
+}
+
+// --- Station entrance --------------------------------------------------------------------
+// The street ends at a small station whose warm light never goes out. The overall level (with its
+// build and drop lift) raises it from `rest` in silence to full at `peak`. Songs spend most of
+// their time below .25 and reach about .55 on a drop, so the curve rises early. World metres, matching the entrance in
+// scripts/nocturne-street-end.py. The colour is linear: red clips first, so it warms toward gold.
+export const DOORWAY = {
+  color: [1, 0.42, 0.08] as const,
+  rest: 0.29,
+  peak: 0.5,
+  curve: 0.6,
+  light: { center: [0, 1.98, -51.4] as const, size: [4.1, 3.28, 0.18] as const },
+  sign: { center: [0, 4.42, -49.32] as const, size: [2.9, 0.5, 0.04] as const, level: 0.8 },
+  spill: { position: [0, 3.2, -48.9] as const, intensity: 34, distance: 13 },
+  haze: 0.42, // share of the light that reaches the haze in front of it
+} as const
+export function doorwayLevel(level: number) {
+  const music = Number.isFinite(level) ? Math.min(1, Math.max(0, (level - GATE_FLOOR) / (DOORWAY.peak - GATE_FLOOR))) : 0
+  return DOORWAY.rest + (1 - DOORWAY.rest) * music ** DOORWAY.curve
 }
 
 // --- Wet-floor streaks --------------------------------------------------------------------

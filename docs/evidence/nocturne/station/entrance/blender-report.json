@@ -1,0 +1,40 @@
+{
+ "visibility": {
+  "doorway light": {
+   "before": 0.52,
+   "after": 0.7697,
+   "after with street-end-cables": 0.7697
+  },
+  "sign light": {
+   "before": 1.0,
+   "after": 0.3812,
+   "after with street-end-cables": 0.3812
+  },
+  "shaft windows": {
+   "before": 0.9789,
+   "after": 1.0,
+   "after with street-end-cables": 0.9766
+  },
+  "side windows": {
+   "before": 0.883,
+   "after": 0.8982,
+   "after with street-end-cables": 0.8695
+  },
+  "side panels": {
+   "before": 1.0,
+   "after": 1.0,
+   "after with street-end-cables": 1.0
+  }
+ },
+ "meshes": {
+  "street-end-structure": {
+   "vertices": 1312,
+   "triangles": 1948
+  },
+  "street-end-cables": {
+   "vertices": 2062,
+   "triangles": 3604
+  }
+ },
+ "bytes": 356000
+}

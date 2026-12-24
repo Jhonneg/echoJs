@@ -66,17 +66,19 @@ test('N3: near rain is denser than the far curtain on every quality preset', () 
 
 test('N3: rain and steam receive the moving train light, shop lights, fixtures and gate', () => {
   const scene = new Group(), train = new Group(), fixtures = new Group()
-  const fill = new PointLight(), headlamp = new PointLight('#ffad54', 0, 10)
+  const fill = new PointLight(), doorway = new PointLight(), headlamp = new PointLight('#ffad54', 0, 10)
   fill.name = 'nocturne-depth-spill'
+  doorway.name = 'nocturne-doorway-spill'
   fixtures.name = 'nocturne-light-spill'
   for (let i = 0; i < 7; i++) fixtures.add(new PointLight())
   headlamp.name = 'district-headlamp'
   train.add(headlamp)
-  scene.add(fill, fixtures, new PointLight(), new PointLight(), new PointLight(), train)
+  scene.add(fill, doorway, fixtures, new PointLight(), new PointLight(), new PointLight(), train)
   for (const weather of [RAIN, STEAM]) {
     const lights = findSceneLights(scene, weather.maxLights)
     assert.equal(lights.points.length, 11)
     assert.ok(!lights.points.includes(fill))
+    assert.ok(!lights.points.includes(doorway), 'the gate slot stands for the doorway')
     const slot = lights.points.indexOf(headlamp)
     assert.ok(slot >= 0)
     const uniforms = createSceneLightUniforms(weather.maxLights)

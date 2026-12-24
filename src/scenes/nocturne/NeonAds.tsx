@@ -1,8 +1,9 @@
 import { useFrame } from '@react-three/fiber'
 import { useRef, type RefObject } from 'react'
-import { AdditiveBlending, type ShaderMaterial } from 'three'
+import { AdditiveBlending, Vector2, Vector4, type ShaderMaterial } from 'three'
 import type { District } from './district'
 import { faultAge, signPower } from './cityMotion'
+import { SIGNS, signPulse } from './signs'
 
 export const bladeX = 3.75, bladeY = 4.26, bladeZ = -1.77
 
@@ -45,13 +46,14 @@ function signShader(vertical: boolean) {
   varying vec2 vUv;
   uniform float time;
   uniform float power;
+  ${vertical ? 'uniform vec4 letters;\n  uniform float focus;' : 'uniform float orbit;\n  uniform float charge;\n  uniform vec2 pulse; // spread, level'}
   float line(vec2 p,vec2 a,vec2 b){
     vec2 v=b-a;
     return length(p-a-v*clamp(dot(p-a,v)/dot(v,v),0.,1.));
   }
   float textDistance(vec2 p){
     float d=10.;
-    ${vertical ? lettering(['B', 'I', 'D', 'U'], true) : lettering(['L', 'A', 'I', 'N'], false)}
+    ${vertical ? lettering(['L', 'A', 'I', 'N'], true) : lettering(['B', 'I', 'D', 'U'], false)}
     return d;
   }
   ${vertical ? '' : `
@@ -69,9 +71,19 @@ function signShader(vertical: boolean) {
     ${
       vertical
         ? `
-      float d=textDistance(p*vec2(1.34,6.12));
+      vec2 q=p*vec2(1.34,6.12);
+      float d=textDistance(q);
+      // Which letter this is, top to bottom, blended across the gaps between them.
+      float slot=clamp(1.5-q.y/1.39,0.,3.);
+      int upper=int(min(floor(slot),2.));
+      float lit=mix(letters[upper],letters[upper+1],smoothstep(.36,.64,slot-float(upper)));
       float sweep=pow(.5+.5*cos(vUv.y*5.-time*2.),4.);
-      color=vec3(1.,.42,.47)*neon(d,.07)*(.64+.42*sweep);
+      color=vec3(1.,.42,.47)*neon(d,.07)*(.64+.42*sweep)*(1.-.45*focus*(1.-lit));
+      // A bass hit burns the tube hotter and throws a wider halo.
+      color+=lit*(vec3(1.,.62,.6)*neon(d,.085)+vec3(.4,.02,.08)*exp(-d*4.));
+      // Fade the halo before the panel's edge so its rectangle never shows.
+      vec2 inset=min(vUv,1.-vUv);
+      color*=smoothstep(0.,.17,inset.x)*smoothstep(0.,.06,inset.y);
     `
         : `
       // Projected orbital travel ad. A small satellite passes behind the globe.
@@ -80,13 +92,19 @@ function signShader(vertical: boolean) {
       vec2 r=mat2(.94,.342,-.342,.94)*q;
       float front=step(0.,-r.y);
       float band=abs(length(r*vec2(.63,2.3))-.25);
-      float angle=time*1.14;
+      float angle=orbit;
       vec2 moon=vec2(.397*cos(angle),.109*sin(angle));
       float mask=max(front,smoothstep(-.01,.01,disk));
       float stripes=smoothstep(-.25,.18,sin(132.*q.y+time*1.5));
       float face=(1.-smoothstep(-.012,0.,disk))*(.08+.23*stripes);
       color=vec3(.03,.69,1.)*(face+neon(abs(disk),.006));
-      color+=mask*vec3(1.,.32,.1)*(neon(band,.009)+neon(length(r-moon),.02));
+      color+=mask*vec3(1.,.32,.1)*(neon(band,.009)*(1.+.15*charge)+neon(length(r-moon),.02)*(1.+charge));
+      // A build draws a bright tail behind the satellite, so the ring is seen to turn.
+      float behind=mod(angle-atan(r.y/.109,r.x/.397),6.2832);
+      color+=mask*charge*vec3(1.,.5,.18)*2.6*exp(-behind*.95)*neon(band,.016);
+      // The drop: one ring spreads from the planet's own and fades before the sign's edge.
+      float wave=abs(length(r*vec2(.63,2.3))-.25*(1.+.55*pulse.x));
+      color+=pulse.y*vec3(1.,.5,.2)*(1.8*neon(wave,.014)+1.2*mask*neon(band,.012));
       if(p.y<-.14){
         float name=textDistance((p+vec2(0.,.255))*vec2(6.8,8.4));
         float subtitle=softworksDistance((p+vec2(0.,.406))*vec2(11.2,11.8));
@@ -100,15 +118,21 @@ function signShader(vertical: boolean) {
     #include <colorspace_fragment>
   }`
 }
-const lainSoftworks = signShader(false),
-  bidu = signShader(true)
+const biduSoftworks = signShader(false),
+  lain = signShader(true)
 export function NeonAds({ district, reduced }: { district: RefObject<District>; reduced: boolean }) {
   const left = useRef<ShaderMaterial>(null),
     right = useRef<ShaderMaterial>(null)
   useFrame(() => {
     const t = district.current.clock
     left.current!.uniforms.time.value = right.current!.uniforms.time.value = t
-    left.current!.uniforms.power.value = 0.57 + 0.28 * district.current.shop
+    const { signs } = district.current, bidu = left.current!.uniforms, wave = signPulse(signs)
+    bidu.power.value = 0.57 + 0.28 * district.current.shop
+    bidu.orbit.value = t * SIGNS.orbit + signs.lead
+    bidu.charge.value = signs.charge
+    bidu.pulse.value.set(wave.spread, wave.level)
+    right.current!.uniforms.focus.value = signs.focus
+    right.current!.uniforms.letters.value.fromArray(signs.letters)
     right.current!.uniforms.power.value = signPower(faultAge(t, reduced))
   })
   return (
@@ -118,8 +142,8 @@ export function NeonAds({ district, reduced }: { district: RefObject<District>; 
         <shaderMaterial
           ref={left}
           vertexShader={vertex}
-          fragmentShader={lainSoftworks}
-          uniforms={{ time: { value: 0 }, power: { value: 1 } }}
+          fragmentShader={biduSoftworks}
+          uniforms={{ time: { value: 0 }, power: { value: 1 }, orbit: { value: 0 }, charge: { value: 0 }, pulse: { value: new Vector2() } }}
           transparent
           depthWrite={false}
           blending={AdditiveBlending}
@@ -130,8 +154,8 @@ export function NeonAds({ district, reduced }: { district: RefObject<District>; 
         <shaderMaterial
           ref={right}
           vertexShader={vertex}
-          fragmentShader={bidu}
-          uniforms={{ time: { value: 0 }, power: { value: 1 } }}
+          fragmentShader={lain}
+          uniforms={{ time: { value: 0 }, power: { value: 1 }, letters: { value: new Vector4() }, focus: { value: 0 } }}
           transparent
           depthWrite={false}
           blending={AdditiveBlending}

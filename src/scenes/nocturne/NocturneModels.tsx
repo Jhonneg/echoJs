@@ -8,12 +8,13 @@ import { STREET_SCALE } from './district'
 // Unlit structure modelled and baked in Blender: NB01's bridge, track and train bodies
 // (scripts/nocturne-crossing.py), the two sides of the street (NB02 scripts/nocturne-street.py,
 // NB03 scripts/nocturne-street-left.py), the street end with the cables (NB04
-// scripts/nocturne-street-end.py) and the mid-street ground floor, pillars and beams (NB05
-// scripts/nocturne-street-mid.py).
+// scripts/nocturne-street-end.py, which now closes on a station entrance), the mid-street ground
+// floor, pillars and beams (NB05 scripts/nocturne-street-mid.py) and the figure waiting past the
+// bridge (scripts/nocturne-figure.py).
 // Every light stays in code. Until a file loads, or if it fails, each mount point keeps its boxes.
 type Pieces = {
   crossing: 'bridge' | 'track' | 'train', 'street-right': 'structure', 'street-left': 'structure', 'street-end': 'structure' | 'cables',
-  'street-mid': 'structure'
+  'street-mid': 'structure', figure: 'body' | 'umbrella'
 }
 type File = keyof Pieces
 

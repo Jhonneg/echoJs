@@ -1,8 +1,8 @@
-import { useMemo } from 'react'
-import { AdditiveBlending, Color } from 'three'
+import { useEffect, useMemo } from 'react'
+import { AdditiveBlending, Color, DataTexture, LinearFilter, SRGBColorSpace } from 'three'
 import { STREET_SCALE } from './district'
 import { vaporNoise } from './steam'
-import { HAZE } from './effects'
+import { DOORWAY, HAZE } from './effects'
 import { NOCTURNE_LIGHT_COLORS } from './lighting'
 
 const haloVertex = `varying vec2 vUv;
@@ -69,7 +69,27 @@ const alleyFragment = `uniform vec3 glow;
     #include <colorspace_fragment>
   }`
 
+// The station interior as a soft gradient: ceiling lights at the top, the open doorway brighter
+// than the glazed screens beside it, and the floor falling away.
+function interiorTexture() {
+  const width = 32, height = 32, data = new Uint8Array(width * height * 4)
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const across = Math.abs((x + .5) / width * 2 - 1), up = (y + .5) / height
+    const door = 1 - .45 * Math.min(1, Math.max(0, (across - .5) / .14))
+    const ceiling = .74 + .26 * Math.exp(-(((up - .8) / .12) ** 2)) - .22 * Math.max(0, .3 - up) / .3
+    data.set([1, 1, 1].map(v => Math.round(255 * v * door * ceiling)).concat(255), (y * width + x) * 4)
+  }
+  const texture = new DataTexture(data, width, height)
+  texture.colorSpace = SRGBColorSpace
+  texture.magFilter = texture.minFilter = LinearFilter
+  texture.needsUpdate = true
+  return texture
+}
+const { light, sign, spill } = DOORWAY
+
 export function Atmosphere() {
+  const interior = useMemo(() => interiorTexture(), [])
+  useEffect(() => () => interior.dispose(), [interior])
   const fog = useMemo(() => new Color('#05070b'), [])
   const alley = useMemo(() => ({ glow: { value: new Color('#127bd6') }, drift: { value: 0 } }), [])
   const uniforms = useMemo(() => ({ glow: { value: new Color(0, 0, 0) } }), [])
@@ -91,10 +111,16 @@ export function Atmosphere() {
       <planeGeometry args={[10, 13]} />
       <shaderMaterial uniforms={alley} vertexShader={haloVertex} fragmentShader={alleyFragment} {...hazeProps} />
     </mesh>
-    <mesh name="nocturne-gate-light" position={[0, 1.9, -51.4]}>
-      <boxGeometry args={[2.3, 3.8, 0.18]} />
-      <meshStandardMaterial color="#060a0e" emissive="#000000" emissiveIntensity={1.4} roughness={0.9} metalness={0} toneMapped={false} />
+    {/* The station's lit interior and sign. Fog would turn their warm light grey, so they ignore it. */}
+    <mesh name="nocturne-gate-light" position={[...light.center]}>
+      <boxGeometry args={[light.size[0] / STREET_SCALE, light.size[1], light.size[2]]} />
+      <meshStandardMaterial color="#060a0e" emissive="#000000" emissiveMap={interior} emissiveIntensity={1.4} roughness={0.9} metalness={0} toneMapped={false} fog={false} />
     </mesh>
+    <mesh name="nocturne-gate-sign" position={[...sign.center]}>
+      <boxGeometry args={[sign.size[0] / STREET_SCALE, sign.size[1], sign.size[2]]} />
+      <meshStandardMaterial color="#060a0e" emissive="#000000" emissiveIntensity={1.4} roughness={0.9} metalness={0} toneMapped={false} fog={false} />
+    </mesh>
+    <pointLight name="nocturne-doorway-spill" position={[...spill.position]} intensity={0} distance={spill.distance} decay={2} />
     <mesh name="nocturne-gate-haze" position={[0, 2.8, -50.9]}>
       <planeGeometry args={[15, 11]} />
       <shaderMaterial uniforms={uniforms} vertexShader={haloVertex} fragmentShader={haloFragment}

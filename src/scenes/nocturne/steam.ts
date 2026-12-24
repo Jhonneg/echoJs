@@ -30,7 +30,7 @@ export const STEAM = {
   fade: { start: 30, end: 50 },
   layer: 5, // main camera only (out of the wet-floor reflection); the glow pass hides it by name
   maxLights: 12, // seven fixtures, three storefront lights, train and gate
-  gate: { position: [0, 2.2, -50] as const, intensity: 60, distance: 16 },
+  gate: { position: [0, 2.2, -50] as const, intensity: 24, distance: 16 },
 } as const
 
 export function plumeBase(plume: SteamPlume) {

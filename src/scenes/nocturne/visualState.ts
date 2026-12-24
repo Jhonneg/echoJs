@@ -67,7 +67,8 @@ const audioSpillGains: Partial<Record<NocturneVisualChannel, number>> = { magent
 export const CYAN_WINDOW_EMISSION_GAIN = 2
 export const CYAN_WINDOW_EMISSION_CAP = .7
 // NT18: the gate keeps a faint, constant glow in every mode, so the resting view has a lit
-// focal point. The music raises it exactly as before; the colour is the gate's usual cool mix.
+// focal point. The music raises it exactly as before. The gate is now a station doorway, which maps
+// this level to its own warm light (effects.ts DOORWAY).
 export const GATE_FLOOR = .08
 const violetChannels = ['violet', 'violetSecondary'] as const
 export function updateNocturneVisualState(state: NocturneVisualState, reader: MusicFeatureReader,

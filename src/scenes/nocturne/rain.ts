@@ -18,7 +18,7 @@ export const RAIN = {
   fade: { start: 30, end: 52 }, // distance fade, roughly matching the fog
   layer: 4, // drawn by the main camera only: out of the wet-floor reflection and the glow pass
   // The gate is a light for the rain too: colour = the gate's glow x this intensity.
-  gate: { position: [0, 2.2, -50] as const, intensity: 60, distance: 16 },
+  gate: { position: [0, 2.2, -50] as const, intensity: 24, distance: 16 },
   maxLights: 12, // seven fixtures, three storefront lights, train and gate
 } as const
 

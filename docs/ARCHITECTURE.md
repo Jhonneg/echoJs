@@ -132,7 +132,7 @@ WetGround uses Three r186’s existing WebGL Reflector addon with one shared pla
 
 The reflection texture uses CSS viewport size × 0.7 (Standard) or × 0.4 (Low), capped at 1024/512 per dimension with a 128 minimum and MSAA disabled. Quality/resize updates the existing target without remounting Canvas; Low still incurs the extra scene geometry pass. Allocate scene/target resources in layout effects and explicitly remove/dispose the target, material and geometry on cleanup, including StrictMode.
 
-Atmosphere attaches scene Fog and adds an emissive gate plus a local additive halo. Manual lighting levels supply a weighted active-color sum; cyan is strongest, with no colored gate/halo contribution at all-off. N05 will separately map existing overall audio intensity; N04 does not change the signal contract or band boundaries.
+Atmosphere attaches scene Fog and adds an emissive gate plus a local additive halo. Manual lighting levels supply a weighted active-color sum; cyan is strongest, with no colored gate/halo contribution at all-off. N05 will separately map existing overall audio intensity; N04 does not change the signal contract or band boundaries. Since 2026-12-24 the gate is a station doorway with its own warm colour and level (`DOORWAY` in `effects.ts`); only the fog keeps the cool sum.
 
 ## Nocturne N05 audio lighting bridge
 

@@ -10,13 +10,14 @@ import {
   applyNocturneVisualState, createNocturneVisualState, updateNocturneVisualState,
   type NocturneVisualChannel, type NocturneVisualTargets,
 } from './visualState'
-import { GLOW_IDLE, gateHazeGain, glowActivity, hazeLevels, sceneLightLevel } from './effects'
+import { DOORWAY, GLOW_IDLE, doorwayLevel, gateHazeGain, glowActivity, hazeLevels, sceneLightLevel } from './effects'
 import { steamScroll, steamTime } from './steam'
 import { updateGrid } from './grid'
+import { updateSigns } from './signs'
 import { updateDistrict, type District } from './district'
 
 type FixtureHaze = { material: ShaderMaterial, color: Color }
-type LightingTargets = NocturneVisualTargets & { gate: MeshStandardMaterial, haze: ShaderMaterial, fog: Fog, depth: PointLight,
+type LightingTargets = NocturneVisualTargets & { gate: MeshStandardMaterial, sign: MeshStandardMaterial, doorway: PointLight, haze: ShaderMaterial, fog: Fog, depth: PointLight,
   alley: ShaderMaterial, sky: ShaderMaterial,
   fixtureHaze: Record<'magenta' | 'cyan' | 'bridge', FixtureHaze>, hazeMeshes: Object3D[] }
 const emitterChannels = [
@@ -30,7 +31,7 @@ export function LightingDriver({ district, musicFeatures, mode, manual, reactivi
   const visual = useRef(createNocturneVisualState())
   const palette = useMemo(() => ({
     magenta: new Color(NOCTURNE_LIGHT_COLORS.magenta), cyan: new Color(NOCTURNE_LIGHT_COLORS.cyan), violet: new Color(NOCTURNE_LIGHT_COLORS.violet),
-    glow: new Color(), scratch: new Color(), baseline: new Color('#05070b'),
+    doorway: new Color(...DOORWAY.color), glow: new Color(), scratch: new Color(), baseline: new Color('#05070b'),
   }), [])
   const targets = useRef<LightingTargets | null>(null)
   useLayoutEffect(() => {
@@ -68,6 +69,8 @@ export function LightingDriver({ district, musicFeatures, mode, manual, reactivi
       sky: (scene.getObjectByName('nocturne-skyline-glow') as Mesh).material as ShaderMaterial,
       alley: (scene.getObjectByName('nocturne-haze-alley') as Mesh).material as ShaderMaterial,
       gate: (scene.getObjectByName('nocturne-gate-light') as Mesh).material as MeshStandardMaterial,
+      sign: (scene.getObjectByName('nocturne-gate-sign') as Mesh).material as MeshStandardMaterial,
+      doorway: scene.getObjectByName('nocturne-doorway-spill') as PointLight,
       haze: (scene.getObjectByName('nocturne-gate-haze') as Mesh).material as ShaderMaterial,
       fog: scene.fog as Fog,
       // NT16 fixture haze: each glow follows its own fixture's level.
@@ -89,13 +92,20 @@ export function LightingDriver({ district, musicFeatures, mode, manual, reactivi
     updateDistrict(district.current, state.song, delta, gain, reducedMotion,
       state.channels.magentaMain.level, state.bassHit, state.channels.cyanPanel.level)
     updateGrid(district.current.grid, state, delta, gain, reducedMotion)
+    updateSigns(district.current.signs, state.bassHit, state.song.build, state.song.structure.drops, delta, gain, reducedMotion)
     applyNocturneVisualState(bound, state)
     const { glow, scratch } = palette
     glow.copy(palette.magenta).multiplyScalar(state.atmosphere.magenta)
     glow.add(scratch.copy(palette.cyan).multiplyScalar(state.atmosphere.cyan))
     glow.add(scratch.copy(palette.violet).multiplyScalar(state.atmosphere.violet))
-    bound.gate.emissive.copy(glow)
-    bound.haze.uniforms.glow.value.copy(glow).multiplyScalar(gateHazeGain(glow))
+    // The station keeps its own warm light; the street's cool mix goes on colouring the fog.
+    const doorway = doorwayLevel(state.atmosphere.level)
+    bound.gate.emissive.copy(palette.doorway).multiplyScalar(doorway)
+    bound.sign.emissive.copy(palette.doorway).multiplyScalar(doorway * DOORWAY.sign.level)
+    bound.doorway.color.copy(palette.doorway)
+    bound.doorway.intensity = DOORWAY.spill.intensity * doorway
+    const haze = scratch.copy(palette.doorway).multiplyScalar(doorway * DOORWAY.haze)
+    bound.haze.uniforms.glow.value.copy(haze).multiplyScalar(gateHazeGain(haze))
     bound.depth.intensity = 18 * state.environment.depthLight
     const { build, clear, breakdown } = state.song
     // Mist catches the first surge. A slower sky response follows the clearing fog.
@@ -110,10 +120,10 @@ export function LightingDriver({ district, musicFeatures, mode, manual, reactivi
     // NT16 haze adds nothing while every light is off; skip drawing it then.
     const hazeOn = glowActivity.level >= GLOW_IDLE
     for (const mesh of bound.hazeMeshes) Object.assign(mesh, { visible: hazeOn })
-    const haze = hazeLevels(state)
+    const levels = hazeLevels(state)
     for (const name of ['magenta', 'cyan', 'bridge'] as const) {
       const target = bound.fixtureHaze[name]
-      target.material.uniforms.glow.value.copy(target.color).multiplyScalar(haze[name])
+      target.material.uniforms.glow.value.copy(target.color).multiplyScalar(levels[name])
     }
   }, -1) // Update before the main camera/render and its planar reflection pass.
   return null

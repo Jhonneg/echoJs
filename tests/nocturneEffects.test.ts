@@ -4,7 +4,7 @@ import { createMusicFeatureStore } from '../src/audio/musicFeatures.ts'
 import { emptySixBands } from '../src/audio/signal.ts'
 import { GATE_FLOOR, createNocturneVisualState, updateNocturneVisualState } from '../src/scenes/nocturne/visualState.ts'
 import {
-  GLOW, GLOW_BLUR_WEIGHTS, GLOW_IDLE, GLOW_SOURCE_GAIN, GLOW_THRESHOLD, HAZE, STREAK, gateHazeGain, hazeLevels, isGlowSource, sceneLightLevel, streakGlsl, streakWeights,
+  DOORWAY, GLOW, GLOW_BLUR_WEIGHTS, GLOW_IDLE, GLOW_SOURCE_GAIN, GLOW_THRESHOLD, HAZE, STREAK, doorwayLevel, gateHazeGain, hazeLevels, isGlowSource, sceneLightLevel, streakGlsl, streakWeights,
 } from '../src/scenes/nocturne/effects.ts'
 
 // Silent or loud audio through the real Nocturne visual state.
@@ -60,6 +60,7 @@ test('Gate haze leaves the idle floor intact and keeps rising without washing ou
 
 test('NT16 glow: only light sources glow, close to each light, and cheaper on Low', () => {
   assert.equal(isGlowSource('nocturne-gate-light', { r: 0, g: 0, b: 0 }), true)
+  assert.equal(isGlowSource('nocturne-gate-sign', { r: 0, g: 0, b: 0 }), true)
   assert.equal(isGlowSource('nocturne-metal-building', { r: 0, g: 0, b: 0 }), false)
   assert.equal(isGlowSource('nocturne-magenta', { r: 1, g: 0, b: 0.36 }), true)
   assert.equal(isGlowSource('nocturne-cable', undefined), false)
@@ -91,4 +92,17 @@ test('NT16 haze: the original gate halo is kept; added layers are fainter toward
     assert.ok(HAZE.gateLayers[i].z > HAZE.gateLayers[i - 1].z && HAZE.gateLayers[i].strength < HAZE.gateLayers[i - 1].strength)
   }
   for (const f of Object.values(HAZE.fixtures)) assert.ok(f.strength > 0 && f.strength <= 0.15)
+})
+
+test('The station light stays on in silence and grows through the levels songs actually reach', () => {
+  assert.equal(doorwayLevel(GATE_FLOOR), DOORWAY.rest)
+  for (const bad of [0, -1, NaN, Infinity]) assert.equal(doorwayLevel(bad), DOORWAY.rest)
+  const levels = [GATE_FLOOR, .12, .16, .23, .35, .5].map(doorwayLevel)
+  for (let i = 1; i < levels.length; i++) assert.ok(levels[i] > levels[i - 1], JSON.stringify(levels))
+  assert.ok(doorwayLevel(.12) > 1.5 * DOORWAY.rest, 'a quiet song already lifts it')
+  assert.ok(doorwayLevel(.23) < .75, 'a loud verse leaves room for the drop')
+  assert.equal(doorwayLevel(.5), 1)
+  assert.equal(doorwayLevel(1), 1)
+  const [r, g, b] = DOORWAY.color
+  assert.ok(r > 2 * g && g > 2 * b, 'amber')
 })

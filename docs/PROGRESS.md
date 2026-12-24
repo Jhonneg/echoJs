@@ -2,6 +2,25 @@
 
 Owner workflow from 2026-12-17 onward — commit each completed task locally. Push only with separate explicit permission.
 
+## Nocturne · Station, figure and reacting signs — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
+
+[Watch the build and drop with generated audio](evidence/nocturne/station/signs.mp4) · [Before and after](evidence/nocturne/station/before-after.jpg) · [At rest](evidence/nocturne/station/rest.jpg) · [Portrait](evidence/nocturne/station/portrait.jpg) · [Sign frames](evidence/nocturne/station/signs.jpg). The drop comes 8 seconds into the clip.
+
+The street now ends at a small station with a warm light instead of the pale gate. Someone in a long coat waits under an umbrella just past the bridge. The owner approved the look of both before the signs were changed.
+
+- **Station:** its amber light stays on in silence and grows with the overall level. The gate haze and the rain and steam near it take the same colour. The fog stays cool.
+- **Figure:** about 65 px tall at 900 px high rather than the planned 55, because it has to stand in front of the blue haze at z −14 to stay dark. The umbrella sways with the wind, not the music.
+- **LAIN:** bass hits light the letters from top to bottom. The occasional flicker and sparks are unchanged.
+- **BIDU:** the ring speeds up and brightens through a build and sends out one pulse on the drop.
+
+Added `Figure.tsx`, `signs.ts`, `nocturneSigns.test.ts`, `scripts/nocturne-figure.py` and `figure.glb`. Rebuilt `street-end.glb`. Updated the lighting driver, atmosphere, neon signs, effects, Options help, the Nocturne card and the asset register. No new dependency.
+
+Typecheck, lint and build passed, with 525 tests passing plus the known misses VC01 and VC01b. The generated song gave one pulse for its one drop. Dropout checks were clean over 300 frames on Standard and on Low. The Options panel check passed. Headless Brave on the GTX 1660 SUPER held 60 fps at 1600 × 900 on Standard with music, with a longest frame of 16.8 ms over 720 frames. Reduced motion holds the scene still apart from lights finishing their fade.
+
+Real music, the owner's normal browser window, phones, other GPUs and GPU time remain untested. If `street-end.glb` fails to load, the old gate boxes still appear in front of the warm light.
+
+Next action is owner review with music.
+
 ## All landscapes · Single-frame dropouts fixed — IMPLEMENTED, OWNER CHECK PENDING — 2026-12-24
 
 Whole meshes could vanish for a frame, seen first on Delirium's headland. On the GTX 1660 SUPER with ANGLE on OpenGL this affected every landscape except Starsector. With reduced motion on, a bad frame could stay on screen: one Delirium still had no sky. Antialiasing now happens in our own buffer instead of the browser's (see DECISIONS).
@@ -16,6 +35,14 @@ Added `src/engine/multisample.ts`, `tests/multisample.test.ts` and `scripts/veri
 Passed typecheck, lint, build and all test files (519 passing, plus the known voice-detector misses VC01 and VC01b). All browser checks used headless Brave without music. The owner's normal browser window, other GPUs and phones remain untested.
 
 Next action is an owner look at the landscapes in the normal browser. The D09 review below is still pending.
+
+## Nocturne · BIDU and LAIN swapped — DONE — 2026-12-24
+
+At the owner's request, LAIN now runs down the red blade on the right, and BIDU sits above SOFTWORKS under the planet on the left. Only the lettering in `NeonAds.tsx` changed. Sign shapes, colors, motion and positions are the same. Replaced the Nocturne landscape card, which shows both signs.
+
+Passed typecheck, lint, production build and all test files (509 passing, plus the two known voice-detector misses VC01 and VC01b). Compared the builds before and after in headless Brave at 1600 × 900. Both names fit and there were no browser errors. The 390 × 844 portrait crop still excludes both signs. The existing bundle size warning remains.
+
+Delirium D05 owner review remains the next step.
 
 ## Cleanup · Unused Lavender renderer and utility components — DONE — 2026-12-21
 

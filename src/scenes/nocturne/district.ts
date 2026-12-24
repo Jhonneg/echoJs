@@ -1,4 +1,5 @@
 import { createGrid } from './grid.ts'
+import { createSigns } from './signs.ts'
 import { clampSignal } from '../../audio/signal.ts'
 import type { SongShape } from './songShape.ts'
 
@@ -13,6 +14,7 @@ export function createDistrict() {
     drops: 0,
     clock: 0,
     grid: createGrid(),
+    signs: createSigns(),
     sign: 0,
     shop: 0,
     approach: 0,
@@ -46,7 +48,9 @@ export function updateDistrict(
   const delta = Number.isFinite(dt) ? Math.min(0.1, Math.max(0, dt)) : 0
   const enabled = gain > 0 && !reduced
   if (song.session !== d.session) {
+    const { lead } = d.signs // the satellite keeps its place, as the clock does
     Object.assign(d, createDistrict(), { session: song.session, clock: d.clock })
+    d.signs.lead = lead
   }
   const drop = enabled && structure.drops > d.drops
   d.drops = structure.drops

@@ -1166,6 +1166,12 @@ The owner could barely see the painted halo and chose to make it the focus of th
 
 The owner found the disc too static and approved subtle expansion, a changing corona and passing clouds. Allow up to 8% expansion on the existing halo response, preserving the centre and orientation. Use the sky’s animation phases for the silver wisps and thin cloud so both pause with reduced motion. Keep the painted crater pattern and the previous drop timing.
 
+## 2026-12-24 — Nocturne's station, figure and signs
+
+The owner approved replacing the cool gate with a warm station entrance, adding a figure, and making the LAIN and BIDU signs follow the music. This supersedes NT18's cool gate colour. The station has its own colour and level, so the fog and street keep their cool mix. Its level is fitted to what songs reach (about 0.08 in silence, 0.23 when loud, 0.55 on a drop); a straight mapping left it almost constant. It ignores fog, which would turn the amber grey. Rain and steam reuse the gate's slot for it instead of taking another light.
+
+LAIN's letters dim a little between bass hits so the lit letter stands out, and return to the usual glow when hits stop. A sweep always finishes before another starts. BIDU's extra spin is added to the resting orbit, so the sign is unchanged without music.
+
 ## 2026-12-24 — Antialias in our own buffer, not the browser's
 
 Single frames were missing whole meshes in every landscape except Starsector on the GTX 1660 SUPER with ANGLE on OpenGL: Bloom's ranges, Delirium's headland, Nocturne's shutter. Under reduced motion the scene draws once, so a bad frame stayed on screen. Vulkan was unaffected. Dropouts stopped with canvas antialiasing off, and also with the same 4× antialiasing done in our own framebuffer, so the fault lies in the browser's multisampled canvas on this driver. The exact driver or browser cause is unknown.

@@ -20,6 +20,7 @@ import { Skyline } from './Skyline'
 import { Moon } from './Moon'
 import { Rain } from './Rain'
 import { Steam } from './Steam'
+import { Figure } from './Figure'
 import './nocturne.css'
 
 // Metres; negative Z runs down the alley. Keep composition tuning local to Nocturne.
@@ -126,6 +127,7 @@ export default function NocturneScene({ musicFeatures, quality, lighting, lighti
         <ModelPart file="street-mid" piece="structure" fallback={<StreetMidFallback />} />
         <Street district={district} reducedMotion={reducedMotion} />
         <Crossing district={district} />
+        <Figure district={district} reducedMotion={reducedMotion} />
         <WetGround quality={quality} reducedMotion={reducedMotion} />
         <Rain quality={quality} reducedMotion={reducedMotion} />
         <Steam district={district} quality={quality} reducedMotion={reducedMotion} />

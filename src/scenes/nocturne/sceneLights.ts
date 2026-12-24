@@ -18,9 +18,10 @@ export function createSceneLightUniforms(max: number): SceneLightUniforms {
 }
 export function findSceneLights(scene: Object3D, max: number): SceneLights {
   const points: PointLight[] = []
-  // The gate has its own slot. Its broad depth fill would wash out the local tints.
+  // The gate has its own slot, which also stands for the doorway's spill. The broad depth fill
+  // would wash out the local tints.
   scene.traverse(object => {
-    if (object instanceof PointLight && object.name !== 'nocturne-depth-spill') points.push(object)
+    if (object instanceof PointLight && object.name !== 'nocturne-depth-spill' && object.name !== 'nocturne-doorway-spill') points.push(object)
   })
   return {
     points: points.slice(0, max - 1),

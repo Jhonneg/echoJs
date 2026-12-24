@@ -1,0 +1,16 @@
+{
+ "visibility": {},
+ "meshes": {
+  "figure-body": {
+   "vertices": 964,
+   "triangles": 1872
+  },
+  "figure-umbrella": {
+   "vertices": 488,
+   "triangles": 864,
+   "placements": 1
+  }
+ },
+ "triangles placed": 2736,
+ "bytes": 147460
+}
