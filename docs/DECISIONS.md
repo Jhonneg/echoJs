@@ -1166,6 +1166,12 @@ The owner could barely see the painted halo and chose to make it the focus of th
 
 The owner found the disc too static and approved subtle expansion, a changing corona and passing clouds. Allow up to 8% expansion on the existing halo response, preserving the centre and orientation. Use the sky’s animation phases for the silver wisps and thin cloud so both pause with reduced motion. Keep the painted crater pattern and the previous drop timing.
 
+## 2026-12-24 — Delirium highlight balance and reflection cost (D10)
+
+Let each window keep its resting colour. Soften the extra light above that colour or 70% per channel, whichever is higher. This keeps the buildings distinct when the three bands overlap and avoids dimming a window when another band rises. Keep the arc's bass-driven width and reduce the surrounding light during sustained music.
+
+Both wet sand and water already sample a blurred mirror. Halve the mirror dimensions and sample one mip level finer to keep the blur similar. The main view keeps its resolution and the mirror still updates every frame, so moving lights stay in time. The smaller target trades some detail in individual reflected windows for fewer pixels to shade.
+
 ## 2026-12-24 — Crimson Horizon's constellations advance on beats, not every bass hit
 
 V05 meant four beats to draw a figure and four to hold it, but counted every low hit, so bass notes between the kicks doubled the pace. Keep the hits as the clock and require 0.36 s between lines. That separates kicks from offbeat bass at common dance tempos without estimating a tempo. Above about 166 bpm it takes every second beat.
@@ -1221,6 +1227,44 @@ The owner approved the sun sinking into dusk during long songs, with headlights 
 ## 2026-12-24 — Redline's car reacts to kicks
 
 The owner approved a suspension dip and a short exhaust flame, with the sun staying the main bass response and no flashing. The dip is a damped spring solved exactly, so it looks the same at any frame rate and overlapping kicks add no jitter. Flames are small, stay at the pipes and keep 0.3 s apart so rolling bass can't make them flicker.
+
+## 2026-12-24 — Delirium bioluminescence and meteor reflections (D09 revision)
+
+The owner liked the meteor shower and chose B and C to replace the circular bass ripples. Keep the existing motion of the sky, waves and wash. Use bass to brighten the foam from violet to electric blue and treble to pick out small points that move with it. Leave a faint violet fringe in silence.
+
+The mirror’s blur softens distant meteors. Reinforce each one with a narrow reflection at the same horizontal angle, using its live position and brightness. Let the existing surface tilt and grain break the reflected light into fragments. This keeps the shower and its reflections together without extra geometry or a second animation clock.
+
+## 2026-12-24 — Delirium ocean ripples and highlights (D09)
+
+Place expanding ripples at four fixed points beneath the city and sunset. Fresh low onsets launch them at least 400 ms apart. Each lasts 1.6 seconds, so the next hit can reuse a slot after its wave fades. Using the onset timestamp keeps the radius independent of frame rate. Existing waves can finish on pause. A new source, zero reactivity or reduced motion clears them.
+
+Bend the surface normals and catch light on the leading crest. The trough behind it gives the ripple contrast against the pink reflection. The existing treble response picks out steep facets using the same water texture samples. Fade both effects in the shallows so the original shore geometry, runup, foam and wet sand keep their timing.
+
+## 2026-12-24 — Delirium cloud and horizon lighting (D08)
+
+Keep cloud drift independent of the music. The bass warms the horizon above the pink reflection, mids light the sunward edges of the cloud bank and treble gives the high wisps a violet tint. Smooth the three bands over 420–850 ms on the way up and 960–1,500 ms on the way down so short hits leave room for the city, arc and streaks.
+
+Use the cloud shader’s existing density, height and light estimates to shape the highlights in both views. The first pass lost saturation when mids and treble rose together. Concentrating midrange light on the brightest folds preserves the pink and violet shadows. Reduced motion and zero reactivity restore the original palette.
+
+## 2026-12-24 — Delirium falling sky streaks (D07)
+
+Keep the original sky at rest. Fresh treble hits launch individual trails with at least 160 ms between launches. Use the same six-band weighting and shared structure detector as Bloom and Redline. A build adds up to four trails per second and raises brightness. Each new drop requests eleven trails staggered over half a second. The detector needs eight seconds of audible music to warm up, and the timing depends on how strongly the bass rises.
+
+Reuse sixteen slots and project the same positions in the sky and mirror before drawing clouds. No extra render pass or audio analysis. On pause, let visible trails finish and cancel queued launches. A new source, zero reactivity or reduced motion clears the sky immediately.
+
+## 2026-12-24 — Delirium bass adjustment (D06)
+
+The owner found the arc’s bass response weak. Give it a separate 40 ms attack and keep its 280 ms release. Increase the bass-driven change in width by 50% at equal pulse strength. The two light layers use exponential falloff, so scale the increase in reciprocal falloff to keep the resting profile and avoid clipping strong hits. Leave the city response and sustained halo unchanged.
+
+## 2026-12-24 — Delirium neon arc (D06)
+
+Keep the arc centred behind the clouds. Widen its bright core with the waterfront’s existing bass response so their timing agrees. Drive the wider violet halo with overall energy, using a 0.95 s attack and 1.35 s release to soften individual hits. Both views share the same values. Silence lets the light fade, while reduced motion or zero reactivity restores the original arc immediately.
+
+## 2026-12-24 — Delirium city lights and reflections (D05)
+
+Read the shared low, mid and high energies once per frame before rendering the mirror. Give each band a separate part of the harbour so changes in the music remain distinguishable at a distance. The waterfront responds to bass, window clusters to mids and the tower edges and crowns to treble. Use the same building and window seeds in both views. Camera, clouds, palms and waves keep their ambient timing.
+
+Fade on silence, stale input and pause. Clear the previous response when fresh input from a new session arrives. Zero reactivity and reduced motion restore the original city lighting immediately, including on the last frame before rendering goes idle.
 
 ## 2026-12-21 — Remove the pre-Windflower Lavender renderer and unused utility components
 

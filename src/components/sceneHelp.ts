@@ -56,7 +56,16 @@ export const sceneHelp: Record<SceneId, readonly (readonly [trigger: string, eff
     ['Over a section', 'The towers fill with light; breakdowns darken the upper floors first'],
   ],
   delirium: [
-    ['Preview', 'Clouds drift, palms sway and waves roll ashore independently of music'],
+    ['Bass', 'The neon arc pulses and pink light spreads along the waterfront'],
+    ['Sustained energy', 'A violet glow builds around the arc'],
+    ['Bass hits', 'The foam glows electric blue and violet'],
+    ['Sustained bass', 'A warm glow spreads above the horizon'],
+    ['Mids', 'Windows light up and rose-gold light catches the clouds'],
+    ['Treble', 'Foam sparkles, tower edges brighten and high wisps turn violet'],
+    ['Treble hits', 'Meteors fall and cast streaks of light across the bay'],
+    ['Build-up', 'The streaks grow brighter and fall more often'],
+    ['Drop', 'A brief shower of light crosses the arc'],
+    ['City lights', 'The bay reflects each change in the skyline'],
     ['Mouse', 'Shift the view across the beach'],
   ],
   redline: [

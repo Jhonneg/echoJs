@@ -2,6 +2,20 @@
 
 Owner workflow from 2026-12-17 onward — commit each completed task locally. Push only with separate explicit permission.
 
+## Delirium D10 · Highlight balance and smaller reflections — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
+
+[Watch the matched comparison with generated music](evidence/delirium/balance/comparison.mp4) · [Shower](evidence/delirium/balance/before-after.jpg) · [Skyline with every band at maximum](evidence/delirium/balance/skyline.jpg) · [Low portrait](evidence/delirium/balance/portrait.jpg). D10 is below the original, or on the right in portrait. The bass enters at 4 seconds.
+
+Windows and rooflines stay distinct when the quay lights up. The arc has a softer halo, the clouds retain more pink and the blue glow follows the foam more closely. Meteor glows fade at the tip without a square edge. The bass pulse, shower timing, camera and wave motion are unchanged. Updated `DeliriumScene.tsx`, `shaders.ts` and `tide.ts`.
+
+Replayed the same scene inputs from generated music against `58477fd` and D10 in headless Playwright Chromium 159. At 13.12 s in the source, the 1600 × 900 skyline region (left 44%, 45–66.7% down) had 3,348 near-white pixels, down from 7,696 (all channels at least 245/255). Also checked 1890 × 810 and 390 × 844. The reflection uses 75% fewer pixels at 16:9. Fine reflected details vary slightly, especially on Low.
+
+Both production builds averaged 60 fps on Standard and Low at 1600 × 900 on the GTX 1660 SUPER over 6 s with the shower. Longest frame interval was 16.8 ms. GPU time was not measured. On D10, headless Brave found no dropouts in 300 frames per quality. Low portrait with reduced motion was byte-identical before playback, during playback and after switching away and back.
+
+Typecheck, lint and build passed. All 96 test files passed in the isolated D10 copy. The current checkout passed 551 tests with the known VC01 and VC01b voice cases still marked TODO. The existing bundle warning remains.
+
+Next is owner review with real music in a normal browser. Physical phones and other GPUs remain untested.
+
 ## Crimson Horizon · Close embers, round stars, constellations on the beat — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
 
 [Watch old above new while travelling](evidence/crimson/sparks/comparison.mp4) · [Old left, new right](evidence/crimson/sparks/before-after.jpg) · [Stars enlarged](evidence/crimson/sparks/stars-close-up.jpg) · [Portrait](evidence/crimson/sparks/portrait.jpg). The clip is silent and holds a treble accent, so the embers stay lit.
@@ -185,6 +199,80 @@ Passed typecheck, lint, build and all test files (519 passing, plus the known vo
 
 Next action is an owner look at the landscapes in the normal browser. The D09 review below is still pending.
 
+## Delirium D09 revision · Bioluminescent foam and meteor reflections — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
+
+[Full bay](evidence/delirium/bioluminescence/bay.mp4) · [Shoreline close-up](evidence/delirium/bioluminescence/foam.mp4) · [Low portrait](evidence/delirium/bioluminescence/portrait.png). Both clips use generated audio. Watch the shower at 12–14 seconds in the full view and the bass entering at 2 seconds in the close-up. Press **7** to try Delirium.
+
+Replaced the circular bass ripples with the owner's B and C choices. Bass lights the moving foam blue, treble adds small sparkles and a faint violet edge remains in silence. Each meteor casts a broken reflection on the bay. The sky timing and wave geometry are unchanged. Updated DeliriumScene, lighting, shaders, tide, Options help, README and decisions. Removed the ripple scheduler and its dedicated test file. The scene chunk is 11.01 kB gzipped. The implement-phase skill was unavailable, so the written workflow guided this revision.
+
+Typecheck, lint, build and all 92 remaining test files passed. In headless Playwright Chromium 159 at 1280 × 720, the sky and both tide draws shared meteor data across 1,125 frames. The shower peaked at 14 and cleared in silence. At 390 × 844 on Low with reduced motion, the scene stayed pixel-identical before and during playback. Scene switching and Options help passed.
+
+Headless Chromium on Linux with a GTX 1660 SUPER averaged 60 fps on both Standard and Low at 1440 × 810 over six seconds during the shower. The 95th percentile frame interval was 17 ms on both. Existing bundle size and Three.js Clock warnings remain. Real music, native tab sharing, normal browser performance, physical phones and software rendering remain untested for this revision.
+
+Next action is owner review of the foam and meteor reflections with music. D10 visual balance and performance polish remains proposed.
+
+## Delirium D09 · Ocean highlights and ripples — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
+
+[Watch the water with generated audio](evidence/delirium/ripples/bay.mp4) · [Low portrait](evidence/delirium/ripples/portrait.png). The ten-second close-up starts with treble glints. Bass hits enter at 2 seconds and send ripples through the reflections. Press **7** for the full scene.
+
+Added `ripples.ts` and `deliriumRipples.test.ts`. Updated DeliriumScene, lighting, tide, Options help, README and decisions. The Delirium chunk grew from 10.28 to 11.03 kB gzipped. No new texture reads, render passes or dependencies. The implement-phase skill was unavailable, so the written workflow guided this task.
+
+Passed typecheck, lint, build and all 93 test files. Headless Playwright Chromium 159 at 1280 × 720 showed ten launches from ten generated bass hits, up to four simultaneous fronts and no fronts left at the end. Switching on reduced motion cleared the response. Low portrait at 390 × 844 matched D08’s reduced-motion still byte for byte before and during playback. Scene switching, Options help, local links and whitespace passed.
+
+Headless Chromium on Linux with a GTX 1660 SUPER averaged 60 fps at 1440 × 810 on Standard and Low over six seconds starting two seconds into playback. The 95th percentile frame interval was 17.1 ms on both. Existing bundle size and Three.js Clock warnings remain. Real music, native tab sharing, normal browser performance, physical phones and software rendering were not tested for D09.
+
+Next action is owner review of ocean visibility and timing with music. D10 visual balance and performance polish remains proposed.
+
+## Delirium D08 · Clouds and atmospheric lighting — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
+
+[Watch D07 above and D08 below](evidence/delirium/atmosphere/sky.mp4). Both views use the same generated 17-second track. Watch the cloud edges during the build and the horizon as the bass enters at 12 seconds. Press **7** to review with music.
+
+Updated Delirium’s lighting, sky shader and scene uniforms, lighting tests, Options help, README and decisions. No new texture reads, render passes or dependencies. The Delirium chunk grew from 10.00 to 10.28 kB gzipped. The implement-phase skill was unavailable, so the written workflow guided this task.
+
+Passed typecheck, lint, production build, all 92 test files, scene switching, the Brave Options panel check, 1,971 local links and whitespace. City, arc and streak values matched D07 on 4,200 synthetic frames at 30, 60 and 120 fps. Playwright Chromium 159 verified 677 matching pairs of atmosphere values in the sky and mirror at 1280 × 720, separate responses to 100 Hz, 1 kHz and 8 kHz, decay after pause and silence, and immediate reset on reduced motion. Low portrait at 390 × 844 matched the D07 reduced-motion still byte for byte before and during playback.
+
+Headless Chromium on Linux with a GTX 1660 SUPER averaged 60 fps at 1440 × 810 during generated playback. Six-second samples starting at 8.5 seconds had 95th percentile frame intervals of 17.4 ms on Standard and 17.3 ms on Low. Existing bundle size and Three.js Clock warnings remain. Real music, native tab sharing, physical phones, normal browser performance and software rendering remain untested for D08.
+
+Next action is owner review of the cloud colours and lighting with music. D09 ocean highlights and ripples remain proposed.
+
+## Delirium D07 · Falling sky streaks — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
+
+[Watch the 17-second preview with generated audio](evidence/delirium/streaks/shower.mp4) · [Low portrait](evidence/delirium/streaks/portrait.png). Press **7**. Treble hits send narrow streaks down behind the clouds. A build brings brighter, more frequent trails. A detected drop releases a short shower. Quiet passages return to the original sky.
+
+Added `streaks.ts` and updated lighting, shaders and DeliriumScene, scene help, tests, README and decisions. The shared audio analysis, city, arc and cloud motion are unchanged. The Delirium chunk is 10.00 kB gzipped. The project’s implement-phase skill was unavailable, so the written workflow guided the task.
+
+Passed typecheck, lint, production build, 92 test files, local links and whitespace. A test caught a delayed launch exactly on pause. Fixed it and reran the suite. Playwright Chromium 159 verified 1,121 matching pairs of sky and mirror draws at 1280 × 720. At full local volume the maximum simultaneous count rose from one to seven during the build and thirteen during the shower, then fell to zero. Checked scene switching and help. Low portrait at 390 × 844 stayed pixel-identical during treble hits under reduced motion.
+
+The bass enters at 12 s. The shared detector triggered the shower near 12.6 s at full local volume and 13.2 s at the default 50% in the initial run. The initial check expected a shower before 13 s and failed at 50%. Kept the shared detector settings. The preview uses full local volume with generated sound added at a lower listening level.
+
+Headless Chromium on Linux with a GTX 1660 SUPER averaged 60 fps at 1440 × 810 on Standard and Low. Six-second samples starting 8.5 s into playback covered the build and shower with a 17.1 ms 95th percentile frame interval on both. Existing bundle size and Three.js Clock warnings remain. Physical phones, real music, native tab sharing, normal browser performance and software rendering were not tested.
+
+Next action is owner review of streak visibility and drop timing with music. D08 has not started.
+
+## Delirium D06 · Stronger bass pulse — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
+
+[Compare the original arc above and the stronger pulse below](evidence/delirium/arc/bass.mp4). Both views use the same generated 65 Hz kicks and sustained tones. Press **7** to try the adjustment with music.
+
+In `lighting.ts` the arc now has a 40 ms attack while the waterfront keeps its 55 ms attack. In `shaders.ts` the bass-driven increase in line width is 50% larger at equal pulse strength. The arc’s resting width, release and sustained glow are unchanged. Updated deliriumLights tests, README and decisions.
+
+Passed typecheck, lint, build and all 91 test files. Compared with `1d3a4a1` at 30, 60 and 120 fps using synthetic feature inputs. City and halo values matched exactly. Playwright Chromium 159 verified 643 matching sky and reflection draw pairs, pause and resume, scene switching and reduced motion. Low portrait at 390 × 844 stayed pixel-identical during generated bass, mid and high tones. Local links and whitespace passed.
+
+Headless Chromium on Linux with a GTX 1660 SUPER averaged 60 fps at 1440 × 810 on Standard and Low during generated playback. Both six-second samples after two seconds of warm-up had a 17.1 ms 95th percentile frame interval. Existing bundle size and Three.js Clock warnings remain. No real music, native sharing, physical phone or software rendering check this round.
+
+Next action is owner review of the stronger bass pulse with music.
+
+## Delirium D06 · Neon arc — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
+
+[Watch and hear the arc](evidence/delirium/arc/pulse.mp4). This nine-second scene preview pairs 24 fps browser frames with the generated test tones. Listen for 65 Hz bass pulses, then sustained 330 and 494 Hz notes. The line widens on bass and the violet halo builds across notes, then fades in silence. Press **7** to try it with music.
+
+Renamed cityLights.ts to lighting.ts in src/scenes/delirium and updated DeliriumScene, shaders, scene help, deliriumLights tests, README and decisions. The city mapping and ambient motion are unchanged. The Delirium chunk is 8.76 kB gzipped. No new dependencies or render passes.
+
+Passed typecheck, lint, production build and all 91 test files. Playwright Chromium 159 verified matching arc values in 644 pairs of sky and reflection draws at 1280 × 720 using the generated local 100 Hz, 1 kHz and 8 kHz fixture. Also checked pause, resume, scene switching and toggling reduced motion during playback. With reduced motion at 390 × 844 on Low, scene pixels matched before playback and during each tone. Local links and whitespace passed.
+
+Headless Chromium on Linux with a GTX 1660 SUPER averaged 60 fps at 1440 × 810 on Standard and Low. Both six-second samples during generated playback had a 17.1 ms 95th percentile frame interval after two seconds of warm-up. Existing bundle size and Three.js Clock warnings remain. Physical phones, normal browser performance, software rendering, native tab sharing and real music were not tested for D06.
+
+Next action is owner review of the arc’s pulse and glow with music.
+
 ## Nocturne · BIDU and LAIN swapped — DONE — 2026-12-24
 
 At the owner's request, LAIN now runs down the red blade on the right, and BIDU sits above SOFTWORKS under the planet on the left. Only the lettering in `NeonAds.tsx` changed. Sign shapes, colors, motion and positions are the same. Replaced the Nocturne landscape card, which shows both signs.
@@ -192,6 +280,18 @@ At the owner's request, LAIN now runs down the red blade on the right, and BIDU 
 Passed typecheck, lint, production build and all test files (509 passing, plus the two known voice-detector misses VC01 and VC01b). Compared the builds before and after in headless Brave at 1600 × 900. Both names fit and there were no browser errors. The 390 × 844 portrait crop still excludes both signs. The existing bundle size warning remains.
 
 Delirium D05 owner review remains the next step.
+
+## Delirium D05 · City lights and reflections — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
+
+[Watch the harbour](evidence/delirium/lights/harbour.mp4). The silent eight-second close-up shows the generated local fixture in order. Bass warms the waterfront, mids brighten groups of windows and treble picks out the tower edges. Each tone lasts two seconds, followed by silence after the third. Press **7** to review Delirium with permitted music.
+
+Updated App, DeliriumScene, cityLights and the city shader, landscape cards, Options help and its verification script, README, decisions and the city lighting and help tests. The Delirium chunk is 8.57 kB gzipped. The existing mirror carries the lighting changes to the bay. No new render pass, dependency or audio analysis changes.
+
+Passed typecheck, lint, build, all 91 test files, the Brave Options panel check, 1,963 local links and whitespace. Playwright Chromium 159 on Linux verified local 100 Hz, 1 kHz and 8 kHz playback, matching light values across 645 pairs of mirror and main draws, fade on pause, resume, switching scenes and switching reduced motion on during playback. Low portrait at 390 × 844 gave identical reduced-motion scene pixels before playback and during each tone with controls hidden.
+
+Headless Chromium on a GTX 1660 SUPER averaged 60 fps at 1440 × 810 during generated playback on Standard and Low. Each six-second sample after two seconds of warm-up had a 17 ms 95th percentile frame interval. Software-only SwiftShader at 1280 × 720 failed the response check. Features arrived 540–570 ms old, outside the shared 250 ms freshness limit. Existing bundle size and Three.js Clock warnings remain.
+
+Next action is owner review of the lighting and its timing with music. Real music, native tab sharing, normal browser performance and physical phones remain untested for D05. No later phase started.
 
 ## Cleanup · Unused Lavender renderer and utility components — DONE — 2026-12-21
 

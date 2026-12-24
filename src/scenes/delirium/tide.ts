@@ -1,4 +1,6 @@
 import { beachSlope } from './environment.ts'
+import { MAX_STREAKS } from './streaks.ts'
+import { streakProjection } from './shaders.ts'
 
 const tide = /* glsl */ `
 uniform float time;
@@ -61,6 +63,8 @@ void main() {
 
 export const tideFragment = /* glsl */ `${tide}
 uniform mat4 mirrorView;
+${streakProjection}
+uniform vec3 bands;
 uniform sampler2D reflection;
 uniform highp sampler3D volume;
 float grain(vec2 p) { return texture(volume,vec3(p/64.,.46)).r; }
@@ -73,7 +77,7 @@ vec3 wetSand(vec2 p, vec2 uv) {
   float mark = s-wash.y+.23*(streak-.5);
   float film = 1.-smoothstep(-.24,.4,mark);
   vec3 dry = vec3(.088,.053,.18)*(.84+.33*sand);
-  vec3 sky = textureLod(reflection,uv + vec2(.008,.046)*(streak-.5),2.6).rgb;
+  vec3 sky = textureLod(reflection,uv + vec2(.008,.046)*(streak-.5),1.6).rgb;
   float east = p.x/-p.y;
   float glow = smoothstep(-.31,.08,east);
   vec3 sheen = mix(vec3(.13,.047,.31),vec3(.94,.25,.53),glow);
@@ -95,7 +99,7 @@ vec3 ocean(vec2 p, vec2 uv) {
   vec2 ripple = tilt*vec2(.047,.193)*(1.-.82*far);
   ripple *= smoothstep(.002,.048,uv.y-.345);
   // Spread the reflected lights vertically across the ripples.
-  float blur = 1.95 + 2.1*abs(tilt.y) + .9*(1.-far);
+  float blur = .95 + 2.1*abs(tilt.y) + .9*(1.-far);
   vec2 spread = vec2(0.,min(.026,.18*(uv.y-.345)));
   vec3 sky = textureLod(reflection,uv+ripple,blur).rgb*.5
            + textureLod(reflection,uv+ripple+spread,blur).rgb*.25
@@ -106,6 +110,26 @@ vec3 ocean(vec2 p, vec2 uv) {
   float light = exp(-pow(abs(east-.106+tilt.x*.32)*3.65,2.));
   colour += vec3(.45,.105,.18)*light*(.65+.32*broad+.65*fresnel);
   colour += vec3(.22,.19,.36)*smoothstep(.22,.44,tilt.y+fine*.17)*(1.-far);
+  // The mirror softens tiny bright sources. Stretch each meteor into a
+  // column of broken light along its bearing, using the ambient wave tilt.
+  if (streaks[0].w > 0.) {
+    vec2 view = vec2(p.x - cameraPosition.x, cameraPosition.y) / -p.y;
+    float bearing = view.x + .065*tilt.x + .024*fine;
+    float facets = smoothstep(-.08,.22,tilt.y + .26*fine);
+    float shine = 0.;
+    for (int i=0; i<${MAX_STREAKS}; i++) {
+      vec4 trail = streaks[i];
+      if (trail.w <= 0.) break;
+      vec2 head = trail.xy * skyScale;
+      float dx = abs(bearing - head.x - streakLean(head.y));
+      if (dx > .085) continue;
+      float along = (view.y - .29*head.y) * 10.;
+      float strip = exp(-dx*96.) + .23*exp(-dx*38.);
+      shine += trail.w * strip * exp(-along*along);
+    }
+    colour += vec3(.62,.56,1.) * min(shine,1.) * (.13 + 1.22*facets)
+            * smoothstep(.012,.052,view.y) * smoothstep(.1,.45,depth);
+  }
   return colour;
 }
 
@@ -117,7 +141,7 @@ float lace(vec2 flow) {
   return .63*smoothstep(.34,.83,bubbles+.59*(density-.5))+.37*strand;
 }
 
-float foam(vec2 p) {
+vec3 foam(vec2 p, vec3 colour) {
   // The foam at the waterline returns with the wash. Farther out, it
   // rides the oncoming crest. Blend coverage so neither pattern stretches.
   vec2 flow = p - vec2(.36,.6)*wash.x;
@@ -129,7 +153,25 @@ float foam(vec2 p) {
   vec2 incoming = p - vec2(.31,.51)*time;
   float crest = smoothstep(.017,.134,world.y+.092*(grain(incoming*3.)-.5));
   float breaking = crest*smoothstep(.07,.19,depth)*(1.-smoothstep(.32,.65,depth));
-  return max(swash,breaking*(.19+1.12*lace(incoming)));
+  float bubbles = min(1.,max(swash,breaking*(.19+1.12*lace(incoming))));
+
+  // A faint violet fringe remains between beats. Bass lights the body of
+  // the foam and spills a softer blue into the wash around it.
+  float bass = bands.x;
+  float halo = max(tail*smoothstep(-.4,0.,edge), breaking);
+  vec3 fringe = mix(vec3(.44,.28,1.),vec3(.04,.78,1.),froth);
+  colour = mix(colour, fringe, halo * (.12 + .49*bass));
+  vec3 core = mix(vec3(.75,.69,1.),vec3(.28,1.,1.),bass);
+  colour = mix(colour,core,bubbles);
+  colour += vec3(.035,.23,.52) * bass * (bubbles + .28*halo);
+
+  // Keep the small points attached to the moving foam on either side
+  // of the waterline. No independent particle motion or wave displacement.
+  vec2 cell = flow * vec2(6.,2.4);
+  float seed = grain(floor(cell)+.5);
+  vec2 dotPos = fract(cell) - (.2 + .6*fract(seed*vec2(31.,73.)));
+  float fleck = exp(-dot(dotPos,dotPos)*55.) * smoothstep(.62,.82,seed);
+  return colour + vec3(.84,1.,1.) * bands.z * fleck * (halo + bubbles) * 2.4;
 }
 
 void main() {
@@ -138,7 +180,7 @@ void main() {
   vec2 uv = clip.xy/clip.w*.5+.5;
   vec3 colour = beach ? wetSand(p,uv) : ocean(p,uv);
   if (depth > -.028 && depth < .65) {
-    colour = mix(colour,vec3(1.,.76,.97),min(1.,foam(p)));
+    colour = foam(p,colour);
   }
   gl_FragColor = vec4(colour,1.);
 }`

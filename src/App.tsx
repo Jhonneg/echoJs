@@ -194,7 +194,7 @@ export default function App() {
           : scene === 'lavender-peaks'
             ? LavenderPeaksScene && <LavenderPeaksScene quality={quality} musicFeatures={analysis.musicFeatures!} reactivity={reactivity} />
             : scene === 'delirium'
-              ? DeliriumScene && <DeliriumScene quality={quality} />
+              ? DeliriumScene && <DeliriumScene quality={quality} musicFeatures={analysis.musicFeatures!} reactivity={reactivity} />
             : scene === 'redline'
               ? RedlineScene && <RedlineScene paint={paint} quality={quality} musicFeatures={analysis.musicFeatures!} reactivity={reactivity} />
             : scene === 'starsector'

@@ -90,7 +90,7 @@ export function LandscapeCards({ current, onPick, open, onOpenChange }: Props) {
                 <img src={landscapePictures[id]} alt="" width={640} height={360} loading="lazy" decoding="async" />
                 <span className="landscape-card-name">{sceneNames[id]}</span>
                 <span className="landscape-card-meta" aria-hidden="true">
-                  {id === current ? "Now showing" : id === "delirium" ? "Preview" : ""}
+                  {id === current ? "Now showing" : ""}
                   <kbd>{index + 1}</kbd>
                 </span>
               </button>

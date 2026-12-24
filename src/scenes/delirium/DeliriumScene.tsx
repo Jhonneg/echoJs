@@ -2,6 +2,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type
 import { useFrame, useLoader, useThree } from '@react-three/fiber'
 import { BackSide, DoubleSide, LinearMipmapLinearFilter, Matrix4, Mesh, PerspectiveCamera, ShaderMaterial, WebGLRenderTarget } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import type { MusicFeatureReader } from '../../audio/musicFeatures'
+import { createBayLights, updateBayLights } from './lighting'
 import { LandscapeCanvas } from '../../engine/LandscapeCanvas'
 import type { GraphicsQuality } from '../../engine/quality'
 import { cloudNoise, eyeHeight, framing, horizon, seaBed, writeCloudDrift } from './environment'
@@ -20,11 +22,19 @@ function subscribe(change: () => void) {
 const ranges = { Summits: 1, Foothills: .55, Islands: .12, Cape: -1, Palms: -2, Pebbles: -1 } as const
 const modelPath = `${import.meta.env.BASE_URL}models/delirium/`
 
-function Bay({ reduced, low, aim }: { reduced: boolean, low: boolean, aim: RefObject<Aim> }) {
+type Props = { quality: GraphicsQuality, musicFeatures: MusicFeatureReader, reactivity: number }
+
+function Bay({ reduced, quality, aim, musicFeatures, reactivity }: Props & { reduced: boolean, aim: RefObject<Aim> }) {
+  const low = quality === 'low'
+  const lights = useMemo(() => createBayLights(), [])
   const [harbour, coast] = useLoader(GLTFLoader, [modelPath+'harbour.glb', modelPath+'coast.glb'])
   const { width, height } = useThree(state => state.size)
   const aspect = width / height
   const { fov, coastX, coastScale, cityX, cityScale } = framing(aspect)
+  const skyScale = useMemo(() => {
+    const halfHeight = Math.tan(fov * Math.PI / 360)
+    return new Float32Array([aspect * halfHeight, 2 * horizon * halfHeight])
+  }, [aspect, fov])
   const bed = useMemo(() => seaBed(low), [low])
   const volume = useMemo(() => cloudNoise(), [])
   const cloudDrift = useMemo(() => new Float32Array(12), [])
@@ -61,6 +71,7 @@ function Bay({ reduced, low, aim }: { reduced: boolean, low: boolean, aim: RefOb
     const { x, y } = view.current
     if (!reduced) elapsed.current += Math.min(delta, .05)
     const time = reduced ? 0 : elapsed.current
+    updateBayLights(lights, musicFeatures.read(), performance.now() / 1000, delta, reactivity, reduced)
     writeCloudDrift(cloudDrift, time)
     if (water.current) water.current.uniforms.time.value = time
     if (sand.current) sand.current.uniforms.time.value = time
@@ -75,7 +86,9 @@ function Bay({ reduced, low, aim }: { reduced: boolean, low: boolean, aim: RefOb
       camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
       mirror.camera.copy(camera)
       mirror.camera.layers.set(0)
-      const pixels = low ? 640 : 1280
+      // Water and wet sand only sample blurred reflections. Render one mip
+      // smaller in each dimension and compensate in tideFragment.
+      const pixels = low ? 320 : 640
       mirror.target.setSize(Math.round(pixels * Math.min(1.7,aspect)), pixels)
     }
     // Translate both eyes together, reflected across the sea plane. The
@@ -89,8 +102,7 @@ function Bay({ reduced, low, aim }: { reduced: boolean, low: boolean, aim: RefOb
       mirror.transform.multiplyMatrices(reflected.projectionMatrix, reflected.matrixWorldInverse)
       redraw.current = false
     }
-    // Clouds and palms move even when the camera is still. Update both
-    // before drawing the mirror so it agrees with the main view.
+    // Draw the mirror after updating lights, clouds and palms for both views.
     const previous = gl.getRenderTarget()
     gl.setRenderTarget(mirror.target)
     gl.render(scene, mirror.camera)
@@ -101,10 +113,13 @@ function Bay({ reduced, low, aim }: { reduced: boolean, low: boolean, aim: RefOb
     <mesh renderOrder={2}>
       <sphereGeometry args={[1300, 48, 32]} />
       <shaderMaterial side={BackSide} vertexShader={solidVertex} fragmentShader={skyFragment}
-        uniforms={{ volume: { value: volume }, cloudDrift: { value: cloudDrift } }} />
+        uniforms={{ volume: { value: volume }, cloudDrift: { value: cloudDrift }, arcLight: { value: lights.arc },
+          atmosphere: { value: lights.atmosphere }, skyScale: { value: skyScale },
+          streaks: { value: lights.sky.points } }} />
     </mesh>
     <mesh geometry={(harbour.nodes.Harbour as Mesh).geometry} position={[cityX, 0, -265]} scale={cityScale}>
-      <shaderMaterial vertexShader={cityVertex} fragmentShader={cityFragment} />
+      <shaderMaterial vertexShader={cityVertex} fragmentShader={cityFragment}
+        uniforms={{ cityLights: { value: lights.levels } }} />
     </mesh>
     {Object.entries(ranges).map(([name, band]) => {
       const isPalm = name === 'Palms'
@@ -120,12 +135,13 @@ function Bay({ reduced, low, aim }: { reduced: boolean, low: boolean, aim: RefOb
       <mesh key={String(beach)} name={beach ? 'Sand' : 'Water'} geometry={bed} layers-mask={2}>
         <shaderMaterial ref={beach ? sand : water} vertexShader={tideVertex} fragmentShader={tideFragment}
           uniforms={{ time: { value: 0 }, beach: { value: beach }, volume: { value: volume },
+            bands: { value: lights.levels }, skyScale: { value: skyScale }, streaks: { value: lights.sky.points },
             reflection: { value: mirror.target.texture }, mirrorView: { value: mirror.transform } }} />
       </mesh>)}
   </>
 }
 
-export default function DeliriumScene({ quality }: { quality: GraphicsQuality }) {
+export default function DeliriumScene(props: Props) {
   const reduced = useSyncExternalStore(subscribe, () => motion.matches, () => true)
   const aim = useRef<Aim>({ x: 0, y: 0 })
   function center() {
@@ -144,11 +160,11 @@ export default function DeliriumScene({ quality }: { quality: GraphicsQuality })
       aim.current.x = 2 * (event.clientX - bounds.left) / bounds.width - 1
       aim.current.y = 1 - 2 * (event.clientY - bounds.top) / bounds.height
     }}>
-    <LandscapeCanvas cameraTilt={false} reactivity={0} reducedMotion={reduced} quality={quality}
+    <LandscapeCanvas cameraTilt={false} reactivity={props.reactivity} reducedMotion={reduced} quality={props.quality}
       projection="perspective" camera={{ position: [0,eyeHeight,0], rotation: [0,0,0], near: .2, far: 1600 }}
       frameloop={reduced ? 'demand' : 'always'}
       fallback={<p className="delirium-fallback">Delirium needs WebGL. Audio still works.</p>}>
-      <Bay reduced={reduced} low={quality === 'low'} aim={aim} />
+      <Bay {...props} reduced={reduced} aim={aim} />
     </LandscapeCanvas>
     <div className="delirium-brand" aria-hidden="true">Delirium</div>
   </section>
