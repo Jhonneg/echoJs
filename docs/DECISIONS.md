@@ -1166,6 +1166,14 @@ The owner could barely see the painted halo and chose to make it the focus of th
 
 The owner found the disc too static and approved subtle expansion, a changing corona and passing clouds. Allow up to 8% expansion on the existing halo response, preserving the centre and orientation. Use the sky’s animation phases for the silver wisps and thin cloud so both pause with reduced motion. Keep the painted crater pattern and the previous drop timing.
 
+## 2026-12-24 — A bass hit must stand out from recent ones
+
+Browsers deliver audio in chunks, so the detector often reads the same audio twice and sees no change. Between kicks its median threshold then falls to the noise floor. A faint wobble in a kick's tail passes as a hit, and the 0.12 s spacing rule blocks the real kick that follows. The lost kicks traced were 25 to 40 times stronger than the wobble.
+
+Require a low-band peak to reach 20% of the strongest one in the last second. In simulated audio with three chunk sizes, missed kicks were 9.4% with no limit, 5.9% at 5%, 2.5% at 10% and 0.1% at 20%. The limit is relative, so quiet songs work the same way. Leave the mid and high bands alone to keep hi-hats and other soft detail.
+
+Starsector keeps its own check on the measured bass. The two cannot double up, because its strikes have a minimum gap.
+
 ## 2026-12-24 — Lavender Peaks light without a drop
 
 All moonlight used to wait for a confirmed drop, so calm songs left the valley dark. The owner approved a soft light that follows the overall level through the closed clouds. It is capped at 36% so the drop stays the big moment, and it changes over about two seconds so it never flashes. Open-sky light takes over from it without a dip. It has its own uniform because the moon must not follow the music's level.

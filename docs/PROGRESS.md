@@ -2,6 +2,19 @@
 
 Owner workflow from 2026-12-17 onward — commit each completed task locally. Push only with separate explicit permission.
 
+## All landscapes · Bass hits no longer missed — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
+
+The shared onset detector skipped 21 of 120 kicks across six generated beats played in headless Brave: 33% on an uneven rock beat, 28% on a fast rolling bass, 19% on house, 14% on a plain beat, 6% on drum and bass and none on trap. With the fix it caught all 120. Other low hits, which include real bass notes as well as false ones, fell from 174 to 81.
+
+A faint wobble in one kick's tail counted as a hit, and the detector's 0.12 s spacing rule then blocked the next kick. A bass peak now has to reach 20% of the strongest one in the last second (see DECISIONS). Very soft bass hits right after a loud one are ignored. Mid and high hits are unchanged.
+
+This affects hits in Bloom, Lavender Peaks, Crimson Horizon, Nocturne, Redline and Starsector. Delirium follows the bass level directly.
+
+Updated `src/audio/music/onsets.ts` and `onsets.test.ts`. The new wobble test fails on the old detector. No scene code, asset or dependency changed. Typecheck, lint and build passed, with 534 tests passing plus the known misses VC01 and VC01b. All seven landscapes ran with a house beat at 60 fps at 1600 × 900 on Standard, with no browser errors.
+
+Real songs, shared tab audio, the owner's normal browser window and phones remain untested. The landscapes may feel busier, since their strengths were tuned while some hits were missing.
+
+
 ## Lavender Peaks · Soft moonlight, builds, silver moon and fixed stars — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
 
 [Watch the build and drop with generated audio](evidence/lavender-peaks/soft-moonlight/build-and-drop.mp4) · [Calm song before and after](evidence/lavender-peaks/soft-moonlight/calm-before-after.jpg) · [Build before and after](evidence/lavender-peaks/soft-moonlight/build-before-after.jpg) · [Build to drop](evidence/lavender-peaks/soft-moonlight/build-to-drop.jpg) · [Moon before and after](evidence/lavender-peaks/soft-moonlight/moon-before-after.jpg) · [Stars before and after](evidence/lavender-peaks/soft-moonlight/stars-before-after.jpg) · [Open sky](evidence/lavender-peaks/soft-moonlight/open-sky.jpg) · [Portrait](evidence/lavender-peaks/soft-moonlight/portrait.jpg). The drop comes about 8 seconds into the clip.

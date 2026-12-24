@@ -6,6 +6,10 @@ import type { OnsetEvent } from '../musicFeatures.ts'
 export type { OnsetBand, OnsetEvent } from '../musicFeatures.ts'
 export const ONSET_SETTINGS = { historySeconds:1, historyCapacity:512, thresholdMad:3, noveltyFloor:.0005,
   rmsFloor:.002, riseFloor:.0005, riseSeconds:.05, noveltyPowerShare:.05, fallFloor:.002, fallFraction:.05,
+  // Low band only: a peak must reach this share of the strongest one in the history. A faint
+  // wobble in one kick's tail could otherwise count as a hit and block the next kick through
+  // the spacing rule. Mid and high keep their quiet detail.
+  lowPeakShare:.2,
   spacingSeconds:.12, rearmFraction:.6, strengthReference:.5, attackWindowSeconds:.04, eventSeconds:10, eventCapacity:256, gapSeconds:.25 } as const
 export const ONSET_TARGETS = { peakDelaySeconds:.1, emissionDelaySeconds:.15 } as const
 export const REJECTION_NAMES = ['belowRms','noRise','falling','share','spacing','rearm'] as const
@@ -43,6 +47,7 @@ function history() {
       for(let i=0;i<count;i++){const k=(start+i)%size;if(times[k]>=time-ONSET_SETTINGS.riseSeconds){minimum=Math.min(minimum,rms[k]);maximum=Math.max(maximum,totals[k])}}
       return {rise:Math.max(0,currentRms-minimum),falling:maximum-currentTotal>Math.max(ONSET_SETTINGS.fallFloor,ONSET_SETTINGS.fallFraction*maximum)}
     },
+    strongest(){return count?sorted[count-1]:0},
     append(time:number,value:number,bandRms:number,total:number){
       if(count===size)remove()
       const at=lower(value);for(let i=count;i>at;i--)sorted[i]=sorted[i-1];sorted[at]=value
@@ -85,7 +90,9 @@ export function createOnsetDetector(rate:number,fft:number,sessionSeed=0) {
     for(const [index,name] of ONSET_BANDS.entries()) {
       const band=bands[index],current=band.current;band.history.prune(time)
       let power=0;for(let k=ranges[index][0];k<ranges[index][1];k++)power+=changes[k]*changes[k]
-      current.time=time;current.novelty=Math.sqrt(2*power/BLACKMAN_MEAN_SQUARE);current.threshold=band.history.threshold();current.rms=rms[BAND_NAMES[index]];current.total=total
+      current.time=time;current.novelty=Math.sqrt(2*power/BLACKMAN_MEAN_SQUARE);current.threshold=band.history.threshold()
+      if(name==='low')current.threshold=Math.max(current.threshold,ONSET_SETTINGS.lowPeakShare*band.history.strongest())
+      current.rms=rms[BAND_NAMES[index]];current.total=total
       const baseline=band.history.baseline(time,current.rms,total);current.rise=prime?0:baseline.rise;current.falling=baseline.falling
       // Preserve the pre-attack minimum through a rising novelty segment. At
       // coarse cadences the peak's own 50 ms history can already contain only

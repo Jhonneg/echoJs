@@ -137,3 +137,31 @@ test('core/stress manifests cover phases without aliasing label identities; empt
   assert.equal(row.expected,4);assert.equal(row.matched,4);assert.deepEqual(row.checks,{counts:true,timing:true,identity:true,reset:true})
   assert.equal(ONSET_SETTINGS.spacingSeconds,.12);assert.equal(ONSET_BANDS.length,3)
 })
+// A faint wobble 80 ms before each kick: too weak to be a hit, but close enough to block one.
+test('a faint wobble in a bass tail cannot block the next kick, and quiet mid detail still counts',()=>{
+  for(const [index,band] of [[4,'low'],[43,'mid']] as const)for(const hz of [30,60,120]) {
+    const x=setup(),peaks:number[]=[];let level=0,time=0,hit=-1,wobble=-1
+    for(let i=0;i<6*hz;i++) {
+      time+=1/hz
+      const kick=Math.floor(time/.5+1e-9),faint=Math.floor((time+.08)/.5+1e-9)
+      level*=Math.exp(-1/hz/.06)
+      if(faint!==wobble){wobble=faint;if(time>.5)level+=.004}
+      if(kick!==hit){hit=kick;if(time>.4){level+=.12;peaks.push(time)}}
+      const bins=silence();if(level>1e-5)bins[index]=20*Math.log10(level)
+      x.step(bins,1/hz)
+    }
+    const events=x.detector.view.events.filter(e=>e.band===band),strong=events.filter(e=>e.strength>.1)
+    const due=peaks.filter(t=>t<5.8)
+    if(band==='low') {
+      assert.equal(strong.length,due.length,`${hz} Hz: every kick`)
+      assert.equal(events.length,due.length,`${hz} Hz: and nothing else`)
+    } else assert.ok(events.length>strong.length,`${hz} Hz: the faint ones are kept`)
+  }
+})
+test('a softer bass hit after a loud one still counts, and quiet songs are judged on their own level',()=>{
+  for(const scale of [1,.05]) {
+    const x=setup();for(let i=0;i<30;i++)x.step()
+    for(const level of [.12,.04]){let v=level*scale;for(let i=0;i<24;i++){const bins=silence();bins[4]=20*Math.log10(v);x.step(bins);v*=.75}}
+    assert.equal(x.detector.view.events.filter(e=>e.band==='low').length,2)
+  }
+})
