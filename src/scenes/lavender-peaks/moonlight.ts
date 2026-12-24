@@ -4,11 +4,13 @@ import { clampSignal, smooth, type SixBandValues } from '../../audio/signal.ts'
 const holdSeconds = 15
 const returnSeconds = 5
 const waveSeconds = 3.2
+// How much moonlight a full song draws through the closed clouds. The rest waits for the drop.
+export const SOFT_LIGHT = .36
 
 export function createMoonlight() {
   return {
     song: createStructure(), pending: false, bassTime: 0, holdUntil: 0,
-    build: 0, opening: 0, valley: 0, meadow: 0, wave: 1,
+    build: 0, opening: 0, valley: 0, meadow: 0, wave: 1, soft: 0,
   }
 }
 type Moonlight = ReturnType<typeof createMoonlight>
@@ -20,6 +22,11 @@ export function moonVisibility(opening: number) {
   return t * t * (3 - 2 * t)
 }
 
+// Light through the clouds and light from the open sky, without a dip as one takes over.
+export function combineLight(open: number, soft: number) {
+  return open + (1 - open) * soft
+}
+
 export function resetMoonlight(light: Moonlight, fade: boolean) {
   resetStructure(light.song)
   light.pending = false
@@ -27,7 +34,7 @@ export function resetMoonlight(light: Moonlight, fade: boolean) {
   // Pausing ends the analysis session. Cancel the trigger immediately,
   // but let the sky close naturally instead of cutting to darkness.
   if (!fade) {
-    light.build = light.opening = light.valley = light.meadow = 0
+    light.build = light.opening = light.valley = light.meadow = light.soft = 0
     light.wave = 1
   }
 }
@@ -40,7 +47,7 @@ function knee(value: number) {
 }
 
 export function updateMoonlight(light: Moonlight, six: Readonly<SixBandValues>,
-  live: boolean, gain: number, dt: number, now: number) {
+  live: boolean, gain: number, dt: number, now: number, intensity = 0) {
   const song = light.song
   const drops = song.drops
   const bass = knee(Math.max(six.bass, six.subBass))
@@ -79,6 +86,11 @@ export function updateMoonlight(light: Moonlight, six: Readonly<SixBandValues>,
   } else {
     light.opening = smooth(light.opening, light.holdUntil ? gain : 0, dt, .46, .54)
   }
+  // The song's slow intensity, so a calm song glows and never flickers. Quiet songs sit near .1
+  // and full ones above .4, so the curve rises early.
+  const fullness = live ? clampSignal(intensity) : 0
+  light.soft = smooth(light.soft, SOFT_LIGHT * gain * fullness * 1.1 / (.1 + fullness), dt, 1.8, 2.6)
+  if (!live && light.soft < .0001) light.soft = 0
   light.valley = smooth(light.valley, light.opening, dt, .28, playing ? .7 : .4)
   light.meadow = smooth(light.meadow, light.valley, dt, .42, playing ? .7 : .4)
 }

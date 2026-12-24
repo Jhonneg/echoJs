@@ -65,6 +65,8 @@ uniform vec4 phases;
 uniform vec3 moon;
 uniform vec4 light;
 uniform vec2 aurora;
+// x: moonlight filtering through the closed clouds, from the song's slow intensity.
+uniform vec2 soft;
 uniform vec2 movement;
 uniform sampler2D sky;
 
@@ -84,6 +86,33 @@ float cloudFlow(vec2 uv){
   vec2 travel = vec2(5.4,.36);
   return mix(turbulence(uv-travel*t),
              turbulence(uv-travel*(fract(t+.5)-.5)), .5+.5*cos(6.2831853*t));
+}
+
+float shine(vec3 c){ return dot(c,vec3(.2126,.7152,.0722)); }
+
+// The stars are painted into the sky. A star is a dot brighter than the sky on all sides of it,
+// which the edge of a cloud or a fold of the aurora never is. This is the brightest of those sides.
+vec3 aroundStar(vec2 uv){
+  vec2 texel = 4.5/vec2(textureSize(sky,0));
+  vec2 slant = .7071*texel;
+  vec3 a = max(textureLod(sky,uv+vec2(texel.x,0.),0.).rgb,textureLod(sky,uv-vec2(texel.x,0.),0.).rgb);
+  vec3 b = max(textureLod(sky,uv+vec2(0.,texel.y),0.).rgb,textureLod(sky,uv-vec2(0.,texel.y),0.).rgb);
+  vec3 c = max(textureLod(sky,uv+slant,0.).rgb,textureLod(sky,uv-slant,0.).rgb);
+  return max(max(a,b),c);
+}
+float openSky(vec3 soft){ return 1.-smoothstep(.09,.17,shine(soft)); }
+
+// Turn the painted disc into a silver sphere. Broad seas come from the coarse mip levels and
+// craters from the fine detail, lit from the upper left with a darker far limb.
+vec3 silverMoon(vec3 paint, vec2 q, float r){
+  float broad = shine(textureLod(sky,coord,3.2).rgb);
+  float close = shine(textureLod(sky,coord,1.6).rgb);
+  float relief = clamp(shine(paint)-close,-.25,.25);
+  float land = smoothstep(.22,.74,mix(broad,close,.45));
+  vec3 surface = mix(vec3(.37,.42,.70),vec3(.88,.91,1.02),land)+relief*vec3(.62,.64,.70);
+  vec3 normal = vec3(q,sqrt(max(0.,1.-r*r)));
+  float facing = dot(normal,normalize(vec3(-.42,.46,.78)));
+  return surface*mix(vec3(.53,.51,.75),vec3(1.06),smoothstep(-.1,.86,facing));
 }
 
 vec3 nightSky(vec2 p, float roll, float billows){
@@ -114,6 +143,12 @@ vec3 nightSky(vec2 p, float roll, float billows){
   vec3 color = mix(texture2D(sky,uv-flow*(t-.5)).rgb,
                    texture2D(sky,uv-flow*(fract(t+.5)-.5)).rgb,
                    .5+.5*cos(6.2831853*t));
+  // Keep the stars at their painted places while the air moves over them.
+  if(r > 1.2){
+    if(openSky(textureLod(sky,uv,3.).rgb) > 0.) color = min(color,aroundStar(uv));
+    float open = openSky(textureLod(sky,coord,3.).rgb)*openSky(color);
+    if(open > 0.) color += open*max(vec3(0.),textureLod(sky,coord,0.).rgb-aroundStar(coord)-.012);
+  }
   float thread = noise2(vec2(uv.x*175.-uv.y*43.+fold,uv.y*4.));
   color += vec3(.085,.018,.18)*veil*clear*thread*(.5+.28*fold+.84*aurora.y);
   // Wisps of moonlit vapour pass over the outer banks.
@@ -121,7 +156,8 @@ vec3 nightSky(vec2 p, float roll, float billows){
   color = mix(color,vec3(.42,.32,.68),(.22+.27*movement.x)*bank*clear*wisp);
 
   // Follow the moving limb with the silver inner glow.
-  float outside = smoothstep(1.,1.09,r);
+  if(r < 1.03) color = mix(silverMoon(texture2D(sky,coord).rgb,p/moon.z,min(r,1.)),color,smoothstep(.965,1.03,r));
+  float outside = smoothstep(.975,1.05,r);
   float d = max(0.,r-1.);
   float spread = .85;
   // Let passing wisps break up the outer light, leaving the inner edge soft.
@@ -162,7 +198,6 @@ vec3 nightSky(vec2 p, float roll, float billows){
 
 vec3 skyColor(vec2 p){
   float opening = light.y;
-  float charge = max(light.x, opening);
   vec2 bank = vec2(p.x,p.y-.41*p.x-.055*sin(6.*p.x)*opening);
   vec2 uv = bank*vec2(5.,10.);
   float shape = cloudFlow(uv);
@@ -173,13 +208,24 @@ vec3 skyColor(vec2 p){
   float gap = .22*opening;
   float distanceToEdge = abs(edge-gap);
   float focus = exp(-2.8*length(p*vec2(.72,1.2)));
+  // The rim of the gap lights only as the clouds part. Before that the hidden moon
+  // shines through them: a soft pool that a calm song warms and a build widens.
+  float parting = smoothstep(0.,.16,opening);
+  float lamp = max(light.x,opening);
   float rim = exp(-distanceToEdge*48.)+.46*exp(-distanceToEdge*12.);
   float depth = .58*shape+.42*billows;
   float folds = smoothstep(.38,.55,depth)-smoothstep(.55,.66,depth);
   vec3 cloud = mix(vec3(.045,.055,.14),vec3(.19,.19,.39),smoothstep(.24,.8,depth));
   cloud += vec3(.052,.042,.11)*folds*focus;
-  cloud += vec3(.22,.16,.33)*focus*(.42+.44*charge);
-  cloud += mix(vec3(.092,.07,.17),vec3(.76,.55,.94),charge)*rim*focus*(.58+billows);
+  cloud += vec3(.22,.16,.33)*focus*(.42+.44*lamp);
+  cloud += mix(vec3(.092,.07,.17),vec3(.76,.55,.94),parting)*rim*focus*(.58+billows);
+  float thin = 1.-smoothstep(.30,.72,depth);
+  float reach = length(p*vec2(.74,1.08)+.05*(vec2(shape,billows)-.5));
+  float pool = exp(-reach*reach*mix(13.,7.5,light.x));
+  float heart = exp(-reach*reach*mix(120.,48.,light.x));
+  float behind = (1.-parting)*(.24+.98*thin);
+  cloud += behind*(soft.x*(1.-light.x)*(2.5*pool*vec3(.30,.25,.47)+1.1*heart*vec3(.34,.30,.40))
+         + light.x*(pool*vec3(.31,.24,.47)+heart*vec3(.26,.23,.28)));
   cloud += vec3(.11,.1,.21)*(1.-smoothstep(.59,.78,coord.y));
   vec3 base = pow(max(cloud,vec3(0.)),vec3(2.2));
   if(opening <= .01) return base;
@@ -252,6 +298,12 @@ void main(){
   color += accents.x*distanceGlow*vec3(.135,.028,.255);
   color += accents.y*(.30*haze+.70*snow)*vec3(.36,.39,.52);
   vec3 vapor = vec3(.11,.10,.32)+vec3(.29,.23,.36)*light.z;
+  // A build touches the snow first, then the mist nearest the hidden moon.
+  float nearMoon = exp(-2.6*abs(coord.x-moon.x));
+  float mistLight = smoothstep(.35,1.,light.x);
+  color += light.x*(1.-light.z)*snow*(.35+.65*nearMoon)*vec3(.30,.26,.46);
+  vapor += .55*light.z*(1.-light.z)*nearMoon*vec3(.32,.25,.42);
+  vapor += mistLight*(1.-light.z)*nearMoon*(1.-.55*nearSlope)*vec3(.30,.22,.40);
   // Catch the snow first, then let the mist carry the light down each pass.
   float path = .22+.39*nearSlope+.34*abs(coord.x-moon.x)+.05*ridge.y;
   float wave = moonWave(path)*light.z;
@@ -338,6 +390,7 @@ void main(){
 export const fireflyVertex = projection + `
 uniform float pixels;
 uniform vec2 weather;
+uniform vec4 light;
 attribute float radius;
 varying float glow;
 void main(){
@@ -357,7 +410,11 @@ void main(){
   float flock = smoothstep(.05,.95,sin(3.*t+floor(group*.5)*2.6+.55*seed.y));
   p.z += movement.x*flock*(.44+.28*seed.z);
   p.x += movement.x*flock*.33*cos(a);
-  glow = .63+.23*sin(2.*a)+.14*cos(3.*a+b)+lift*.5;
+  // Through a build the lanterns draw into loose groups and lift. The drop lets them go.
+  float home = (group+.5)*.25-.5;
+  p.x += light.x*(.5+.3*seed.y)*clamp(home*p.y-p.x,-.9,.9);
+  p.z += light.x*(.10+.22*seed.z);
+  glow = .63+.34*light.x+.23*sin(2.*a)+.14*cos(3.*a+b)+lift*.5;
   gl_Position = clipPoint(approach(projectPoint(p)+parallax(p.y),7.),p.y);
   gl_PointSize = max(5.,pixels*radius*(6.8+1.4*glow));
 }`

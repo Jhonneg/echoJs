@@ -8,7 +8,7 @@ import * as shader from './windflowerShaders'
 import type { MusicFeatureReader } from '../../audio/musicFeatures'
 import { createLavenderResponse, updateLavenderResponse } from './response'
 import { advanceWindflowerMotion, createWindflowerMotion } from './windflowerMotion'
-import { moonVisibility } from './moonlight'
+import { combineLight, moonVisibility } from './moonlight'
 import { createWindflowerResponse, updateWindflowerResponse } from './windflowerResponse'
 import './lavender-peaks.css'
 
@@ -46,6 +46,7 @@ function Ridge({ quality, reduced, musicFeatures, reactivity, pointer }: Props &
   const weather = useMemo(() => new Vector2(), [])
   const movement = useMemo(() => new Vector2(), [])
   const halo = useMemo(() => new Vector2(), [])
+  const veil = useMemo(() => new Vector2(), [])
   const look = useMemo(() => new Vector2(), [])
   const accents = useMemo(() => new Vector4(), [])
   const light = useMemo(() => new Vector4(), [])
@@ -56,17 +57,18 @@ function Ridge({ quality, reduced, musicFeatures, reactivity, pointer }: Props &
       frame: { value: frame }, phases: { value: phases }, aurora: { value: aurora },
       pixels: { value: height * dpr / 600 },
       weather: { value: weather }, movement: { value: movement }, accents: { value: accents }, look: { value: look },
-      moon: { value: new Vector3(...moonFrame) }, light: { value: light }, halo: { value: halo },
+      moon: { value: new Vector3(...moonFrame) }, light: { value: light }, halo: { value: halo }, soft: { value: veil },
       sky: { value: sky }, valley: { value: valley }, meadow: { value: meadow },
     }
-  }, [accents, phases, aurora, weather, movement, look, width, height, dpr, light, halo, sky, valley, meadow])
+  }, [accents, phases, aurora, weather, movement, look, width, height, dpr, light, halo, veil, sky, valley, meadow])
   useFrame((_, delta) => {
     updateLavenderResponse(response.current, musicFeatures, delta, performance.now() / 1000, reactivity, reduced)
     updateWindflowerResponse(field, response.current, delta, reactivity, reduced)
-    const { build, opening, valley, meadow } = response.current.light
+    const { build, opening, valley, meadow, soft } = response.current.light
     const visible = moonVisibility(opening)
-    const valleyLight = valley * visible
-    const meadowLight = meadow * visible
+    const valleyLight = combineLight(valley * visible, soft)
+    const meadowLight = combineLight(meadow * visible, soft)
+    veil.set(soft, 0)
     light.set(build, opening, valleyLight, meadowLight)
     // The moon no longer pulses with the bass (LP-M1); only the travelling wave remains.
     halo.set(0, response.current.light.wave)

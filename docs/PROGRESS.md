@@ -2,6 +2,25 @@
 
 Owner workflow from 2026-12-17 onward — commit each completed task locally. Push only with separate explicit permission.
 
+## Lavender Peaks · Soft moonlight, builds, silver moon and fixed stars — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
+
+[Watch the build and drop with generated audio](evidence/lavender-peaks/soft-moonlight/build-and-drop.mp4) · [Calm song before and after](evidence/lavender-peaks/soft-moonlight/calm-before-after.jpg) · [Build before and after](evidence/lavender-peaks/soft-moonlight/build-before-after.jpg) · [Build to drop](evidence/lavender-peaks/soft-moonlight/build-to-drop.jpg) · [Moon before and after](evidence/lavender-peaks/soft-moonlight/moon-before-after.jpg) · [Stars before and after](evidence/lavender-peaks/soft-moonlight/stars-before-after.jpg) · [Open sky](evidence/lavender-peaks/soft-moonlight/open-sky.jpg) · [Portrait](evidence/lavender-peaks/soft-moonlight/portrait.jpg). The drop comes about 8 seconds into the clip.
+
+Songs without a drop used to leave the valley dark. The owner saw the calm and build looks before approving the moon and stars.
+
+- **Calm songs:** moonlight filters through the closed clouds as the music gets fuller, up to 36% of the open-sky light on the ridges and petals. With that light present, bass gently brightens the ridges and petal edges in any song.
+- **Build:** a soft glow widens behind the clouds in place of the thin bright streak. It reaches the snow, then the mist, while the fireflies gather. The clouds still part on the drop.
+- **Moon:** silver instead of cream, with softer patches and a shaded far side. It still ignores the bass pulse.
+- **Stars:** fixed points while the aurora moves around them. They used to stretch with it.
+
+Updated `moonlight.ts`, `response.ts`, `LavenderPeaksScene.tsx`, `windflowerShaders.ts`, the Options help and `lavenderMoonlight.test.ts`. No new asset or dependency. Silence, the composition, the flowers' movement and the drop timing are unchanged.
+
+Typecheck, lint and build passed, with 527 tests passing plus the known misses VC01 and VC01b. The steady-moon and Options panel checks passed. Dropout checks were clean over 301 frames on Standard and on Low. Headless Brave on the GTX 1660 SUPER held 60 fps at 1600 × 900 with music, with a longest frame of 16.8 ms, including with the sky open on Standard and on Low. A reduced-motion still in silence matched the previous version within 1 of 255 levels.
+
+Real music, the owner's normal browser window, phones, other GPUs and GPU time remain untested.
+
+Next action is owner review with a calm song and one with a clear drop.
+
 ## Nocturne · Station, figure and reacting signs — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
 
 [Watch the build and drop with generated audio](evidence/nocturne/station/signs.mp4) · [Before and after](evidence/nocturne/station/before-after.jpg) · [At rest](evidence/nocturne/station/rest.jpg) · [Portrait](evidence/nocturne/station/portrait.jpg) · [Sign frames](evidence/nocturne/station/signs.jpg). The drop comes 8 seconds into the clip.

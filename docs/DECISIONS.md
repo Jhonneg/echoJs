@@ -1166,6 +1166,14 @@ The owner could barely see the painted halo and chose to make it the focus of th
 
 The owner found the disc too static and approved subtle expansion, a changing corona and passing clouds. Allow up to 8% expansion on the existing halo response, preserving the centre and orientation. Use the sky’s animation phases for the silver wisps and thin cloud so both pause with reduced motion. Keep the painted crater pattern and the previous drop timing.
 
+## 2026-12-24 — Lavender Peaks light without a drop
+
+All moonlight used to wait for a confirmed drop, so calm songs left the valley dark. The owner approved a soft light that follows the overall level through the closed clouds. It is capped at 36% so the drop stays the big moment, and it changes over about two seconds so it never flashes. Open-sky light takes over from it without a dip. It has its own uniform because the moon must not follow the music's level.
+
+A build now widens a glow behind the clouds. The bright rim along the parting line waits until the clouds open, because on closed clouds it looked like lightning.
+
+The stars and moon are painted into the same image as the aurora, so warping the aurora stretched the stars. The shader now finds stars by their shape, removes them from the moving layer and draws them back at fixed positions. The moon is recoloured from the same image. Neither needs a new asset, and the painted sky stays the only source.
+
 ## 2026-12-24 — Nocturne's station, figure and signs
 
 The owner approved replacing the cool gate with a warm station entrance, adding a figure, and making the LAIN and BIDU signs follow the music. This supersedes NT18's cool gate colour. The station has its own colour and level, so the fog and street keep their cool mix. Its level is fitted to what songs reach (about 0.08 in silence, 0.23 when loud, 0.55 on a drop); a straight mapping left it almost constant. It ignores fog, which would turn the amber grey. Rain and steam reuse the gate's slot for it instead of taking another light.

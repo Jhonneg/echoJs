@@ -48,7 +48,7 @@ export function updateLavenderResponse(state: LavenderResponse, reader: MusicFea
   if (reset || state.moonEnabled !== moonEnabled) resetMoonlight(state.light, moonEnabled && !state.fresh)
   state.moonEnabled = moonEnabled
   if (moonEnabled)
-    updateMoonlight(state.light, view.energy.six, enabled, gain, dt, nowSeconds)
+    updateMoonlight(state.light, view.energy.six, enabled, gain, dt, nowSeconds, view.context.intensity)
   state.context.intensity = enabled ? clampSignal(view.context.intensity) : 0
   state.context.activity = enabled ? clampSignal(view.context.activity) : 0
   state.context.brightnessValid = enabled && view.context.brightnessValid

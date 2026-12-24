@@ -3,7 +3,7 @@ import test from 'node:test'
 import { createMusicFeatureStore } from '../src/audio/musicFeatures.ts'
 import { emptySixBands } from '../src/audio/signal.ts'
 import { createLavenderResponse, updateLavenderResponse } from '../src/scenes/lavender-peaks/response.ts'
-import { moonVisibility } from '../src/scenes/lavender-peaks/moonlight.ts'
+import { SOFT_LIGHT, combineLight, moonVisibility } from '../src/scenes/lavender-peaks/moonlight.ts'
 
 test('landscape lighting fades with the visible disc and stops when the clouds meet', () => {
   assert.equal(moonVisibility(0), 0)
@@ -150,4 +150,35 @@ test('pausing during a reveal cancels the hold and closes the sky gradually', ()
   run(5, 0, 0)
   assert.equal(light.wave, 1)
   assert.ok(light.opening < .001 && light.meadow < .002)
+})
+
+test('a calm song draws soft light through closed clouds, a fuller one more, and silence none', () => {
+  const settle = (intensity: number, gain = 1, reduced = false) => {
+    const { run, light, input } = fixture()
+    input.context = { ...input.context, intensity }
+    run(12, .1, .05, gain, reduced)
+    assert.equal(light.opening, 0)
+    return light.soft
+  }
+  const quiet = settle(.1), full = settle(.5), most = settle(1)
+  assert.equal(settle(0), 0)
+  assert.ok(quiet > .1 && full > 1.5 * quiet && most > full && most <= SOFT_LIGHT + 1e-6, `${quiet} ${full} ${most}`)
+  assert.ok(Math.abs(settle(.5, .5) - full / 2) < 1e-6, 'follows Reactivity')
+  assert.equal(settle(.5, 0), 0)
+  assert.equal(settle(.5, 1, true), 0)
+})
+
+test('soft light changes slowly and hands over to the open sky without a dip', () => {
+  const { run, light, input } = fixture()
+  input.context = { ...input.context, intensity: .6 }
+  let last = 0, steepest = 0
+  for (let i = 0; i < 300; i++) {
+    run(1 / 60, .1, .05)
+    steepest = Math.max(steepest, light.soft - last)
+    last = light.soft
+  }
+  assert.ok(steepest < .004, `${steepest} per frame`)
+  assert.equal(combineLight(0, .3), .3)
+  assert.equal(combineLight(1, .3), 1)
+  for (let open = 0; open < 1; open += .1) assert.ok(combineLight(open + .1, .3) > combineLight(open, .3))
 })
