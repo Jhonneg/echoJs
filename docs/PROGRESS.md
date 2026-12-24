@@ -2,6 +2,21 @@
 
 Owner workflow from 2026-12-17 onward — commit each completed task locally. Push only with separate explicit permission.
 
+## All landscapes · Single-frame dropouts fixed — IMPLEMENTED, OWNER CHECK PENDING — 2026-12-24
+
+Whole meshes could vanish for a frame, seen first on Delirium's headland. On the GTX 1660 SUPER with ANGLE on OpenGL this affected every landscape except Starsector. With reduced motion on, a bad frame could stay on screen: one Delirium still had no sky. Antialiasing now happens in our own buffer instead of the browser's (see DECISIONS).
+
+Added `src/engine/multisample.ts`, `tests/multisample.test.ts` and `scripts/verify-dropouts.ts`. Updated `LandscapeCanvas.tsx`, ARCHITECTURE, VERIFICATION and DECISIONS. Removed the flush in `LavenderPeaksScene.tsx` that this replaces. No new dependency and no change to any landscape's look.
+
+- **Dropouts:** none in about 300 frames each for all seven landscapes on Standard and on Low, and for Nocturne on High. The previous build had 128 in Bloom and 36 in Redline in the same check. Delirium, Bloom and Nocturne were also clean on Vulkan.
+- **Appearance:** reduced-motion stills of Bloom, Lavender Peaks, Crimson Horizon, Starsector and Redline matched the previous build within 2 of 255 levels. The Nocturne and Delirium stills from the previous build were themselves missing meshes. Delirium matched exactly at 700 × 900.
+- **Recovery:** Delirium matched after resizing and back. Delirium, Bloom and Nocturne matched within 1 level after a forced context loss.
+- **Speed:** frame times stayed at about 60 fps at 1600 × 900. GPU time and memory were not measured.
+
+Passed typecheck, lint, build and all test files (519 passing, plus the known voice-detector misses VC01 and VC01b). All browser checks used headless Brave without music. The owner's normal browser window, other GPUs and phones remain untested.
+
+Next action is an owner look at the landscapes in the normal browser. The D09 review below is still pending.
+
 ## Cleanup · Unused Lavender renderer and utility components — DONE — 2026-12-21
 
 The owner approved removing code that the app no longer reaches. Removed 43 files:

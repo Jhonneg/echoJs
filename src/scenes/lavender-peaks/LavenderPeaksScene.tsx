@@ -113,10 +113,7 @@ function Ridge({ quality, reduced, musicFeatures, reactivity, pointer }: Props &
           vertexShader={shader.plantsVertex} fragmentShader={shader.plantsFragment}
           transparent side={DoubleSide} forceSinglePass toneMapped={false} />
       </mesh>)}
-    {/* Submit once after the last layer. On multisampled ANGLE/OpenGL the
-        meadow can otherwise disappear for a frame. flush doesn't wait for the GPU. */}
-    <points geometry={fireflies} frustumCulled={false} renderOrder={4}
-      onAfterRender={renderer => renderer.getContext().flush()}>
+    <points geometry={fireflies} frustumCulled={false} renderOrder={4}>
       <shaderMaterial uniforms={uniforms}
         vertexShader={shader.fireflyVertex} fragmentShader={shader.fireflyFragment}
         transparent depthWrite={false} toneMapped={false} />

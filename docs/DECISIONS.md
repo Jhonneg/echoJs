@@ -1166,6 +1166,14 @@ The owner could barely see the painted halo and chose to make it the focus of th
 
 The owner found the disc too static and approved subtle expansion, a changing corona and passing clouds. Allow up to 8% expansion on the existing halo response, preserving the centre and orientation. Use the sky’s animation phases for the silver wisps and thin cloud so both pause with reduced motion. Keep the painted crater pattern and the previous drop timing.
 
+## 2026-12-24 — Antialias in our own buffer, not the browser's
+
+Single frames were missing whole meshes in every landscape except Starsector on the GTX 1660 SUPER with ANGLE on OpenGL: Bloom's ranges, Delirium's headland, Nocturne's shutter. Under reduced motion the scene draws once, so a bad frame stayed on screen. Vulkan was unaffected. Dropouts stopped with canvas antialiasing off, and also with the same 4× antialiasing done in our own framebuffer, so the fault lies in the browser's multisampled canvas on this driver. The exact driver or browser cause is unknown.
+
+`src/engine/multisample.ts` redirects the default framebuffer to a 4× RGBA8 buffer and resolves it after each frame. Redirecting at the WebGL level keeps colours, blending and every scene's own passes unchanged. A three.js render target would have changed tone mapping and colour conversion for the custom shaders.
+
+This replaces the Lavender Peaks flush from 2026-12-16. A flush after every frame only made dropouts rarer: Bloom still had 70 in 479 frames under readback. `finish()` and `preserveDrawingBuffer` did not cure it either.
+
 ## 2026-12-21 — Remove the pre-Windflower Lavender renderer and unused utility components
 
 The owner approved deleting code that nothing in the app reaches. This reverses the earlier choice to keep the historical fullscreen, performance and signal-diagnostic components in source. Removed the ten modules of the scrolling-ridge Lavender renderer that Windflower Ridge replaced, along with their nine tests and eighteen LP01–LP07, corona and sun-pulse scripts. Those scripts could no longer run against the current scene. `verify-lavender-steady-moon.ts`, `capture-lavender-sun.ts` and the Blender scripts stay because they work with Windflower. Everything removed remains in Git at `52e427c`.

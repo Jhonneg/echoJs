@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
-import { Canvas, useFrame, useThree, type CanvasProps } from '@react-three/fiber'
+import { addAfterEffect, addEffect, Canvas, useFrame, useThree, type CanvasProps } from '@react-three/fiber'
 import type { AudioSignal } from '../audio/signal'
 import { QUALITY_DPR, type GraphicsQuality } from './quality'
 import { createBassMotion, resetBassMotion } from './bassMotion'
 import { updateCameraTilt } from './cameraTilt'
 import { bassMotionVariant } from './bassMotionVariant'
 import { markDrawn, renderHealth } from './renderHealth'
+import { multisampleCanvas } from './multisample'
 
 type MotionProps = { signal: AudioSignal, reactivity: number, reducedMotion: boolean }
 type TiltInput = { cameraTilt: false, signal?: AudioSignal } | { cameraTilt?: true, signal: AudioSignal }
@@ -56,12 +57,32 @@ function RenderHealthProbe() {
   return null
 }
 
+// Smooth edges without the browser's canvas antialiasing; see multisample.ts. The effects
+// run before and after every scene's own passes, whatever their useFrame priority.
+function Antialiasing() {
+  const gl = useThree(state => state.gl)
+  useLayoutEffect(() => {
+    const buffer = multisampleCanvas(gl.getContext() as WebGL2RenderingContext)
+    // Forget the bindings three.js cached before the canvas was redirected.
+    gl.resetState()
+    const stopFitting = addEffect(buffer.fit), stopPresenting = addAfterEffect(buffer.present)
+    return () => {
+      stopFitting()
+      stopPresenting()
+      buffer.dispose()
+      gl.resetState()
+    }
+  }, [gl])
+  return null
+}
+
 // All landscapes use this host so shared camera behavior is installed once.
 export function LandscapeCanvas({ signal, reactivity, reducedMotion, quality, children, fallback, frameloop = 'always', cameraTilt = true, projection = 'orthographic', camera }:
   Omit<MotionProps, 'signal'> & TiltInput & { quality: GraphicsQuality, children: ReactNode, fallback: ReactNode, frameloop?: 'always' | 'demand', projection?: 'orthographic' | 'perspective', camera?: CanvasProps['camera'] }) {
   return <Canvas orthographic={projection === 'orthographic'} camera={camera ?? { position: [0, 0, 20], zoom: 80, near: 0.1, far: 60 }}
-    frameloop={frameloop} dpr={QUALITY_DPR[quality]} gl={{ antialias: true }} fallback={fallback}>
+    frameloop={frameloop} dpr={QUALITY_DPR[quality]} gl={{ antialias: false }} fallback={fallback}>
     <RenderHealthProbe />
+    <Antialiasing />
     {cameraTilt && signal && <CameraTilt signal={signal} reactivity={reactivity} reducedMotion={reducedMotion} />}
     {children}
   </Canvas>
