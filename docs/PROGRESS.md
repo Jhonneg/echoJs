@@ -2,6 +2,69 @@
 
 Owner workflow from 2026-12-17 onward — commit each completed task locally. Push only with separate explicit permission.
 
+## Crimson Horizon · Close embers, round stars, constellations on the beat — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
+
+[Watch old above new while travelling](evidence/crimson/sparks/comparison.mp4) · [Old left, new right](evidence/crimson/sparks/before-after.jpg) · [Stars enlarged](evidence/crimson/sparks/stars-close-up.jpg) · [Portrait](evidence/crimson/sparks/portrait.jpg). The clip is silent and holds a treble accent, so the embers stay lit.
+
+- **Embers:** one in eight now drifts past close by, larger, split evenly between the banks. The total stays at 96 on Standard and 48 on Low.
+- **Stars:** round points across the whole sky, in the same places. They used to stretch into ovals towards the edges.
+- **Constellations:** advance at most once every 0.36 s. Bass notes between two kicks still brighten the figure but no longer add a line.
+
+A new figure now starts every eight beats at common tempos. Timed on generated beats through the real hit detector:
+
+| Beat | Before | Now |
+| --- | ---: | ---: |
+| Ballad, 72 bpm | 12.0 s | 12.0 s |
+| Rock, 110 bpm | 2.4 s | 4.8 s |
+| House, 124 bpm | 2.0 s | 4.0 s |
+| Rolling bass, 128 bpm | 2.2 s | 4.0 s |
+| Trap, 140 bpm | 6.0 s | 8.0 s |
+| Drum and bass, 174 bpm | 3.0 s | 6.0 s |
+
+The bass fix of the same day was not the cause. The detector before it gave the same pace or slightly faster.
+
+Updated `embers.ts`, `constellationBeats.ts`, `CrimsonHorizonScene.tsx`, the README and the ember and constellation tests. No new asset or dependency.
+
+Checked in a copy of `8c6f52a` with only these changes. Typecheck, lint and build passed, with 548 tests passing plus the known misses VC01 and VC01b. `verify-crimson-candidate.ts` passed. Dropout checks were clean over 301 frames on Standard and 300 on Low. Headless Brave on the GTX 1660 SUPER held 60 fps at 1600 × 900 on Standard and on Low with generated music, with a longest frame of 16.8 ms.
+
+Real songs, the owner's normal browser window, phones and other GPUs remain untested.
+
+Next action is owner review of today's three Crimson Horizon passes with familiar songs.
+
+## Crimson Horizon · Rock on the near slopes, cleaner valley floor — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
+
+[Watch old above new while travelling](evidence/crimson/rock/comparison.mp4) · [Drop, chorus and calm, old left and new right](evidence/crimson/rock/before-after.jpg) · [Portrait](evidence/crimson/rock/portrait.jpg). The clip is silent and holds the chorus light still.
+
+- **Near mountains:** tilted rock layers with cracks, lit edges and fine grain replace the smooth slopes. They fade out by the middle distance.
+- **Closest range:** takes less of the sun's light, so the ranges behind stand out. Crest rims and music lights keep their strength.
+- **Valley floor:** the straight lines no longer cross the glowing veins. Faint traces remain along the sides.
+
+Updated `material.ts` and `crimsonShaderSafety.test.ts`. The mountains' shape, triangle count (83,570), draw calls (7), sun, sky, camera and music response are unchanged. No new asset or dependency.
+
+Checked in a copy of `93c51c9` with only these changes, because Redline work was in progress. Typecheck, lint and build passed, with 545 tests passing plus the known misses VC01 and VC01b. `verify-crimson-candidate.ts` passed. Dropout checks were clean over 298 frames on Standard and 301 on Low. Headless Brave on the GTX 1660 SUPER held 60 fps at 1600 × 900 on Standard and on Low with generated music, with a longest frame of 16.8 ms. Across two terrain joins the largest change was within one level of the old version (32 and 9 of 255, 31 and 8 before). Frame-to-frame flicker on the left slope averaged 3.9 levels, 3.5 before.
+
+The extra GPU cost was not measured. Uncapped runs varied too much to use. The owner's normal browser window, phones and other GPUs remain untested. A spur facing the camera can briefly show rounded, knot-like layers.
+
+Next action is owner review.
+
+## Crimson Horizon · Sun follows loud sections — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
+
+[Watch old above new with generated audio](evidence/crimson/loud-sections/comparison.mp4) · [Build and chorus, old left and new right](evidence/crimson/loud-sections/before-after.jpg) · [Portrait](evidence/crimson/loud-sections/portrait.jpg) · [Reduced motion](evidence/crimson/loud-sections/reduced-motion.jpg). The drop comes about 12 seconds into the clip. The portrait and reduced-motion stills show build, drop and chorus.
+
+The sun used to close back into an eclipse while the chorus was still playing, and never opened in songs without a drop.
+
+- **Loud sections:** hold the sun up to 45% open and light the sky and valley with it. Quiet songs and breakdowns still return to the eclipse.
+- **Build:** plasma curls around the sun as before, but the sky and valley stay dark (12% lit at the end of the test build, 51% before).
+- **Drop:** opens the sun fully, as before. Its light now sweeps over a darker valley.
+
+Updated `songShape.ts`, `material.ts`, `CrimsonHorizonScene.tsx`, the Options help, the README and `crimsonSongShape.test.ts`. The sun's design, palette, camera, travel speed and bass response are unchanged. No new asset or dependency.
+
+Checked in a copy of `9019cb5` with only these changes, because Starsector and Redline work was in progress. Typecheck, lint and build passed, with 538 tests passing plus the known misses VC01 and VC01b. `verify-crimson-candidate.ts` passed. Dropout checks were clean over 299 frames on Standard and 300 on Low. Headless Brave on the GTX 1660 SUPER averaged 60 fps at 1600 × 900 on Standard and on Low. Standard had one 100 ms frame in the first run and one 33 ms frame in a repeat. The old version had none in its single run, so the cause is not known. Reduced motion stops travel, has no drop flash and eases the chorus light in slowly.
+
+Real songs, the owner's normal browser window, phones and other GPUs remain untested.
+
+Next action is owner review with a song that has a clear drop and one without. Rock texture and cleaner floor lines followed in the entry above.
+
 ## Redline · Dusk in long songs — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
 
 [All four regions at dusk](evidence/redline/dusk/regions.jpg) · [Portrait](evidence/redline/dusk/portrait.jpg)

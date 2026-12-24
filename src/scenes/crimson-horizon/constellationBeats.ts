@@ -6,6 +6,7 @@ import { CONSTELLATIONS, LINES_PER_FIGURE } from './constellations.ts'
 // current figure. Only the previous figure's fading trail overlaps the next.
 export const CONSTELLATION_BEATS = {
   debounce: 0.18, // s; a kick and its bass note often both trigger, so count one hit
+  step: 0.36, // s between lines; bass notes between two kicks brighten the figure but don't advance it
   draw: 0.18, // s for a line to draw along its length
   hold: 4, // beats before the next figure
   leave: 1.15, // s for the connections to scatter
@@ -17,7 +18,7 @@ export const CONSTELLATION_BEATS = {
 }
 
 export function createConstellationBeats() {
-  return { session: -1, sequence: 0, figure: 0, target: 0, drawn: 0, held: 0, lastHit: -Infinity, leaving: 0, level: 0, pulse: 0 }
+  return { session: -1, sequence: 0, figure: 0, target: 0, drawn: 0, held: 0, lastHit: -Infinity, lastStep: -Infinity, leaving: 0, level: 0, pulse: 0 }
 }
 export type ConstellationBeats = ReturnType<typeof createConstellationBeats>
 
@@ -44,18 +45,21 @@ export function updateConstellationBeats(state: ConstellationBeats, view: MusicF
   if (live && dropped) {
     state.target = LINES_PER_FIGURE
     state.held = 0
-    state.lastHit = now
+    state.lastHit = state.lastStep = now
     state.pulse = 1
   } else if (hit) {
     state.lastHit = now
     state.pulse = 1
-    if (state.target < LINES_PER_FIGURE) state.target += 1
-    else if (++state.held > c.hold) {
-      state.figure = (state.figure + 1) % CONSTELLATIONS.length
-      state.leaving = 1
-      state.drawn = 0
-      state.target = 1
-      state.held = 0
+    if (now - state.lastStep >= c.step) {
+      state.lastStep = now
+      if (state.target < LINES_PER_FIGURE) state.target += 1
+      else if (++state.held > c.hold) {
+        state.figure = (state.figure + 1) % CONSTELLATIONS.length
+        state.leaving = 1
+        state.drawn = 0
+        state.target = 1
+        state.held = 0
+      }
     }
   }
   state.drawn = Math.min(state.target, state.drawn + dt / c.draw)

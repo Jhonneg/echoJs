@@ -109,7 +109,14 @@ void main() {
   float pick = hashSolar(cell);
   vec2 jitter = vec2(hashSolar(cell+3.),hashSolar(cell-6.));
   vec2 offset = fract(coordinate) - .5 - .52*(jitter-.5);
-  float speck = exp(-dot(offset,offset)*mix(45.,130.,jitter.x));
+  // Measure from the star in screen space. Sky rays bunch up towards the edges of the view, which
+  // used to draw round stars there as ovals.
+  vec2 across = dFdx(coordinate), down = dFdy(coordinate);
+  vec2 pixels = vec2(offset.x*down.y-offset.y*down.x, offset.y*across.x-offset.x*across.y)
+    / max(1e-6, across.x*down.y-across.y*down.x);
+  float pitch = max(1e-6, abs(dFdy(ray.y/max(.05,-ray.z))));
+  float radius = max(.8, mix(.0015,.00092,jitter.x)/pitch);
+  float speck = exp(-dot(pixels,pixels)/(radius*radius));
   float band = smoothstep(-.02, .04, ray.y) * (1.0 - smoothstep(.29, .4, ray.y));
   float starLevel = .026 + airAccent * 2.5 + songPeak * .6;
   vec3 stars = vec3(.82,.41,.59)*speck*step(1.-detailDensity,pick)*starLevel*band;
@@ -164,7 +171,7 @@ function TerrainChunk({ entry, meshes, materials }: { entry: TerrainEntry, meshe
     return value
   }, [entry.data])
   useEffect(() => () => geometry.dispose(), [geometry])
-  const uniforms = useMemo(() => ({ front: { value: 1 }, ignition: { value: 0 }, afterglow: { value: 0 },
+  const uniforms = useMemo(() => ({ front: { value: 1 }, ignition: { value: 0 }, heldLight: { value: 0 }, afterglow: { value: 0 },
     atmosphereDensity: { value: 0 }, atmosphereWarmth: { value: 0 }, presenceAccent: { value: 0 }, activity: { value: 0 }, contourLight: { value: 0 }, contourStreak: { value: 0 },
     valleyWaves: { value: new Float32Array(16) }, valleyGlow: { value: 0 }, songRim: { value: 0 }, baseSwell: { value: 0 }, valleyOrigin: { value: valleyOrigin(entry.index) },
     contourProgress: { value: 0 }, contourOrigin: { value: contourOrigin(entry.index) },
@@ -254,7 +261,8 @@ function Composition({ quality, target, reducedMotion, signal, reactivity, attem
       writeValleyUniforms(valley.current, index, now / 1000, reactivity, material.uniforms.valleyWaves.value)
       material.uniforms.front.value = shape.front
       material.uniforms.afterglow.value = shape.afterglow
-      material.uniforms.ignition.value = shape.ignition
+      material.uniforms.ignition.value = shape.light
+      material.uniforms.heldLight.value = shape.heldLight
       material.uniforms.valleyGlow.value = valley.current.glow
       material.uniforms.baseSwell.value = valley.current.swell * Math.min(1, Math.max(0, reactivity))
       material.uniforms.atmosphereDensity.value = Math.min(1, (response?.atmosphere.density ?? 0) * (response?.weight ?? 0) + shape.haze)
@@ -300,7 +308,7 @@ function Composition({ quality, target, reducedMotion, signal, reactivity, attem
     }
     if (skyMaterial.current) {
       skyMaterial.current.uniforms.phase.value = shape.phase
-      skyMaterial.current.uniforms.ignition.value = shape.ignition
+      skyMaterial.current.uniforms.ignition.value = shape.light
       skyMaterial.current.uniforms.atmosphereDensity.value = Math.min(1, (response?.atmosphere.density ?? 0) * (response?.weight ?? 0) + shape.haze)
       skyMaterial.current.uniforms.atmosphereWarmth.value = Math.min(1, (response?.atmosphere.warmth ?? 0) * (response?.weight ?? 0) + shape.warmth)
       skyMaterial.current.uniforms.airAccent.value = airAccent

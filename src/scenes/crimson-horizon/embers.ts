@@ -4,6 +4,9 @@ import type { MusicPilot } from './musicPilot.ts'
 
 export const emberCount = (quality: GraphicsQuality) => quality === 'low' ? 48 : 96
 
+// Seeds alternate between the banks, so the first two of every sixteen are one on each side.
+export const NEAR_EVERY = 16
+
 // One immutable buffer. Low draws the same first half, so switching quality
 // doesn't move the remaining sparks. Each triple sets bank, start time and heat.
 export function createEmberSeeds() {
@@ -43,7 +46,9 @@ void main() {
   float fade = smoothstep(0., .22, age) * (1. - smoothstep(.48, 1., age));
   float width = clamp(projectionMatrix[1][1] / projectionMatrix[0][0], .55, 1.8);
   float portrait = 1. - smoothstep(.55, 1.2, width);
-  float depth = (17. + 12. * fract(17. * position.y) - 12. * age) * (1. - .32 * portrait);
+  // One spark in eight, split between the banks, drifts past close by.
+  float near = gl_VertexID % ${NEAR_EVERY} < 2 ? 1. : 0.;
+  float depth = (1. - .38 * near) * (17. + 12. * fract(17. * position.y) - 12. * age) * (1. - .32 * portrait);
   float wind = sin(5. * age + 16. * heat);
   float x = position.x * (3. + 3.9 * width - 2. * portrait) + .48 * wind;
   // Let the nearest sparks cross the foreground below the disc on tall screens.
@@ -56,6 +61,7 @@ void main() {
   float clear = smoothstep(.15, .2, length(ray - vec2(0., .074)));
   clear *= 1. - smoothstep(.03, .105, ray.y);
   float size = clamp(pixels * (.18 + .17 * heat) / depth, 6., 26.);
+  size *= 1. + .8 * near;
   gl_PointSize = size;
   power = light * fade * clear * (.56 + .66 * heat);
 }`

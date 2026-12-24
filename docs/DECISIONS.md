@@ -1166,6 +1166,22 @@ The owner could barely see the painted halo and chose to make it the focus of th
 
 The owner found the disc too static and approved subtle expansion, a changing corona and passing clouds. Allow up to 8% expansion on the existing halo response, preserving the centre and orientation. Use the sky’s animation phases for the silver wisps and thin cloud so both pause with reduced motion. Keep the painted crater pattern and the previous drop timing.
 
+## 2026-12-24 — Crimson Horizon's constellations advance on beats, not every bass hit
+
+V05 meant four beats to draw a figure and four to hold it, but counted every low hit, so bass notes between the kicks doubled the pace. Keep the hits as the clock and require 0.36 s between lines. That separates kicks from offbeat bass at common dance tempos without estimating a tempo. Above about 166 bpm it takes every second beat.
+
+## 2026-12-24 — Crimson Horizon's near slopes get rock layers
+
+The owner approved rock texture on the near mountains, darker closest slopes and floor lines that fade near the veins. Draw the rock in the existing terrain shader, so the shape, triangle count and streaming stay the same. The first version used even ledges with soft shadows and looked like stacked scales, with contour rings on flatter tops. Beds now dip across the valley, vary in thickness, have thin cracks and lips, and show on steep faces only. Noise along the valley repeats after a whole number of cells per turn of the valley phase, which keeps it continuous across terrain chunks. Beds only a few pixels thick fade to their average so they don't shimmer.
+
+The fold lines added on 2026-11-27 led the eye to the sun before the valley had veins. Since V04 the veins do that, so the lines stay at 35% strength beyond 6 to 8.5 units from the centre only.
+
+## 2026-12-24 — Crimson Horizon's sun follows loud sections
+
+The owner approved holding the sun about 45% open in loud sections and keeping the landscape darker during builds. This changes the 2026-12-17 rule that only builds and drops open the eclipse.
+
+The shared section reading compares a song with itself, so a quiet song eventually counts as loud. The hold therefore also needs an overall level between 0.17 and 0.26, taken from the 2.5 s average so a breakdown closes the sun promptly. The light in the sky and valley is now separate from the sun's opening. A build gives them at most 15% and takes away the loud section's light. Dimming by 70% was tried first, but the rising level in an already loud song cancelled most of it. The drop's sweep starts from the light the valley had just before it, not a fixed 65%.
+
 ## 2026-12-24 — A bass hit must stand out from recent ones
 
 Browsers deliver audio in chunks, so the detector often reads the same audio twice and sees no change. Between kicks its median threshold then falls to the noise floor. A faint wobble in a kick's tail passes as a hit, and the 0.12 s spacing rule blocks the real kick that follows. The lost kicks traced were 25 to 40 times stronger than the wobble.

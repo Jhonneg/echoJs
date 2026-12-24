@@ -108,3 +108,18 @@ test('reduced motion and zero gain clear a transition without replaying skipped 
     assert.equal(state.drawn, 0)
   }
 })
+
+test('bass notes between the kicks brighten the figure without speeding it up', () => {
+  const { state, step } = harness()
+  const beat = 60 / 124
+  for (let i = 1; i <= 8; i++) {
+    step(beat / 2, { band: 'low' }) // the kick
+    assert.equal(state.figure, 0)
+    assert.equal(state.target, Math.min(i, TOTAL))
+    step(beat / 2, { band: 'low' }) // the offbeat bass note
+    assert.equal(state.target, Math.min(i, TOTAL), 'no extra line')
+    assert.ok(state.pulse > 0.75, 'still brightens')
+  }
+  step(beat / 2, { band: 'low' })
+  assert.equal(state.figure, 1, 'the ninth kick starts the next figure')
+})

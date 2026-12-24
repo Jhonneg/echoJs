@@ -14,3 +14,23 @@ test('Crimson terrain shader: every pow() input is clamped or non-negative', () 
   for (const input of calls) assert.ok(input.startsWith('max(') || NON_NEGATIVE.has(input), `unguarded pow(${input}, …)`)
   assert.ok(!/pow\(vFeatures\.z/.test(code), 'the bank value is never raised to a power unclamped')
 })
+
+test('rock on the near slopes stays continuous where the valley phase wraps', () => {
+  const start = terrainFragment.indexOf('float rockLight('), body = terrainFragment.slice(start, terrainFragment.indexOf('\n}', start))
+  // Along the valley the noise has to repeat after the same whole number of cells it has per turn.
+  const lookups = [...body.matchAll(/rockNoise\(vec2\(.+?, ([\d.]+)\*along\), ([\d.]+)\)/g)]
+  assert.equal(lookups.length, body.split('rockNoise(').length - 1, 'every lookup is checked')
+  assert.ok(lookups.length >= 4)
+  for (const [, cells, turn] of lookups) {
+    assert.equal(cells, turn)
+    assert.ok(Number.isInteger(Number(cells)))
+  }
+  assert.equal(body.replace(/[\d.]+\*along/g, '').match(/\balong\b/g)?.length, 1, 'the phase is used nowhere else')
+})
+
+test('near slopes darken only the sun light, and floor lines leave the veins alone', () => {
+  assert.match(terrainFragment, /\* wrap\) \* slopeLight;/)
+  assert.match(terrainFragment, /directional\)\)\*slopeLight;/)
+  assert.doesNotMatch(terrainFragment, /(litContours|groundLight|rim) \*= ?(slopeLight|layers)/)
+  assert.match(terrainFragment, /FLOOR_LINE_SIDE \* smoothstep\(6\., 8\.5, abs\(vWorld\.x\)\)/)
+})

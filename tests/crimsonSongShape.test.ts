@@ -15,7 +15,7 @@ const song = (t: number): Levels => t < 14 ? { bass: 0.23, mids: 0.12, highs: 0 
   : t < 46 ? { bass: pulse(t, 0.41), mids: 0.15, highs: 0.08 }
   : { bass: 0.12, mids: 0.1, highs: 0 }
 const raw = (k: number) => (0.18 * k) / (1 - k)
-type Row = { t: number; front: number; afterglow: number; ignition: number; phase: number; build: number; surge: number; rim: number; haze: number; warmth: number; glow: number; corona: number; wave: number }
+type Row = { t: number; front: number; afterglow: number; ignition: number; light: number; heldLight: number; phase: number; build: number; surge: number; rim: number; haze: number; warmth: number; glow: number; corona: number; wave: number }
 
 function run(seconds: number, levels: (t: number) => Levels, options: { reactivity?: number; reduced?: boolean; enabled?: boolean } = {}) {
   const store = createMusicFeatureStore(), state = createSongShape(), reader = store.reader
@@ -30,7 +30,7 @@ function run(seconds: number, levels: (t: number) => Levels, options: { reactivi
     store.publish(input)
     updateSongShape(state, reader.read(), 1 / 60, t, options.reactivity ?? 1, options.reduced ?? false, options.enabled ?? true)
     const { build, surge, rim, haze, warmth, glow, corona, wave } = state
-    rows.push({ t, front: state.front, afterglow: state.afterglow, ignition: state.ignition, phase: state.phase, build, surge, rim, haze, warmth, glow, corona, wave })
+    rows.push({ t, front: state.front, afterglow: state.afterglow, ignition: state.ignition, light: state.light, heldLight: state.heldLight, phase: state.phase, build, surge, rim, haze, warmth, glow, corona, wave })
   }
   return rows
 }
@@ -116,7 +116,9 @@ test('only a drop heats the terrain and the ridges cool more slowly than the dis
   assert.ok(rows.slice(0, 29 * 60).every(r => r.afterglow === 0))
   assert.ok(at(rows, 32).afterglow > .7)
   const late = at(rows, 39)
-  assert.ok(late.afterglow > .15 && late.afterglow > late.ignition)
+  assert.ok(late.afterglow > .15)
+  // Without the loud section's hold, the disc would have closed further than the ridges have cooled.
+  assert.ok(late.afterglow > 3.4 * late.surge)
   assert.ok(at(rows, 55).afterglow < .01)
   const half = run(40, song, { reactivity: .5 })
   assert.ok(half.every((r, i) => Math.abs(r.afterglow - .5 * rows[i].afterglow) < 1e-6))
@@ -131,4 +133,40 @@ test('pause fades the star while a new live session clears the previous ignition
   updateSongShape(state, { ...view, status: 'active', session: 2 }, .03, .03, 1, false, true)
   assert.equal(state.afterglow, 0)
   assert.equal(state.ignition, 0)
+})
+
+test('a loud section holds the sun partly open after its drop and in a song without one', () => {
+  const rows = run(60, song)
+  for (const t of [40, 43, 45.5]) {
+    const { ignition, light } = at(rows, t)
+    assert.ok(ignition > .3 && ignition <= SONG_SHAPE.loudSun + .02, `open in the chorus at ${t} s (${ignition})`)
+    assert.ok(light > .25, `the valley stays lit at ${t} s (${light})`)
+  }
+  assert.ok(at(rows, 54).ignition < .01 && at(rows, 54).light < .01, 'the breakdown returns to the eclipse')
+  const steady = run(60, t => ({ bass: pulse(t, 0.4), mids: 0.16, highs: 0.12 }))
+  assert.ok(steady.filter(r => r.t > 20).every(r => r.ignition > .3 && r.ignition < .5 && r.light > .25), 'no drop needed')
+  const quiet = run(120, t => ({ bass: pulse(t, 0.2), mids: 0.12, highs: 0.02 }))
+  assert.ok(quiet.every(r => r.ignition < .05 && r.light < .05), 'a quiet song keeps the eclipse, however long it plays')
+})
+
+test('a build opens the sun but keeps the valley dark until the drop', () => {
+  const rows = run(46, song), late = at(rows, 29.5)
+  assert.ok(late.ignition > .25 && late.light < .5 * late.ignition, `held back (${late.light} of ${late.ignition})`)
+  const launch = rows.findIndex(r => r.wave > 0)
+  assert.equal(rows[launch].heldLight, rows[launch - 1].light, 'the sweep starts from the light before the drop')
+  assert.ok(rows[launch].heldLight < .2)
+  assert.ok(at(rows, 32).light > .95, 'the drop lights everything')
+  for (let i = 1; i < rows.length; i++) assert.ok(Math.abs(rows[i].light - rows[i-1].light) < .1, 'no one-frame flash')
+  // A build inside an already loud song pulls the valley back too.
+  const loud = run(60, t => ({ bass: pulse(t, 0.4), mids: 0.16 + (t > 40 ? .1 * (t - 40) / 20 : 0), highs: t > 40 ? .3 * (t - 40) / 20 : 0 }))
+  assert.ok(at(loud, 59).build > .5 && at(loud, 59).light < .6 * at(loud, 38).light)
+  assert.match(terrainFragment, /mix\(min\(heldLight,ignition\),ignition,/)
+})
+
+test('Reactivity scales the held light and turns it off at zero; reduced motion keeps it slow', () => {
+  assert.ok(run(46, song, { reactivity: 0 }).every(r => r.ignition === 0 && r.light === 0 && r.heldLight === 0))
+  assert.ok(Math.abs(at(run(46, song, { reactivity: .5 }), 45).ignition - .5 * at(run(46, song), 45).ignition) < .02)
+  const reduced = run(46, song, { reduced: true })
+  assert.ok(at(reduced, 45).ignition > .3)
+  for (let i = 1; i < reduced.length; i++) assert.ok(Math.abs(reduced[i].light - reduced[i-1].light) < .006)
 })

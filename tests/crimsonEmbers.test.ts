@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createMusicFeatureStore, type OnsetEvent } from '../src/audio/musicFeatures.ts'
 import { emptySixBands } from '../src/audio/signal.ts'
-import { createEmberSeeds, emberCount, emberLight } from '../src/scenes/crimson-horizon/embers.ts'
+import { NEAR_EVERY, createEmberSeeds, emberCount, emberLight, emberVertex } from '../src/scenes/crimson-horizon/embers.ts'
 import { createMusicPilot, updateMusicPilot } from '../src/scenes/crimson-horizon/musicPilot.ts'
 
 test('a fixed pool gives each quality an even split between the banks', () => {
@@ -55,5 +55,15 @@ test('treble lights the embers briefly and motion or playback overrides clear th
     assert.ok(step() > 0)
     assert.equal(step('high', gain, reduced, stale), 0)
     assert.equal(step(), 0)
+  }
+})
+
+test('the few close embers are shared evenly between the banks on every quality', () => {
+  const seeds = createEmberSeeds()
+  assert.match(emberVertex, new RegExp(`gl_VertexID % ${NEAR_EVERY} < 2`))
+  for (const quality of ['standard', 'low'] as const) {
+    const near = Array.from({ length: emberCount(quality) }, (_, i) => i).filter(i => i % NEAR_EVERY < 2)
+    assert.equal(near.length, emberCount(quality) / 8)
+    assert.equal(near.filter(i => seeds[i * 3] < 0).length, near.length / 2)
   }
 })

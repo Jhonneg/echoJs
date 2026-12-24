@@ -25,6 +25,45 @@ float stoneRidge(float x, float z) {
 float floorExtent(float x, float ahead) {
   return (1.-smoothstep(4.,6.,abs(x))) * (1.-smoothstep(24.,44.,ahead));
 }`
+// Rock layers for the near slopes. The valley phase wraps every 78.5 units, so the noise repeats
+// after a whole number of cells per turn and stays continuous across terrain chunks.
+const rock = `
+float rockHash(vec2 p, float turn) {
+  p.y = mod(p.y, turn);
+  vec3 q = fract(p.xyx * vec3(.1031,.1030,.0973));
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x+q.y)*q.z);
+}
+float rockNoise(vec2 p, float turn) {
+  vec2 i = floor(p), f = fract(p);
+  f = f*f*(3.-2.*f);
+  return mix(mix(rockHash(i,turn),rockHash(i+vec2(1.,0.),turn),f.x),
+             mix(rockHash(i+vec2(0.,1.),turn),rockHash(i+1.,turn),f.x),f.y);
+}
+// One set of beds: each has its own tone, a dark crack at its foot and a thin lit lip.
+float rockBeds(float layer, float seed) {
+  float index = floor(layer), height = fract(layer), blur = max(fwidth(layer), .001);
+  float tone = rockHash(vec2(index,seed), 64.) - .5;
+  float crack = 1. - smoothstep(.0, .16+blur, height);
+  float lip = smoothstep(.68, .9, height) * (1.-smoothstep(1.-blur, 1., height));
+  // Beds thinner than a few pixels settle to their average instead of shimmering.
+  return (.7*tone - .7*crack + .55*lip) * (1.-smoothstep(.2,.55,blur));
+}
+// Light on the rock, about 1 on average. Beds dip across the valley and vary in thickness, and
+// show on steep faces only: on a flat top they would draw rings like a contour map.
+float rockLight(vec3 world, float z, float steep) {
+  float along = z / 6.2831853;
+  float broad = rockNoise(vec2(.16*world.x, 14.*along), 14.);
+  float chip = rockNoise(vec2(1.3*world.x + .8*world.y, 96.*along), 96.);
+  float grain = rockNoise(vec2(3.7*world.x + 2.9*world.y, 330.*along), 330.);
+  float bed = world.y + .22*world.x + 2.6*broad + .3*chip;
+  bed += .55*sin(1.7*bed) + .2*sin(4.1*bed+1.3);
+  float beds = rockBeds(.62*bed, 7.) + .5*rockBeds(1.9*bed + .25*chip, 23.);
+  // Worn gullies cut down through the beds.
+  float gully = smoothstep(.5, .85, rockNoise(vec2(.5*world.x, 60.*along), 60.));
+  float fine = 1.-smoothstep(.25, .8, fwidth(3.7*world.x + 2.9*world.y));
+  return max(.2, 1. + steep*(beds*(1.-.55*gully) - .22*gully) + .3*(chip-.5) + .4*fine*(grain-.5));
+}`
 export const terrainVertex = `attribute vec4 terrainFeatures;
 attribute float terrainFold;
 varying vec3 vWorld;
@@ -81,6 +120,8 @@ export const terrainFragment = `#define BASE_SWELL 0.6
 #define FLOOR_VALUE 0.36
 #define MOUNTAIN_VALUE 0.32
 #define NEAR_LAYER_VALUE 0.64
+#define NEAR_LIGHT_VALUE 0.58
+#define FLOOR_LINE_SIDE 0.35
 #define FLOOR_LINE_PIXELS 1.5
 #define FLOOR_RIM_REST 0.3
 #define FLOOR_RIM_ACTIVE 0.15
@@ -88,6 +129,7 @@ export const terrainFragment = `#define BASE_SWELL 0.6
 #define FLOOR_RIM_BUILD ${SONG_SHAPE.floorRimLift.toFixed(2)}
 uniform float songRim;
 uniform float ignition;
+uniform float heldLight;
 uniform float afterglow;
 uniform float front;
 uniform float atmosphereDensity;
@@ -111,6 +153,7 @@ varying float vFold;
 varying float vContourCoordinate;
 ${nightshade}
 ${channels}
+${rock}
 float ridgeLine(float value) {
   float width = max(fwidth(value) * 0.65, 0.00005);
   return 1.0 - smoothstep(width, width * 2.0, abs(value));
@@ -138,6 +181,15 @@ void main() {
   // 40 m, so each farther range reads a step lighter (the far ranges are already lifted by the night
   // fade) and nearer ridges stand out as dark silhouettes against the ones behind.
   color *= mix(1.0, mix(NEAR_LAYER_VALUE, 1.0, smoothstep(20.0, 40.0, depth)), smoothstep(0.1, 0.6, vFeatures.z));
+  // Ledges and grain on the near slopes, gone before the middle distance where they would shimmer.
+  // The same shade also takes some of the sun's light off the closest range, so it stays a
+  // silhouette against the ones behind it. Rims and music lights keep their full strength.
+  float slope = smoothstep(.12, .5, vFeatures.z);
+  float nearRock = slope * (1. - smoothstep(26., 52., depth));
+  float steep = smoothstep(.06, .3, 1.-normal.y);
+  float layers = nearRock > 0. ? mix(1., rockLight(vWorld, vGround.y, steep), nearRock) : 1.;
+  float slopeLight = layers * mix(1., mix(NEAR_LIGHT_VALUE, 1., smoothstep(14., 38., depth)), slope);
+  color *= layers;
   // Pull the unlit slopes into silhouette without crushing the distant haze.
   color *= mix(vec3(.48,.31,.66), vec3(1.1,.68,1.), ignition);
   float crests = clamp(ridgeLine(vFeatures.x) + ridgeLine(vFeatures.y) * 0.3, 0.0, 1.0);
@@ -255,23 +307,25 @@ void main() {
   float foldCrest = 1.0 - smoothstep(foldWidth * 0.5, foldWidth, abs(vFold));
   float floorMaskRim = (1.0 - smoothstep(0.1, 0.4, vFeatures.z)) * (1.0 - smoothstep(35.0, 60.0, depth));
   float floorRim = foldCrest * sunward * floorMaskRim * (FLOOR_RIM_REST + activity * FLOOR_RIM_ACTIVE + songRim * FLOOR_RIM_BUILD);
-  color += vec3(0.85, 0.02, 0.1) * floorRim * (1.-.62*extent);
+  // The veins lead the eye along the middle of the valley. Keep these straighter lines to its sides.
+  float sideLine = FLOOR_LINE_SIDE * smoothstep(6., 8.5, abs(vWorld.x));
+  color += vec3(0.85, 0.02, 0.1) * floorRim * sideLine;
   // Light travels toward the viewer from the pass. The existing beat waves
   // still occupy the centre, while this wider front reaches the valley walls.
   float distanceFromSun = clamp((72.-depth)/72.,0.,1.);
   float arrival = .06+.74*distanceFromSun+.07*abs(ray.x);
   float wash = ignition*(1.-smoothstep(.012,.13,abs(front-arrival)));
-  // Keep the build light ahead of the advancing drop.
-  float lit = mix(min(.65,ignition),ignition,smoothstep(arrival-.17,arrival+.07,front));
+  // Ahead of the advancing drop the valley keeps the light it had before.
+  float lit = mix(min(heldLight,ignition),ignition,smoothstep(arrival-.17,arrival+.07,front));
   float side = .18+.82*sunward;
   float ridge = exp(-abs(vFeatures.x)*6.)*rimMask;
   // A soft spill over both sets of crests reveals the folds on the shaded
   // side. Follow the light front so the near slopes never light up early.
   float spur = exp(-abs(vFeatures.y)*10.)*rimMask;
   float wrap = smoothstep(-.72, .45, facing + .24 * normal.y);
-  float relief = (.60 * ridge + .24 * spur + .16 * ridge * spur) * (.22 + .78 * wrap);
+  float relief = (.60 * ridge + .24 * spur + .16 * ridge * spur) * (.22 + .78 * wrap) * slopeLight;
   color += vec3(.28, .008, .04) * relief * (.28 + .72 * lit);
-  float reflected = side*(ridge*.52+rimMask*(.04+.14*directional));
+  float reflected = side*(ridge*.52+rimMask*(.04+.14*directional))*slopeLight;
   color += vec3(.78,.012,.082)*reflected*(.055+.34*lit+.65*wash);
   color += vec3(.65,.038,.095)*rim*(lit+wash);
   color += vec3(.12,.002,.026)*middleDistance*rimMask*wash;

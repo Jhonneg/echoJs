@@ -164,6 +164,10 @@ VM04 upper detail: presence/air weight existing high onset envelope into short d
 
 Crimson V06 (2026-12-18) adds short-lived embers over the valley. High hits light staggered rising paths tied to logical travel, so crossing the terrain origin keeps the motion continuous. The existing upper accent fades within 1.8 s. Zero gain, stale input and reduced motion clear the points. Standard draws up to 96 and Low uses the first 48 of the same set.
 
+Crimson loud sections (2026-12-24): the sun holds up to 45% open while a section is loud (2 s up, 1 s down) and the sky and valley share that light. A full build removes it from the sky and valley, leaving at most 15%, while the sun opens to 65%. A drop lights everything. Reduced motion keeps the slow hold without the drop. Zero gain clears it.
+
+Crimson constellations and embers (2026-12-24): lines advance at least 0.36 s apart, and every low hit still brightens the figure. One ember in eight passes at 62% of the usual distance and appears larger.
+
 VM05 atmosphere: density combines slow intensity/activity; warmth uses valid brightness×intensity.2s rise/4s release (4/6s reduced), including existing haze. Context affects horizon color and distant depth before reactive emission, without onset flashes or sun/camera changes.
 
 Owner-approved VP01 exception: Candidate body reaches15% expansion at fixed bass.35; low onset scene soft knee1.2s/(s+.2) supplies up to5% extra breath and ground-wave drive. Travel target24×gain×clamp(overall/.25)^1.2; route/easing/loaded bounds and silence/zero/reduced stop unchanged. No tempo detection or shared MI retuning.
