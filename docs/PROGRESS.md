@@ -2,6 +2,57 @@
 
 Owner workflow from 2026-12-17 onward — commit each completed task locally. Push only with separate explicit permission.
 
+## Redline · Dusk in long songs — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
+
+[All four regions at dusk](evidence/redline/dusk/regions.jpg) · [Portrait](evidence/redline/dusk/portrait.jpg)
+
+The last of the three approved improvements. The sun starts to sink after 45 s of music and sits on the horizon at four minutes. The sky turns indigo with stars between the clouds, and the headlights come on about halfway through.
+
+- **Coming back:** more than 2.5 s of silence, a pause or a new source brings the sunset back over about 15 s. In a mix without gaps, dusk holds until seven minutes, then lifts over the next two.
+- **Music reactions:** they keep their full strength at dusk.
+- **Silence and reduced motion:** always the original sunset. A still matched the previous build to within the variation between two captures of the same build.
+
+Updated `music.ts`, `sun.ts`, `horizon.ts`, `Scenery.tsx`, `Car.tsx`, the Options help, the README and `redlineMusic.test.ts`. No new asset or dependency.
+
+Typecheck, lint and build passed, with 544 tests passing plus the known misses VC01 and VC01b. The Options panel check passed. Redline's dropout checks were clean on Standard and Low. Headless Brave on the GTX 1660 SUPER held 60 fps at 1600 × 900 on Standard while dusk fell, with a longest frame of 16.8 ms. That run skipped the song clock ahead to four minutes; no full-length song was played. Real songs, phones and the owner's normal browser window remain untested.
+
+Next action is owner review of all three Redline improvements with familiar songs, one of them over four minutes.
+
+## Redline · A fuller mountain pass — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
+
+[Before and after](evidence/redline/forest/before-after.jpg) · [Portrait](evidence/redline/forest/portrait.jpg)
+
+The second of the three approved improvements. The identical cone trees are now drooping spruces, firs, saplings and a few dead trunks, grouped in groves with clearings between them. Smaller trees stand near the road and taller ones behind, so the peaks stay in view. Shrubs, boulders and fallen logs cover the bare ground that used to show as a flat strip at the horizon. The canyon, lake and plains are unchanged.
+
+Updated `regions.ts` and `redlineRegions.test.ts`. Landmarks total 113,023 triangles on Standard and 96,167 on Low, with a tested limit of 120,000 and 100,000. Low keeps the same nearby trees and drops the far rows.
+
+Typecheck, lint and build passed, with 536 tests passing plus the known misses VC01 and VC01b. Headless Brave on the GTX 1660 SUPER held 60 fps through the pass at 144 km/h on Standard and Low at 1600 × 900, measured just before the shrubs were thinned. The Redline dropout check was clean. Phones and the owner's normal browser window remain untested.
+
+## Redline · The car feels the kicks — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
+
+[At rest, on a kick, and on a kick during turbo](evidence/redline/kick/kick.jpg)
+
+The owner approved three Redline improvements: the car reacting to kicks, a richer mountain pass and dusk in long songs. This is the first.
+
+- **Suspension:** a kick pushes the body down about 5 cm at the tail and it springs back within half a second. The wheels stay on the road.
+- **Exhausts:** strong kicks fire four short flames, at most one burst every 0.3 s. A kick counts as strong at 60% or more of the recent strongest, so quiet songs react too.
+
+The sun's response to bass is unchanged. Reduced motion shows neither effect. Updated `music.ts`, `drive.ts`, `Car.tsx`, `RedlineScene.tsx`, the Options help and `redlineMusic.test.ts`.
+
+Typecheck, lint and build passed, with 536 tests passing plus the known misses VC01 and VC01b. The Options panel check passed. In headless Brave on the GTX 1660 SUPER, a generated 120 bpm beat gave one burst per kick at 60 fps, with a longest frame of 16.8 ms at 1600 × 900. Real songs and the owner's normal browser window remain untested.
+
+## Redline · Black sides fixed — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
+
+[Before and after](evidence/redline/black-sides/before-after.jpg) · [Portrait](evidence/redline/black-sides/portrait.jpg)
+
+Redline's left and right sides no longer go black when the car speeds up. The side blur copies the canvas, which WebGL refuses while the canvas is multisampled (since `18ec8b0`). `src/engine/multisample.ts` now resolves the picture first and copies that. No Redline code changed, and the blur works as before.
+
+Added a test to `multisample.test.ts`. Typecheck, lint and build passed, with 535 tests passing plus the known misses VC01 and VC01b. In headless Brave on the GTX 1660 SUPER, a generated 26 s song turned the sides black on the old build and never on the new one. That held on Standard and Low at 1600 × 900, in portrait at 390 × 844 and when resized during playback, at a 60 fps median with no WebGL errors. One Standard run had a single 33 ms frame; the others stayed under 17 ms. Dropout checks were clean in all seven landscapes on Standard and on Low.
+
+Real songs, the owner's normal browser window, phones and other GPUs remain untested.
+
+Next action is owner review of Redline with a familiar song.
+
 ## All landscapes · Bass hits no longer missed — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
 
 The shared onset detector skipped 21 of 120 kicks across six generated beats played in headless Brave: 33% on an uneven rock beat, 28% on a fast rolling bass, 19% on house, 14% on a plain beat, 6% on drum and bass and none on trap. With the fix it caught all 120. Other low hits, which include real bass notes as well as false ones, fell from 174 to 81.
@@ -12,8 +63,11 @@ This affects hits in Bloom, Lavender Peaks, Crimson Horizon, Nocturne, Redline a
 
 Updated `src/audio/music/onsets.ts` and `onsets.test.ts`. The new wobble test fails on the old detector. No scene code, asset or dependency changed. Typecheck, lint and build passed, with 534 tests passing plus the known misses VC01 and VC01b. All seven landscapes ran with a house beat at 60 fps at 1600 × 900 on Standard, with no browser errors.
 
+**Bug found in that check, since fixed (see above):** Redline's left and right sides go black about 4 seconds into the music and stay black, leaving the middle 38% of the picture. The bass fix did not cause it. The flicker fix `18ec8b0` did: Redline's side blur copies the canvas, and WebGL can't copy from the multisampled buffer that commit introduced. The build just before it is fine. No other landscape copies the canvas this way. Copying from the resolved picture instead fixed it in a scratch build.
+
 Real songs, shared tab audio, the owner's normal browser window and phones remain untested. The landscapes may feel busier, since their strengths were tuned while some hits were missing.
 
+Next action is owner review of the landscapes with familiar songs.
 
 ## Lavender Peaks · Soft moonlight, builds, silver moon and fixed stars — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
 

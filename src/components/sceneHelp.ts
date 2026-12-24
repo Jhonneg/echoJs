@@ -60,12 +60,13 @@ export const sceneHelp: Record<SceneId, readonly (readonly [trigger: string, eff
   ],
   redline: [
     ['Sub-bass', 'The horizon lights up'],
-    ['Bass hits', 'The sun expands'],
+    ['Bass hits', 'The sun expands, the car dips and strong kicks fire the exhausts'],
     ['Low mids', 'Light sweeps across grass and mountains'],
     ['Mid hits', 'The road edges light'],
     ['Upper mids', 'Turbine blades and reflectors light'],
     ['Treble', 'Sparkles on grass and water'],
     ['Drop', 'Turbo and taillight trails, fading after 12 s while the car stays fast'],
+    ['Long songs', 'The sun sinks into dusk, with stars and headlights'],
     ['Mouse', 'Look around the car'],
   ],
 }

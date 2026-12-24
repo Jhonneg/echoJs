@@ -1,11 +1,11 @@
 import { createMusicPilot, updateMusicPilot } from '../src/scenes/crimson-horizon/musicPilot.ts'
-import { sunScale } from '../src/scenes/redline/sun.ts'
+import { sunHeight, sunScale } from '../src/scenes/redline/sun.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createMusicAnalysis } from '../src/audio/music/analysis.ts'
 import { createMusicFeatureStore, type MusicFeaturesV1 } from '../src/audio/musicFeatures.ts'
 import { advance, createDrive, fullThrottle, targetSpeed, TOP_SPEED } from '../src/scenes/redline/drive.ts'
-import { createLighting, updateLighting } from '../src/scenes/redline/music.ts'
+import { createLighting, duskAt, updateLighting } from '../src/scenes/redline/music.ts'
 
 const quiet = createMusicFeatureStore().reader.read()
 function frame(now: number, bass: number, mids: number, highs: number): MusicFeaturesV1 {
@@ -64,6 +64,85 @@ test('Mids warm the landscape, highs glint, a build and drop lift the rays acros
     assert.ok(light.rays > 0.85 && light.rays <= 1)
     play(6, 0, 0, 0)
     assert.ok(light.glint < 0.001 && light.warmth < 0.001 && light.rays < 0.001)
+  }
+})
+
+test('Kicks dip the car and fire the exhausts, alike at every frame rate', () => {
+  const dips: number[] = []
+  for (const hz of [30, 60, 120]) {
+    const light = createLighting()
+    updateLighting(light, frame(1 - 1 / hz, .1, 0, 0), 1 - 1 / hz, 1 / hz, 1, false)
+    let sequence = 0, flames = 0, burning = false, low = 0, high = 0
+    function play(from: number, seconds: number, spacing: number, strength: (n: number) => number) {
+      let next = from, n = 0
+      for (let i = Math.round(from * hz); i < Math.round((from + seconds) * hz); i++) {
+        const now = i / hz, events = []
+        if (now >= next - 1e-6) {
+          events.push({ session: 1, sequence: ++sequence, band: 'low' as const, strength: strength(n++), timeSeconds: now, emittedAtSeconds: now })
+          next += spacing
+        }
+        updateLighting(light, { ...frame(now, .1, 0, 0), sequence, events }, now, 1 / hz, 1, false)
+        if (light.flame > .3 && !burning) flames++
+        burning = light.flame > .3 || burning && light.flame > .1
+        high = Math.max(high, light.dip)
+        low = Math.min(low, light.dip)
+      }
+    }
+    play(1, 4, .5, () => .5)
+    assert.equal(flames, 8)
+    assert.ok(high > .5 && high <= 1.1 && low < 0 && low > -.35, `${low} to ${high}`)
+    dips.push(high)
+    // The quieter notes between kicks leave the exhausts alone.
+    flames = 0
+    play(5, 4, .25, n => n % 2 ? .15 : .5)
+    assert.equal(flames, 8)
+    // Rolling bass can't make them flicker.
+    flames = 0
+    play(9, 3, .1, () => .5)
+    assert.ok(flames <= 10, String(flames))
+    play(12, 3, 10, () => 0)
+    assert.deepEqual([light.dip, light.flame], [0, 0])
+    // Reduced motion keeps the car still.
+    const hit = { ...frame(16, .1, 0, 0), sequence: sequence + 1, events: [{ session: 1, sequence: sequence + 1, band: 'low' as const, strength: 1, timeSeconds: 16, emittedAtSeconds: 16 }] }
+    updateLighting(light, hit, 16, 1 / hz, 1, true)
+    assert.deepEqual([light.dip, light.dipSpeed, light.flame], [0, 0, 0])
+  }
+  assert.ok(Math.max(...dips) - Math.min(...dips) < .12, String(dips))
+})
+
+test('Dusk falls over a long song and lifts again in silence, for a new source and in reduced motion', () => {
+  assert.deepEqual([0, 45, 240, 420, 540, 560].map(duskAt), [0, 0, 1, 1, 0, 0])
+  assert.ok(sunHeight(1) < 0 && sunHeight(1) + .1 > .05, 'only the top of the sun stays above the horizon')
+  for (const hz of [30, 60]) {
+    const light = createLighting()
+    let now = 1
+    function play(seconds: number, level: number, session = 1) {
+      let fastest = 0
+      for (let i = 0; i < seconds * hz; i++) {
+        now += 1 / hz
+        const before = light.dusk
+        updateLighting(light, { ...frame(now, level, level, 0), session }, now, 1 / hz, 1, false)
+        fastest = Math.max(fastest, Math.abs(light.dusk - before) * hz)
+      }
+      return fastest
+    }
+    play(40, .2)
+    assert.equal(light.dusk, 0)
+    play(220, .2)
+    assert.ok(light.dusk > .97)
+    // A short break keeps the evening. A longer silence brings the sunset back gradually.
+    play(1.5, 0)
+    play(5, .2)
+    assert.ok(light.dusk > .97)
+    assert.ok(play(30, 0) < .21)
+    assert.ok(light.dusk < .01)
+    play(200, .2)
+    assert.ok(light.dusk > .7)
+    assert.ok(play(20, .2, 2) < .21)
+    assert.ok(light.dusk < .05)
+    play(200, .2, 2)
+    updateLighting(light, frame(now, .2, .2, 0), now, 1 / hz, 1, true)
+    assert.equal(light.dusk, 0)
   }
 })
 

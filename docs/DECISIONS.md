@@ -1196,6 +1196,16 @@ Single frames were missing whole meshes in every landscape except Starsector on 
 
 This replaces the Lavender Peaks flush from 2026-12-16. A flush after every frame only made dropouts rarer: Bloom still had 70 in 479 frames under readback. `finish()` and `preserveDrawingBuffer` did not cure it either.
 
+Follow-up the same day: WebGL can't copy from a multisampled buffer, which turned Redline's blurred sides black. `copyTexSubImage2D` now resolves to the canvas and copies from there. The fix sits in this module rather than in Redline so any scene can copy the canvas. It costs one extra resolve per copy, and only Redline at speed makes one.
+
+## 2026-12-24 — Dusk falls over a long song in Redline
+
+The owner approved the sun sinking into dusk during long songs, with headlights and the first stars. It runs on a clock of music played, because the length of a shared tab's song is unknown. Silence starts a new evening, and endless mixes return to sunset after about nine minutes so they don't stay dark. The light follows the clock with a 5 s lag, so nothing jumps when a song changes. Dusk stops short of night: the sun's top edge stays visible, since it is Redline's main bass response.
+
+## 2026-12-24 — Redline's car reacts to kicks
+
+The owner approved a suspension dip and a short exhaust flame, with the sun staying the main bass response and no flashing. The dip is a damped spring solved exactly, so it looks the same at any frame rate and overlapping kicks add no jitter. Flames are small, stay at the pipes and keep 0.3 s apart so rolling bass can't make them flicker.
+
 ## 2026-12-21 — Remove the pre-Windflower Lavender renderer and unused utility components
 
 The owner approved deleting code that nothing in the app reaches. This reverses the earlier choice to keep the historical fullscreen, performance and signal-diagnostic components in source. Removed the ten modules of the scrolling-ridge Lavender renderer that Windflower Ridge replaced, along with their nine tests and eighteen LP01–LP07, corona and sun-pulse scripts. Those scripts could no longer run against the current scene. `verify-lavender-steady-moon.ts`, `capture-lavender-sun.ts` and the Blender scripts stay because they work with Windflower. Everything removed remains in Git at `52e427c`.

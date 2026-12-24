@@ -23,6 +23,7 @@ function fakeContext() {
     },
     drawBuffers: (buffers: unknown[]) => log.push(['drawBuffers', ...buffers]),
     blitFramebuffer: (...args: unknown[]) => log.push(['blit', bound[READ], bound[DRAW], args[2], args[3]]),
+    copyTexSubImage2D: (...args: unknown[]) => log.push(['copy', bound[READ], ...args.slice(-2)]),
     renderbufferStorageMultisample: (...args: unknown[]) => log.push(['storage', args[2], args[3], args[4]]),
     isEnabled: () => false,
   }
@@ -56,6 +57,24 @@ test('presenting leaves the bindings that three.js has cached', () => {
   gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, target)
   buffer.present()
   assert.deepEqual(bound, { [READ]: own, [DRAW]: target })
+})
+
+test('copying the canvas to a texture reads the resolved picture', () => {
+  const { gl, bound, log } = fakeContext()
+  const buffer = multisampleCanvas(gl), own = bound[READ]
+  const copy = () => gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, 800, 450)
+  copy()
+  assert.deepEqual(log.slice(-2), [['blit', own, null, 800, 450], ['copy', null, 800, 450]])
+  assert.deepEqual(bound, { [READ]: own, [DRAW]: own })
+  // A scene's own render target needs no resolve.
+  gl.bindFramebuffer(gl.FRAMEBUFFER, target)
+  const count = log.length
+  copy()
+  assert.deepEqual(log.slice(count), [['copy', target, 800, 450]])
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+  buffer.dispose()
+  copy()
+  assert.deepEqual(log.at(-1), ['copy', null, 800, 450])
 })
 
 test('a resized canvas waits for a matching buffer', () => {

@@ -1,14 +1,14 @@
 import { useMemo, useRef, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { DoubleSide, type Mesh, type ShaderMaterial } from 'three'
-import { sun, sunScale } from './sun'
+import { DoubleSide, Vector2, type Mesh, type ShaderMaterial } from 'three'
+import { sun, sunHeight, sunScale } from './sun'
 import { LOOP, type DriveState } from './drive'
 import { addLandmarks, regionShader } from './regions'
 import { blades, meadow, meadowPeriod } from './meadow'
 import { addBendSigns } from './highway'
 import type { Lighting } from './music'
 import { Facets } from './shapes'
-import { atmosphere, grading, groundFragment, groundVertex, path, skyFragment, skyVertex, sunVertex } from './horizon'
+import { atmosphere, evening, grading, groundFragment, groundVertex, path, skyFragment, skyVertex, sunVertex } from './horizon'
 
 function roadside(low: boolean) {
   const g = new Facets()
@@ -90,6 +90,7 @@ function plains(g: Facets, offset: number) {
 const vertex = `
 ${path}
 ${regionShader}
+${evening}
 ${atmosphere}
 uniform float turbineAngle;
 #ifdef MEADOW
@@ -148,8 +149,11 @@ void main(){
   p.xy+=bend(s);
   vec3 skyArea=regions(travel);
   float fog=.61*smoothstep(18.,395.,s)+.38*lowHaze(s,heightAboveRoad);
-  paint=mix(tint,mist(skyArea),fog);
-  paint+=vec3(.18,.096,.045)*warmth*tint.r;
+  // Low beams, so they catch the verge, posts and signs but not the treetops.
+  float beam=headlights(p.x,s)*exp(-.5*max(0.,heightAboveRoad-.5-.02*s));
+  vec3 lit=nightfall(tint)+tint*vec3(1.25,1.08,.78)*beam;
+  paint=mix(lit,mist(skyArea),fog);
+  paint+=vec3(.18,.096,.045)*warmth*tint.r*(1.-.6*dusk);
   #ifdef MEADOW
   float ripple=sin(.32*s+.42*abs(tuft.x+1.9)-terrainPhase+.22*gust);
   paint*=.89;
@@ -160,7 +164,7 @@ void main(){
   if(abs(link.y)>1.) {
     paint+=vec3(1.2,.84,.46)*markerLight*(.38+.62*position.x/14.);
   } else if(link.y==1.) {
-    paint+=vec3(1.1,.96,.65)*markerLight;
+    paint+=vec3(1.1,.96,.65)*(markerLight+3.*beam);
   }
   #endif
   gl_Position=projectionMatrix*viewMatrix*vec4(p.xy,-s,1.);
@@ -185,7 +189,7 @@ export function Scenery({ drive, lighting, low }: Props) {
   const world = useMemo(() => roadside(low), [low])
   const groundDefines = useMemo(() => ({ SAIL_COUNT: world.sails.length / 3 }), [world])
   const uniforms = useMemo(() => ({
-    sunScale: { value: 1 }, travel: { value: 0 }, turbineAngle: { value: 0 }, speed: { value: 0 },
+    sun: { value: new Vector2(sun.x, sun.y) }, dusk: { value: 0 }, sunScale: { value: 1 }, travel: { value: 0 }, turbineAngle: { value: 0 }, speed: { value: 0 },
     warmth: { value: 0 }, rays: { value: 0 }, glint: { value: 0 },
     horizonGlow: { value: 0 }, terrainLight: { value: 0 }, terrainPhase: { value: 0 }, markerLight: { value: 0 },
     waveAge: { value: 1 }, waveStrength: { value: 0 },
@@ -200,8 +204,13 @@ export function Scenery({ drive, lighting, low }: Props) {
       material.uniforms.turbineAngle.value = turbineAngle
     }
     const scale = sunScale(light.sunPulse)
+    const height = sunHeight(light.dusk)
+    for (const material of [sky.current!, surface.current!, ground.current!, field.current!, props.current!]) {
+      material.uniforms.dusk.value = light.dusk
+      material.uniforms.sun.value.y = height
+    }
     const centre = sphere.current!.position
-    centre.set(sun.x * sun.depth, sun.y * sun.depth, -sun.depth).add(camera.position)
+    centre.set(sun.x * sun.depth, height * sun.depth, -sun.depth).add(camera.position)
     sphere.current!.scale.setScalar(scale)
     for (const material of [sky.current!, surface.current!]) {
       const u = material.uniforms

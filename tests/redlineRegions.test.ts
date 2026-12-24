@@ -94,6 +94,7 @@ test('Low retains the same canyon, lake and near pines and omits only distant pi
   const standard = landmarks(false)
   const low = landmarks(true)
   assert.ok(low.position.length < standard.position.length)
+  assert.ok(standard.position.length / 9 <= 120000 && low.position.length / 9 <= 100000)
   for (const key of ['position', 'tint', 'link'] as const) {
     assert.deepEqual(low[key], standard[key].subarray(0, low[key].length))
   }

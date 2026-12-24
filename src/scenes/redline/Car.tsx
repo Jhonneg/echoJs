@@ -1,11 +1,13 @@
 import { useMemo, useRef, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { AdditiveBlending, Color, DoubleSide, type Group, type ShaderMaterial } from 'three'
+import { AdditiveBlending, Color, DoubleSide, Vector2, type Group, type ShaderMaterial } from 'three'
 import { Facets, type Point } from './shapes'
 import { addCoachwork, axles, lampOffsets, wheelBuffers } from './coachwork'
 import { chassisPose, fullThrottle, type DriveState, RADIUS } from './drive'
 import { regionShader } from './regions'
-import { grading, sunPosition } from './horizon'
+import { evening, grading, sunPosition } from './horizon'
+import { sun, sunHeight } from './sun'
+import type { Lighting } from './music'
 
 const ink = 0x110e20,
   steel = 0x53445a,
@@ -177,6 +179,7 @@ const fragment = `
 ${grading}
 ${regionShader}
 ${sunPosition}
+${evening}
 varying vec3 rgb;
 varying vec3 surface;
 varying vec3 world;
@@ -218,14 +221,16 @@ void main(){
     normal=normalize(normal+vec3(.48*p.x*max(0.,normal.y),0.,0.));
     color=clearCoat(color,normal,area);
     color+=mix(vec3(.2,.095,.035),vec3(.14,.085,.23),area.y+area.z)*shoulder*value;
+    // Keep more of the paint than of the scenery, so the car still leads the picture.
+    color=mix(color,nightfall(color),.62);
   }
   // Lamp spill on the recess and bumper stays attached to the chassis.
   if(p.z>2.12){
     float x=abs(p.x);
     float dx=min(abs(x-${lampOffsets[0]}),abs(x-${lampOffsets[1]}));
     float d=length(max(vec2(dx,abs(p.y-.63))-vec2(.10,.06),0.));
-    color+=vec3(.31,.034,.015)*exp(-14.*d);
-    color+=vec3(.095,.009,.005)*exp(-5.*d);
+    color+=vec3(.31,.034,.015)*(1.+.5*dusk)*exp(-14.*d);
+    color+=vec3(.095,.009,.005)*(1.+1.8*dusk)*exp(-5.*d);
   }
   gl_FragColor=vec4(grade(color),1.);
 }`
@@ -239,17 +244,19 @@ const ribbons = new Float32Array([0.66, 0.261].flatMap(y => [
 const trailVertex = `
 uniform float strength;
 uniform float turbo;
+uniform float kick;
 varying vec3 ribbon;
 void main(){
   ribbon=position;
   float z=position.y>.5
     ? 2.26+position.z*strength*(3.35+1.05*turbo)
-    : 2.32+position.z*turbo*1.65;
+    : 2.32+position.z*(turbo*1.65+kick*(.95-.3*turbo));
   gl_Position=projectionMatrix*modelViewMatrix*vec4(position.xy,z,1.);
 }`
 const trailFragment = `
 uniform float strength;
 uniform float turbo;
+uniform float kick;
 varying vec3 ribbon;
 void main(){
   float x=abs(ribbon.x);
@@ -266,7 +273,7 @@ void main(){
     float jet=1.-smoothstep(.005,.069,d/(.22+.78*fade));
     float glow=1.-smoothstep(.0,.19,d);
     vec3 flame=mix(vec3(1.,.16,.015),vec3(1.,.88,.51),fade*fade);
-    gl_FragColor=vec4(flame*jet+vec3(.76,.16,.025)*glow,turbo*fade);
+    gl_FragColor=vec4(flame*jet+vec3(.76,.16,.025)*glow,max(turbo,min(1.,1.3*kick))*fade);
   }
 }`
 
@@ -293,23 +300,27 @@ function Wheel({ side, x, z }: { side: number; x: number; z: number }) {
   )
 }
 
-export function Car({ paint, drive }: { paint: string; drive: RefObject<DriveState> }) {
+type Props = { paint: string; drive: RefObject<DriveState>; lighting: RefObject<Lighting> }
+export function Car({ paint, drive, lighting }: Props) {
   const chassis = useRef<Group>(null),
     wheels = useRef<Group>(null)
   const finish = useRef<ShaderMaterial>(null)
   const trails = useRef<ShaderMaterial>(null)
-  const trailUniforms = useMemo(() => ({ strength: { value: 0 }, turbo: { value: 0 } }), [])
+  const trailUniforms = useMemo(() => ({ strength: { value: 0 }, turbo: { value: 0 }, kick: { value: 0 } }), [])
   const uniforms = useMemo(
-    () => ({ enamel: { value: new Color(paint).convertLinearToSRGB() }, distanceAlong: { value: 0 }, deployment: { value: 0 } }),
+    () => ({ enamel: { value: new Color(paint).convertLinearToSRGB() }, distanceAlong: { value: 0 }, sun: { value: new Vector2(sun.x, sun.y) }, dusk: { value: 0 }, deployment: { value: 0 } }),
     [paint]
   )
   useFrame(() => {
     finish.current!.uniforms.distanceAlong.value = drive.current.distance
+    finish.current!.uniforms.dusk.value = lighting.current.dusk
+    finish.current!.uniforms.sun.value.y = sunHeight(lighting.current.dusk)
     const effect = fullThrottle(drive.current.speed, drive.current.sustain, drive.current.actionSeconds)
     finish.current!.uniforms.deployment.value = effect.wing
     trails.current!.uniforms.strength.value = effect.trails
     trails.current!.uniforms.turbo.value = drive.current.turbo
-    const pose = chassisPose(drive.current)
+    trails.current!.uniforms.kick.value = lighting.current.flame
+    const pose = chassisPose(drive.current, lighting.current.dip)
     chassis.current!.position.y = pose.heave
     chassis.current!.rotation.x = pose.pitch
     chassis.current!.rotation.z = pose.roll

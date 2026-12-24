@@ -40,7 +40,7 @@ float fbm(vec2 p) {
 `
 
 // Keep the sky, lake, paint reflections and cast shadow aligned.
-export const sunPosition = `const vec2 sun=vec2(${sun.x},${sun.y});`
+export const sunPosition = `uniform vec2 sun;`
 const sunset = `
 ${sunPosition}
 uniform float sunScale;
@@ -49,11 +49,26 @@ vec2 cloudUV(vec2 p,float drift){
 }
 `
 
+// Dusk cools and darkens whatever the sun was lighting. Lamps and the lights
+// that follow the music are added afterwards, at full strength.
+export const evening = `
+uniform float dusk;
+vec3 nightfall(vec3 color){
+  return color*mix(vec3(1.),vec3(.37,.34,.56),dusk);
+}
+// Light from the car's headlamps at a point beside and ahead of it, in metres.
+float headlights(float across,float ahead){
+  float q=across/(1.35+.21*ahead);
+  return smoothstep(.45,.52,dusk)*smoothstep(2.4,8.,ahead)*exp(-.024*ahead-q*q);
+}
+`
+
 // Keep the hill bases, ground and distant scenery in the same light.
 export const atmosphere = `
 vec3 mist(vec3 area){
   vec3 dust=mix(vec3(1.,.53,.255),vec3(1.,.435,.255),area.x);
-  return mix(dust,vec3(.90,.49,.66),area.y+area.z);
+  vec3 haze=mix(dust,vec3(.90,.49,.66),area.y+area.z);
+  return haze*mix(vec3(1.),vec3(.50,.33,.47),dusk);
 }
 float lowHaze(float distanceAhead,float height){
   return smoothstep(25.,158.,distanceAhead)*exp(-.088*max(0.,height));
@@ -93,6 +108,7 @@ uniform float terrainPhase;
 ${regionShader}
 ${noise}
 ${sunset}
+${evening}
 ${atmosphere}
 // Compare each cloud bank with its sunward face. Thin edges catch the
 // sunset while the denser folds keep their cool undersides.
@@ -113,6 +129,7 @@ vec3 cloudLight(vec3 sky,vec2 p,float drift,float halo,vec2 direction,out float 
   cloud+=vec3(.31,.16,.11)*billows+vec3(.18,.08,.01)*warmth;
   cloud*=.89;
   cloud+=vec3(.73,.48,.19)*(rim+.37*edge*edge)*(.38+halo);
+  cloud=mix(cloud,cloud*vec3(.38,.31,.52)+vec3(.34,.07,.05)*halo,dusk);
   return mix(sky,cloud,cover);
 }
 
@@ -125,6 +142,18 @@ float shafts(vec2 direction,float drift){
   float narrow=n(direction*17.+vec2(2.,5.));
   float fan=smoothstep(.21,.91,broad+.41*(narrow-.5));
   return (.3+.7*gap)*fan*(.57+.43*narrow);
+}
+
+// Fixed points in the upper sky, a few of them brighter.
+vec3 stars(vec2 p){
+  vec2 cell=p*62.;
+  vec2 id=floor(cell);
+  float seed=hash(id+17.);
+  vec2 at=.2+.6*vec2(hash(id+3.1),hash(id+8.7));
+  float size=mix(.045,.105,fract(seed*37.));
+  float point=1.-smoothstep(size*.45,size,length(fract(cell)-at));
+  float bright=.35+.65*fract(seed*91.);
+  return mix(vec3(1.,.83,.76),vec3(.78,.86,1.),fract(seed*53.))*point*bright*step(.79,seed);
 }
 
 // Three staggered ranges. The open valley keeps the sun and vanishing
@@ -162,15 +191,20 @@ void main(){
   vec3 c=mix(vec3(1.,.48,.07),vec3(1.,1.,.78),height);
   float facing=max(0.,dot(faceNormal,-normalize(ray)));
   c+=vec3(.15,.14,.075)*(1.-facing);
+  c=mix(c,mix(vec3(1.,.27,.12),vec3(1.,.60,.27),height),dusk);
   #else
   vec3 c=mix(vec3(1.,.49,.205),vec3(.85,.205,.335),smoothstep(.025,.265,p.y));
   c=mix(c,vec3(.185,.095,.34),smoothstep(.14,.433,p.y));
-  c+=vec3(.55,.39,.08)*halo;
+  vec3 late=mix(vec3(.93,.33,.25),vec3(.40,.12,.35),smoothstep(.01,.17,p.y));
+  late=mix(late,vec3(.055,.045,.17),smoothstep(.10,.36,p.y));
+  c=mix(c,late,dusk);
+  c+=vec3(.55,.39,.08)*halo*(1.-.62*dusk);
+  c+=stars(p)*smoothstep(.45,1.,dusk)*smoothstep(.09,.27,p.y);
   float cover;
   c=cloudLight(c,p,drift,halo,direction,cover);
   c+=scattering*(1.-.81*cover);
   c+=vec3(.16,.074,.027)*warmth*halo;
-  c+=vec3(.9,.61,.23)*exp(-17.*r);
+  c+=vec3(.9,.61,.23)*exp(-17.*r)*(1.-.5*dusk);
   // A thin amber streak through the open sky. Keep the intensity independent
   // of bass so the sphere can expand without a corresponding flash.
   float streakLight=exp(-abs(d.y)*145.)*exp(-abs(d.x)*3.6);
@@ -179,13 +213,13 @@ void main(){
   // Thin, high streaks cross the disc independently of the cloud banks.
   float streak=fbm(p*vec2(6.,83.)+vec2(drift*.44,30.));
   vec3 wisps=mix(vec3(.92,.28,.28),vec3(1.,.74,.45),halo);
-  c=mix(c,wisps,smoothstep(.565,.69,streak)*.63);
+  c=mix(c,mix(wisps,wisps*vec3(.62,.38,.5),dusk),smoothstep(.565,.69,streak)*mix(.63,.42,dusk));
   float rimDistance=abs(r-radius);
   c+=vec3(.36,.24,.04)*exp(-rimDistance*100.);
   c+=vec3(.15,.08,.035)*exp(-rimDistance*28.);
   // Keep the sun in place as the light cools over the lake and the pass.
-  c=mix(c,c*vec3(.81,.82,1.18)+vec3(.04,.035,.18),area.y);
-  c=mix(c,c*vec3(.74,.8,1.16)+vec3(.04,.01,.12),area.z);
+  c=mix(c,c*vec3(.81,.82,1.18)+vec3(.04,.035,.18)*(1.-.75*dusk),area.y);
+  c=mix(c,c*vec3(.74,.8,1.16)+vec3(.04,.01,.12)*(1.-.75*dusk),area.z);
   float mistLine=.012+.024*n(vec2(10.*p.x+drift,14.));
   float veil=1.-smoothstep(-.012,mistLine+.023,p.y);
   // Spread a rose-gold ribbon along the horizon, underneath the sun.
@@ -227,6 +261,7 @@ void main(){
       face=mix(face,vec3(.93,.47,.58),haze);
       hill=mix(hill,face,area.z*smoothstep(.08,.24,range.z));
     }
+    hill=mix(hill,hill*vec3(.44,.36,.58),dusk);
     // Keep the crests distinct above the layer of low-lying mist.
     float valley=(1.-smoothstep(-.02,.085,p.y-mistLine))*(.56-.10*k);
     hill=mix(hill,mist(area),mix(valley,.78,veil));
@@ -273,6 +308,7 @@ export const groundFragment = `
 ${grading}
 ${noise}
 ${sunset}
+${evening}
 varying vec3 waterRay;
 varying vec2 road;
 varying vec3 area;
@@ -304,7 +340,7 @@ vec3 reflectedSails(vec3 water,vec2 view,vec2 chop){
     mask*=1.-smoothstep(225.,315.,s);
     vec3 sail=mix(vec3(1.,.73,.48),vec3(.87,.27,.39),smoothstep(-.02,.02,uv.x));
     sail=mix(vec3(.16,.09,.24),sail,smoothstep(.045,.12,uv.y));
-    water=mix(water,sail,mask*.85*(1.-smoothstep(.18,1.,uv.y)));
+    water=mix(water,nightfall(sail),mask*.85*(1.-smoothstep(.18,1.,uv.y)));
   }
   return water;
 }
@@ -339,11 +375,12 @@ vec3 lakeSurface(vec2 p,float blur,float bank){
   float ridge=(h*.15-.019)*(.32+.68*smoothstep(0.,.55,abs(sky.x)))*.58;
   vec3 hill=vec3(.34,.22,.48)+vec3(.54,.24,.12)*halo;
   water=mix(hill,water,smoothstep(ridge-.027,ridge+.03,sky.y));
+  water=mix(water,water*vec3(.46,.34,.55),dusk);
   water=reflectedSails(water,view,chop);
   float sparkle=smoothstep(.29,.55,crest+.66*fine+.27*wave);
-  water+=vec3(1.,.72,.43)*sparkle*(.22+.79*halo);
+  water+=vec3(1.,.72,.43)*sparkle*(.22+.79*halo)*(1.-.55*dusk);
   water+=vec3(.93,1.,.95)*glint*smoothstep(.12,.46,crest+.66*fine+.27*wave);
-  water+=vec3(.16,.14,.2)*(fine+.46*swell+.42*crest);
+  water+=vec3(.16,.14,.2)*(1.-.55*dusk)*(fine+.46*swell+.42*crest);
   return water*(.61+.39*smoothstep(1.8,4.2,bank));
 }
 
@@ -380,7 +417,7 @@ vec3 carLighting(vec3 asphalt,vec2 at,float grit,float grain){
   float lamp=min(abs(p.x-${lampOffsets[0]}),abs(p.x-${lampOffsets[1]}));
   float spill=(1.-smoothstep(.01,width,lamp))*smoothstep(2.1,2.46,at.y);
   spill*=1.-smoothstep(.35,2.18,behind);
-  return asphalt+vec3(.19,.018,.014)*spill*(.84+.44*grain+.32*grit);
+  return asphalt+vec3(.19,.018,.014)*(1.+1.1*dusk)*spill*(.84+.44*grain+.32*grit);
 }
 void main(){
   float s=road.y, x=road.x+1.9;
@@ -461,7 +498,7 @@ void main(){
   float edge=abs(abs(x)-3.72);
   float sweep=1.-smoothstep(0.,7.+waveAge*18.,abs(s-88.*waveAge));
   sweep*=waveStrength*smoothstep(0.,.065,waveAge)*(1.-smoothstep(.3,1.,waveAge));
-  c+=vec3(1.,.54,.16)*sweep*(.68*lines+.52*(1.-smoothstep(0.,.7,edge)));
+  vec3 accents=vec3(1.,.54,.16)*sweep*(.68*lines+.52*(1.-smoothstep(0.,.7,edge)));
   c+=vec3(.19,.082,.031)*warmth*glow*smoothstep(0.,20.,dist);
   float grass=abs(x)-4.55+grain*.16;
   if(grass>0.){
@@ -473,6 +510,11 @@ void main(){
     c*=.64+.36*smoothstep(.1,2.,grass);
   }
   c*=vec3(1.)-area.z*vec3(.28,.18,.04)-area.y*vec3(.07,.07,-.08);
+  // The headlamps show the road in their own warm white rather than the sunset's pink.
+  vec3 day=c;
+  c=nightfall(c)+accents;
+  float shade=dot(day,vec3(.3,.5,.2));
+  c+=(mix(vec3(shade),day,.45)*1.9+.06)*vec3(1.,.88,.62)*headlights(waterRay.x+cameraPosition.x,dist);
   vec3 haze=mist(area);
   float fog=.52*smoothstep(45.,275.,dist)+.46*lowHaze(dist,0.);
   c=mix(c,haze,fog);

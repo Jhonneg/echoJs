@@ -17,6 +17,8 @@ export function createLighting() {
     sunBody: 0, sunHits: [] as OnsetEvent[],
     horizonGlow: 0, terrainLight: 0, terrainPhase: 0, markerLight: 0,
     sustain: 0, holdUntil: -Infinity, dropBass: 0, dropEnergy: 0,
+    played: 0, silent: 0, dusk: 0,
+    dip: 0, dipSpeed: 0, flame: 0, flameTarget: 0, flameWait: 0, kickPeak: 0,
   }
 }
 export type Lighting = ReturnType<typeof createLighting>
@@ -46,6 +48,58 @@ function updateTurbo(light: Lighting, dropped: boolean, strength: number, now: n
   if (light.sustain < 0.001) light.sustain = 0
 }
 
+// Kicks push the body down on a damped spring and fire the exhausts.
+const spring = { rate: 7.3, swing: 14.6 }
+const flameSpacing = 0.3
+
+function kick(light: Lighting, strength: number, gain: number) {
+  // Judge each kick against the recent strongest one, so quiet songs react too
+  // and the smaller bass notes between kicks don't.
+  const strong = strength >= light.kickPeak * 0.6
+  light.kickPeak = Math.max(light.kickPeak, strength)
+  if (!strong) return
+  const force = gain * (0.45 + 0.55 * crimsonLowAccentDrive(strength))
+  // Scaled so that one full kick from rest reaches a dip of about 1.
+  light.dipSpeed = Math.max(light.dipSpeed, 26 * force)
+  if (light.flameWait > 0) return
+  light.flameTarget = force
+  light.flameWait = flameSpacing
+}
+
+function updateKick(light: Lighting, dt: number) {
+  const { rate, swing } = spring
+  const fade = Math.exp(-rate * dt), cos = Math.cos(swing * dt), sin = Math.sin(swing * dt)
+  const { dip, dipSpeed } = light
+  light.dip = fade * (dip * cos + (dipSpeed + rate * dip) / swing * sin)
+  light.dipSpeed = fade * (dipSpeed * cos - (rate * dipSpeed + (rate * rate + swing * swing) * dip) / swing * sin)
+  if (Math.abs(light.dip) < 0.0005 && Math.abs(light.dipSpeed) < 0.01) light.dip = light.dipSpeed = 0
+  light.kickPeak *= Math.exp(-dt / 4)
+  light.flameWait = Math.max(0, light.flameWait - dt)
+  light.flame = accent(light.flame, light.flameTarget, dt, 0.018, 0.1)
+  light.flameTarget *= Math.exp(-dt / 0.05)
+  if (light.flame < 0.001) light.flame = 0
+}
+
+// Evening falls over a long song: sunset until 45 s, dusk from four minutes. Endless
+// mixes come back to sunset, so the drive keeps changing.
+export function duskAt(played: number) {
+  const ease = (from: number, to: number) => {
+    const t = clamp((played - from) / (to - from))
+    return t * t * (3 - 2 * t)
+  }
+  return ease(45, 240) * (1 - ease(420, 540))
+}
+
+function updateDusk(light: Lighting, playing: boolean, dt: number) {
+  light.silent = playing ? 0 : light.silent + dt
+  if (playing) light.played = (light.played + dt) % 560
+  // A pause between verses keeps the hour. The end of the song starts a new evening.
+  else if (light.silent > 2.5) light.played = 0
+  // Follow slowly enough that a new song never jumps the sun back up.
+  light.dusk = follow(light.dusk, duskAt(light.played), dt, 5)
+  if (light.dusk < 0.0005) light.dusk = 0
+}
+
 export function updateLighting(
   light: Lighting, features: MusicFeaturesV1, now: number, seconds: number, reactivity: number, reduced: boolean
 ) {
@@ -60,9 +114,12 @@ export function updateLighting(
     light.sunBody = light.sunPulse = 0
     light.sunHits.length = 0
     light.horizonGlow = light.terrainLight = light.terrainPhase = light.markerLight = 0
+    light.played = light.silent = 0
+    if (!gain) light.dusk = 0
     light.holdUntil = -Infinity
     light.sustain = 0
     light.waveStrength = light.warmth = light.rays = light.glint = 0
+    light.dip = light.dipSpeed = light.flame = light.flameTarget = light.flameWait = light.kickPeak = 0
   }
   if (!gain) return
 
@@ -75,6 +132,7 @@ export function updateLighting(
   updateStructure(light.structure, bass, mids, highs, live, dt, now)
   const { section, build, drop, since } = light.structure
   const strength = live && since > 0 ? gain : 0
+  updateDusk(light, live && Math.max(bass, mids, highs) > 0.02, dt)
   updateTurbo(light, light.structure.drops > drops, strength, now, dt)
   light.warmth = follow(light.warmth, strength * clamp(section * 0.68 + mids * 0.6), dt, 0.48)
   light.rays = follow(light.rays, strength * clamp(build * 0.8 + drop), dt, 0.22)
@@ -100,6 +158,7 @@ export function updateLighting(
       if (event.session !== light.session || event.sequence <= light.sequence) continue
       if (event.band === 'low' && now - event.emittedAtSeconds <= .25) {
         light.sunHits.push(event)
+        if (event.strength > 0) kick(light, event.strength, gain)
       }
       const age = now - event.timeSeconds
       if (age < 0 || age > 0.25 || event.strength <= 0) continue
@@ -109,6 +168,7 @@ export function updateLighting(
       }
     }
   }
+  updateKick(light, dt)
   let hit = 0
   for (let i = light.sunHits.length - 1; i >= 0; i--) {
     const event = light.sunHits[i]

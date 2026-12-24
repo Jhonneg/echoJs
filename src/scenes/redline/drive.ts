@@ -65,14 +65,15 @@ export function roadTurn(distance: number) {
   return Math.sin(distance * curvature * bendCycles + bendPhase)
 }
 
-export function chassisPose({ distance, speed, acceleration }: DriveState) {
+// `dip` is how far a kick has pushed the body down, from about -0.2 to 1.
+export function chassisPose({ distance, speed, acceleration }: DriveState, dip = 0) {
   const phase = distance * curvature
   // The road bends left for positive turn. Lateral load scales with speed squared.
   const turn = roadTurn(distance)
   const load = (speed / TOP_SPEED) ** 2
   return {
-    heave: 0.007 * Math.sin(phase * 485) + 0.003 * Math.sin(phase * 1241),
-    pitch: 0.003 * Math.sin(phase * 422) + 0.0028 * acceleration,
+    heave: 0.007 * Math.sin(phase * 485) + 0.003 * Math.sin(phase * 1241) - 0.022 * dip,
+    pitch: 0.003 * Math.sin(phase * 422) + 0.0028 * acceleration + 0.012 * dip,
     roll: -turn * (0.004 + 0.019 * load),
     turn,
     wheel: -distance / RADIUS,

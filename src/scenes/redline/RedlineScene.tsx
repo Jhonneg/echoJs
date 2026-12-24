@@ -53,7 +53,7 @@ function Drive({
   return (
     <>
       <Scenery drive={drive} lighting={lighting} low={quality === 'low'} />
-      <Car paint={paint} drive={drive} />
+      <Car paint={paint} drive={drive} lighting={lighting} />
       <SpeedEffects drive={drive} low={quality === 'low'} />
     </>
   )
