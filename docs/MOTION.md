@@ -217,3 +217,9 @@ Fresh low hit (not reduced, Reactivity > 0): kick = max(kick, min(1, 2·strength
 ## Bloom monolith hover (2026-12-24)
 
 One sine wave. Agitation = Reactivity × (0.2·sound + 0.8·energy + 0.6·charge + 0.8·storm), limited to 0–1 and eased twice (0.6 s each up; 1.2 s then 0.6 s down). Height = the calm ±0.06 units × (1 + 6·agitation), up to ±0.42. Speed = 1 + 2.4·agitation on the hover's own clock, so a full cycle goes from 9 s down to 2.6 s. The yaw sway and the 3% playback lift are unchanged. Silence, a paused float and Reactivity 0 keep the calm hover; reduced motion holds still.
+
+## Transmission · 3D camera
+
+The set stands still. The camera looks toward the center of the TV along a constant-radius arc. It drifts about 10° to either side over a 22 s cycle. Mouse movement adds up to 9.4° horizontally and a small vertical shift. Leaving the scene or blurring the window releases the mouse offset. Touch does not steer the camera. Reduced motion holds the original centered view. The screen is a separate 2D picture. Its blue-white snow changes at 24 fields per second. A dim tracking band crosses the picture once every six seconds. Scanlines and phosphor stripes fade when too small to resolve. Reduced motion displays the original still texture. Playback does not change the picture yet.
+
+The bezel and floor pick up the colors of the same 2D field that appears in the reflection. Broad spatial averages soften the response to individual snow grains. With reduced motion the still screen also holds the light steady.

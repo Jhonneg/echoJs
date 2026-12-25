@@ -1,3 +1,4 @@
+import type TransmissionSceneType from './scenes/transmission/TransmissionScene'
 import type DeliriumSceneType from './scenes/delirium/DeliriumScene'
 import type RedlineSceneType from './scenes/redline/RedlineScene'
 import { paints } from './scenes/redline/paint'
@@ -24,6 +25,7 @@ type LoadedScenes = {
   nocturne?: typeof NocturneSceneType
   'lavender-peaks'?: typeof LavenderPeaksSceneType
   'crimson-horizon'?: typeof CrimsonHorizonSceneType
+  transmission?: typeof TransmissionSceneType
   delirium?: typeof DeliriumSceneType
   redline?: typeof RedlineSceneType
   starsector?: typeof StarsectorSceneType
@@ -33,6 +35,7 @@ const sceneLoaders: { [K in DeferredScene]: () => Promise<{ default: NonNullable
   nocturne: () => import('./scenes/nocturne/NocturneScene'),
   'lavender-peaks': () => import('./scenes/lavender-peaks/LavenderPeaksScene'),
   'crimson-horizon': () => import('./scenes/crimson-horizon/CrimsonHorizonScene'),
+  transmission: () => import('./scenes/transmission/TransmissionScene'),
   delirium: () => import('./scenes/delirium/DeliriumScene'),
   redline: () => import('./scenes/redline/RedlineScene'),
   starsector: () => import('./scenes/starsector/StarsectorScene'),
@@ -144,7 +147,7 @@ export default function App() {
       controller.current = null
     }
   }, [analysis])
-  // F toggles fullscreen; ← / → step through landscapes and 1–7 jump to one; Space plays or
+  // F toggles fullscreen; ← / → step through landscapes and 1–8 jump to one; Space plays or
   // pauses a local file. All work in fullscreen.
   // Ignored in form fields (sliders and menus use these keys), with modifiers and on auto-repeat.
   useEffect(() => {
@@ -182,7 +185,7 @@ export default function App() {
 
   // The selection is kept across landscapes; Options says when this one renders Standard instead.
   const quality = renderedQuality(selectedQuality, supportsHighQuality(scene))
-  const { nocturne: NocturneScene, 'lavender-peaks': LavenderPeaksScene, 'crimson-horizon': CrimsonHorizonScene, starsector: StarsectorScene, redline: RedlineScene, delirium: DeliriumScene } = loaded
+  const { nocturne: NocturneScene, 'lavender-peaks': LavenderPeaksScene, 'crimson-horizon': CrimsonHorizonScene, starsector: StarsectorScene, redline: RedlineScene, delirium: DeliriumScene, transmission: TransmissionScene } = loaded
 
   return (
     <>
@@ -193,6 +196,8 @@ export default function App() {
           ? <BloomScene playing={source === 'file' ? local.status === 'playing' : capture.status === 'connected' && bloomFloating} musicFeatures={analysis.musicFeatures!} onRenderTime={analysis.recordRenderTime} reactivity={reactivity} quality={quality} />
           : scene === 'lavender-peaks'
             ? LavenderPeaksScene && <LavenderPeaksScene quality={quality} musicFeatures={analysis.musicFeatures!} reactivity={reactivity} />
+            : scene === 'transmission'
+              ? TransmissionScene && <TransmissionScene quality={quality} />
             : scene === 'delirium'
               ? DeliriumScene && <DeliriumScene quality={quality} musicFeatures={analysis.musicFeatures!} reactivity={reactivity} />
             : scene === 'redline'

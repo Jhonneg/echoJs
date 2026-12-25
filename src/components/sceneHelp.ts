@@ -3,6 +3,14 @@ import type { SceneId } from '../scenes/scene'
 // UI06: how each landscape reacts, as short "trigger → effect" pairs for the Options panel.
 // Wording approved by the owner on 2026-12-17; it replaces the earlier help paragraphs.
 export const sceneHelp: Record<SceneId, readonly (readonly [trigger: string, effect: string])[]> = {
+  transmission: [
+    ['Preview', 'Analog snow rolls across the screen, even during playback'],
+    ['Screen light', 'Colors the bezel and the floor around the TV'],
+    ['Camera', 'Drifts slowly around the television'],
+    ['Mouse', 'Shifts the viewing angle'],
+    ['Mouse leaves', 'Eases back to the drifting view'],
+    ['Reduced motion', 'Freezes the static and centers the camera'],
+  ],
   bloom: [
     ['Music playing', 'The monolith floats, then settles when the music stops'],
     ['Bass', 'Aurora light fills the sky'],

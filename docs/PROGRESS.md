@@ -4,6 +4,49 @@ Owner workflow from 2026-12-17 onward — commit each completed task locally. Pu
 
 On 2026-12-24 the 39 unpushed commits were regrouped into 13 with identical final files, and the hashes in these docs were updated to match. For checks made before that, a hash names the commit that now holds the version that was tested. Several smaller commits may be folded into it, so its test count can differ from the one recorded.
 
+## Transmission · Screen-driven lighting — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
+
+[Desktop](evidence/transmission/lighting.jpg) · [Portrait](evidence/transmission/lighting-portrait.jpg) · [Split-color test only](evidence/transmission/lighting-split.png)
+
+- Owner approved lighting. Added `screenLight.ts` and updated `TransmissionScene.tsx`, `Television.tsx` and `floor.ts` to sample one 2D picture for the bezel, trim and floor before drawing the mirror. The 3D model, camera, snow and audio are unchanged. Updated the picker card, Options help, README, asset register, motion and decision notes. Added a layer and framing check in `tests/transmission.test.ts`. Followed WORKFLOW.md because the project phase skill is unavailable.
+- Lint, typecheck, build, all 100 test files, whitespace and 2,059 local links passed. The existing bundle warning remains. Playwright checked 1440 × 810 and 390 × 844. Two reduced-motion captures with different mouse positions matched byte for byte. Switching to Low at 1280 × 720 kept the generated tone player advancing from 0:01 to 0:03 with a 960 × 540 buffer. Headless Brave detected zero tile dropouts in 299 frames each on Standard and Low.
+- A temporary copy of the build held the camera centered and supplied black, red, blue and split test pictures. With red on the left and blue on the right the floor patches outside the mirror changed from black to RGB (44,0,0) and (0,0,51). The left bezel changed from (9,21,30) to (59,21,30), the right from (9,19,26) to (9,19,51). Across 195 normal snow samples, mean green held between 49.6 and 50.7 on the left bezel and 40.0 and 40.8 on the left floor. Test colors do not ship. Real music, native capture and device performance were not tested.
+
+Next action is owner review before the first 2D broadcast channels. Playback still shows static. No commit or push.
+
+## Transmission · Animated 2D static and CRT effects — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
+
+[Silent 6.56 s preview](evidence/transmission/static.mp4) · [Desktop](evidence/transmission/static.jpg) · [Portrait](evidence/transmission/static-portrait.jpg)
+
+- Owner approved proceeding with animated static and CRT effects. Added `src/scenes/transmission/crt.ts`, updated the picture material and reduced-motion wiring in `Television.tsx` and `TransmissionScene.tsx`, and updated Options help, README, MOTION and DECISIONS. The 3D model, camera, floor and audio code are unchanged. The picture stays on static during playback. Used WORKFLOW.md because the project phase skill is unavailable.
+- Passed lint, typecheck, production build, all 100 test files, local Markdown links and whitespace checks. Existing bundle warning remains. Playwright checked 1440 × 810 and 390 × 844. Reduced-motion desktop screenshots before and after mouse movement were byte-identical. On Low the generated tone player advanced from 0:01 to 0:04 with a 960 × 540 buffer at 1280 × 720.
+- Headless Brave production checks found no tile dropouts in 297 Standard and 270 Low frames. Over 194 samples on Standard, the mean green channel in a central screen patch ranged from 199 to 203 out of 255 and a reflection patch from 126 to 132. The silent clip was encoded from the generated browser frames. No native audio capture, real music or device performance review.
+
+Next action is owner review of the static before the separate screen-driven lighting phase. No commit or push.
+
+## Transmission · 3D Void and 2D TV picture — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
+
+[Silent camera motion](evidence/transmission/orbit.mp4) · [Center](evidence/transmission/front.jpg) · [Angle](evidence/transmission/angle.jpg) · [Portrait](evidence/transmission/portrait-3d.jpg)
+
+- Owner approved the 3D set and camera with all broadcast content in 2D. Replaced the flat preview in `src/scenes/transmission/` with a perspective scene, modeled TV, curved glass over a separate planar signal, and a rough floor with a live mirrored view. Original artwork supplies the front textures including the grille, light and still static. No broadcast animation or audio changes. Portrait framing widened slightly to clear the rear corners during motion.
+- Updated the card, Options help, README, motion guide, decisions and asset register. Added `tests/transmission.test.ts` and restored the shared five-entry minimum for scene help. The project phase skill was unavailable, so this pass followed WORKFLOW.md.
+- Typecheck, lint, build and 100 test files passed. Detailed run counted 572 passes and the two known voice TODOs VC01 and VC01b. Existing bundle warning remains. Tests check the flat picture, curved cover, camera at 30/60/120 Hz, reduced motion, and framing across four aspect ratios.
+- Playwright checked 1440 × 810 and 390 × 844. With reduced motion, desktop screenshots matched byte for byte before and after mouse movement. Headless Brave found zero tile dropouts on Standard (297 frames) and Low (295 frames). The silent clip uses 84 browser screenshots over 8.16 s with scripted mouse movement. Its cadence is limited by screenshot capture. No real music, native capture or owner-device performance test.
+
+Next action is owner review of this 3D pass before animated 2D static. No commit or push.
+
+## Transmission · Void composition — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
+
+[Desktop at 1440 × 810](evidence/transmission/desktop.jpg) · [Portrait at 390 × 844](evidence/transmission/portrait.jpg)
+
+The owner chose the Void and BIDU ELETRONICS. Open Transmission with key 8 or the last landscape card. This first composition is a still, including the snow, LED and reflection. There is no animated signal, broadcast or music response yet. The project phase skill was unavailable, so this pass followed WORKFLOW.md.
+
+Added the local WebP and responsive canvas in `src/scenes/transmission/`, the picker thumbnail, App loader, scene order, help, controls palette, shortcut hint and related tests. Updated README, DECISIONS and the asset register. No changes to audio.
+
+Typecheck, lint, build, 2,047 local links, whitespace and 99 test files passed. Individual run with isolation disabled counted 569 passes and two known voice TODOs (VC01 and VC01b). Existing bundle warning remains. Playwright on localhost showed the antenna tips and reflection at both sizes, the 8 shortcut and card selection worked, and Low/Standard buffers measured 1080 × 608 and 1440 × 810 on desktop. The 45 s generated tone player's elapsed time advanced from 0:01 to 0:05 across a switch to Crimson Horizon and back. No console errors observed. Existing Three clock and WebGL readback warnings appeared. Native capture, audible output, real music and device performance were not checked.
+
+Next action is owner review of the framing before the television detail phase. No push.
+
 ## Bloom · Water removed, monolith only hovers — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
 
 [Watch a quiet part, build, drop and loud section](evidence/bloom/hover/hover.mp4) · [The hover's path over 20 s](evidence/bloom/hover/path.jpg) · [Frames](evidence/bloom/hover/frames.jpg). The clip is silent and scripted.

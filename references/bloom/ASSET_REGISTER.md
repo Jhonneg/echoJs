@@ -101,3 +101,11 @@ No new visual assets or dependencies. Existing authored procedural geometry/mate
 ## Lavender Peaks · Windflower Ridge — 2026-12-15
 
 The three WebP layers and two geometry files in `public/models/windflower/` come from the project's Blender dawn study via `scripts/lavender-export.py`. The study was built by `scripts/lavender-blockout.py`. No external models, image generation outputs or recorded media ship in the scene. The three generated paintings in `references/lavender-peaks/` informed the composition only.
+
+## Transmission preview — 2026-12-24
+
+Generated for ECHO with OpenAI ImageGen from a text description of the owner's chosen Void and BIDU ELETRONICS direction. No external source image, third-party stock license or attribution supplied. The local preview uses `src/scenes/transmission/void.webp` (1672 × 941, 276,432 bytes, converted from the generated PNG at WebP quality 95) and `src/assets/landscapes/transmission.webp` (640 × 360, 21,014 bytes, downsampled from the browser canvas). Owner visual review pending.
+
+The Transmission 3D pass reuses the same local artwork as a UV texture for the faceplate, controls and flat screen. The case, curved glass, aerials, feet, cord and floor are original procedural geometry. The updated 640 × 360 card (18,380 bytes) is a reduced-motion browser render of this scene.
+
+Transmission lighting pass — refreshed the local 640 × 360 picker card (18,326 bytes) from the reduced-motion view with the new bezel and floor lighting. The split-color screenshot in the evidence folder is generated test imagery only.

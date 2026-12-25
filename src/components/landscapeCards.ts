@@ -10,4 +10,5 @@ export const landscapePictures: Record<SceneId, string> = {
   starsector: new URL('../assets/landscapes/starsector.webp', import.meta.url).href,
   redline: new URL('../assets/landscapes/redline.webp', import.meta.url).href,
   delirium: new URL('../assets/landscapes/delirium.webp', import.meta.url).href,
+  transmission: new URL('../assets/landscapes/transmission.webp', import.meta.url).href,
 }

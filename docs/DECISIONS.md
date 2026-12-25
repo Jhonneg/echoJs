@@ -1447,3 +1447,19 @@ The owner approved replacing each landscape's help paragraph with a short "trigg
 ## 2026-12-17 — Auto-hide controls (UI01)
 
 The owner approved hiding the controls while music plays so they do not compete with the scenes. Use 3 s without input and wake on any mouse movement, even though moving the mouse to look around also brings them back; a bottom-only reveal zone was considered and rejected as harder to discover. Hide only by opacity and pointer events, so the controls stay focusable and in the accessibility tree. Touch sends its mouse events and click after the controls reappear, so the hook discards those from the revealing tap when they land on a control. Hover and keyboard focus keep them visible, but focus left by a mouse click does not. Fullscreen keeps hiding the menu completely.
+
+## 2026-12-24 — Transmission in the Void
+
+The owner chose the Void and the spelling BIDU ELETRONICS. A centered CRT and its reflection are the only focal points. The camera stays fixed. For the first composition review a single local image keeps the case, screen and reflected light aligned across aspect ratios. The snow and light in this preview are baked into the image. A working broadcast needs a separate screen and lighting pass.
+
+## 2026-12-24 — Transmission separates the 3D set from the 2D picture
+
+The owner approved perspective, gentle drift and mouse parallax with all TV content kept in 2D. Model the cabinet and glass separately from a flat signal plane. Use the existing artwork for the markings and static so the center view stays familiar. A second camera mirrors the set across the floor, allowing the reflection to move with the viewpoint. Portrait framing leaves a little extra room for the rear corners.
+
+## 2026-12-24 — Transmission · CRT static
+
+The 2D picture uses procedural snow with a shared time value set before the mirror pass. This keeps the picture and reflection on the same field. Reduced motion uses the original still artwork, preserving the existing centered view and picker thumbnail.
+
+## 2026-12-24 — Transmission · Light from the 2D picture
+
+The flat picture alone feeds a small 128 × 96 light texture before the reflection and main view render. The cabinet samples nearby color. The floor samples the lower screen and blends toward a wider average with distance. Sampling blurred levels keeps fine snow from flashing across the room and avoids reading pixels back to the CPU. The mirror still supplies the distinct reflected image. No audio signal or channel-specific color drives the light.
