@@ -61,7 +61,9 @@ export function lit(pen: Pen, x: number, y: number, h: number, p: Pose, color: s
 
 // A row of people from behind, painted once in two poses that take turns.
 export function crowd(seed: number, width: number, r: number, raised: number, color: string, edge: string) {
-  return [0, 1].map(turn => layer(width, 260, pen => {
+  // Keep the hand positions alongside each pose for the live glow sticks.
+  const hands: { x: number, y: number, side: number }[][] = [[], []]
+  const pictures = [0, 1].map(turn => layer(width, 260, pen => {
     for (const [tint, dx, dy] of [[edge, 0, -r * .14], [color, 0, 0]] as const) {
       const random = seeded(seed)
       pen.fillStyle = pen.strokeStyle = tint
@@ -80,6 +82,7 @@ export function crowd(seed: number, width: number, r: number, raised: number, co
         pen.fill()
         if (up) for (const side of both ? [-1, 1] : [random() < .5 ? -1 : 1]) {
           const reach = turned ? 1 : .72, hx = x + side * r * (1.1 + lean) + dx, hy = y - r * 2.5 * reach
+          if (tint === color && (side === 1 || !both)) hands[turn].push({ x: hx, y: hy - r * .4, side })
           pen.lineWidth = r * .52
           pen.beginPath(); pen.moveTo(x + side * r * 1.15 + dx, y + r * 1.4); pen.lineTo(x + side * r * (1.6 - turned * .25) + dx, y - r * .4 * reach); pen.lineTo(hx, hy); pen.stroke()
           pen.beginPath(); pen.arc(hx, hy - r * .15, r * .36, 0, 7); pen.fill()
@@ -87,4 +90,5 @@ export function crowd(seed: number, width: number, r: number, raised: number, co
       }
     }
   }))
+  return pictures.map((picture, i) => ({ picture, hands: hands[i] }))
 }

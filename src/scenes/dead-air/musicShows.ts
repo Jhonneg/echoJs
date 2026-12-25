@@ -1,12 +1,11 @@
 // Programmes about music itself: a rave and a DJ. Everyone in them
 // is invented. Kicks move bodies, mids swing the lights, treble is the small bright things.
+import { createRaveMotion, moveRave, type RaveMotion } from './raveMotion.ts'
+import type { Signal } from './signal.ts'
 import { drawDJ, drawArms } from './waxDJ.ts'
 import { createPerformance, perform } from './waxMotion.ts'
 import { crowd, lit, standing, type Pose } from './people.ts'
 import { disc, fade, glow, H, layer, letters, shape, TAU, W, wave, type Pen, type Show } from './paint.ts'
-
-// People can't move as sharply as a drum, so they follow it a moment later.
-const follow = (from: number, to: number, dt: number, time: number) => from + (to - from) * (1 - Math.exp(-dt / time))
 
 function beam(pen: Pen, x: number, y: number, angle: number, long: number, width: number, color: string, power: number) {
   const dx = Math.cos(angle), dy = Math.sin(angle), g = pen.createLinearGradient(x, y, x + dx * long, y + dy * long)
@@ -35,9 +34,14 @@ function laser(pen: Pen, x: number, y: number, angle: number, color: string, pow
 }
 function paper(count: number) {
   const bits = Array.from({ length: count }, (_, i) => ({ x: i * 97 % W, y: -(i * 53 % 400) - 10, turn: i, fall: 90 + i * 31 % 110, hue: i * 67 % 360 }))
-  let out = 0
-  return (pen: Pen, drop: number, dt: number) => {
-    out = Math.max(out - dt / 5, drop > .25 ? 1 : 0)
+  let out = 0, visit = -1
+  return (pen: Pen, s: Signal, dt: number) => {
+    if (visit !== s.changes) {
+      visit = s.changes
+      out = 0
+      for (const b of bits) b.y = -(b.turn * 53 % 400) - 10
+    }
+    out = Math.max(out - dt / 5, s.drop > .25 ? 1 : 0)
     for (const b of bits) {
       if (b.y > H + 10 && out > 0) b.y = -10 - b.turn * 7 % 90
       if (b.y > H + 10 || (out <= 0 && b.y < 0)) continue
@@ -52,6 +56,61 @@ function paper(count: number) {
 // ---------------------------------------------------------------------------------------------
 // The rave. A warehouse, a wall of lights that knows three tricks, lasers and a bouncing floor.
 const smile = ['..#######..', '.#########.', '###########', '###..#..###', '###..#..###', '###########', '#.#######.#', '##.#####.##', '.##.....##.', '..#######..']
+// The same three wall graphics, with a different accent on each one.
+function lightWall(pen: Pen, s: Signal, p: RaveMotion, hue: number) {
+  const trick = Math.floor(s.beats / 16) % 3
+  for (let y = 0; y < 14; y++) for (let x = 0; x < 28; x++) {
+    const cx = x - 13.5, cy = y - 6.5
+    let on = 0, shade = hue, light = 60
+    if (trick === 0) {
+      const band = Math.min(5, Math.floor(Math.abs(cx) / 2.34))
+      const top = Math.round(13 * p.peaks[band])
+      on = 13 - y <= Math.round(13 * s.bands[band]) ? 1 : 0
+      shade += (13 - y) * 9
+      if (top && 13 - y === top) { on = 1; light = 85 }
+    } else if (trick === 1) {
+      const d = Math.abs(cx) * .8 + Math.abs(cy)
+      const ripple = Math.max(0, 1 - Math.abs(d - p.age * 38) / 2.3) * p.strength
+      on = Math.max(ripple, Math.max(0, Math.sin(d * .9 - s.clock * 7)) ** 2 * (.35 + .65 * s.level))
+      shade += d * 9
+      light += 22 * ripple
+    } else {
+      const row = Math.floor(cy + 5 - .9 * s.kick), col = Math.floor(cx + 5.6)
+      const wink = row === 3 && (col === 6 || col === 7) && s.snare > .6
+      const yellow = smile[row]?.[col] === '#' || wink
+      on = yellow ? .75 + .25 * s.kick : .1
+      if (yellow) shade = 52
+    }
+    pen.fillStyle = `hsla(${shade},100%,${light}%,${.1 + .82 * on})`
+    pen.fillRect(121 + x * 14.3, 62 + y * 13.4, 11.5, 10.6)
+  }
+}
+
+function rig(pen: Pen, s: Signal, p: RaveMotion, hue: number) {
+  pen.globalCompositeOperation = 'lighter'
+  // Pinch both fans on a build. On a drop the outer rays spread past the stacks.
+  const spread = (.105 + .11 * s.mid) * (1 - .65 * s.strain) + .18 * s.drop
+  const angle = .57 + .22 * Math.sin(p.sweep) + .48 * p.aim
+  const power = .26 + .33 * s.high + .2 * s.energy + .2 * s.snare
+  for (const side of [-1, 1]) {
+    const x = 320 + 268 * side
+    for (let i = -3; i <= 3; i++) {
+      const a = angle + i * spread
+      laser(pen, x, 96, side < 0 ? a : Math.PI - a, `${hue + 150 + i * 5},100%,62%`, power * (1 - Math.abs(i) * .12))
+    }
+    glow(pen, x, 96, 16 + 10 * s.snare, [[0, '#ffeafa'], [1, '#ff1ebe00']])
+    for (let i = 0; i < 4; i++) {
+      const lamp = p.lamps[i], lx = 320 + side * (253 - i * 71)
+      const tint = hue + i * 21
+      const aim = Math.PI / 2 + side * (.45 * Math.sin(p.sweep * .8 + i * .8) + .32 * s.strain)
+      beam(pen, lx, 58, aim, 365, 38 + 34 * lamp, `${tint},100%,60%`, .13 + .27 * s.mid + .48 * lamp)
+      disc(pen, lx, 58, 6 + lamp * 3, `hsla(${tint},100%,80%,${.45 + .55 * lamp})`)
+      if (lamp > .04) glow(pen, lx, 58, 33, [[0, `hsla(${tint},100%,75%,${lamp})`], [1, '#ffffff00']])
+    }
+  }
+  pen.globalCompositeOperation = 'source-over'
+}
+
 export function rave(): Show {
   const hall = layer(W, H, pen => {
     pen.fillStyle = fade(pen, 0, 0, 0, H, [[0, '#0a0524'], [.6, '#1c0a4a'], [1, '#080318']])
@@ -68,45 +127,55 @@ export function rave(): Show {
     for (const x of [52, 588]) for (let i = 0; i < 4; i++) { pen.fillStyle = '#0c0626'; pen.fillRect(x - 44, 110 + i * 48, 88, 45); disc(pen, x - 20, 132 + i * 48, 15, '#241357'); disc(pen, x + 20, 132 + i * 48, 15, '#241357') }
   })
   const rows = [crowd(3, W + 120, 10, .55, '#2a0f5c', '#ff4fc3'), crowd(11, W + 120, 17, .5, '#150638', '#7a5cff'), crowd(27, W + 120, 29, .42, '#06020f', '#22d8ff')] as const
-  const confetti = paper(70), hop = [0, 0, 0]
-  let sweep = 0
+  const p = createRaveMotion(), confetti = paper(70)
   return (pen, s, _time, dt) => {
-    sweep += dt * (.3 + 1.1 * s.mid + .8 * s.build)
+    moveRave(p, s, dt)
     const hue = [190, 315, 120, 45][Math.floor(s.beats / 32) % 4]
     pen.drawImage(hall, 0, 0)
-    // The wall: level bars, then travelling diamonds, then a face that bops.
-    const trick = Math.floor(s.beats / 16) % 3
-    for (let y = 0; y < 14; y++) for (let x = 0; x < 28; x++) {
-      const cx = x - 13.5, cy = y - 6.5
-      let on = 0, shade = hue
-      if (trick === 0) { const tall = 1 + 13 * s.bands[Math.min(5, Math.floor(Math.abs(cx) / 2.34))]; on = 13 - y < tall ? 1 : 0; shade = hue + (13 - y) * 9 }
-      else if (trick === 1) { const d = Math.abs(cx) * .8 + Math.abs(cy); on = Math.max(0, Math.sin(d * .9 - s.clock * 7)) ** 2 * (.35 + .65 * s.level); shade = hue + d * 9 }
-      else { const row = smile[Math.floor(cy + 5 - .9 * s.kick)], c = row?.[Math.floor(cx + 5.6)]; on = c === '#' ? .75 + .25 * s.kick : .1; shade = c === '#' ? 52 : hue }
-      pen.fillStyle = `hsla(${shade},100%,60%,${.1 + .82 * on})`
-      pen.fillRect(121 + x * 14.3, 62 + y * 13.4, 11.5, 10.6)
+    lightWall(pen, s, p, hue)
+    // The cones breathe with sustained bass. The bright rim punches on the kick.
+    for (const x of [52, 588]) for (let i = 0; i < 4; i++) for (const side of [-20, 20]) {
+      const cx = x + side, cy = 132 + i * 48
+      const r = 8 + 5 * s.bass + 4 * s.kick
+      disc(pen, cx, cy, r, `hsl(${hue + 40},95%,${30 + 42 * s.kick}%)`)
+      disc(pen, cx, cy, r - 3, '#120934')
+      disc(pen, cx, cy, r * .38, `hsl(${hue},92%,${22 + 48 * s.bass}%)`)
     }
-    for (const x of [52, 588]) for (let i = 0; i < 4; i++) for (const side of [-20, 20]) disc(pen, x + side, 132 + i * 48, 6 + 9 * s.bass, `hsl(${hue + 40},90%,${22 + 30 * s.kick}%)`)
     glow(pen, 320, 250, 330, [[0, `hsla(${hue},100%,60%,${.2 + .3 * s.bass})`], [1, `hsla(${hue},100%,50%,0)`]])
+    rig(pen, s, p, hue)
     // The booth.
     pen.fillStyle = '#0a0424'
     pen.fillRect(238, 248, 164, 70)
-    const cue: Pose = { ...standing, nod: .02 * s.kick, left: [.7, 1], right: s.strain > .3 || s.drop > .2 ? [2.7, 3] : [.8, 1.1] }
+    const cue: Pose = {
+      ...standing, nod: .04 * s.kick, bend: .45 * s.kick, lean: .05 * p.aim,
+      left: [.7 + .2 * s.snare, 1], right: [.8 + 1.9 * p.raise, 1.1 + 1.9 * p.raise],
+    }
     lit(pen, 320, 330, 168, cue, '#0a0424', `hsl(${hue},100%,70%)`)
     pen.fillStyle = '#12082f'
     pen.fillRect(232, 252, 176, 70)
     pen.fillStyle = `hsl(${hue},100%,65%)`
     for (let i = 0; i < 12; i++) { const v = 5 + 44 * s.bands[i < 6 ? 5 - i : i - 6]; pen.fillRect(242 + i * 13.3, 312 - v, 9, v) }
-    pen.globalCompositeOperation = 'lighter'
-    const spread = .16 + .2 * s.mid, power = .28 + .5 * s.high + .22 * s.energy
-    for (const [x, base, dir] of [[52, .75, 1], [588, Math.PI - .75, -1]] as const) for (let i = -3; i <= 3; i++) laser(pen, x, 96, base + dir * (.42 * Math.sin(sweep) + i * spread), `${hue + 150},100%,62%`, power * (1 - Math.abs(i) * .12))
-    for (let i = 0; i < 8; i++) beam(pen, 60 + i * 74, 42, Math.PI / 2 + .55 * Math.sin(sweep * .8 + i * .8), 380, 42, `${hue + i * 14},100%,60%`, .16 + .42 * s.mid)
-    pen.globalCompositeOperation = 'source-over'
     rows.forEach((row, i) => {
-      hop[i] = follow(hop[i], s.kick, dt, .035 + .02 * i)
-      const y = [196, 226, 268][i] - hop[i] * [13, 20, 30][i]
-      pen.drawImage(row[Math.floor(s.beats / (i + 1)) % 2], -60 + 9 * wave(s.clock, i), y)
+      const y = [196, 226, 268][i] - p.rows[i] * [21, 30, 41][i]
+      const sway = 9 * wave(s.clock, i) + (i + 1) * 4 * p.aim
+      const pose = row[Math.floor(s.beats / (i + 1)) % 2]
+      pen.drawImage(pose.picture, -60 + sway, y)
+      if (i === 0) return
+      // The paired truss lights have a matching response down on the floor.
+      for (const hand of pose.hands) {
+        const x = hand.x - 60 + sway, base = hand.y + y
+        const bank = Math.max(0, 3 - Math.floor(Math.abs(hand.x - 380) / 80))
+        const lit = p.lamps[bank], size = i === 2 ? 29 : 18
+        const tilt = .38 * hand.side + .42 * p.aim
+        pen.beginPath()
+        pen.moveTo(x, base)
+        pen.lineTo(x + size * Math.sin(tilt), base - size * Math.cos(tilt))
+        pen.lineWidth = 5 + 2 * lit
+        pen.strokeStyle = `hsla(${hue + bank * 21},100%,${64 + 19 * lit}%,${.3 + .3 * s.high + .4 * lit})`
+        pen.stroke()
+      }
     })
-    confetti(pen, s.drop, dt)
+    confetti(pen, s, dt)
   }
 }
 

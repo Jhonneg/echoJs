@@ -4,6 +4,12 @@ Owner workflow from 2026-12-17 onward — commit each completed task locally. Pu
 
 On 2026-12-24 the 39 unpushed commits were regrouped into 13 with identical final files, and the hashes in these docs were updated to match. For checks made before that, a hash names the commit that now holds the version that was tested. Several smaller commits may be folded into it, so its test count can differ from the one recorded.
 
+## Dead Air · No Sleep TV music response — 2026-12-25
+
+Channel 02 only. The crowd jumps in a wave from the stage, mid hits steer the laser fans, and paired lights and glow sticks follow the high hits. The level bars hold their peaks, diamonds ripple and the smiley winks. The existing booth, three crowd layers, confetti and laser spill remain. Timing and tests are in `raveMotion.ts` and `tests/noSleep.test.ts` (`89fb0ed`). Drawing changes are in `musicShows.ts` and the crowd helper in `people.ts`. Motion and decision notes updated.
+
+Lint, typecheck, build, all 101 test files, 17 focused tests and whitespace checks passed. The existing chunk size warning remains. Checked jump timing at 30, 60 and 120 fps. Inspected all three wall graphics in headless Brave at 1280 × 720 with generated audio and no page errors. In Playwright at 390 × 844 with reduced motion, screenshots taken one second apart matched. Real songs, native capture and physical phone performance remain unverified. Awaiting owner review of channel 02.
+
 ## Dead Air · New headlines on 808 News — 2026-12-25
 
 At the owner's request the six headlines are now three: "Astra ran out of tokens again", "5 prompts and it's out" and "They're lucky Opus can't generate images". The last takes two lines so it stays readable. The ticker below them is unchanged. The lettering test in `tests/deadAir.test.ts` now covers the headlines.

@@ -233,7 +233,7 @@ One sine wave. Agitation = Reactivity × (0.2·sound + 0.8·energy + 0.6·charge
 | Programme | Bass | Mids | Treble | On a drop |
 | --- | --- | --- | --- | --- |
 | Commercial (Buy Buy Buy) | Can jumps | Sunburst turns, price pops | Bubbles | Thrown big over wall and floor |
-| Rave (No Sleep TV) | Crowd jumps, speakers swell | Lasers sweep | Lasers brighten | Lasers fan out of the glass |
+| Rave (No Sleep TV) | Speaker rims punch, a jump crosses three rows in 90 ms, diamonds ripple | Laser fans alternate, the DJ leans and the smiley winks | Paired lights chase across the truss and glow sticks echo them | DJ raises an arm, confetti falls, lasers fan out of the glass |
 | News (808 News) | Skyline and reporter bounce, headline changes every 12 hits | Reporter talks, eyebrows lift, searchlight brightens | Wind in the hair | Headlines run round the walls and floor |
 | Arcade (Insert Coin) | Ship fires, ground glows | Invaders march and explode | Stars | Big blocks, and the ship takes off |
 | Kaleidoscope (Eye Candy) | Pattern comes closer, centre brightens | Pattern folds, a ring passes on hits | Glass lights up | The mirrors go on across the room |

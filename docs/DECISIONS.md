@@ -1527,3 +1527,7 @@ The owner compared Dead Air with Transmission and preferred Dead Air. It joins t
 ## 2026-12-25 — Wax Museum character animation trial
 
 Keep the silhouettes and music cues that distinguish each programme. On channel 06 the DJ still wears turquoise, orange and yellow, with six moving bars in the glasses. Shoulders lead the head on a kick so the bounce reads through the small CRT. The left wrist and record share one angular offset during a scratch. The right hand points during builds, drops and the last four beats of an energetic sixteen. Channel changes clear pending gestures so hits from another show cannot trigger a scratch on return. This trial leaves the room, other programmes and shared audio analysis alone.
+
+## 2026-12-25 — No Sleep TV gives each rhythm a visible place
+
+Channel 02 keeps the warehouse, DJ silhouette, crowd, speaker stacks and 16-beat rotation of level bars, diamonds and smiley. Loudness alone made the lights move together. The existing low, mid and high hit signals now drive separate gestures at the speakers and crowd, laser fans and truss respectively. Each crowd pose stores its hand positions so the glow sticks follow the dancers. Beams pass behind the DJ to keep the outline clear on the small screen. No change to the shared analyser, programme schedule or room lighting.
