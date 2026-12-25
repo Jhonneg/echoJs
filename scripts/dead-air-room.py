@@ -2,7 +2,7 @@
 
 ALSOFT_DRIVERS=null blender -b -noaudio --factory-startup --python-exit-code 1 -P scripts/dead-air-room.py -- OUT [--view wide|tall] [--eye left|middle|right] [--width 2560] [--samples 256] [--passes a,b] [--blend FILE] [--shape FILE.glb]
 
-The television is the only thing in the room that changes, and light adds up. So the room is
+The television is the only light in the room that changes, and light adds up. So the room is
 rendered once for each quarter of the screen glowing white, once for the street light through
 the blinds and once for the small lamps on the equipment. The scene multiplies each picture by
 the live colour of its light and adds them, which gives the exact bounce light of any picture.
@@ -38,10 +38,10 @@ rng = Random(8)
 rand = rng.uniform
 
 # Shared with src/scenes/dead-air/frame.ts. Metres, Z up, the camera looks along +Y.
-CAMERA = Vector((0, -4.2, 1.1))
-VIEWS = {'wide': (-.50, 1.70, 2.4), 'tall': (-1.02, 2.02, .56)}  # window at the screen plane: bottom, top, aspect
+CAMERA = Vector((0, -4.2, .85))
+VIEWS = {'wide': (-.50, 1.40, 2.4), 'tall': (-1.30, 1.85, .56)}  # window at the screen plane: bottom, top, aspect
 EYES = {'left': -.36, 'middle': 0, 'right': .36}
-SCREEN = (.88, .66, .95, .05)  # width, height, centre height, bulge toward the viewer
+SCREEN = (.88, .66, .74, .05)  # width, height, centre height, bulge toward the viewer
 
 
 # --- Materials -------------------------------------------------------------------------
@@ -97,7 +97,7 @@ def emitter(name, color, strength):
 
 
 def planks():
-    m = material('Floorboards', (.05, .026, .014), .3, noise=.65, scale=3, bump=.12, stretch=(9, .6, 1))
+    m = material('Floorboards', (.05, .026, .014), .24, noise=.65, scale=3, bump=.12, stretch=(9, .6, 1))
     nodes, links = m.node_tree.nodes, m.node_tree.links
     b = next(n for n in nodes if n.type == 'BSDF_PRINCIPLED')
     coords, turn, brick = (nodes.new(k) for k in ('ShaderNodeTexCoord', 'ShaderNodeMapping', 'ShaderNodeTexBrick'))
@@ -349,12 +349,11 @@ def aerial(face, h, spread=(.5, -.62), length=.62):
         bpy.context.object.data.materials.append(M['chrome'])
 
 
-# The living set stands on a low cabinet with two recorders under it.
+# The set stands on a long, low board with one recorder under it.
 W, H = 1.12, .94
-box('Cabinet top', (1.5, .62, .035), (0, .27, .4025), M['wood'])
-box('Cabinet foot', (1.5, .62, .035), (0, .27, .06), M['wood'])
-for x in (-.73, 0, .73): box('Cabinet side', (.03, .6, .33), (x, .27, .23), M['wood'])
-box('Cabinet back', (1.46, .02, .33), (0, .56, .23), M['black'])
+box('Board', (1.9, .6, .04), (0, .27, .19), M['wood'], .008)
+for x in (-.93, -.36, .36, .93): box('Leg', (.035, .56, .17), (x, .27, .085), M['wood'])
+box('Back', (1.86, .02, .17), (0, .54, .085), M['black'])
 
 
 def recorder(at, w, kind, turn=0.):
@@ -391,143 +390,28 @@ def clock(m, x, z, size):
     for dz in (-.25, .25): box('Colon', (t, .003, t), (x + 1.68*size*.8, -.013, z + dz*size), M['lamp-green'], 0, m)
 
 
-recorder((-.365, .02, .078), .6, 'vcr')
-recorder((-.365, .04, .175), .56, 'deck')
-recorder((.365, .02, .078), .62, 'amp')
-recorder((.365, .05, .215), .58, 'vcr')
-living, tube_glass = television((0, 0, .42), W, H, case='wood', alive=True)
-aerial(living, H)
+recorder((0, .03, .012), .62, 'vcr')
+living, tube_glass = television((0, 0, .21), W, H, case='wood', alive=True)
+aerial(living, H, length=.5)
+plate = bpy.data.curves.new('Badge', 'FONT')
+plate.body, plate.size, plate.extrude, plate.align_x, plate.space_character = 'ECHO', .036, .003, 'CENTER', 1.4
+plate.materials.append(M['paper'])
+badge = bpy.data.objects.new('Badge', plate)
+scene.collection.objects.link(badge)
+badge.matrix_world = living @ Matrix.Translation((.06, -.013, -.385)) @ Matrix.Rotation(pi/2, 4, 'X')
 
 
-def speaker(at, w, h, turn=0., cones=2):
-    m = Matrix.Translation(at) @ Matrix.Rotation(turn, 4, 'Z')
-    box('Speaker', (w, .34, h), (0, .17, h/2), M['wood'], .008, m)
-    box('Baffle', (w*.92, .012, h*.96), (0, -.002, h/2), M['black'], .004, m)
-    z = h*.3
-    for k in range(cones):
-        r = w*(.37 if k == 0 else .2)
-        face = m @ Matrix.Translation((0, -.01, z))
-        loft('Surround', [(2*r*1.12, 2*r*1.12, r*1.12, 0), (2*r*1.1, 2*r*1.1, r*1.1, -.01), (2*r, 2*r, r, -.008), (2*r*.95, 2*r*.95, r*.95, -.016), (2*r*.86, 2*r*.86, r*.86, -.004),
-                          (2*r*.36, 2*r*.36, r*.36, .05*w/.4)], M['cone'], face, False)
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=r*.38, segments=24, ring_count=12)
-        dome = bpy.context.object
-        dome.matrix_world = face @ Matrix.Translation((0, .05*w/.4 + .01, 0)) @ Matrix.Diagonal((1, .45, 1, 1))
-        dome.data.materials.append(M['black'])
-        for p in dome.data.polygons: p.use_smooth = True
-        z = h*.72
+# A few leads wander off into the dark.
+def run(points, kind, radius):
+    tube('Cable', points, radius, M[kind])
 
 
-# Dead sets climb both walls and curve toward the viewer, so the living one lights their sides.
-speaker((-1.02, .12, 0), .42, .86, .12)
-speaker((1.03, .1, 0), .42, .86, -.14)
-television((-1.0, .1, .86), .52, .43, .16, case='beige')
-television((1.06, .12, .86), .6, .47, -.2, case='red', style=1)
-television((-1.02, .16, 1.29), .4, .33, -.06, lean=.02, case='teal')
-television((-1.62, -.12, 0), .74, .6, .42, case='wood', style=1)
-television((-1.6, -.06, .6), .64, .52, .3, case='grey')
-f, _ = television((-1.64, -.08, 1.12), .5, .42, .52, lean=-.03, case='black')
-aerial(f, .42, (.9, -.35), .45)
-television((1.66, -.1, 0), .7, .58, -.45, case='grey')
-television((1.67, -.1, .58), .72, .58, -.36, case='wood', style=1)
-f, _ = television((1.62, -.06, 1.16), .46, .38, -.6, lean=.03, case='beige')
-aerial(f, .38, (.3, -.8), .5)
-television((1.1, .16, 1.33), .38, .31, .1, lean=-.02, case='black')
-television((-2.2, -.62, 0), .68, .56, .78, case='black')
-television((-2.24, -.6, .56), .58, .47, .92, case='red', style=1)
-television((-2.26, -.55, 1.03), .5, .41, .66, case='beige')
-television((2.22, -.66, 0), .78, .64, -.82, case='wood', style=1)
-television((2.24, -.62, .64), .6, .49, -.7, case='teal')
-television((2.26, -.6, 1.13), .52, .43, -.95, case='grey')
-television((-2.25, -1.55, 0), .6, .5, 1.12, case='grey')
-television((2.3, -1.6, 0), .56, .46, -1.2, case='beige')
-# One has fallen on its back and still faces the ceiling.
-television((1.28, -.78, .02), .4, .33, -.5, tilt=-.42, case='teal')
-
-
-# Cables run from every pile to the living set, over the boards and down the walls.
-def run(points, kind=None, radius=None):
-    kinds = ['rubber']*7 + ['cable-red', 'cable-yellow', 'cable-white']
-    tube('Cable', points, radius or rng.choice((.004, .0055, .0055, .008, .011)), M[kind or rng.choice(kinds)])
-
-
-for i in range(34):
-    side = -1 if i % 2 else 1
-    r = rand(.004, .009)
-    x, y = side*rand(.85, 2.2), rand(-.9, -.25)
-    points, reach = [], rand(.35, 1.75)
-    steps = rng.randint(6, 9)
-    for k in range(steps + 1):
-        t = k / steps
-        points.append((x*(1-t) + side*rand(.0, .55)*t + rand(-.2, .2), y - reach*sin(pi*t)*rand(.6, 1.1) + (.25 - y)*t*t, .006 + r + rand(0, .012)))
-    points.append((side*rand(.1, .6), .5, .05))
-    run(points, radius=r)
-for i in range(9):   # toward the viewer and out of the picture
-    x, points = rand(-1.5, 1.5), []
-    for k in range(8):
-        points.append((x + rand(-.22, .22) + (rand(-1, 1)*.4 if k > 4 else 0), -.1 - k*.42, .012 + rand(0, .01)))
-    run([(x*.4, .3, .03)] + points)
-for i in range(26):  # hanging loops behind the piles
-    a, b = Vector((rand(-2.5, 2.5), BACK-rand(.04, .3), TOP-rand(0, .25))), Vector((rand(-2.4, 2.4), BACK-rand(.1, .5), rand(1.0, 1.75)))
-    drop = rand(.15, .8)
-    run([a.lerp(b, t) - Vector((0, 0, drop*4*t*(1-t))) for t in (k/8 for k in range(9))])
-for i in range(10):
-    x = rng.choice((-1, 1))*rand(.7, 2.3)
-    run([(x+rand(-.05, .05)*k, BACK-rand(.03, .06), TOP - k*TOP/7) for k in range(8)])
-
-
-# Things somebody left behind.
-def tapes(at, count, turn=0.):
-    x, y, z = at
-    for k in range(count):
-        m = Matrix.Translation((x + rand(-.012, .012), y + rand(-.012, .012), z + .0135 + k*.027)) @ Matrix.Rotation(turn + rand(-.16, .16), 4, 'Z')
-        box('Tape', (.188, .104, .025), (0, 0, 0), M['black'], .002, m)
-        box('Label', (.14, .002, .016), (0, -.0525, 0), M['paper'] if rng.random() < .8 else M['red'], 0, m)
-
-
-tapes((-.78, -.62, 0), 7, .3)
-tapes((-.62, -.86, 0), 3, -.35)
-tapes((.93, -.42, 0), 5, -.2)
-tapes((-1.6, -.05, 1.54), 2, .4)
-tapes((.42, .02, 1.36), 2, .1)
-box('Loose tape', (.188, .104, .025), (-.3, -.98, .013), M['black'], .002, turn=.7)
-box('Label', (.14, .06, .001), (-.3, -.98, .0262), M['paper'], 0, turn=.7)
-mug = Matrix.Translation((-.02, -1.12, 0))
-cylinder('Mug', .036, .088, (0, 0, .044), M['mug'], mug, 'Z', top=.041)
-cylinder('Tea', .034, .002, (0, 0, .0885), M['black'], mug, 'Z')
-tube('Handle', [(.036, 0, .07), (.07, 0, .072), (.072, 0, .028), (.036, 0, .02)], .005, M['mug'], matrix=mug)
-
-
-def leaf(base, tip, size, twist):
-    """A split leaf: a heart cut by deep notches, folded along its rib and drooping at the end."""
-    along = (tip - base).normalized()
-    across = along.cross(Vector((0, 0, 1))).normalized()
-    across = (Matrix.Rotation(twist, 3, along) @ across).normalized()
-    up = across.cross(along)
-    vertices, faces, n = [tip], [], 120
-    for i in range(n):
-        a = 2*pi*i/n - pi
-        heart = .56*(1 + .42*cos(a))*(1 - .5*exp(-((abs(a)-pi)/.28)**2))
-        notch = max(0, cos(a*8.5))**5 if .45 < abs(a) < 2.6 else 0
-        r = size*heart*(1 - .52*notch)
-        u, v = r*cos(a) + size*.24, r*sin(a)*1.05
-        vertices.append(tip + along*u + across*v + up*(.32*abs(v) - .75*max(0, u)**2/size - .1*u))
-    vertices[0] = tip + along*size*.1
-    faces = [(0, 1+i, 1+(i+1) % n) for i in range(n)]
-    mesh('Leaf', vertices, faces, M['leaf'], True)
-    middle = base.lerp(tip, .5) + Vector((0, 0, .1))
-    tube('Stem', [base, middle, tip + along*size*.12], .006, M['leaf'], True)
-
-
-def plant(at, height, count, reach):
-    at = Vector(at)
-    cylinder('Pot', .12, .22, at + Vector((0, 0, .11)), M['pot'], axis='Z', top=.155)
-    for i in range(count):
-        a = 2.4*i + rand(-.3, .3)
-        z = height*(.45 + .55*(i+1)/count)
-        leaf(at + Vector((0, 0, .2)), at + Vector((cos(a)*reach*rand(.5, 1), sin(a)*reach*rand(.4, .9), z)), rand(.2, .33), rand(-.5, .5))
-
-
-plant((-1.42, -1.15, 0), .95, 11, .4)
+for kind, radius, points in (
+        ('rubber', .008, [(-.5, .5, .1), (-.98, .42, .02), (-1.25, .02, .009), (-1.05, -.5, .009), (-1.6, -.72, .009), (-2.7, -.4, .009)]),
+        ('cable-red', .0045, [(-.3, .5, .1), (-1.02, .5, .02), (-1.42, .16, .006), (-1.2, -.3, .006), (-1.62, -.5, .006), (-2.7, -.62, .006)]),
+        ('cable-yellow', .0045, [(-.3, .5, .1), (-1.04, .52, .02), (-1.5, .2, .006), (-1.3, -.24, .006), (-1.7, -.44, .006), (-2.7, -.5, .006)]),
+        ('rubber', .0065, [(.5, .5, .1), (1.0, .45, .02), (1.35, .3, .008), (1.75, .42, .008), (1.9, .9, .02), (1.9, .98, .3)])):
+    run(points, kind, radius)
 
 
 def cat(at, turn):
@@ -550,7 +434,7 @@ def cat(at, turn):
     tube('Tail', [(0, -.1, .045), (.1, -.17, .025), (.22, -.12, .022), (.27, .02, .022), (.22, .11, .024)], .021, M['fur'], matrix=m)
 
 
-cat((.5, -1.0, 0), .3)
+cat((.63, -.6, 0), .36)
 
 
 # --- Lights ----------------------------------------------------------------------------
@@ -595,7 +479,7 @@ street.energy, street.spot_size, street.spot_blend, street.shadow_soft_size = 30
 street.color = (.42, .72, 1)
 street_lamp = bpy.data.objects.new('Street', street)
 scene.collection.objects.link(street_lamp)
-origin, target = Vector((-5.4, -8.6, 4.6)), Vector((.35, .8, 1.22))
+origin, target = Vector((-5.4, -8.6, 4.6)), Vector((.55, .8, 1.15))
 street_lamp.matrix_world = Matrix.Translation(origin) @ (target - origin).to_track_quat('-Z', 'Y').to_matrix().to_4x4()
 gate = origin.lerp(target, .4)
 frame = Matrix.Translation(gate) @ (target - origin).to_track_quat('-Z', 'Y').to_matrix().to_4x4()
@@ -674,7 +558,7 @@ def export_shape(path):
     eyes = [CAMERA + Vector((x, y, z)) for x in (-.45, .45) for y in (0, .4) for z in (-.2, .2)]
     vertices, faces = [], []
     for obj in list(scene.objects):
-        if obj.type not in ('MESH', 'CURVE', 'META') or obj is glow or obj is tube_glass: continue
+        if obj.type not in ('MESH', 'CURVE', 'META', 'FONT') or obj is glow or obj is tube_glass: continue
         if obj.matrix_world.translation.y < -3 or obj.name.startswith('Frame'): continue
         if obj.type == 'CURVE': obj.data.bevel_resolution, obj.data.resolution_u = 2, 8
         for mod in list(obj.modifiers): obj.modifiers.remove(mod)
@@ -706,7 +590,7 @@ if option('shape', ''):
     sys.exit()
 
 # How bright each light is before square-root encoding; the scene divides by the same numbers.
-GAIN = {'tl': .8, 'tr': .8, 'bl': .8, 'br': .8, 'street': 1., 'lamps': .8}
+GAIN = {'tl': .5, 'tr': .5, 'bl': .5, 'br': .5, 'street': 1., 'lamps': .8}
 
 
 def encode(gain):

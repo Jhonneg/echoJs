@@ -4,7 +4,30 @@ Owner workflow from 2026-12-17 onward — commit each completed task locally. Pu
 
 On 2026-12-24 the 39 unpushed commits were regrouped into 13 with identical final files, and the hashes in these docs were updated to match. For checks made before that, a hash names the commit that now holds the version that was tested. Several smaller commits may be folded into it, so its test count can differ from the one recorded.
 
-## Dead Air · 3D room and first look — IMPLEMENTED ON BRANCH `dead-air`, OWNER REVIEW PENDING — 2026-12-24
+## Dead Air · Plays along with the music — IMPLEMENTED ON BRANCH `dead-air`, OWNER REVIEW PENDING — 2026-12-24
+
+[Watch a whole test song](evidence/dead-air/music/song.mp4) · [Frames](evidence/dead-air/music/frames.jpg) · [The drop](evidence/dead-air/music/drop.jpg) · [Phone](evidence/dead-air/music/phone.jpg). The clip is silent. The song is generated: intro, groove, build, drop, breakdown, second drop and end.
+
+The owner approved the music response and, while it was being built, asked for a cleared room with the television as the focus.
+
+- **Room:** rendered again with only the television, its board, one recorder, a few cables and the cat. The set fills much more of the screen.
+- **On and off:** static in silence. A song tunes the set in; when it ends the picture collapses to a line, a dot and then static.
+- **Programmes:** a commercial, moving shapes, a tunnel, a weather forecast, a cartoon and a test card, all driven live. The mapping is in [MOTION.md](MOTION.md#dead-air-2026-12-24).
+- **Channels:** change with the song and on a bass hit, faster and with torn reception in a build-up. Clicking still works.
+- **Drops:** the picture spreads over the wall and floor, then returns to the screen.
+- **Light:** the live picture lights the room and shines in the floorboards.
+
+New `signal.ts` and `programmes.ts`; `channels.ts` is gone. Changed the scene, its shaders, `App.tsx`, the help, the Blender room script and its renders and the tests. No new dependency.
+
+Typecheck, lint and build passed, with 580 tests passing plus the known misses VC01 and VC01b. The test song went through the app's file input in headless Brave on the GTX 1660 SUPER. At 1600 × 900 it held 60 fps on Standard and Low for the whole song, with a longest frame of 16.8 ms; the tunnel was made slower after that run. Viewed at 1600 × 900, 2560 × 1080, 1440 × 900, 844 × 390, 820 × 1180 and 390 × 844, and as a still with reduced motion.
+
+Flashing was counted from the recorded song as brightness reversals of 10% or more. The whole picture reached 1.5 flashes a second and the whole room 0.5. The tunnel first had 11% of the frame above three a second, so its rings and gates were slowed; afterwards at most 2.3% of the frame was above that at once. This is a measurement of one song, not a certified photosensitivity test.
+
+Real songs, real shared tabs, the owner's normal browser window, real phones and other GPUs remain untested. `verify-landscape-cards.ts` still expects seven landscapes and was not run.
+
+Next action is the owner's comparison, with a familiar song. The branch and the other version both add landscape 8, so merging both needs their shared lists combined.
+
+## Dead Air · 3D room and first look — SUPERSEDED BY THE ENTRY ABOVE — 2026-12-24
 
 [Watch the room move](evidence/dead-air/first-look/room.mp4) · [Static](evidence/dead-air/first-look/static.jpg) · [Commercial](evidence/dead-air/first-look/commercial.jpg) · [Cartoon](evidence/dead-air/first-look/cartoon.jpg) · [Phone](evidence/dead-air/first-look/phone.jpg). The clip is silent.
 

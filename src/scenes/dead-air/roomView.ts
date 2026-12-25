@@ -1,7 +1,8 @@
 import { AddEquation, BufferAttribute, BufferGeometry, CanvasTexture, CustomBlending, DepthTexture, DoubleSide, LinearMipmapLinearFilter, Mesh, OneFactor, OneMinusDstColorFactor, PerspectiveCamera, Scene, ShaderMaterial, SRGBColorSpace, UnsignedIntType, Vector2, Vector3, Vector4, WebGLRenderTarget, type Texture, type WebGLRenderer } from 'three'
-import { staticLight, tune, type Broadcast, type Channel } from './channels'
+import { createStudio } from './programmes'
+import { programmes, tubeState, type Signal } from './signal'
 import { eyeRest, moveEye, paneFor, rendered, screenArea, sideEye, type Eye, type Pane, type Shape } from './frame'
-import { depthFragment, dustFragment, dustVertex, hazeFragment, hazeVertex, roomFragment, roomVertex, screenFragment, screenVertex } from './shaders'
+import { depthFragment, depthVertex, dustFragment, dustVertex, hazeFragment, hazeVertex, roomFragment, roomVertex, screenFragment, screenVertex } from './shaders'
 
 export const near = .4, far = 14
 
@@ -17,15 +18,18 @@ function lookThrough(camera: PerspectiveCamera, eye: Eye, pane: Pane) {
 
 // Everything the materials share, and the few operations that change it.
 export function createRoomView() {
+  const studio = createStudio(), picture = new CanvasTexture(studio.picture)
+  picture.colorSpace = SRGBColorSpace
+  picture.minFilter = LinearMipmapLinearFilter
+  picture.generateMipmaps = true
   const uniforms = {
-    quarter: { value: Array.from({ length: 4 }, () => new Vector3()) }, time: { value: 0 }, moved: { value: 0 },
-    streetLevel: { value: .24 }, lampLevel: { value: 1 }, canvas: { value: new Vector2() },
+    time: { value: 0 }, power: { value: 1 }, lift: { value: 0 }, roll: { value: 0 }, tear: { value: 0 }, off: { value: 0 }, spill: { value: 0 }, moved: { value: 0 },
+    streetLevel: { value: .17 }, lampLevel: { value: 1 }, canvas: { value: new Vector2() },
     renderEye: { value: [0, -sideEye, sideEye].map(x => new Vector3(x, eyeRest.y, eyeRest.z)) }, renderPane: { value: new Vector4() },
-    snow: { value: 1 }, channel: { value: null as Texture | null }, size: { value: new Vector2(screenArea.width, screenArea.height) }, scale: { value: 1 },
+    snow: { value: 1 }, channel: { value: picture as Texture }, size: { value: new Vector2(screenArea.width, screenArea.height) }, scale: { value: 1 },
     tint: { value: [] as Texture[] }, share: { value: [] as Texture[] }, street: { value: [] as Texture[] }, lamps: { value: [] as Texture[] },
     depths: { value: [] as Texture[] },
   }
-  const broadcasts = new Map<Channel, { texture: CanvasTexture, light: Broadcast['light'] }>()
   // Made here rather than in JSX, where the values would be copied instead of shared.
   const light = { transparent: true, depthWrite: false, blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneMinusDstColorFactor, blendDst: OneFactor } as const
   const materials = {
@@ -35,7 +39,7 @@ export function createRoomView() {
     dust: new ShaderMaterial({ uniforms, vertexShader: dustVertex, fragmentShader: dustFragment, ...light }),
   }
   const eye: Eye = { ...eyeRest }
-  let time = 0
+  let time = 0, waiting = 0, frames = 0
 
   return {
     materials,
@@ -50,7 +54,7 @@ export function createRoomView() {
       ;[uniforms.tint, uniforms.share, uniforms.street, uniforms.lamps].forEach((u, i) => { u.value = pictures.slice(i * 3, i * 3 + 3) })
       const pane = rendered[shape], tall = 1080, wide = Math.round(tall * (pane.right - pane.left) / (pane.top - pane.bottom))
       uniforms.renderPane.value.set(pane.left, pane.bottom, pane.right - pane.left, pane.top - pane.bottom)
-      const material = new ShaderMaterial({ vertexShader: roomVertex, fragmentShader: depthFragment, side: DoubleSide })
+      const material = new ShaderMaterial({ vertexShader: depthVertex, fragmentShader: depthFragment, side: DoubleSide })
       const scene = new Scene(), camera = new PerspectiveCamera()
       for (const g of geometry) scene.add(new Mesh(g, material))
       const targets = uniforms.renderEye.value.map(() => new WebGLRenderTarget(wide, tall, { depthTexture: new DepthTexture(wide, tall, UnsignedIntType) }))
@@ -74,23 +78,30 @@ export function createRoomView() {
         for (const t of targets) { t.depthTexture?.dispose(); t.dispose() }
       }
     },
-    show(channel: Channel) {
-      let light = staticLight
-      if (channel !== 'static') {
-        let ready = broadcasts.get(channel)
-        if (!ready) {
-          const drawn = tune(channel), texture = new CanvasTexture(drawn.picture)
-          texture.colorSpace = SRGBColorSpace
-          texture.minFilter = LinearMipmapLinearFilter
-          texture.generateMipmaps = true
-          ready = { texture, light: drawn.light }
-          broadcasts.set(channel, ready)
-        }
-        uniforms.channel.value = ready.texture
-        light = ready.light
-      }
-      uniforms.snow.value = channel === 'static' ? 1 : 0
-      light.forEach((c, i) => uniforms.quarter.value[i].fromArray(c))
+    // Paint the programmes' layers one at a time after opening, so no channel change stalls.
+    warmUp() {
+      let next = 0
+      const timer = window.setInterval(() => {
+        studio.prepare(programmes[next++])
+        if (next === programmes.length) window.clearInterval(timer)
+      }, 200)
+      return () => window.clearInterval(timer)
+    },
+    // Put the signal on the tube. `every` is how many frames share one picture.
+    show(s: Signal, delta: number, every: number, still: boolean) {
+      const tube = tubeState(s)
+      uniforms.snow.value = still ? +(s.channel === 'static') : tube.snow
+      uniforms.roll.value = still ? 0 : tube.roll
+      uniforms.tear.value = still ? 0 : tube.tear
+      uniforms.off.value = tube.off
+      uniforms.power.value = tube.off ? Math.max(0, 1 - tube.off * 1.5) : tube.warm
+      uniforms.lift.value = s.pulse
+      uniforms.spill.value = s.spill
+      waiting += Math.min(delta, .1)
+      if (s.channel === 'static' || (!still && ++frames % every)) return
+      studio.draw(s.channel, s, time, still ? 0 : waiting)
+      waiting = 0
+      picture.needsUpdate = true
     },
     step(gl: WebGLRenderer, camera: PerspectiveCamera, aim: { x: number, y: number }, delta: number, aspect: number, still: boolean) {
       if (!still) time += Math.min(delta, .05)
@@ -103,8 +114,7 @@ export function createRoomView() {
       uniforms.scale.value = .013 * eyeRest.z * uniforms.canvas.value.y / (pane.top - pane.bottom)
     },
     dispose() {
-      for (const b of broadcasts.values()) b.texture.dispose()
-      broadcasts.clear()
+      picture.dispose()
       for (const m of Object.values(materials)) m.dispose()
     },
   }
@@ -115,7 +125,7 @@ export function dustCloud(count: number) {
   const spots = new Float32Array(count * 3), motes = new Float32Array(count * 4)
   const part = (i: number, k: number) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v) }
   for (let i = 0; i < count; i++) {
-    spots.set([(part(i, 1) - .5) * 2.8, .15 + part(i, 2) * 1.7, .15 + part(i, 3) * 2.7], i * 3)
+    spots.set([(part(i, 1) - .5) * 2.8, .05 + part(i, 2) * 1.5, .15 + part(i, 3) * 2.7], i * 3)
     motes.set([part(i, 4) * 6.28, .12 + part(i, 5) * .22, .5 + part(i, 6) ** 3 * 1.5, .3 + part(i, 7) * .7], i * 4)
   }
   return new BufferGeometry().setAttribute('position', new BufferAttribute(spots, 3)).setAttribute('mote', new BufferAttribute(motes, 4))

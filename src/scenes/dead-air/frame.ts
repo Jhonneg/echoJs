@@ -3,16 +3,16 @@
 // Metres, Y up, the room stretching away along -Z. Shared with scripts/dead-air-room.py.
 export interface Pane { left: number, right: number, bottom: number, top: number }
 
-export const eyeRest = { x: 0, y: 1.1, z: 4.2 } as const
+export const eyeRest = { x: 0, y: .85, z: 4.2 } as const
 export const sideEye = .36   // how far left and right of the middle the two extra renders were made
-export const screenArea = { width: .88, height: .66, middle: .95 } as const
+export const screenArea = { width: .88, height: .66, middle: .74 } as const
 
 // The windows that were rendered. What is shown always stays inside them.
 const pane = (bottom: number, top: number, aspect: number): Pane => {
   const half = (top - bottom) * aspect / 2
   return { left: -half, right: half, bottom, top }
 }
-export const rendered = { wide: pane(-.5, 1.7, 2.4), tall: pane(-1.02, 2.02, .56) } as const
+export const rendered = { wide: pane(-.5, 1.4, 2.4), tall: pane(-1.3, 1.85, .56) } as const
 export type Shape = keyof typeof rendered
 
 export const shapeFor = (aspect: number): Shape => aspect < .85 ? 'tall' : 'wide'
@@ -20,10 +20,10 @@ export const shapeFor = (aspect: number): Shape => aspect < .85 ? 'tall' : 'wide
 // The part of the rendered window that fills a screen of this shape.
 export function paneFor(aspect: number): Pane {
   if (shapeFor(aspect) === 'tall') {
-    const height = Math.min(2.86, 1.56 / aspect), middle = .5 + (2.86 - height) * .14
+    const height = Math.min(3, 1.62 / aspect), middle = .28 + (3 - height) * .17
     return pane(middle - height / 2, middle + height / 2, aspect)
   }
-  const height = Math.min(2.02, 4.96 / aspect), middle = .61 + (2.02 - height) * .3
+  const height = Math.min(1.66, 4.3 / aspect), middle = .45 + (1.66 - height) * .5
   return pane(middle - height / 2, middle + height / 2, aspect)
 }
 

@@ -58,10 +58,17 @@ export const sceneHelp: Record<SceneId, readonly (readonly [trigger: string, eff
     ['Drop or steady groove', 'The towers’ outlines light and send light between them'],
     ['Over a section', 'The towers fill with light; breakdowns darken the upper floors first'],
   ],
-  // A preview: nothing here follows music yet.
   'dead-air': [
-    ['Preview', 'The television does not follow your music yet'],
-    ['Click the television', 'Change the channel: static, a commercial or a late-night cartoon'],
+    ['Silence', 'Static. The set tunes in when a song starts and switches off when it ends'],
+    ['Bass', 'Moves the biggest thing on screen: the cola can, the storm, the moon'],
+    ['Bass hits', 'The picture jumps and its light pulses across the room'],
+    ['Mids', 'Shapes, sunbursts and scarves move and colours fill in'],
+    ['Mid hits', 'Prices pop, tiles swap and dials turn'],
+    ['Treble', 'Bubbles, rain, sparks and lightning'],
+    ['Build-up', 'Reception breaks up and the channels flick faster'],
+    ['Drops', 'The channel changes and the picture spills out over the wall and floor'],
+    ['Over a section', 'Loud parts get the commercial, shapes, tunnel and weather; calm parts get the cartoon and test card'],
+    ['Click the television', 'Change the channel yourself'],
     ['Mouse', 'Look around the room'],
   ],
   delirium: [

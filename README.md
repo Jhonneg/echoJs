@@ -11,13 +11,13 @@ There is nothing to sign up for and no server. Your audio is analysed on your ow
 
 ## Landscapes
 
-Pick a landscape from the toolbar at the bottom of the screen. You can switch while music plays without interrupting it. Seven landscapes respond to music; Dead Air is an early preview.
+Pick a landscape from the toolbar at the bottom of the screen. You can switch while music plays without interrupting it. All eight landscapes respond to music.
 
 In [Delirium](docs/evidence/delirium/shore/bay.mp4), clouds drift past a neon arc, palms sway and waves leave a sheen on the sand. The [arc pulses with the bass](docs/evidence/delirium/arc/bass.mp4) and its violet glow builds through louder passages. Bass lights the waterfront, mids brighten groups of windows and treble traces the towers in cool light. The [bay reflects all three](docs/evidence/delirium/lights/harbour.mp4). Bass brightens the [blue-violet foam](docs/evidence/delirium/bioluminescence/foam.mp4) and treble scatters tiny sparks through the wash.
 
 Over longer notes, [light spreads through the clouds](docs/evidence/delirium/atmosphere/sky.mp4). Bass warms the horizon, mids pick out rose-gold edges and treble turns the high wisps violet. Treble hits send thin streaks across the sky. They brighten and fall more often during a build-up, then [shower over the bay on a drop](docs/evidence/delirium/streaks/shower.mp4). [Meteor reflections](docs/evidence/delirium/bioluminescence/bay.mp4) break into streaks of light on the moving water. Move the mouse to [shift the view across the beach](docs/evidence/delirium/camera/parallax.mp4).
 
-[Dead Air](docs/evidence/dead-air/first-look/room.mp4) is a dark room piled with dead televisions, and one that still works. Whatever is on its screen lights the cables, the plants and the cat. It is a preview: click the television to change the channel. It does not follow music yet.
+[Dead Air](docs/evidence/dead-air/music/song.mp4) is one old television in a dark room, with a cat watching. It shows static until a song starts, then tunes in to six programmes that play along: a cola commercial, moving shapes, a tunnel of light, a weather forecast, a late-night cartoon and a test card. Bass moves the biggest thing on screen, mids move shapes and colours, and treble adds sparks, rain and bubbles. The channel changes with the song, a build-up breaks up the reception, and a drop [throws the picture across the room](docs/evidence/dead-air/music/drop.jpg). Whatever is on lights the room and shines in the floorboards. Click the television to change the channel yourself.
 
 | | |
 |---|---|

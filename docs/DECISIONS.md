@@ -1166,6 +1166,16 @@ The owner could barely see the painted halo and chose to make it the focus of th
 
 The owner found the disc too static and approved subtle expansion, a changing corona and passing clouds. Allow up to 8% expansion on the existing halo response, preserving the centre and orientation. Use the sky’s animation phases for the silver wisps and thin cloud so both pause with reduced motion. Keep the painted crater pattern and the previous drop timing.
 
+## 2026-12-24 — Dead Air plays programmes drawn live from the song
+
+The owner asked for the room to be cleared and the television to be the focus, so the pile of dead sets was removed and the camera moved closer. The board, one recorder, a few cables and the cat stay for scale and to catch the light.
+
+Programmes are drawn each frame on a 640 × 480 canvas from layers painted once. Canvas drawing suits lettering, characters and flat graphics better than a shader, and one picture then feeds the tube, the room light, the floor and the drop. The room's four lights are averaged from that picture on the graphics card, so nothing is read back.
+
+An instrument keeps the same kind of job on every channel, so changing channel never changes what the bass means. Channels change on a bass hit, and loud and calm parts have their own programmes. The picture leaves the screen on drops only, at most every 14 seconds, because the owner found repeated bursts in Starsector annoying.
+
+The floor reflection is drawn nearer than a true mirror would put it. From this eye height a true reflection falls almost entirely below the view.
+
 ## 2026-12-24 — Dead Air is rendered ahead in Blender and lit live
 
 The television is the only light in the room that changes, and light adds up. The room is therefore rendered once for each quarter of the screen, once for the street light and once for the small lamps. The scene multiplies each by the live colour of its light and adds them. That gives true bounce light for any picture at the cost of a few texture reads.
