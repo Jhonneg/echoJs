@@ -13,13 +13,16 @@ function follow(level: number, input: number, dt: number) {
   return level + (target - level) * -Math.expm1(-dt / (target > level ? .045 : .23))
 }
 
-// Hold the signal through brief gaps between notes. Silence pauses the reel,
-// while a new input starts at the station identification card.
+// Short rests keep the signal. A stopped source returns to the station ID.
+// Analysis can also start a new session after a rendering stall. In that case
+// clear stale levels but keep our place in the program.
 export function advanceBroadcast(b: Broadcast, features: MusicFeaturesV1, now: number, delta: number) {
   if (features.session !== b.session) {
-    Object.assign(b, createBroadcast())
+    b.hold = b.low = b.mid = b.high = 0
+    b.frame = -1
     b.session = features.session
   }
+  if (features.status === 'inactive') b.time = 0
   const dt = Number.isFinite(delta) ? Math.max(0, Math.min(.25, delta)) : 0
   const { low, mid, high } = features.energy
   const peak = Math.max(low, mid, high)

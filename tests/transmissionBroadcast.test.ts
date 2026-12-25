@@ -21,13 +21,13 @@ test('only fresh audible energy tunes in, with a short hold across rests', () =>
   }
 })
 
-test('the 2D program follows the three bands independently and resets on input changes', () => {
+test('the 2D program follows the three bands independently and clears levels on session changes', () => {
   const b = createBroadcast()
   for (const [i, key] of (['low','mid','high'] as const).entries()) {
     advanceBroadcast(b, { ...quiet, session: i + 1, energy: { ...quiet.energy, [key]: .1 } }, 10, .1)
     assert.ok(b[key] > 0 && b[key] <= 1)
     assert.equal([b.low,b.mid,b.high].filter(Boolean).length, 1)
-    assert.equal(b.time, .1)
+    assert.ok(Math.abs(b.time - .1*(i+1)) < .00001)
   }
 })
 
@@ -41,4 +41,15 @@ test('the station cycles in order across render rates', () => {
       }
     }
   }
+})
+
+test('a detector restart during playback does not restart the program, but stopping does', () => {
+  const b = createBroadcast()
+  for (let i = 0; i < 90; i++) advanceBroadcast(b, tone, 10, .1)
+  const time = b.time
+  advanceBroadcast(b, { ...tone, session: 2, status: 'priming' }, 10, .1)
+  assert.equal(b.time, time)
+  assert.equal(advanceBroadcast(b, { ...tone, session: 2 }, 10, .1), 'liquid')
+  assert.equal(advanceBroadcast(b, idle, 10, .1), null)
+  assert.equal(advanceBroadcast(b, tone, 10, .1), 'test')
 })
