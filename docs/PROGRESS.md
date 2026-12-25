@@ -4,7 +4,7 @@ Owner workflow from 2026-12-17 onward — commit each completed task locally. Pu
 
 On 2026-12-24 the 39 unpushed commits were regrouped into 13 with identical final files, and the hashes in these docs were updated to match. For checks made before that, a hash names the commit that now holds the version that was tested. Several smaller commits may be folded into it, so its test count can differ from the one recorded.
 
-## Dead Air · Thirteen channels, a header and a new cat — IMPLEMENTED ON BRANCH `dead-air`, OWNER REVIEW PENDING — 2026-12-25
+## Dead Air · Thirteen channels, a header and a new cat — IMPLEMENTED ON BRANCH `dead-air`, LOOKED GOOD TO THE OWNER WITH REAL MUSIC — 2026-12-25
 
 [Watch every channel](evidence/dead-air/shows/shows.mp4) · [All thirteen](evidence/dead-air/shows/shows.jpg) · [Their drops](evidence/dead-air/shows/drops.jpg) · [Phone](evidence/dead-air/shows/phone.jpg). The clip is silent, and a script picks the channels so that each one and its drop is shown. In use, the song picks them.
 
@@ -22,9 +22,9 @@ Typecheck, lint and build passed, with 582 tests passing plus the known misses V
 
 Flashing was counted for each programme with its drop as brightness reversals of 10% or more. No programme exceeded one flash a second over the picture or 0.5 over the room. At most 4.3% of the frame, in the commercial, was above three a second at once. This is a measurement of one generated song, not a certified photosensitivity test.
 
-Real songs, real shared tabs, the owner's normal browser window, real phones and other GPUs remain untested. `verify-landscape-cards.ts` still expects seven landscapes and was not run.
+The owner tried it with real music on 2026-12-25 and said it looked good. Which songs, browser and audio source were used was not recorded. Real phones and other GPUs remain untested. `verify-landscape-cards.ts` still expects seven landscapes and was not run.
 
-Next action is the owner's review with a familiar song. The owner decided on 2026-12-25 not to merge until the other AI's version is finished and the two have been compared. The branch and the other version both add landscape 8, so merging both needs their shared lists combined.
+Next action is the owner's comparison with the other AI's version. The owner decided on 2026-12-25 not to merge until the other AI's version is finished and the two have been compared. The branch and the other version both add landscape 8, so merging both needs their shared lists combined.
 
 ## Dead Air · Plays along with the music — EXTENDED BY THE ENTRY ABOVE — 2026-12-24
 
