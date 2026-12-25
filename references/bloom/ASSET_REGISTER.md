@@ -105,3 +105,7 @@ The three WebP layers and two geometry files in `public/models/windflower/` come
 ## Dead Air room — 2026-12-24
 
 `public/models/dead-air/room.glb` and the 24 WebP light pictures beside it are generated from repository code by `scripts/dead-air-room.py` in Blender 5.3 and `scripts/dead-air-pack.py`. No downloaded model, texture or font is used. The thirteen programmes, including every product, performer, reporter, game and cartoon, are invented and drawn from code in `programmes.ts`, `musicShows.ts`, `otherShows.ts`, `people.ts` and `glass.ts` in `src/scenes/dead-air/`. The two games are made in the general style of early arcade machines and use no original names, characters or graphics. Project licensing applies.
+
+## Dead Air · Wax Museum animation trial — 2026-12-25
+
+The DJ is original 2D artwork drawn in `src/scenes/dead-air/waxDJ.ts`. The preview and still in `docs/evidence/dead-air/wax-museum/` use the local production renderer with the controls hidden. The audio is a locally synthesized test beat made from oscillators and seeded noise. The same generated file drove playback and supplied the preview soundtrack. No user recordings or external assets were used.

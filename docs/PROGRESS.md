@@ -6,9 +6,11 @@ On 2026-12-24 the 39 unpushed commits were regrouped into 13 with identical fina
 
 ## Dead Air · Wax Museum animation trial — 2026-12-25
 
-Channel 06 only. The DJ now leans across the decks, nods after the shoulders, dips into a scratch and points above the crowd. The cap, hoodie, headphones, six lens bars, level ring, twin decks and ticker remain. 3 AM Club and its skyline bars are unchanged. Drawing and timing live in `waxDJ.ts` and `waxMotion.ts`, called by `musicShows.ts`. The motion table and decision log reflect this trial.
+Channel 06 only (`0da6679`). The DJ now leans across the decks, nods after the shoulders, dips into a scratch and points above the crowd. The cap, hoodie, headphones, six lens bars, level ring, twin decks and ticker remain. 3 AM Club and its skyline bars are unchanged. Drawing and timing live in `waxDJ.ts` and `waxMotion.ts`, called by `musicShows.ts`. The motion table and decision log reflect this trial.
 
-Lint, typecheck, production build, all 100 test files and the 14 focused tests in `tests/deadAir.test.ts` passed. The large chunk warning remains. The new tests cover scratch timing at 30, 60 and 120 fps, gesture timing, a zero time step and returning to the channel. Inspected the production build at 1280 × 720 in headless Brave with a generated beat. In Playwright at 390 × 844 the reduced-motion picture was identical one second apart. Real music, native capture and physical phone performance remain unverified. Awaiting owner feedback on the DJ before any other programme changes.
+Lint, typecheck, production build, all 100 test files and the 14 focused tests in `tests/deadAir.test.ts` passed. The large chunk warning remains. The new tests cover scratch timing at 30, 60 and 120 fps, gesture timing, a zero time step and returning to the channel. Inspected the production build at 1280 × 720 in headless Brave with a generated beat. In Playwright at 390 × 844 the reduced-motion picture was identical one second apart.
+
+[Watch the TV close-up](evidence/dead-air/wax-museum/dj.mp4) or [see the room](evidence/dead-air/wax-museum/room.jpg). The 6.79 s clip shows a manual selection followed by tune-in, a scratch and a raised hand. Its 163 frames and separately aligned synthetic soundtrack decoded successfully. Local link and whitespace checks passed. Real music, native capture and physical phone performance remain unverified. Awaiting owner feedback on the DJ before any other programme changes.
 
 ## Dead Air · Added as the eighth landscape — 2026-12-25
 
