@@ -4,6 +4,78 @@ Owner workflow from 2026-12-17 onward — commit each completed task locally. Pu
 
 On 2026-12-24 the 39 unpushed commits were regrouped into 13 with identical final files, and the hashes in these docs were updated to match. For checks made before that, a hash names the commit that now holds the version that was tested. Several smaller commits may be folded into it, so its test count can differ from the one recorded.
 
+## Dead Air · Added as the eighth landscape — 2026-12-25
+
+The owner compared the two television landscapes, preferred Dead Air and asked for it to be added. Merged branch `dead-air` into `main`. It is the last card in the picker and key 8. Only this log conflicted, and both histories are kept. The scene is unchanged from the version the owner tried with real music.
+
+`verify-landscape-cards.ts` now expects eight landscapes.
+
+Lint, typecheck, build and local links passed, with 582 tests passing plus the known misses VC01 and VC01b. The existing large bundle warning remains. In headless Brave with the production build, the picker check passed in all five layouts. Key 8 and the arrows reached Dead Air, a generated song tuned the set in, a click changed the channel and the end of the song switched it off. A three-second sample at 1440 × 810 ran at 60 fps with a longest frame of 16.8 ms, and there were no errors. It was also viewed at 390 × 844.
+
+Real phones and other GPUs remain untested. No push. Next action is the owner's choice of what to do next on Dead Air.
+
+## Dead Air · Thirteen channels, a header and a new cat — MERGED, LOOKED GOOD TO THE OWNER WITH REAL MUSIC — 2026-12-25
+
+[Watch every channel](evidence/dead-air/shows/shows.mp4) · [All thirteen](evidence/dead-air/shows/shows.jpg) · [Their drops](evidence/dead-air/shows/drops.jpg) · [Phone](evidence/dead-air/shows/phone.jpg). The clip is silent, and a script picks the channels so that each one and its drop is shown. In use, the song picks them.
+
+The owner approved five more programmes, custom drops and new channel changes. While it was being built the owner added music shows, a drifting-rocks game, a news reporter and a channel header, asked for a better cat, and had the concert, the liquid programme and the band removed.
+
+- **Channels:** commercial, rave, news, arcade, stained glass, DJ, shapes, deep sea, tunnel, space rocks, weather, cartoon and test card. What each instrument does in each is in [MOTION.md](MOTION.md#dead-air-2026-12-24).
+- **Drops:** every programme leaves the screen in its own way.
+- **Changing channel:** rewind, smear and zoom join static.
+- **Header:** the channel's number and name, large on a change and then a strip. In order: Buy Buy Buy, No Sleep TV, 808 News, Insert Coin, Eye Candy, Wax Museum, Square Dance, The Deep End, No Exit, Rock Music, Heavy Weather, 3 AM Club and Please Stand By.
+- **Cat:** remodelled as one body with a proper tail and ears, and the room rendered again.
+
+New `header.ts`, `glass.ts`, `paint.ts`, `people.ts`, `musicShows.ts` and `otherShows.ts`. No new dependency.
+
+Typecheck, lint and build passed, with 582 tests passing plus the known misses VC01 and VC01b. The generated test song played through the app's file input in headless Brave on the GTX 1660 SUPER. At 1600 × 900 it held 60 fps on Standard and Low for the whole song, with a longest frame of 16.8 ms. Every channel and drop was viewed at 1600 × 900, some at 390 × 844, and a channel changed by click with reduced motion.
+
+Flashing was counted for each programme with its drop as brightness reversals of 10% or more. No programme exceeded one flash a second over the picture or 0.5 over the room. At most 4.3% of the frame, in the commercial, was above three a second at once. This is a measurement of one generated song, not a certified photosensitivity test.
+
+The owner tried it with real music on 2026-12-25 and said it looked good. Which songs, browser and audio source were used was not recorded. Real phones and other GPUs remain untested. `verify-landscape-cards.ts` still expects seven landscapes and was not run.
+
+Next action is the owner's comparison with the other AI's version. The owner decided on 2026-12-25 not to merge until the other AI's version is finished and the two have been compared. The branch and the other version both add landscape 8, so merging both needs their shared lists combined.
+
+## Dead Air · Plays along with the music — EXTENDED BY THE ENTRY ABOVE — 2026-12-24
+
+[Watch a whole test song](evidence/dead-air/music/song.mp4) · [Frames](evidence/dead-air/music/frames.jpg) · [The drop](evidence/dead-air/music/drop.jpg) · [Phone](evidence/dead-air/music/phone.jpg). The clip is silent. The song is generated: intro, groove, build, drop, breakdown, second drop and end.
+
+The owner approved the music response and, while it was being built, asked for a cleared room with the television as the focus.
+
+- **Room:** rendered again with only the television, its board, one recorder, a few cables and the cat. The set fills much more of the screen.
+- **On and off:** static in silence. A song tunes the set in; when it ends the picture collapses to a line, a dot and then static.
+- **Programmes:** a commercial, moving shapes, a tunnel, a weather forecast, a cartoon and a test card, all driven live. The mapping is in [MOTION.md](MOTION.md#dead-air-2026-12-24).
+- **Channels:** change with the song and on a bass hit, faster and with torn reception in a build-up. Clicking still works.
+- **Drops:** the picture spreads over the wall and floor, then returns to the screen.
+- **Light:** the live picture lights the room and shines in the floorboards.
+
+New `signal.ts` and `programmes.ts`; `channels.ts` is gone. Changed the scene, its shaders, `App.tsx`, the help, the Blender room script and its renders and the tests. No new dependency.
+
+Typecheck, lint and build passed, with 580 tests passing plus the known misses VC01 and VC01b. The test song went through the app's file input in headless Brave on the GTX 1660 SUPER. At 1600 × 900 it held 60 fps on Standard and Low for the whole song, with a longest frame of 16.8 ms; the tunnel was made slower after that run. Viewed at 1600 × 900, 2560 × 1080, 1440 × 900, 844 × 390, 820 × 1180 and 390 × 844, and as a still with reduced motion.
+
+Flashing was counted from the recorded song as brightness reversals of 10% or more. The whole picture reached 1.5 flashes a second and the whole room 0.5. The tunnel first had 11% of the frame above three a second, so its rings and gates were slowed; afterwards at most 2.3% of the frame was above that at once. This is a measurement of one song, not a certified photosensitivity test.
+
+Real songs, real shared tabs, the owner's normal browser window, real phones and other GPUs remain untested. `verify-landscape-cards.ts` still expects seven landscapes and was not run.
+
+Next action is the owner's comparison, with a familiar song. The branch and the other version both add landscape 8, so merging both needs their shared lists combined.
+
+## Dead Air · 3D room and first look — SUPERSEDED BY THE ENTRY ABOVE — 2026-12-24
+
+[Watch the room move](evidence/dead-air/first-look/room.mp4) · [Static](evidence/dead-air/first-look/static.jpg) · [Commercial](evidence/dead-air/first-look/commercial.jpg) · [Cartoon](evidence/dead-air/first-look/cartoon.jpg) · [Phone](evidence/dead-air/first-look/phone.jpg). The clip is silent.
+
+One working television in a dark room piled with dead ones, with cables, recorders, a plant and a cat watching. The owner asked for a separate landscape to compare with another AI's version, chose the name and a dark room over a grass field, then asked for a 3D room with some movement.
+
+- **3D:** the whole room is real geometry. The view drifts slowly and follows the mouse, so near things slide past far ones while the set stays put. Dust floats in front of the screen.
+- **Light:** the room is lit by whatever is on the screen, with each quarter of the picture lighting its own side.
+- **Channels:** static, an invented commercial (BIDU Cola) and an invented cartoon. Clicking the television changes them. The commercial and the cartoon are still pictures; the static moves.
+- **Not yet:** nothing follows music.
+
+New `src/scenes/dead-air/`, `public/models/dead-air/`, `scripts/dead-air-room.py`, `scripts/dead-air-pack.py` and `tests/deadAir.test.ts`. Registered as landscape 8. No new dependency.
+
+Typecheck, lint and build passed, with 574 tests passing plus the known misses VC01 and VC01b. Headless Brave on the GTX 1660 SUPER held 60 fps at 1600 × 900 on Standard and Low while the view moved, with a longest frame of 16.8 ms. One run that was also recording the clip had a single 50 ms frame. Viewed at 1600 × 900, 2560 × 1080, 1440 × 900, 844 × 390, 820 × 1180 and 390 × 844. With reduced motion two frames with the mouse in opposite corners were identical. The owner's normal browser window, real phones and other GPUs remain untested. `verify-landscape-cards.ts` still expects seven landscapes and was not run.
+
+Next action is the owner's comparison. The branch and the other version both add landscape 8, so merging both needs their shared lists combined.
+
 ## Transmission removed at owner request — 2026-12-25
 
 Removed the scene, its channels, picker card, palette, help, dedicated tests and previews. Restored seven landscapes and keyboard navigation in the app and README. The earlier Transmission entries below are historical. Their previews remain in Git at `d2ab63f:docs/evidence/transmission/`. Further channel work is cancelled.

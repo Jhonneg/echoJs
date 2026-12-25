@@ -1,0 +1,5 @@
+.dead-air-stage { position: absolute; inset: 0; overflow: hidden; background: #050708; }
+.dead-air-brand { position: absolute; top: max(var(--scene-gutter), env(safe-area-inset-top)); left: max(var(--scene-gutter), env(safe-area-inset-left)); color: #dfe9e6; text-shadow: 0 1px 5px #050708; font-size: 1.05rem; letter-spacing: .4em; pointer-events: none; }
+.dead-air-screen { position: absolute; padding: 0; border: 0; border-radius: 8%; background: none; cursor: pointer; }
+.dead-air-screen:focus-visible { outline: 2px solid #dfe9e6; outline-offset: 6px; }
+.dead-air-fallback { position: absolute; top: 40%; left: var(--scene-gutter); right: var(--scene-gutter); max-width: 28rem; margin: 0 auto; padding: 1rem; background: #18211f; color: #dfe9e6; border-radius: .5rem; }

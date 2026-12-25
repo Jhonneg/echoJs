@@ -1166,6 +1166,38 @@ The owner could barely see the painted halo and chose to make it the focus of th
 
 The owner found the disc too static and approved subtle expansion, a changing corona and passing clouds. Allow up to 8% expansion on the existing halo response, preserving the centre and orientation. Use the sky’s animation phases for the silver wisps and thin cloud so both pause with reduced motion. Keep the painted crater pattern and the previous drop timing.
 
+## 2026-12-24 — Dead Air gives every programme its own way out of the screen
+
+The owner approved five more programmes, custom drops and new channel changes, then added music shows, a drifting-rocks game and a news reporter, and had the concert, the band and an abstract liquid programme removed. There are now thirteen.
+
+The kaleidoscope changes at every pixel, so it is a shader drawn into the same 640 × 480 picture. The other twelve stay on canvas. The room can't tell the difference, so its light, reflection and drops work the same way for both.
+
+A drop used to throw every programme at the wall in the same way. Each now leaves in a way that suits it, chosen by a number in the room shader. That shader already uses all 16 textures a phone may allow, so the effects reuse the picture and add none. A drop always moves to a loud programme.
+
+The owner asked for a header that tells people this is a TV channel. The set draws it over the picture, as a real one does, so it stays out of the room light and the drops.
+
+Every programme is drawn once while the landscape loads. Without that, some first appearances in a song caused a visible hitch.
+
+The first cat was built from separate parts, and the owner said it looked chopped. The new one is melted into a single skin with the tail growing out of the body.
+
+## 2026-12-24 — Dead Air plays programmes drawn live from the song
+
+The owner asked for the room to be cleared and the television to be the focus, so the pile of dead sets was removed and the camera moved closer. The board, one recorder, a few cables and the cat stay for scale and to catch the light.
+
+Programmes are drawn each frame on a 640 × 480 canvas from layers painted once. Canvas drawing suits lettering, characters and flat graphics better than a shader, and one picture then feeds the tube, the room light, the floor and the drop. The room's four lights are averaged from that picture on the graphics card, so nothing is read back.
+
+An instrument keeps the same kind of job on every channel, so changing channel never changes what the bass means. Channels change on a bass hit, and loud and calm parts have their own programmes. The picture leaves the screen on drops only, at most every 14 seconds, because the owner found repeated bursts in Starsector annoying.
+
+The floor reflection is drawn nearer than a true mirror would put it. From this eye height a true reflection falls almost entirely below the view.
+
+## 2026-12-24 — Dead Air is rendered ahead in Blender and lit live
+
+The television is the only light in the room that changes, and light adds up. The room is therefore rendered once for each quarter of the screen, once for the street light and once for the small lamps. The scene multiplies each by the live colour of its light and adds them. That gives true bounce light for any picture at the cost of a few texture reads.
+
+The owner asked for real 3D, so those renders are projected back onto the same room as geometry. Two smaller renders from the left and right fill in what the middle one could not see. The view looks through a window fixed at the screen, which keeps the television still while everything else shifts. The eye has to stay between the side renders, so this is a room to look into, not walk through.
+
+Static moves but keeps an even brightness, so the room never flickers. The commercial and cartoon are drawn in code with their own lettering, so they look the same on every machine and can be animated later.
+
 ## 2026-12-24 — Bloom keeps only the monolith's hover
 
 This replaces the entry below. The owner removed the rising water and the monolith's climb, plunge and spring. The stone keeps its up-and-down hover, which goes higher, lower and faster as the song gets bigger. They then asked for it to stay smooth, so it is a single sine wave and its size and speed are eased twice; a second, quicker wave was tried and dropped.
@@ -1487,3 +1519,7 @@ Keep the first film channel on the shared 2D canvas. Paint the buildings and sky
 ## 2026-12-25 — Retire Transmission
 
 The owner scrapped the TV landscape. Remove it from the active project and keep the seven earlier landscapes in their original order. The last complete version of Transmission and its previews remains available in commit `d2ab63f`.
+
+## 2026-12-25 — Dead Air is the television landscape
+
+The owner compared Dead Air with Transmission and preferred Dead Air. It joins the picker as the eighth landscape, after Delirium, so the first seven keep their order and number keys. Transmission stays retired.

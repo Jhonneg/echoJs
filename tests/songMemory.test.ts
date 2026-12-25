@@ -9,6 +9,7 @@ import * as nocturne from '../src/scenes/nocturne/songShape.ts'
 import { createLavenderResponse, updateLavenderResponse } from '../src/scenes/lavender-peaks/response.ts'
 import { createFlight, updateFlight } from '../src/scenes/starsector/flight.ts'
 import { createLighting, updateLighting } from '../src/scenes/redline/music.ts'
+import { createSignal, updateSignal } from '../src/scenes/dead-air/signal.ts'
 import { createStreaks, updateStreaks } from '../src/scenes/delirium/streaks.ts'
 
 type Landscape = { song: Structure; update(reader: MusicFeatureReader, now: number, dt: number, gain?: number): void }
@@ -36,6 +37,10 @@ const landscapes: Record<string, () => Landscape> = {
   redline() {
     const s = createLighting()
     return { song: s.structure, update: (r, now, dt, gain = 1) => updateLighting(s, r.read(), now, dt, gain, false) }
+  },
+  'dead-air'() {
+    const s = createSignal()
+    return { song: s.song, update: (r, now, dt, gain = 1) => updateSignal(s, r.read(), now, dt, gain, false) }
   },
   delirium() {
     const s = createStreaks()

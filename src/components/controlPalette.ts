@@ -43,6 +43,11 @@ export const controlPalettes: Record<SceneId, ControlPalette> = {
     text: '#dcfaff', body: '#e9fbff', label: '#c2e3ea', soft: '#b8dce4', faint: '#8fb7c2', accent: '#7cfcff',
     onAccent: '#04121a', border: '#4f7f91', surface: '#112235', line: '#2f5466', divider: '#1f3a4a', panel: '#060b1a',
   },
+  // Pale static, tube green, unlit plastic.
+  'dead-air': {
+    text: '#dfe9e6', body: '#e8efed', label: '#c6d3cf', soft: '#bccbc6', faint: '#94a6a0', accent: '#7fe0c0',
+    onAccent: '#04130e', border: '#5f7a72', surface: '#18211f', line: '#3a4d48', divider: '#283632', panel: '#0a100f',
+  },
   delirium: {
     text: '#ede3ff', body: '#f3eaff', label: '#dacbf7', soft: '#cbc3f0', faint: '#a7a0cf', accent: '#b7a6ff',
     onAccent: '#100b28', border: '#817ab5', surface: '#222042', line: '#534f85', divider: '#373454', panel: '#100e28',
