@@ -7,6 +7,7 @@ import { advanceBroadcast, createBroadcast, tuningProgress } from './broadcast'
 import { testSignal } from './testSignal'
 import { createMoonMilk } from './moonMilk'
 import { vector } from './vector'
+import { createAfterHours } from './afterHours'
 import * as cabinet from './cabinet'
 import { cabinetFragment, cabinetVertex, pictureLayers } from './screenLight'
 import * as crt from './crt'
@@ -41,7 +42,7 @@ export function Television({ reduced, screenLight, musicFeatures }: Props) {
     canvas.height = 480
     const texture = new CanvasTexture(canvas)
     texture.colorSpace = SRGBColorSpace
-    const draw = { test: testSignal, commercial: createMoonMilk(), vector }
+    const draw = { test: testSignal, commercial: createMoonMilk(), vector, afterHours: createAfterHours() }
     return { texture, draw, context: canvas.getContext('2d')!, upload() { texture.needsUpdate = true } }
   }, [])
   useEffect(() => () => program.texture.dispose(), [program])

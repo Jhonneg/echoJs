@@ -46,15 +46,16 @@ const accent: MusicFeaturesV1 = { ...tone, sequence: 1, events: [
 ] }
 
 test('steady music still visits every channel, with no mid-picture clock wrap', () => {
-  assert.deepEqual(channels, ['test', 'liquid', 'commercial', 'vector'])
+  assert.deepEqual(channels, ['test', 'liquid', 'commercial', 'vector', 'afterHours'])
   for (const hz of [30,60,120]) {
     const b = createBroadcast()
     assert.equal(play(b, 12, tone, hz), 'test')
     assert.equal(play(b, 1.2, tone, hz), 'liquid')
     assert.equal(play(b, 13.2, tone, hz), 'commercial')
     assert.equal(play(b, 13.2, tone, hz), 'vector')
+    assert.equal(play(b, 13.2, tone, hz), 'afterHours')
     assert.equal(play(b, 13.2, tone, hz), 'test')
-    assert.ok(b.time > 52)
+    assert.ok(b.time > 65)
   }
 })
 

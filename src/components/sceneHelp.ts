@@ -12,6 +12,7 @@ export const sceneHelp: Record<SceneId, readonly (readonly [trigger: string, eff
     ['Bass', 'Expands the test card dial and makes the milk carton bounce'],
     ['Mids', 'Shift Liquid’s colors and turn the Vector loop'],
     ['Treble', 'Lights the meters and makes the stars sparkle'],
+    ['After Hours', 'Bass spreads the lamplight, mids brighten the hotel sign and treble catches the rain'],
     ['Screen light', 'Colors the bezel and the floor around the TV'],
     ['Camera', 'Drifts slowly around the television'],
     ['Mouse', 'Shifts the viewing angle'],

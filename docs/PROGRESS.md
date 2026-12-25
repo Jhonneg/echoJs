@@ -4,6 +4,12 @@ Owner workflow from 2026-12-17 onward — commit each completed task locally. Pu
 
 On 2026-12-24 the 39 unpushed commits were regrouped into 13 with identical final files, and the hashes in these docs were updated to match. For checks made before that, a hash names the commit that now holds the version that was tested. Several smaller commits may be folded into it, so its test count can differ from the one recorded.
 
+## Transmission · Channel 05 · After Hours — 2026-12-25
+
+Owner approved the first new channel. Used WORKFLOW.md because the implement-phase skill is unavailable. Added afterHours.ts, wired the drawing into Television.tsx and broadcast.ts, updated Options and extended the rotation test through the new slot and back to Test Signal. A 2D street, a windblown coat, rain, a crossing sedan and its reflection share the existing CRT. Bass widens the lamplight, mids lift the hotel sign and highs light the rain. No timing, audio or 3D changes.
+
+Lint, typecheck, build, 17 Transmission checks and all 101 test files passed. The local synthetic fixture reached After Hours at about 26 s and finished on static. A Playwright drawing check at fixed time confirmed independent band response and identical repeats. Next is checking rain visibility through the CRT and saving the preview.
+
 ## Transmission · CRT transitions · Implemented, owner review pending — 2026-12-25
 
 [35 s preview with synthetic sound](evidence/transmission/crt-transitions.mp4) · [Tracking tear](evidence/transmission/tracking.jpg) · [Horizontal collapse](evidence/transmission/collapse.jpg)
