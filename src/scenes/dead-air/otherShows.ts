@@ -299,10 +299,15 @@ export function news(): Show {
     pen.fillStyle = on ? ['#ffe27a', '#5ff0e0', '#ff8fc0'][i % 3] : '#2b2b66'
     for (let y = 300 - t.high + 12; y < 292; y += 18) for (let k = 0; k < 4; k++) pen.fillRect(t.x + 9 + k * (t.wide - 13) / 4, y, (t.wide - 13) / 4 - 5, 10)
   })))
-  const headlines = ['BASS DROPS DOWNTOWN', 'WHOLE STREET DANCING', 'CAT REFUSES TO COMMENT', 'NEIGHBOURS WANT MORE', 'EXPERTS SAY TURN IT UP', 'CHORUS SEEN HEADING EAST'].map(text => layer(600, 60, pen => {
-    let high = 27
-    while (letterPath(text, 0, 0, high, high * .43).width > 540) high -= .5
-    letters(pen, text, 14, 30 - high / 2, high, high * .25, ink, high * .43, false)
+  // A long headline takes two lines, so it stays readable.
+  const headlines = [
+    ["ASTRA RAN OUT OF TOKENS AGAIN"],
+    ["5 PROMPTS AND IT'S OUT"],
+    ["THEY'RE LUCKY OPUS", "CAN'T GENERATE IMAGES"],
+  ].map(rows => layer(600, 60, pen => {
+    let high = rows.length > 1 ? 16 : 27
+    while (rows.some(row => letterPath(row, 0, 0, high, high * .43).width > 540)) high -= .5
+    rows.forEach((row, i) => letters(pen, row, 14, 30 + (i - (rows.length - 1) / 2) * 22 - high / 2, high, high * .25, ink, high * .43, false))
   }))
   const line = 'TRAFFIC MOVING IN TIME    CHANCE OF DRUMS 100 PER CENT    LOST: ONE CHORUS    SLEEP CANCELLED    '
   const long = letterPath(line, 0, 0, 15, 9.5).width + 9.5

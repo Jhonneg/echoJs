@@ -4,6 +4,12 @@ Owner workflow from 2026-12-17 onward — commit each completed task locally. Pu
 
 On 2026-12-24 the 39 unpushed commits were regrouped into 13 with identical final files, and the hashes in these docs were updated to match. For checks made before that, a hash names the commit that now holds the version that was tested. Several smaller commits may be folded into it, so its test count can differ from the one recorded.
 
+## Dead Air · New headlines on 808 News — 2026-12-25
+
+At the owner's request the six headlines are now three: "Astra ran out of tokens again", "5 prompts and it's out" and "They're lucky Opus can't generate images". The last takes two lines so it stays readable. The ticker below them is unchanged. The lettering test in `tests/deadAir.test.ts` now covers the headlines.
+
+Lint, typecheck, build and all tests passed, apart from the known misses VC01 and VC01b. They ran while another session had uncommitted No Sleep TV work in `musicShows.ts` and `people.ts`. All three headlines were viewed as drawn, and the first two on the television in headless Brave with a generated song, with no page exceptions or console errors. The saved evidence pictures still show the old headlines.
+
 ## Dead Air · Wax Museum animation trial — 2026-12-25
 
 Channel 06 only (`0da6679`). The DJ now leans across the decks, nods after the shoulders, dips into a scratch and points above the crowd. The cap, hoodie, headphones, six lens bars, level ring, twin decks and ticker remain. 3 AM Club and its skyline bars are unchanged. Drawing and timing live in `waxDJ.ts` and `waxMotion.ts`, called by `musicShows.ts`. The motion table and decision log reflect this trial.
