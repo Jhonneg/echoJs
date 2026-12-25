@@ -226,6 +226,15 @@ The bezel and floor pick up the colors of the same 2D field that appears in the 
 
 ## Transmission · 2D channels
 
-With motion enabled, fresh low, mid or high energy over 0.004 tunes in BIDU TV. The signal holds for 0.55 s across rests. Longer silence pauses the channel clock and brings back snow. Inactive playback rewinds to Test Signal. An analysis gap clears the levels and leaves the clock in place. Each channel lasts eight seconds of signal. The drawn channels update at 24 frames per second and Liquid runs as a shader on the same screen.
+With motion enabled, fresh low, mid or high energy over 0.004 tunes in BIDU TV. The signal holds for 0.55 s across rests. Longer silence pauses the channel clock and brings back snow. Inactive playback rewinds to Test Signal. An analysis gap clears the levels and leaves the clock in place. The drawn channels update at 24 frames per second and Liquid runs as a shader on the same screen.
 
 The three bands rise over 45 ms and fall over 230 ms. On Test Signal they control the dial, trace and meters respectively. On Liquid they change contour size, color and highlights. On Moon Milk they lift the carton, swing its arms and enlarge the stars. On Vector they expand the loop, turn it and brighten the stars.
+
+### How BIDU TV times a cut
+
+Channels play in order. The animation clock runs through cuts. The time spent on a channel counts audible frames only. The first fresh frame after an analysis gap establishes the event history, so earlier accents and drops cannot replay.
+
+- After 2.5 s, a fresh drop from the shared song analysis can cut immediately, even during a build.
+- After 4 s, the first sound after a rest of at least 350 ms can start the next picture. A sustained change in the mix can also cut. Compare each band's share of the three-band sum over 380 ms and 2.5 s. A difference above 21 percentage points for 280 ms qualifies. This estimates a change of instrumentation without identifying individual instruments.
+- After 8 s, a new low or mid attack with strength at least 0.025 can cut. Accents and drops expire after 250 ms.
+- A build above 0.22 suppresses ordinary cuts. A steady track advances after 13 s, extended to 18 s during a build.

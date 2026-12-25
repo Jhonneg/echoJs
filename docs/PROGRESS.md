@@ -4,6 +4,16 @@ Owner workflow from 2026-12-17 onward — commit each completed task locally. Pu
 
 On 2026-12-24 the 39 unpushed commits were regrouped into 13 with identical final files, and the hashes in these docs were updated to match. For checks made before that, a hash names the commit that now holds the version that was tested. Several smaller commits may be folded into it, so its test count can differ from the one recorded.
 
+## Transmission · Music timing · Implemented, owner review pending — 2026-12-25
+
+[35 s preview with synthetic audio](evidence/transmission/music-cuts.mp4)
+
+- Code and tests are in 62fd0d2. Updated README, MOTION, DECISIONS and the asset register. No transition effects were added. Rests and band balance approximate phrase and instrumentation changes. The scene does not identify instruments.
+- Lint, typecheck, build, 14 focused checks, all 101 test files, local links and whitespace passed. The existing bundle warning remains. Headless Brave ran the production build at 1280 × 720 with a locally synthesized fixture. No browser exceptions. At preview times 6.92 s, 12.00 s, 18.29 s and 26.33 s the picture changed to Liquid, Moon Milk, Vector and Test Signal. The second cut follows a half-second rest. The third follows the bass drop. Silence restored snow at 34.58 s.
+- The preview pairs 840 rendered frames at 24 fps with the original generated WAV aligned to playback start. This shows approximate timing only. Both streams decoded successfully. Playwright at 390 × 844 showed Liquid at 0:07. Reduced motion kept two screenshots identical while playback advanced to 0:10. Real songs, native capture, device performance and owner review remain pending.
+
+Next action is owner review of the cuts before a separate pass on CRT transitions. No push.
+
 ## Transmission · Music-timed channel changes — 2026-12-25
 
 Owner approved timing cuts to the music. The implement-phase skill was unavailable, so this follows WORKFLOW.md. Updated broadcast.ts and Options help. The scene reads shared drops, build strength, new accents, rests and sustained changes in the relative balance of the three bands. A cue can change the picture between drawing ticks. The channel order and all artwork are unchanged. Shared analysis and audio code are unchanged.

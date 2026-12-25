@@ -1469,3 +1469,7 @@ The flat picture alone feeds a small 128 × 96 light texture before the reflecti
 Use the existing music analysis to animate each picture. Fixed eight-second slots make the four designs repeatable for review. The timer counts active signal so a quiet passage can return to static without skipping a channel. Only inactive playback rewinds it, since analysis can start a new session after a long frame. Timing cuts to musical phrases remains a separate task.
 
 Test Signal, the Moon Milk commercial and Vector share one 640 × 480 drawing canvas. Liquid runs directly in the CRT shader. The picture feeds the existing screen light and mirror before the main view renders. Reduced motion keeps the original still screen.
+
+## 2026-12-25 — Transmission · Cut timing
+
+The approved music timing pass supersedes the fixed eight-second slots. A rest followed by new sound suggests a phrase opening. Comparing normalized band shares lets a sustained change in the mix qualify even at constant volume. Shared build and drop signals take priority over ordinary accents. Minimum holds preserve readability and an upper limit keeps ambient tracks moving. The scene uses the existing read-only features with no tempo grid, instrument classifier or change to audio analysis.
