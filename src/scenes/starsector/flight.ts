@@ -361,7 +361,7 @@ export function updateFlight(
       s.session = v.session
       s.sequence = v.sequence
     }
-    if (newSource) resetStructure(s.structure)
+    if (newSource) resetStructure(s.structure, v.song)
     s.kick = s.spark = s.ping = s.build = 0
     s.waveAge = 1
     s.waveStrength = 0

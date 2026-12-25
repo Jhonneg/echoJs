@@ -39,7 +39,7 @@ export function updateStreaks(
 ) {
   const session = live && gain ? features.session : -1
   if (sky.session !== session || features.sequence < sky.sequence) {
-    resetStructure(sky.structure)
+    resetStructure(sky.structure, features.song)
     sky.session = session
     sky.sequence = features.sequence
     sky.buildProgress = sky.seed = 0

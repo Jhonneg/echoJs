@@ -77,6 +77,7 @@ test('live observer enabled/disabled yields identical legacy output and no extra
     resume() { return Promise.resolve() }
     close() { this.state = 'closed'; return Promise.resolve() }
     createMediaElementSource() { return { connect() {}, disconnect() {} } }
+    createGain() { return { gain: { value: 1 }, connect() {}, disconnect() {} } }
     createAnalyser() { return { context: this, fftSize: 4096, frequencyBinCount: 2048,
       connect() {}, disconnect() {}, getFloatFrequencyData(bins: Float32Array) { bins.fill(-Infinity); bins[4] = -30 },
       getFloatTimeDomainData(time: Float32Array) { reads++; time.fill(.1) } } }

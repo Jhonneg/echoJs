@@ -17,6 +17,9 @@ export function createAnalysis(options?: { diagnostics?: DiagnosticSink; musicIn
   let context: AudioContext | undefined
   let source: AudioNode | undefined
   let analyser: AnalyserNode | undefined
+  // What the listener hears of a local file. It sits after the analyser, so it never changes the visuals.
+  let output: GainNode | undefined
+  let outputGain = 1
   let removeDiagnosticSeek = () => {}
   let frame = 0
   let message = 'Not active'
@@ -36,8 +39,10 @@ export function createAnalysis(options?: { diagnostics?: DiagnosticSink; musicIn
     observer?.detach()
     source?.disconnect()
     analyser?.disconnect()
+    output?.disconnect()
     source = undefined
     analyser = undefined
+    output = undefined
     flux?.reset()
     flux = undefined
     const closing = context
@@ -107,7 +112,12 @@ export function createAnalysis(options?: { diagnostics?: DiagnosticSink; musicIn
         removeDiagnosticSeek = () => { element.removeEventListener('seeking', seeking); element.removeEventListener('seeked', seeking) }
       }
       // Only local playback has an output route. Tab capture remains analysis-only.
-      if (element) analyser.connect(current.destination)
+      if (element) {
+        output = current.createGain()
+        output.gain.value = outputGain
+        analyser.connect(output)
+        output.connect(current.destination)
+      }
       const bins = new Float32Array(analyser.frequencyBinCount)
       const bass = binRange(20, 250, current.sampleRate, analyser.fftSize)
       const mid = binRange(250, 4000, current.sampleRate, analyser.fftSize)
@@ -166,11 +176,17 @@ export function createAnalysis(options?: { diagnostics?: DiagnosticSink; musicIn
     return startInput((current) => current.createMediaElementSource(element), element).ok
   }
 
+  function setOutputGain(value: number) {
+    outputGain = value
+    // A short glide keeps the slider free of clicks.
+    if (context) output?.gain.setTargetAtTime(value, context.currentTime, 0.015)
+  }
+
   return {
     recordRenderTime(now: number) {
       timing.renderAgeMs = signal.updatedAt > 0 ? Math.max(0, now - signal.updatedAt) : null
     },
-    musicFeatures: music?.reader, signal, timing, spectrum, prepare, start, startElement, stop, resume,
+    musicFeatures: music?.reader, signal, timing, spectrum, prepare, start, startElement, setOutputGain, stop, resume,
     get message() { return message },
     get health(): AnalysisHealth {
       if (failure) return { status: 'error', message: failure }

@@ -6,6 +6,7 @@ interface LabAnalysis {
   prepare(): AudioStartResult
   start(stream: MediaStream): AudioStartResult
   startElement(element: HTMLAudioElement): boolean
+  setOutputGain(gain: number): void
   resume(): void
   stop(): void
 }
@@ -23,7 +24,7 @@ export function createLabSources(analysis: LabAnalysis, onChange: (state: LabSou
     state.message = value.message
     if (state.mode === 'file' && value.status === 'error') state.mode = 'idle'
     publish()
-  }, analysis)
+  }, analysis, true)
   const capture = createTabCapture(value => {
     if (state.mode !== 'tab') return
     state.captureStatus = value.status

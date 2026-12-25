@@ -1,4 +1,4 @@
-import { createStructure, resetStructure, updateStructure } from '../../audio/music/structure.ts'
+import { createStructure, resetStructure, updateStructure, type Structure } from '../../audio/music/structure.ts'
 import { clampSignal, smooth, type SixBandValues } from '../../audio/signal.ts'
 
 const holdSeconds = 15
@@ -27,8 +27,8 @@ export function combineLight(open: number, soft: number) {
   return open + (1 - open) * soft
 }
 
-export function resetMoonlight(light: Moonlight, fade: boolean) {
-  resetStructure(light.song)
+export function resetMoonlight(light: Moonlight, fade: boolean, song?: Readonly<Structure>) {
+  resetStructure(light.song, song)
   light.pending = false
   light.bassTime = light.holdUntil = 0
   // Pausing ends the analysis session. Cancel the trigger immediately,

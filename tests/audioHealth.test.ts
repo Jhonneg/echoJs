@@ -21,6 +21,7 @@ function setup() {
   createAnalyser() { return { ...node(), frequencyBinCount: 1024 } }
   createMediaStreamSource() { return node() }
   createMediaElementSource() { return node() }
+  createGain() { return gainNode() }
  }
  return contexts
 }
@@ -50,4 +51,18 @@ test('resume rejection is recoverable and a late rejection cannot poison a repla
  let reject!:(reason:unknown)=>void;contexts[0].resume=()=>new Promise<any>((_,r)=>{reject=r});a.resume()
  a.prepare();a.start({});reject(Error('late blocked'));await Promise.resolve();await Promise.resolve()
  assert.equal(a.health.status,'running');a.stop()
+})
+const wires:string[]=[]
+const gainNode=()=>({gain:{value:1,setTargetAtTime(value:number){this.value=value}},connect(){wires.push('gain>out')},disconnect(){wires.push('gain cut')}})
+test('a local file is heard through its own output gain, set before or during playback',()=>{
+ const contexts=setup(),a=createAnalysis(),element=new EventTarget(),made:any[]=[]
+ a.setOutputGain(.4);a.prepare()
+ contexts[0].createGain=()=>{const g=gainNode();made.push(g);return g}
+ assert.equal(a.startElement(element),true)
+ assert.equal(made.length,1);assert.equal(made[0].gain.value,.4);assert.ok(wires.includes('gain>out'))
+ a.setOutputGain(2);assert.equal(made[0].gain.value,2)
+ a.stop();assert.ok(wires.includes('gain cut'));a.setOutputGain(1)
+ // A shared tab is never played back here.
+ a.prepare();contexts[1].createGain=()=>{throw Error('no output for a shared tab')}
+ assert.deepEqual(a.start({}),{ok:true});a.stop()
 })

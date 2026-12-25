@@ -8,6 +8,8 @@
 // floor so quiet music never counts as loud), and a drop as a sharp bass jump that comes close
 // to the song's loudest bass so far. Calibrated on generated songs through the real analysis.
 
+import type { SixBandValues } from '../signal.ts'
+
 const clamp01 = (v: number) => (Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0)
 const ema = (v: number, target: number, dt: number, tau: number) => v + (target - v) * (1 - Math.exp(-dt / tau))
 const smoothstep = (a: number, b: number, x: number) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t) }
@@ -50,7 +52,17 @@ export function createStructure() {
 }
 export type Structure = ReturnType<typeof createStructure>
 
-export function resetStructure(st: Structure) { Object.assign(st, createStructure()) }
+// Start again, or join a song already playing (`song`, from the shared analysis): what was learned
+// about it carries over, but a drop that has already landed is not replayed.
+export function resetStructure(st: Structure, song?: Readonly<Structure>) {
+  Object.assign(st, createStructure(), song, { drop: 0, drops: 0 })
+}
+
+// The shared analysis's own reading, from the six-band levels as every landscape weighs them.
+const knee = (x: number) => clamp01(x) / (clamp01(x) + 0.18)
+export function followSong(st: Structure, six: Readonly<SixBandValues>, live: boolean, dt: number, now: number) {
+  updateStructure(st, knee(Math.max(six.subBass, six.bass)), knee((six.lowMids + six.highMids) / 2), knee((six.presence + six.air) / 2), live, dt, now)
+}
 
 // bass, mids, highs: kneed levels 0–1. live: fresh audio with Reactivity above 0. A brief silence
 // pauses everything (see gapHold). Longer silence, or input that is not live, feeds zeros, so

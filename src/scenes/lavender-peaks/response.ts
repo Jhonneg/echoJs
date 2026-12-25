@@ -45,7 +45,7 @@ export function updateLavenderResponse(state: LavenderResponse, reader: MusicFea
   state.fresh = musicFeaturesFresh(view, nowSeconds)
   const enabled = state.fresh && gain > 0
   const moonEnabled = !reducedMotion && gain > 0
-  if (reset || state.moonEnabled !== moonEnabled) resetMoonlight(state.light, moonEnabled && !state.fresh)
+  if (reset || state.moonEnabled !== moonEnabled) resetMoonlight(state.light, moonEnabled && !state.fresh, view.song)
   state.moonEnabled = moonEnabled
   if (moonEnabled)
     updateMoonlight(state.light, view.energy.six, enabled, gain, dt, nowSeconds, view.context.intensity)

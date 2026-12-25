@@ -9,6 +9,7 @@ export interface LocalFileState {
 interface LocalAnalysis {
   prepare(): AudioStartResult
   startElement(element: HTMLAudioElement): boolean
+  setOutputGain(gain: number): void
   resume(): void
   stop(): void
   readonly health?: AnalysisHealth
@@ -46,7 +47,12 @@ export function probeAudioFile(file: File, timeoutMs = 8000): Promise<boolean> {
   })
 }
 
-export function createLocalFile(onChange: (state: LocalFileState) => void, analysis: LocalAnalysis) {
+// The analysis hears the file after the element's own volume. Keep that fixed, at the level the
+// landscapes were tuned with, and set what the listener hears after the analysis instead.
+export const ANALYSIS_VOLUME = 0.5
+
+// `volumeSetsInput` is for the audio lab, which uses the volume to choose the measured level.
+export function createLocalFile(onChange: (state: LocalFileState) => void, analysis: LocalAnalysis, volumeSetsInput = false) {
   let element: HTMLAudioElement | undefined
   let url: string | undefined
   let attached = false
@@ -59,6 +65,11 @@ export function createLocalFile(onChange: (state: LocalFileState) => void, analy
 
   function publish(status: LocalFileState['status'], message: string, retryPlayback = false) {
     if (!disposed) onChange({ status, name, message, retryPlayback })
+  }
+  function applyVolume(current: HTMLAudioElement) {
+    current.volume = volumeSetsInput ? volume : ANALYSIS_VOLUME
+    // Read it back: iOS keeps an element at full volume whatever is set.
+    if (!volumeSetsInput) analysis.setOutputGain(volume / current.volume)
   }
   function release() {
     generation++
@@ -91,7 +102,7 @@ export function createLocalFile(onChange: (state: LocalFileState) => void, analy
       const current = new Audio()
       element = current
       current.preload = 'metadata'
-      current.volume = volume
+      applyVolume(current)
       url = URL.createObjectURL(file)
       const playing = () => publish('playing', 'Playing local audio')
       const paused = () => { if (!current.ended) publish('paused', 'Playback paused') }
@@ -177,7 +188,7 @@ export function createLocalFile(onChange: (state: LocalFileState) => void, analy
     },
     setVolume(value: number) {
       volume = Math.max(0, Math.min(1, value))
-      if (element) element.volume = volume
+      if (element) applyVolume(element)
     },
     dispose() { disposed = true; release() },
   }

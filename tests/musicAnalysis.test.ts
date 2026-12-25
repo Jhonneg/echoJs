@@ -16,7 +16,8 @@ test('production processor exactly matches validated diagnostic features without
       if(phase<90) { bins[Math.round(100*fft/rate)]=db; bins[Math.round(1000*fft/rate)]=db-3; bins[Math.round(8000*fft/rate)]=db-6 }
       const active=i<1100, now=i*1000/60
       production.update(bins,rate,fft,now,active);observer.read(analyser,bins,signal,raw,undefined,active,now,1/60)
-      const actual=production.reader.read(), expected=bridge.reader.read()
+      const {song, ...actual}=production.reader.read(), expected=bridge.reader.read()
+      assert.ok(song)
       assert.deepEqual(actual,expected,`rate ${rate}, tick ${i}`)
       assert.ok(actual.events.every(event=>event.session===actual.session))
     }

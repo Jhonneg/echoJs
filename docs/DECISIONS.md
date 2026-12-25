@@ -1210,6 +1210,14 @@ Require a low-band peak to reach 20% of the strongest one in the last second. In
 
 Starsector keeps its own check on the measured bass. The two cannot double up, because its strikes have a minimum gap.
 
+## 2026-12-24 — One reading of the song, and volume after the analysis
+
+The owner approved both after a review of the audio engine.
+
+**Volume.** A media element's own volume applies before Web Audio receives it, so the slider also scaled the analysis. The element now stays at 0.5, the old default that every landscape was tuned with, and a gain node after the analyser sets the heard volume. iOS ignores an element's volume, so the output gain is worked out from the value read back. The audio lab opts out because it uses the slider to choose the measured level.
+
+**Song.** Each landscape ran its own copy of the structure detector from the moment it opened. The shared analysis now runs one too and publishes it as `song`, and a landscape copies it when it starts or restarts its own. Replacing the seven copies outright was considered. Keeping them preserves how each landscape treats Reactivity, manual mode and reduced motion, and the detector costs almost nothing. The current drop's envelope is left out of the copy, so opening a landscape never fires a drop that has already landed.
+
 ## 2026-12-24 — Subspace Resonance shrinks and leaves in silence
 
 The owner approved a smaller panel because it covered part of Aurelia's planet even when empty. It stays on the glass, as chosen on 2026-12-13. The right dashboard screen was considered, but it already shows the treble meter. The gap above the planet is the one spot at the upper left that stays clear at every window shape checked. Two seconds of silence come before the fade, so a short gap in a song doesn't make it blink.

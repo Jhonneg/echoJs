@@ -123,7 +123,7 @@ export function updateBloomMusic(s: BloomMusic, view: MusicFeaturesV1, nowSecond
   if (view.session !== s.session) {
     s.session = view.session; s.lastSequence = view.sequence
     s.seamAccent = 0; s.flashKick = 0; s.bassFlash = 0; s.ringAge = Infinity; s.ringStrength = 0; s.pulseAlong = Infinity; s.pulseStrength = 0
-    resetStructure(s.structure); s.burstAge = Infinity; s.burstStrength = 0; s.drops = 0; s.hypeHold = 0
+    resetStructure(s.structure, view.song); s.burstAge = Infinity; s.burstStrength = 0; s.drops = 0; s.hypeHold = 0
     s.surgeAlong = Infinity; s.surgeStrength = 0
   }
   const six = view.energy.six

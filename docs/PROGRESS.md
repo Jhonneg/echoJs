@@ -2,6 +2,29 @@
 
 Owner workflow from 2026-12-17 onward — commit each completed task locally. Push only with separate explicit permission.
 
+## All landscapes · Volume no longer dims the visuals, and landscapes share the song — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
+
+- **Volume:** with an audio file, the slider now sets only what you hear. The visuals always get the song at the level the old 50% setting gave, so the default look is unchanged. At volume 0 they keep going. Shared tabs still follow the volume set on the site.
+- **Shared song:** the audio engine now follows loud sections, build-ups and drops all the time. A landscape opened during a song starts from that, instead of learning the song again and missing drops for its first 8 s. The last drop is not replayed. Setting Reactivity to 0 and back no longer loses the song in Redline, Delirium and Lavender Peaks.
+- **Unchanged:** a pause, a jump within the song or a new source still starts the song again, as before.
+
+Measured in Starsector in headless Brave with a generated beat:
+
+| Volume | Strongest bass hit before | Now |
+| --- | ---: | ---: |
+| 100% | 1.00 | 1.00 |
+| 50% | 1.00 | 1.00 |
+| 20% | 0.43 | 1.00 |
+| 5% | 0.10 | 1.00 |
+
+The heard level of a steady tone matched the previous build at every volume, within 0.1%. In a switch from Bloom to Starsector after about 9 s, Starsector knew 9.5 s of the song. The previous build knew 0.4 s.
+
+Updated `analysis.ts`, `localFile.ts`, `musicFeatures.ts`, `music/analysis.ts` and `music/structure.ts` in `src/audio`, one line in each landscape's music code, and the audio lab's source setup, which keeps its volume slider as an input level. New `songMemory.test.ts` opens each of the seven landscapes during a song. No new dependency.
+
+Typecheck, lint and build passed, with 575 tests passing plus the known misses VC01 and VC01b. The Starsector structure check and `verify-file-player.ts` passed. The audio lab's playback controls passed in a scratch copy of `verify-audio-lab.ts`. The script itself stops early: code it runs in the page has contained TypeScript since the conversion to TypeScript (`6f22745`). Its long measurement runs were therefore not repeated. Real songs, shared tabs, phones and the owner's normal browser window remain untested.
+
+Next action is owner review: move the volume during a song, and switch landscapes in a loud section.
+
 ## Bloom · Water rises in the hype, monolith moves with the song — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
 
 [Watch a build, drop and hype](evidence/bloom/rising-water/drop-and-hype.mp4) · [Frames](evidence/bloom/rising-water/frames.jpg) · [Generated song frames](evidence/bloom/rising-water/song.jpg) · [Phone](evidence/bloom/rising-water/phone.jpg). The clip is silent and scripted.

@@ -52,7 +52,7 @@ export type SongShape = ReturnType<typeof createSongShape>
 export function updateSongShape(state: SongShape, view: MusicFeaturesV1, deltaSeconds: number, nowSeconds: number,
   reactivity: number, reducedMotion: boolean, enabled: boolean) {
   if (state.session !== view.session) {
-    resetStructure(state.structure)
+    resetStructure(state.structure, view.song)
     state.session = view.session
     state.front = 1
     state.build = state.surge = 0

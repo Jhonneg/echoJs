@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createLocalFile } from '../src/audio/localFile.ts'
+import { ANALYSIS_VOLUME, createLocalFile } from '../src/audio/localFile.ts'
 
 // Only the file's name is read by the code under test.
 const fakeFile = (name: string) => ({ name }) as File
 
 function setup() {
-  const elements:any[]=[], revoked:any[]=[], states:any[]=[], calls:any[]=[]
+  const elements:any[]=[], gains:number[]=[], revoked:any[]=[], states:any[]=[], calls:any[]=[]
   let next = 0
   globalThis.Audio = class extends EventTarget {
     paused = true
@@ -35,19 +35,20 @@ function setup() {
   const analysis = {
     prepare() { calls.push('prepare'); return {ok:true} },
     startElement(element: HTMLAudioElement) { calls.push(element); return true },
+    setOutputGain(gain: number) { gains.push(gain) },
     resume() { calls.push('resume') },
     stop() { calls.push('stop') },
   } as unknown as Parameters<typeof createLocalFile>[1]
   const file = createLocalFile((state) => states.push(state), analysis)
-  return { file, elements, revoked, states, calls, analysis }
+  return { file, elements, gains, revoked, states, calls, analysis }
 }
 
 test('selection does not autoplay; pause/replay attach only once; volume retained', async () => {
-  const { file, elements, states, calls } = setup()
+  const { file, elements, gains, states, calls } = setup()
   file.setVolume(0.25)
   file.select(fakeFile('tone.wav'))
   const audio = elements[0]
-  assert.equal(audio.volume, 0.25)
+  assert.equal(audio.volume * gains.at(-1)!, 0.25)
   assert.equal(audio.plays, 0)
   assert.equal(states.at(-1).status, 'ready')
   await file.play()
@@ -62,7 +63,28 @@ test('selection does not autoplay; pause/replay attach only once; volume retaine
   assert.equal(audio.currentTime, 0)
   assert.equal(calls.filter((call) => call === audio).length, 1)
   file.setVolume(2)
-  assert.equal(audio.volume, 1)
+  assert.equal(audio.volume * gains.at(-1)!, 1)
+})
+test('the volume changes what is heard and never what is analysed', () => {
+  const { file, elements, gains, analysis } = setup()
+  file.select(fakeFile('tone.wav'))
+  assert.equal(elements[0].volume, ANALYSIS_VOLUME)
+  assert.equal(gains.at(-1), 1, 'the default sounds as it did before')
+  for (const volume of [1, 0.2, 0]) {
+    file.setVolume(volume)
+    assert.equal(elements[0].volume, ANALYSIS_VOLUME)
+    assert.ok(Math.abs(elements[0].volume * gains.at(-1)! - volume) < 1e-9)
+  }
+  // iOS ignores the element's volume, so the output has to do all of it.
+  Object.defineProperty(elements[0], 'volume', { get: () => 1, set() {} })
+  file.setVolume(0.3)
+  assert.equal(gains.at(-1), 0.3)
+  // The audio lab still sets the measured level with its slider.
+  const count = gains.length, lab = createLocalFile(() => {}, analysis, true)
+  lab.setVolume(0.25)
+  lab.select(fakeFile('tone.wav'))
+  assert.equal(elements[1].volume, 0.25)
+  assert.equal(gains.length, count)
 })
 test('replacement, repeated selection and dispose release elements and URLs', async () => {
   const { file, elements, revoked, states } = setup()

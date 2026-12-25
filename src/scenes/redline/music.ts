@@ -107,7 +107,7 @@ export function updateLighting(
   const gain = reduced ? 0 : clamp(reactivity)
   const session = gain ? features.session : -1
   if (light.session !== session) {
-    resetStructure(light.structure)
+    resetStructure(light.structure, features.song)
     light.session = session
     light.sequence = features.sequence
     light.waveAge = 1
