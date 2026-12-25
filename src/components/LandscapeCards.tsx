@@ -52,7 +52,7 @@ export function LandscapeCards({ current, onPick, open, onOpenChange }: Props) {
         ref={trigger}
         className="landscape-picker"
         aria-label={`Landscape: ${sceneNames[current]}, browse landscapes`}
-        title="Browse landscapes (← / → or 1–7)"
+        title="Browse landscapes (← / → or 1–8)"
       >
         <svg className="picker-grid" aria-hidden="true" viewBox="0 0 16 16">
           <rect x="2" y="2" width="5" height="5" rx="1" /><rect x="9" y="2" width="5" height="5" rx="1" />

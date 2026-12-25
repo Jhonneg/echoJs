@@ -1166,6 +1166,14 @@ The owner could barely see the painted halo and chose to make it the focus of th
 
 The owner found the disc too static and approved subtle expansion, a changing corona and passing clouds. Allow up to 8% expansion on the existing halo response, preserving the centre and orientation. Use the sky’s animation phases for the silver wisps and thin cloud so both pause with reduced motion. Keep the painted crater pattern and the previous drop timing.
 
+## 2026-12-24 — Dead Air is rendered ahead in Blender and lit live
+
+The television is the only light in the room that changes, and light adds up. The room is therefore rendered once for each quarter of the screen, once for the street light and once for the small lamps. The scene multiplies each by the live colour of its light and adds them. That gives true bounce light for any picture at the cost of a few texture reads.
+
+The owner asked for real 3D, so those renders are projected back onto the same room as geometry. Two smaller renders from the left and right fill in what the middle one could not see. The view looks through a window fixed at the screen, which keeps the television still while everything else shifts. The eye has to stay between the side renders, so this is a room to look into, not walk through.
+
+Static moves but keeps an even brightness, so the room never flickers. The commercial and cartoon are drawn in code with their own lettering, so they look the same on every machine and can be animated later.
+
 ## 2026-12-24 — Bloom keeps only the monolith's hover
 
 This replaces the entry below. The owner removed the rising water and the monolith's climb, plunge and spring. The stone keeps its up-and-down hover, which goes higher, lower and faster as the song gets bigger. They then asked for it to stay smooth, so it is a single sine wave and its size and speed are eased twice; a second, quicker wave was tried and dropped.

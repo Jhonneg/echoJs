@@ -101,3 +101,7 @@ No new visual assets or dependencies. Existing authored procedural geometry/mate
 ## Lavender Peaks · Windflower Ridge — 2026-12-15
 
 The three WebP layers and two geometry files in `public/models/windflower/` come from the project's Blender dawn study via `scripts/lavender-export.py`. The study was built by `scripts/lavender-blockout.py`. No external models, image generation outputs or recorded media ship in the scene. The three generated paintings in `references/lavender-peaks/` informed the composition only.
+
+## Dead Air room — 2026-12-24
+
+`public/models/dead-air/room.glb` and the 24 WebP light pictures beside it are generated from repository code by `scripts/dead-air-room.py` in Blender 5.3 and `scripts/dead-air-pack.py`. No downloaded model, texture or font is used. The commercial, its product and the cartoon are invented and drawn in `src/scenes/dead-air/channels.ts`. Project licensing applies.

@@ -58,6 +58,12 @@ export const sceneHelp: Record<SceneId, readonly (readonly [trigger: string, eff
     ['Drop or steady groove', 'The towers’ outlines light and send light between them'],
     ['Over a section', 'The towers fill with light; breakdowns darken the upper floors first'],
   ],
+  // A preview: nothing here follows music yet.
+  'dead-air': [
+    ['Preview', 'The television does not follow your music yet'],
+    ['Click the television', 'Change the channel: static, a commercial or a late-night cartoon'],
+    ['Mouse', 'Look around the room'],
+  ],
   delirium: [
     ['Bass', 'The neon arc pulses and pink light spreads along the waterfront'],
     ['Sustained energy', 'A violet glow builds around the arc'],

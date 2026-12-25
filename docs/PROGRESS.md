@@ -4,6 +4,24 @@ Owner workflow from 2026-12-17 onward — commit each completed task locally. Pu
 
 On 2026-12-24 the 39 unpushed commits were regrouped into 13 with identical final files, and the hashes in these docs were updated to match. For checks made before that, a hash names the commit that now holds the version that was tested. Several smaller commits may be folded into it, so its test count can differ from the one recorded.
 
+## Dead Air · 3D room and first look — IMPLEMENTED ON BRANCH `dead-air`, OWNER REVIEW PENDING — 2026-12-24
+
+[Watch the room move](evidence/dead-air/first-look/room.mp4) · [Static](evidence/dead-air/first-look/static.jpg) · [Commercial](evidence/dead-air/first-look/commercial.jpg) · [Cartoon](evidence/dead-air/first-look/cartoon.jpg) · [Phone](evidence/dead-air/first-look/phone.jpg). The clip is silent.
+
+One working television in a dark room piled with dead ones, with cables, recorders, a plant and a cat watching. The owner asked for a separate landscape to compare with another AI's version, chose the name and a dark room over a grass field, then asked for a 3D room with some movement.
+
+- **3D:** the whole room is real geometry. The view drifts slowly and follows the mouse, so near things slide past far ones while the set stays put. Dust floats in front of the screen.
+- **Light:** the room is lit by whatever is on the screen, with each quarter of the picture lighting its own side.
+- **Channels:** static, an invented commercial (BIDU Cola) and an invented cartoon. Clicking the television changes them. The commercial and the cartoon are still pictures; the static moves.
+- **Not yet:** nothing follows music.
+
+New `src/scenes/dead-air/`, `public/models/dead-air/`, `scripts/dead-air-room.py`, `scripts/dead-air-pack.py` and `tests/deadAir.test.ts`. Registered as landscape 8. No new dependency.
+
+Typecheck, lint and build passed, with 574 tests passing plus the known misses VC01 and VC01b. Headless Brave on the GTX 1660 SUPER held 60 fps at 1600 × 900 on Standard and Low while the view moved, with a longest frame of 16.8 ms. One run that was also recording the clip had a single 50 ms frame. Viewed at 1600 × 900, 2560 × 1080, 1440 × 900, 844 × 390, 820 × 1180 and 390 × 844. With reduced motion two frames with the mouse in opposite corners were identical. The owner's normal browser window, real phones and other GPUs remain untested. `verify-landscape-cards.ts` still expects seven landscapes and was not run.
+
+Next action is the owner's comparison. The branch and the other version both add landscape 8, so merging both needs their shared lists combined.
+
+
 ## Bloom · Water removed, monolith only hovers — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
 
 [Watch a quiet part, build, drop and loud section](evidence/bloom/hover/hover.mp4) · [The hover's path over 20 s](evidence/bloom/hover/path.jpg) · [Frames](evidence/bloom/hover/frames.jpg). The clip is silent and scripted.

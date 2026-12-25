@@ -11,11 +11,13 @@ There is nothing to sign up for and no server. Your audio is analysed on your ow
 
 ## Landscapes
 
-Pick a landscape from the toolbar at the bottom of the screen. You can switch while music plays without interrupting it. All seven landscapes respond to music.
+Pick a landscape from the toolbar at the bottom of the screen. You can switch while music plays without interrupting it. Seven landscapes respond to music; Dead Air is an early preview.
 
 In [Delirium](docs/evidence/delirium/shore/bay.mp4), clouds drift past a neon arc, palms sway and waves leave a sheen on the sand. The [arc pulses with the bass](docs/evidence/delirium/arc/bass.mp4) and its violet glow builds through louder passages. Bass lights the waterfront, mids brighten groups of windows and treble traces the towers in cool light. The [bay reflects all three](docs/evidence/delirium/lights/harbour.mp4). Bass brightens the [blue-violet foam](docs/evidence/delirium/bioluminescence/foam.mp4) and treble scatters tiny sparks through the wash.
 
 Over longer notes, [light spreads through the clouds](docs/evidence/delirium/atmosphere/sky.mp4). Bass warms the horizon, mids pick out rose-gold edges and treble turns the high wisps violet. Treble hits send thin streaks across the sky. They brighten and fall more often during a build-up, then [shower over the bay on a drop](docs/evidence/delirium/streaks/shower.mp4). [Meteor reflections](docs/evidence/delirium/bioluminescence/bay.mp4) break into streaks of light on the moving water. Move the mouse to [shift the view across the beach](docs/evidence/delirium/camera/parallax.mp4).
+
+[Dead Air](docs/evidence/dead-air/first-look/room.mp4) is a dark room piled with dead televisions, and one that still works. Whatever is on its screen lights the cables, the plants and the cat. It is a preview: click the television to change the channel. It does not follow music yet.
 
 | | |
 |---|---|
@@ -42,16 +44,16 @@ https://github.com/user-attachments/assets/5ad2cbf9-6c7c-4cfa-acf2-f77a67a16bd1
 
 1. **Choose a source.** Either *Share a tab* (a browser tab that is playing music) or *Open audio file* (a file from your computer).
 2. **ECHO listens.** The audio is split into frequency bands. ECHO also tracks overall energy, onsets (the moments a note or beat starts) and slower context such as how dense or bright the music is. Nothing leaves your browser.
-3. **The landscape responds.** All seven scenes map those signals to light, motion, fog, colour and camera, so a quiet passage and a drop look clearly different.
+3. **The landscape responds.** The seven reactive scenes map those signals to light, motion, fog, colour and camera, so a quiet passage and a drop look clearly different.
 
 ECHO is a companion to your music, not a player or a streaming service. It does not connect to Spotify, YouTube or any other service. It only sees audio you choose to share.
 
 ### Controls
 
-- **Landscape picker** opens picture cards for Nocturne, Bloom, Lavender Peaks, Crimson Horizon, Starsector, Redline and Delirium. Use ‹ › or the ← / → keys to step between landscapes. Keys 1–7 jump straight to one in card order and also work in fullscreen.
+- **Landscape picker** opens picture cards for Nocturne, Bloom, Lavender Peaks, Crimson Horizon, Starsector, Redline, Delirium and Dead Air. Use ‹ › or the ← / → keys to step between landscapes. Keys 1–8 jump straight to one in card order and also work in fullscreen.
 - **Share a tab:** in the browser's picker, choose a tab and turn on *Share tab audio*. Keep playing in that tab. The browser also asks for video; ECHO does not read or show it.
 - **Open audio file:** pick a local file. A small player appears on the scene with Play/Pause/Replay, the elapsed and total time, a position bar to jump within the track (drag it, or focus it and use ← / → for 5 seconds and Home / End) and a volume slider, which changes only what you hear. Space plays and pauses the file, also in fullscreen, unless a button or field has focus.
-- **Colours** change with the landscape. The controls use Bloom's pink, Lavender's periwinkle, Crimson's rose, Nocturne's window cyan, Starsector's HUD cyan, Redline's sunset coral and Delirium's violet.
+- **Colours** change with the landscape. The controls use Bloom's pink, Lavender's periwinkle, Crimson's rose, Nocturne's window cyan, Starsector's HUD cyan, Redline's sunset coral, Delirium's violet and Dead Air's tube green.
 - **Status:** above the controls, a dot and a word show what is happening: *Playing*, *Paused*, *Receiving* from a tab, *Waiting for sound* and so on. The dot is filled while sound is flowing. Hover over it, or open Options, for the full sentence. With no source connected nothing is shown. Problems, such as a file that cannot be played or a tab without audio, appear in full with a button to recover. Most can be closed with ×; a problem with the audio analysis itself stays until it is fixed, because the landscape has stopped responding.
 - **Options:** status and *Disconnect* / *Cancel sharing* at the top; then the landscape, whose *how it reacts* heading opens a short list of what each part of the music does, with Nocturne lighting or Redline paint below it; then *Display* with graphics quality. On short screens, such as a phone held sideways, Options opens along the right edge in place of the player and the other controls move beside it:
   - *High (Nocturne only)* renders Nocturne at up to twice the resolution on high-density screens, with richer rain, reflections and steam. Other landscapes have no High setting yet and use Standard, which Options points out; your choice is kept for when you return to Nocturne.
@@ -76,7 +78,7 @@ Built and tested on **desktop Chrome on Linux**. Tab-audio sharing needs a Chrom
 | UI | [React](https://react.dev/) 19 |
 | Graphics | [three.js](https://threejs.org/) with [React Three Fiber](https://r3f.docs.pmnd.rs/), plus custom GLSL shaders |
 | Audio | Web Audio API for analysis, with local analysis code for bands, onsets, music context and song structure (build-ups and drops) |
-| 3D models | [Blender](https://www.blender.org/) 5.3 for Nocturne's street, Starsector's cockpit hull, Redline's car body and wing, and Delirium's [coast and skyline](references/delirium/Coast.blend) |
+| 3D models | [Blender](https://www.blender.org/) 5.3 for Nocturne's street, Starsector's cockpit hull, Redline's car body and wing, Delirium's [coast and skyline](references/delirium/Coast.blend), and Dead Air's room and its light |
 | Build | [Vite](https://vite.dev/) 8 |
 | Lint / tests | [oxlint](https://oxc.rs/docs/guide/usage/linter), Node's built-in test runner |
 
@@ -119,7 +121,7 @@ src/
   engine/          shared canvas, camera tilt, quality and performance
   components/      toolbar, player, status and settings UI
   scenes/
-    bloom/  nocturne/  lavender-peaks/  crimson-horizon/  starsector/  redline/  delirium/
+    bloom/  nocturne/  lavender-peaks/  crimson-horizon/  starsector/  redline/  delirium/  dead-air/
   dev/             development-only audio lab
 public/models/     3D models exported from Blender
 tests/             unit tests for audio maths and scene logic
