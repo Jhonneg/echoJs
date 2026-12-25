@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { LinearMipmapLinearFilter, Matrix4, PerspectiveCamera, WebGLRenderTarget } from 'three'
+import type { MusicFeatureReader } from '../../audio/musicFeatures'
 import { LandscapeCanvas } from '../../engine/LandscapeCanvas'
 import type { GraphicsQuality } from '../../engine/quality'
 import { Television } from './Television'
@@ -15,9 +16,9 @@ function subscribe(change: () => void) {
   return () => motion.removeEventListener('change', change)
 }
 
-type Props = { quality: GraphicsQuality }
+type Props = { quality: GraphicsQuality, musicFeatures: MusicFeatureReader }
 
-function Void({ quality, reduced, aim }: Props & { reduced: boolean, aim: RefObject<{ x: number, y: number }> }) {
+function Void({ quality, reduced, aim, musicFeatures }: Props & { reduced: boolean, aim: RefObject<{ x: number, y: number }> }) {
   const view = useRef(createView())
   const light = useMemo(() => createScreenLight(), [])
   useEffect(() => () => light.target.dispose(), [light])
@@ -67,7 +68,7 @@ function Void({ quality, reduced, aim }: Props & { reduced: boolean, aim: RefObj
     <directionalLight position={[-500,700,350]} color="#cce4ff" intensity={2.4} />
     <directionalLight position={[400,450,-450]} color="#afdaff" intensity={2.8} />
     <directionalLight position={[210,180,720]} color="#afdbff" intensity={.8} />
-    <Television reduced={reduced} screenLight={light.target.texture} />
+    <Television musicFeatures={musicFeatures} reduced={reduced} screenLight={light.target.texture} />
     <mesh layers-mask={2} rotation-x={-Math.PI/2} position-y={floorY}>
       <planeGeometry args={[4600,4600]} />
       <shaderMaterial vertexShader={floor.vertex} fragmentShader={floor.fragment}
@@ -77,7 +78,7 @@ function Void({ quality, reduced, aim }: Props & { reduced: boolean, aim: RefObj
   </>
 }
 
-export default function TransmissionScene({ quality }: Props) {
+export default function TransmissionScene({ quality, musicFeatures }: Props) {
   const reduced = useSyncExternalStore(subscribe, () => motion.matches, () => true)
   const aim = useRef({ x: 0, y: 0 })
   function center() {
@@ -100,7 +101,7 @@ export default function TransmissionScene({ quality }: Props) {
       camera={{ near: 30, far: 8500, position: [0,0,distance] }}
       reducedMotion={reduced} frameloop={reduced ? 'demand' : 'always'}
       fallback={<p>Transmission needs WebGL. Audio remains available.</p>}>
-      <Void quality={quality} reduced={reduced} aim={aim} />
+      <Void musicFeatures={musicFeatures} quality={quality} reduced={reduced} aim={aim} />
     </LandscapeCanvas>
     <div className="transmission-brand" aria-hidden="true">Transmission</div>
   </section>

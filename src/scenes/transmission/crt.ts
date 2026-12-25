@@ -12,6 +12,8 @@ void main() {
 export const fragment = `
 uniform sampler2D artwork;
 uniform float seconds;
+uniform sampler2D broadcast;
+uniform bool onAir;
 varying vec2 atlas;
 varying vec2 picture;
 
@@ -51,12 +53,17 @@ void main() {
   float detail = (.73 * grain + .24 * fine + .12 * line)
                * (1. - .65 * smoothstep(.8, 2., width));
   vec3 light = vec3(.37, .635, .84) + detail * vec3(.86, 1., 1.);
+  if (onAir) {
+    vec2 uv = .5 + .5 * raster;
+    uv.x += line * (.001 + .004 * band);
+    light = texture2D(broadcast, uv).rgb + .02 * detail;
+  }
   light *= 1. + .075 * scan + .038 * mask - .13 * band;
   light *= 1. - .13 * dot(p*p, p*p);
 
   // Preserve the irregular dark glass rim from the original front elevation.
   vec3 rim = textureLod(artwork, atlas, 2.).rgb;
-  float opening = smoothstep(.065, .48, rim.g);
-  gl_FragColor = vec4(mix(rim, clamp(light, .015, 1.), opening), 1.);
+  float opening = smoothstep(.065, onAir ? .26 : .48, rim.g);
+  gl_FragColor = vec4(mix(onAir ? .18 * rim : rim, clamp(light, onAir ? .002 : .015, 1.), opening), 1.);
   #include <colorspace_fragment>
 }`

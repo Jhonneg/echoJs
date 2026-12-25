@@ -197,7 +197,7 @@ export default function App() {
           : scene === 'lavender-peaks'
             ? LavenderPeaksScene && <LavenderPeaksScene quality={quality} musicFeatures={analysis.musicFeatures!} reactivity={reactivity} />
             : scene === 'transmission'
-              ? TransmissionScene && <TransmissionScene quality={quality} />
+              ? TransmissionScene && <TransmissionScene quality={quality} musicFeatures={analysis.musicFeatures!} />
             : scene === 'delirium'
               ? DeliriumScene && <DeliriumScene quality={quality} musicFeatures={analysis.musicFeatures!} reactivity={reactivity} />
             : scene === 'redline'

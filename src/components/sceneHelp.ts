@@ -4,7 +4,8 @@ import type { SceneId } from '../scenes/scene'
 // Wording approved by the owner on 2026-12-17; it replaces the earlier help paragraphs.
 export const sceneHelp: Record<SceneId, readonly (readonly [trigger: string, effect: string])[]> = {
   transmission: [
-    ['Preview', 'Analog snow rolls across the screen, even during playback'],
+    ['Silence', 'The television returns to static'],
+    ['Music', 'BIDU TV broadcasts a moving test card'],
     ['Screen light', 'Colors the bezel and the floor around the TV'],
     ['Camera', 'Drifts slowly around the television'],
     ['Mouse', 'Shifts the viewing angle'],

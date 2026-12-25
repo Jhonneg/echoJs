@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useLoader } from '@react-three/fiber'
-import { CatmullRomCurve3, SRGBColorSpace, type ShaderMaterial, type Texture, TextureLoader, Vector3 } from 'three'
+import { CanvasTexture, CatmullRomCurve3, SRGBColorSpace, type ShaderMaterial, type Texture, TextureLoader, Vector3 } from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import type { MusicFeatureReader } from '../../audio/musicFeatures'
+import { advanceBroadcast, createBroadcast } from './broadcast'
+import { testSignal } from './testSignal'
 import * as cabinet from './cabinet'
 import { cabinetFragment, cabinetVertex, pictureLayers } from './screenLight'
 import * as crt from './crt'
@@ -26,11 +29,33 @@ function Aerial({ side }: { side: number }) {
   </group>
 }
 
-export function Television({ reduced, screenLight }: { reduced: boolean, screenLight: Texture }) {
+type Props = { reduced: boolean, screenLight: Texture, musicFeatures: MusicFeatureReader }
+
+export function Television({ reduced, screenLight, musicFeatures }: Props) {
+  const broadcast = useRef(createBroadcast())
+  const program = useMemo(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 640
+    canvas.height = 480
+    const texture = new CanvasTexture(canvas)
+    texture.colorSpace = SRGBColorSpace
+    return { texture, context: canvas.getContext('2d')!, upload() { texture.needsUpdate = true } }
+  }, [])
+  useEffect(() => () => program.texture.dispose(), [program])
   const signal = useRef<ShaderMaterial>(null)
   // Advance once before the floor mirror (-1), sharing its field with the main view.
-  useFrame(({ clock }) => {
-    if (signal.current) signal.current.uniforms.seconds.value = clock.elapsedTime % 600
+  useFrame(({ clock }, delta) => {
+    if (!signal.current) return
+    const u = signal.current.uniforms
+    u.seconds.value = clock.elapsedTime % 600
+    const b = broadcast.current
+    const channel = advanceBroadcast(b, musicFeatures.read(), performance.now()/1000, delta)
+    u.onAir.value = channel !== null
+    const frame = Math.floor(b.time * 24)
+    if (!channel || frame === b.frame) return
+    b.frame = frame
+    testSignal(program.context, b)
+    program.upload()
   }, -2)
   const source = useLoader(TextureLoader, artwork)
   const art = useMemo(() => {
@@ -69,7 +94,8 @@ export function Television({ reduced, screenLight }: { reduced: boolean, screenL
       {reduced
         ? <meshBasicMaterial map={art} toneMapped={false} />
         : <shaderMaterial ref={signal} vertexShader={crt.vertex} fragmentShader={crt.fragment}
-            uniforms={{ artwork: { value: art }, seconds: { value: 0 } }} />}
+            uniforms={{ artwork: { value: art }, seconds: { value: 0 },
+              broadcast: { value: program.texture }, onAir: { value: false } }} />}
     </mesh>
     <mesh name="Curved cover" geometry={parts.glass}>
       <meshPhongMaterial transparent opacity={.035} depthWrite={false} color="#253849"

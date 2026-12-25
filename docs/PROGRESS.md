@@ -4,6 +4,12 @@ Owner workflow from 2026-12-17 onward — commit each completed task locally. Pu
 
 On 2026-12-24 the 39 unpushed commits were regrouped into 13 with identical final files, and the hashes in these docs were updated to match. For checks made before that, a hash names the commit that now holds the version that was tested. Several smaller commits may be folded into it, so its test count can differ from the one recorded.
 
+## Transmission · Channel 01 · Test Signal — 2026-12-24
+
+Owner approved four 2D channels and local commits per step. The earlier Transmission scene is checkpointed at 4571a02. Added the broadcast clock and BIDU TV test card, wired fresh band energy through App and the Transmission scene to the flat CRT, and kept static for silence. No audio code changed. Added broadcast tests and updated Options. The phase skill was unavailable, so this follows WORKFLOW.md.
+
+Lint, typecheck, build and seven Transmission tests passed. Playwright with the generated long tones showed the card in the TV and its reflection. Next in this task is Liquid.
+
 ## Transmission · Screen-driven lighting — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
 
 [Desktop](evidence/transmission/lighting.jpg) · [Portrait](evidence/transmission/lighting-portrait.jpg) · [Split-color test only](evidence/transmission/lighting-split.png)
