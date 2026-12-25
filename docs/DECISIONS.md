@@ -1479,3 +1479,7 @@ The approved music timing pass supersedes the fixed eight-second slots. A rest f
 Distort the incoming flat picture inside the existing CRT shader. This keeps the fixed glass, the reflected view and the light from the tube consistent without adding a previous-frame texture. A single monotonic timestamp drives all three passes. Reserve the horizontal collapse for drops so the ordinary cuts stay lighter.
 
 A temporary instrumented build playing the synthetic fixture showed a mix change about 185 ms before drop confirmation. If that happens while the picture is still tuning, the drop takes over the effect without advancing the channel again. This preserves the existing cut sequence and minimum holds.
+
+## 2026-12-25 — Transmission · After Hours
+
+Keep the first film channel on the shared 2D canvas. Paint the buildings and skyline once on first use. Draw the car and sign each frame before reflecting the upper picture into the street. The silhouette, lamp, rain and ripples then go over that reflection. This keeps the road in sync with the car without a second scene or a video asset. The camera, channel selection rules and CRT transitions stay unchanged.

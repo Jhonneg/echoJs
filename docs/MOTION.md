@@ -230,6 +230,8 @@ With motion enabled, fresh low, mid or high energy over 0.004 tunes in BIDU TV. 
 
 The three bands rise over 45 ms and fall over 230 ms. On Test Signal they control the dial, trace and meters respectively. On Liquid they change contour size, color and highlights. On Moon Milk they lift the carton, swing its arms and enlarge the stars. On Vector they expand the loop, turn it and brighten the stars.
 
+After Hours follows Vector. The fifth channel draws a monochrome street at 24 fps. A sedan crosses the frame once per eight seconds of audible playback in this channel. Its reflection and the hotel sign share a vertically flipped strip of the current picture. Bass spreads the lamplight across the wet pavement, mids brighten the sign and its halo, and treble lengthens and brightens the rain and lights the ripples. The coat hem and two layers of rain keep moving through brief rests.
+
 ### How BIDU TV times a cut
 
 Channels play in order. The animation clock runs through cuts. The time spent on a channel counts audible frames only. The first fresh frame after an analysis gap establishes the event history, so earlier accents and drops cannot replay.

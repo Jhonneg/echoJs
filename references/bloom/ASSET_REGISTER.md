@@ -115,3 +115,5 @@ Transmission channels — 2026-12-25. Original 2D drawings, lettering with syste
 Transmission timing preview — 2026-12-25. `docs/evidence/transmission/music-cuts.mp4` pairs ECHO browser frames with the original locally synthesized verification fixture. Its bass, arpeggio, pad, noise riser and percussion use generated waveforms and deterministic noise. No samples, user files or recorded browser audio were used.
 
 Transmission CRT transitions — 2026-12-25. The new preview and stills use ECHO's own shader and browser renders. `docs/evidence/transmission/crt-transitions.mp4` uses the same generated verification track as the timing preview, aligned offline. No captured audio or external assets.
+
+After Hours — 2026-12-25. Original procedural 2D artwork and animation in `src/scenes/transmission/afterHours.ts` with system sans-serif lettering. The preview and stills use ECHO browser frames. The synthetic verification track adds generated bass and high percussion to the closing passage of the previous fixture. No external footage, samples or captured audio.
