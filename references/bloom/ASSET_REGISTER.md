@@ -109,3 +109,7 @@ The three WebP layers and two geometry files in `public/models/windflower/` come
 ## Dead Air · Wax Museum animation trial — 2026-12-25
 
 The DJ is original 2D artwork drawn in `src/scenes/dead-air/waxDJ.ts`. The preview and still in `docs/evidence/dead-air/wax-museum/` use the local production renderer with the controls hidden. The audio is a locally synthesized test beat made from oscillators and seeded noise. The same generated file drove playback and supplied the preview soundtrack. No user recordings or external assets were used.
+
+## Dead Air · No Sleep TV music response — 2026-12-25
+
+Original 2D stage and crowd artwork in `musicShows.ts` and `people.ts`. The clip and still in `docs/evidence/dead-air/no-sleep-tv/` show the production renderer with controls hidden. A longer version of the locally synthesized Wax Museum test beat supplied both the music input and the preview soundtrack. No captured media or external assets were used.
