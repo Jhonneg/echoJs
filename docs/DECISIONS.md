@@ -1483,3 +1483,7 @@ A temporary instrumented build playing the synthetic fixture showed a mix change
 ## 2026-12-25 — Transmission · After Hours
 
 Keep the first film channel on the shared 2D canvas. Paint the buildings and skyline once on first use. Draw the car and sign each frame before reflecting the upper picture into the street. The silhouette, lamp, rain and ripples then go over that reflection. This keeps the road in sync with the car without a second scene or a video asset. The camera, channel selection rules and CRT transitions stay unchanged.
+
+## 2026-12-25 — Retire Transmission
+
+The owner scrapped the TV landscape. Remove it from the active project and keep the seven earlier landscapes in their original order. The last complete version of Transmission and its previews remains available in commit `d2ab63f`.

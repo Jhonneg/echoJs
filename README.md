@@ -11,11 +11,7 @@ There is nothing to sign up for and no server. Your audio is analysed on your ow
 
 ## Landscapes
 
-Pick a landscape from the toolbar at the bottom of the screen. You can switch while music plays without interrupting it. All eight landscapes respond to music.
-
-In [Transmission](docs/evidence/transmission/crt-transitions.mp4), the camera drifts around a 3D BIDU ELETRONICS television in the Void. Move the mouse to change the viewing angle. In silence the screen shows [moving static](docs/evidence/transmission/static.mp4). Play music and BIDU TV switches between [Test Signal](docs/evidence/transmission/test-signal.jpg), [Liquid](docs/evidence/transmission/liquid.jpg), a [Moon Milk commercial](docs/evidence/transmission/moon-milk.jpg), [Vector](docs/evidence/transmission/vector.jpg) and [After Hours](docs/evidence/transmission/after-hours.mp4). A new phrase after a rest or a shift in the mix can change the channel. A band of static rolls through the picture as the colors separate and settle. On a drop, the image collapses into a glowing line and springs open. Bass makes the carton bounce, mids bend the test card trace and treble lights the stars. Each 2D picture lights the bezel and reflects across the floor. Reduced motion keeps the camera centered and the snow still, even during playback.
-
-In [After Hours](docs/evidence/transmission/after-hours.jpg), a figure in a fedora waits under a streetlamp as a sedan passes. Bass widens the pool of light on the pavement, mids brighten the HOTEL sign and treble picks out the rain. The car and sign reflect in the wet street.
+Pick a landscape from the toolbar at the bottom of the screen. You can switch while music plays without interrupting it. All seven landscapes respond to music.
 
 In [Delirium](docs/evidence/delirium/shore/bay.mp4), clouds drift past a neon arc, palms sway and waves leave a sheen on the sand. The [arc pulses with the bass](docs/evidence/delirium/arc/bass.mp4) and its violet glow builds through louder passages. Bass lights the waterfront, mids brighten groups of windows and treble traces the towers in cool light. The [bay reflects all three](docs/evidence/delirium/lights/harbour.mp4). Bass brightens the [blue-violet foam](docs/evidence/delirium/bioluminescence/foam.mp4) and treble scatters tiny sparks through the wash.
 
@@ -52,7 +48,7 @@ ECHO is a companion to your music, not a player or a streaming service. It does 
 
 ### Controls
 
-- **Landscape picker** opens picture cards for Nocturne, Bloom, Lavender Peaks, Crimson Horizon, Starsector, Redline, Delirium and Transmission. Use ‹ › or the ← / → keys to step between landscapes. Keys 1–8 jump straight to one in card order and also work in fullscreen.
+- **Landscape picker** opens picture cards for Nocturne, Bloom, Lavender Peaks, Crimson Horizon, Starsector, Redline and Delirium. Use ‹ › or the ← / → keys to step between landscapes. Keys 1–7 jump straight to one in card order and also work in fullscreen.
 - **Share a tab:** in the browser's picker, choose a tab and turn on *Share tab audio*. Keep playing in that tab. The browser also asks for video; ECHO does not read or show it.
 - **Open audio file:** pick a local file. A small player appears on the scene with Play/Pause/Replay, the elapsed and total time, a position bar to jump within the track (drag it, or focus it and use ← / → for 5 seconds and Home / End) and a volume slider, which changes only what you hear. Space plays and pauses the file, also in fullscreen, unless a button or field has focus.
 - **Colours** change with the landscape. The controls use Bloom's pink, Lavender's periwinkle, Crimson's rose, Nocturne's window cyan, Starsector's HUD cyan, Redline's sunset coral and Delirium's violet.
@@ -123,7 +119,7 @@ src/
   engine/          shared canvas, camera tilt, quality and performance
   components/      toolbar, player, status and settings UI
   scenes/
-    bloom/  nocturne/  lavender-peaks/  crimson-horizon/  starsector/  redline/  delirium/  transmission/
+    bloom/  nocturne/  lavender-peaks/  crimson-horizon/  starsector/  redline/  delirium/
   dev/             development-only audio lab
 public/models/     3D models exported from Blender
 tests/             unit tests for audio maths and scene logic

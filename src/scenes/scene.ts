@@ -1,4 +1,4 @@
-export type SceneId = 'bloom' | 'lavender-peaks' | 'crimson-horizon' | 'nocturne' | 'starsector' | 'redline' | 'delirium' | 'transmission'
+export type SceneId = 'bloom' | 'lavender-peaks' | 'crimson-horizon' | 'nocturne' | 'starsector' | 'redline' | 'delirium'
 
 export const sceneNames: Record<SceneId, string> = {
   nocturne: 'Nocturne',
@@ -7,12 +7,11 @@ export const sceneNames: Record<SceneId, string> = {
   'crimson-horizon': 'Crimson Horizon',
   redline: 'Redline',
   delirium: 'Delirium',
-  transmission: 'Transmission',
   starsector: 'Starsector',
 }
 
-// Menu order. The landscape arrows and the 1–8 keys follow it.
-export const sceneOrder: readonly SceneId[] = ['nocturne', 'bloom', 'lavender-peaks', 'crimson-horizon', 'starsector', 'redline', 'delirium', 'transmission']
+// Menu order. The landscape arrows and the 1–7 keys follow it.
+export const sceneOrder: readonly SceneId[] = ['nocturne', 'bloom', 'lavender-peaks', 'crimson-horizon', 'starsector', 'redline', 'delirium']
 
 // The previous (-1) or next (1) landscape in menu order, wrapping at either end.
 export function stepScene(current: SceneId, step: 1 | -1): SceneId {

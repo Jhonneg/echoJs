@@ -101,19 +101,3 @@ No new visual assets or dependencies. Existing authored procedural geometry/mate
 ## Lavender Peaks · Windflower Ridge — 2026-12-15
 
 The three WebP layers and two geometry files in `public/models/windflower/` come from the project's Blender dawn study via `scripts/lavender-export.py`. The study was built by `scripts/lavender-blockout.py`. No external models, image generation outputs or recorded media ship in the scene. The three generated paintings in `references/lavender-peaks/` informed the composition only.
-
-## Transmission preview — 2026-12-24
-
-Generated for ECHO with OpenAI ImageGen from a text description of the owner's chosen Void and BIDU ELETRONICS direction. No external source image, third-party stock license or attribution supplied. The local preview uses `src/scenes/transmission/void.webp` (1672 × 941, 276,432 bytes, converted from the generated PNG at WebP quality 95) and `src/assets/landscapes/transmission.webp` (640 × 360, 21,014 bytes, downsampled from the browser canvas). Owner visual review pending.
-
-The Transmission 3D pass reuses the same local artwork as a UV texture for the faceplate, controls and flat screen. The case, curved glass, aerials, feet, cord and floor are original procedural geometry. The updated 640 × 360 card (18,380 bytes) is a reduced-motion browser render of this scene.
-
-Transmission lighting pass — refreshed the local 640 × 360 picker card (18,326 bytes) from the reduced-motion view with the new bezel and floor lighting. The split-color screenshot in the evidence folder is generated test imagery only.
-
-Transmission channels — 2026-12-25. Original 2D drawings, lettering with system fonts, procedural line work and shader code for ECHO. Moon Milk is a fictional ad. No external art or audio assets were added. The silent channel preview and screenshots in `docs/evidence/transmission/` show ECHO rendering its own generated tone fixture.
-
-Transmission timing preview — 2026-12-25. `docs/evidence/transmission/music-cuts.mp4` pairs ECHO browser frames with the original locally synthesized verification fixture. Its bass, arpeggio, pad, noise riser and percussion use generated waveforms and deterministic noise. No samples, user files or recorded browser audio were used.
-
-Transmission CRT transitions — 2026-12-25. The new preview and stills use ECHO's own shader and browser renders. `docs/evidence/transmission/crt-transitions.mp4` uses the same generated verification track as the timing preview, aligned offline. No captured audio or external assets.
-
-After Hours — 2026-12-25. Original procedural 2D artwork and animation in `src/scenes/transmission/afterHours.ts` with system sans-serif lettering. The preview and stills use ECHO browser frames. The synthetic verification track adds generated bass and high percussion to the closing passage of the previous fixture. No external footage, samples or captured audio.

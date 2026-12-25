@@ -3,22 +3,6 @@ import type { SceneId } from '../scenes/scene'
 // UI06: how each landscape reacts, as short "trigger → effect" pairs for the Options panel.
 // Wording approved by the owner on 2026-12-17; it replaces the earlier help paragraphs.
 export const sceneHelp: Record<SceneId, readonly (readonly [trigger: string, effect: string])[]> = {
-  transmission: [
-    ['Silence', 'The television returns to static'],
-    ['Music', 'BIDU TV cuts on accents, returns from a rest and shifts in the mix'],
-    ['Build-up', 'Holds the channel for the drop'],
-    ['Channel change', 'Colors split and static rolls across the picture'],
-    ['Drop', 'The picture squeezes into a glowing line and springs open'],
-    ['Bass', 'Expands the test card dial and makes the milk carton bounce'],
-    ['Mids', 'Shift Liquid’s colors and turn the Vector loop'],
-    ['Treble', 'Lights the meters and makes the stars sparkle'],
-    ['After Hours', 'Bass spreads the lamplight, mids brighten the hotel sign and treble catches the rain'],
-    ['Screen light', 'Colors the bezel and the floor around the TV'],
-    ['Camera', 'Drifts slowly around the television'],
-    ['Mouse', 'Shifts the viewing angle'],
-    ['Mouse leaves', 'Eases back to the drifting view'],
-    ['Reduced motion', 'Freezes the static and centers the camera'],
-  ],
   bloom: [
     ['Music playing', 'The monolith floats, then settles when the music stops'],
     ['Bass', 'Aurora light fills the sky'],

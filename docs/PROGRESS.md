@@ -4,9 +4,15 @@ Owner workflow from 2026-12-17 onward — commit each completed task locally. Pu
 
 On 2026-12-24 the 39 unpushed commits were regrouped into 13 with identical final files, and the hashes in these docs were updated to match. For checks made before that, a hash names the commit that now holds the version that was tested. Several smaller commits may be folded into it, so its test count can differ from the one recorded.
 
+## Transmission removed at owner request — 2026-12-25
+
+Removed the scene, its channels, picker card, palette, help, dedicated tests and previews. Restored seven landscapes and keyboard navigation in the app and README. The earlier Transmission entries below are historical. Their previews remain in Git at `d2ab63f:docs/evidence/transmission/`. Further channel work is cancelled.
+
+Lint, typecheck, production build, all 99 test files, 2,045 local links and whitespace passed. The existing large bundle warning remains. Playwright confirmed seven cards at 1280 × 720, key 7 selected Delirium, key 8 had no effect and arrow navigation wrapped between Delirium and Nocturne. No audio changes. No pending Transmission tasks.
+
 ## Transmission · After Hours · Implemented, owner review pending — 2026-12-25
 
-[10 s preview with synthetic sound](evidence/transmission/after-hours.mp4) · [Desktop](evidence/transmission/after-hours.jpg) · [Portrait on Low](evidence/transmission/after-hours-portrait.jpg)
+10 s preview with synthetic sound (`after-hours.mp4`) · Desktop (`after-hours.jpg`) · Portrait on Low (`after-hours-portrait.jpg`)
 
 - Channel 05 follows Vector. Implementation in 9d518bf and rain refinement in a008950. Updated README, MOTION, DECISIONS and the asset register. No other channels were added.
 - Production Brave on Linux showed the fifth picture during generated local playback, with the sedan crossing behind the figure, then returned to snow. No browser exceptions or console errors. The excerpt begins just before the channel change. Both streams decoded successfully at 10 s, with 240 frames at 1280 × 720 and the original synthetic fixture aligned offline.
@@ -26,7 +32,7 @@ Lint, typecheck, build, 17 Transmission checks and all 101 test files passed. Th
 
 ## Transmission · CRT transitions · Implemented, owner review pending — 2026-12-25
 
-[35 s preview with synthetic sound](evidence/transmission/crt-transitions.mp4) · [Tracking tear](evidence/transmission/tracking.jpg) · [Horizontal collapse](evidence/transmission/collapse.jpg)
+35 s preview with synthetic sound (`crt-transitions.mp4`) · Tracking tear (`tracking.jpg`) · Horizontal collapse (`collapse.jpg`)
 
 - Code and tests are in ccee3df. Updated README, MOTION, DECISIONS and the asset register. Production Brave on Linux showed the tracking tear around 12 s and the horizontal line on frames 440 and 441 around 18.3 s. The floor dimmed with the picture and picked up Vector again as it reopened. No console errors or browser exceptions. Both streams of the 1280 × 720, 24 fps preview decoded successfully. The synthetic track was aligned offline to approximate playback start.
 - Playwright at 390 × 844 on Low used a 292 × 633 buffer. Liquid was visible at 8 s and two reduced-motion screenshots matched while playback continued to 10 s. Idle checks found no tile dropouts across 301 Standard and 300 Low frames. Local Markdown links and whitespace checks passed. The existing bundle warning remains.
@@ -40,7 +46,7 @@ The initial synthetic playback showed a normal change on the bass entrance. A te
 
 ## Transmission · Music timing · Implemented, owner review pending — 2026-12-25
 
-[35 s preview with synthetic audio](evidence/transmission/music-cuts.mp4)
+35 s preview with synthetic audio (`music-cuts.mp4`)
 
 - Code and tests are in 62fd0d2. Updated README, MOTION, DECISIONS and the asset register. No transition effects were added. Rests and band balance approximate phrase and instrumentation changes. The scene does not identify instruments.
 - Lint, typecheck, build, 14 focused checks, all 101 test files, local links and whitespace passed. The existing bundle warning remains. Headless Brave ran the production build at 1280 × 720 with a locally synthesized fixture. No browser exceptions. At preview times 6.92 s, 12.00 s, 18.29 s and 26.33 s the picture changed to Liquid, Moon Milk, Vector and Test Signal. The second cut follows a half-second rest. The third follows the bass drop. Silence restored snow at 34.58 s.
@@ -56,7 +62,7 @@ The first restart test caught a historical accent advancing the channel after re
 
 ## Transmission · Four 2D channels · Implemented, owner review pending — 2026-12-25
 
-[Silent 37.5 s preview](evidence/transmission/channels.mp4) · [Test Signal](evidence/transmission/test-signal.jpg) · [Liquid](evidence/transmission/liquid.jpg) · [Moon Milk](evidence/transmission/moon-milk.jpg) · [Vector](evidence/transmission/vector.jpg) · [Portrait](evidence/transmission/channels-portrait.jpg)
+Silent 37.5 s preview (`channels.mp4`) · Test Signal (`test-signal.jpg`) · Liquid (`liquid.jpg`) · Moon Milk (`moon-milk.jpg`) · Vector (`vector.jpg`) · Portrait (`channels-portrait.jpg`)
 
 - Completed the approved channel pass in local steps ec0ebaf, 42eb3d2, 1555dfd, 53e5413 and acfa4d6. Updated README, MOTION, DECISIONS and the asset register. The existing camera, cabinet and audio detector are unchanged. Each channel runs for eight seconds of signal and follows three frequency bands. No instrument separation or phrase-based cuts.
 - Lint, typecheck, production build, whitespace, local Markdown links and 101 test files passed. The detailed run had 577 passes, zero failures and the existing VC01 and VC01b voice TODOs. The existing large bundle warning remains.
@@ -89,7 +95,7 @@ Lint, typecheck, build and seven Transmission tests passed. Playwright with the 
 
 ## Transmission · Screen-driven lighting — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
 
-[Desktop](evidence/transmission/lighting.jpg) · [Portrait](evidence/transmission/lighting-portrait.jpg) · [Split-color test only](evidence/transmission/lighting-split.png)
+Desktop (`lighting.jpg`) · Portrait (`lighting-portrait.jpg`) · Split-color test only (`lighting-split.png`)
 
 - Owner approved lighting. Added `screenLight.ts` and updated `TransmissionScene.tsx`, `Television.tsx` and `floor.ts` to sample one 2D picture for the bezel, trim and floor before drawing the mirror. The 3D model, camera, snow and audio are unchanged. Updated the picker card, Options help, README, asset register, motion and decision notes. Added a layer and framing check in `tests/transmission.test.ts`. Followed WORKFLOW.md because the project phase skill is unavailable.
 - Lint, typecheck, build, all 100 test files, whitespace and 2,059 local links passed. The existing bundle warning remains. Playwright checked 1440 × 810 and 390 × 844. Two reduced-motion captures with different mouse positions matched byte for byte. Switching to Low at 1280 × 720 kept the generated tone player advancing from 0:01 to 0:03 with a 960 × 540 buffer. Headless Brave detected zero tile dropouts in 299 frames each on Standard and Low.
@@ -99,7 +105,7 @@ Next action is owner review before the first 2D broadcast channels. Playback sti
 
 ## Transmission · Animated 2D static and CRT effects — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
 
-[Silent 6.56 s preview](evidence/transmission/static.mp4) · [Desktop](evidence/transmission/static.jpg) · [Portrait](evidence/transmission/static-portrait.jpg)
+Silent 6.56 s preview (`static.mp4`) · Desktop (`static.jpg`) · Portrait (`static-portrait.jpg`)
 
 - Owner approved proceeding with animated static and CRT effects. Added `src/scenes/transmission/crt.ts`, updated the picture material and reduced-motion wiring in `Television.tsx` and `TransmissionScene.tsx`, and updated Options help, README, MOTION and DECISIONS. The 3D model, camera, floor and audio code are unchanged. The picture stays on static during playback. Used WORKFLOW.md because the project phase skill is unavailable.
 - Passed lint, typecheck, production build, all 100 test files, local Markdown links and whitespace checks. Existing bundle warning remains. Playwright checked 1440 × 810 and 390 × 844. Reduced-motion desktop screenshots before and after mouse movement were byte-identical. On Low the generated tone player advanced from 0:01 to 0:04 with a 960 × 540 buffer at 1280 × 720.
@@ -109,7 +115,7 @@ Next action is owner review of the static before the separate screen-driven ligh
 
 ## Transmission · 3D Void and 2D TV picture — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
 
-[Silent camera motion](evidence/transmission/orbit.mp4) · [Center](evidence/transmission/front.jpg) · [Angle](evidence/transmission/angle.jpg) · [Portrait](evidence/transmission/portrait-3d.jpg)
+Silent camera motion (`orbit.mp4`) · Center (`front.jpg`) · Angle (`angle.jpg`) · Portrait (`portrait-3d.jpg`)
 
 - Owner approved the 3D set and camera with all broadcast content in 2D. Replaced the flat preview in `src/scenes/transmission/` with a perspective scene, modeled TV, curved glass over a separate planar signal, and a rough floor with a live mirrored view. Original artwork supplies the front textures including the grille, light and still static. No broadcast animation or audio changes. Portrait framing widened slightly to clear the rear corners during motion.
 - Updated the card, Options help, README, motion guide, decisions and asset register. Added `tests/transmission.test.ts` and restored the shared five-entry minimum for scene help. The project phase skill was unavailable, so this pass followed WORKFLOW.md.
@@ -120,7 +126,7 @@ Next action is owner review of this 3D pass before animated 2D static. No commit
 
 ## Transmission · Void composition — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
 
-[Desktop at 1440 × 810](evidence/transmission/desktop.jpg) · [Portrait at 390 × 844](evidence/transmission/portrait.jpg)
+Desktop at 1440 × 810 (`desktop.jpg`) · Portrait at 390 × 844 (`portrait.jpg`)
 
 The owner chose the Void and BIDU ELETRONICS. Open Transmission with key 8 or the last landscape card. This first composition is a still, including the snow, LED and reflection. There is no animated signal, broadcast or music response yet. The project phase skill was unavailable, so this pass followed WORKFLOW.md.
 

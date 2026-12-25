@@ -217,32 +217,3 @@ Fresh low hit (not reduced, Reactivity > 0): kick = max(kick, min(1, 2·strength
 ## Bloom monolith hover (2026-12-24)
 
 One sine wave. Agitation = Reactivity × (0.2·sound + 0.8·energy + 0.6·charge + 0.8·storm), limited to 0–1 and eased twice (0.6 s each up; 1.2 s then 0.6 s down). Height = the calm ±0.06 units × (1 + 6·agitation), up to ±0.42. Speed = 1 + 2.4·agitation on the hover's own clock, so a full cycle goes from 9 s down to 2.6 s. The yaw sway and the 3% playback lift are unchanged. Silence, a paused float and Reactivity 0 keep the calm hover; reduced motion holds still.
-
-## Transmission · 3D camera
-
-The set stands still. The camera looks toward the center of the TV along a constant-radius arc. It drifts about 10° to either side over a 22 s cycle. Mouse movement adds up to 9.4° horizontally and a small vertical shift. Leaving the scene or blurring the window releases the mouse offset. Touch does not steer the camera. Reduced motion holds the original centered view. The screen is a separate 2D picture. Its blue-white snow changes at 24 fields per second. A dim tracking band crosses the picture once every six seconds. Scanlines and phosphor stripes fade when too small to resolve. Reduced motion displays the original still texture.
-
-The bezel and floor pick up the colors of the same 2D field that appears in the reflection. Broad spatial averages soften the response to individual snow grains. With reduced motion the still screen also holds the light steady.
-
-## Transmission · 2D channels
-
-With motion enabled, fresh low, mid or high energy over 0.004 tunes in BIDU TV. The signal holds for 0.55 s across rests. Longer silence pauses the channel clock and brings back snow. Inactive playback rewinds to Test Signal. An analysis gap clears the levels and leaves the clock in place. The drawn channels update at 24 frames per second and Liquid runs as a shader on the same screen.
-
-The three bands rise over 45 ms and fall over 230 ms. On Test Signal they control the dial, trace and meters respectively. On Liquid they change contour size, color and highlights. On Moon Milk they lift the carton, swing its arms and enlarge the stars. On Vector they expand the loop, turn it and brighten the stars.
-
-After Hours follows Vector. The fifth channel draws a monochrome street at 24 fps. A sedan crosses the frame once per eight seconds of audible playback in this channel. Its reflection and the hotel sign share a vertically flipped strip of the current picture. Bass spreads the lamplight across the wet pavement, mids brighten the sign and its halo, and treble lengthens and brightens the rain and lights the ripples. The coat hem and two layers of rain keep moving through brief rests.
-
-### How BIDU TV times a cut
-
-Channels play in order. The animation clock runs through cuts. The time spent on a channel counts audible frames only. The first fresh frame after an analysis gap establishes the event history, so earlier accents and drops cannot replay.
-
-- After 2.5 s, a fresh drop from the shared song analysis can cut immediately, even during a build.
-- After 4 s, the first sound after a rest of at least 350 ms can start the next picture. A sustained change in the mix can also cut. Compare each band's share of the three-band sum over 380 ms and 2.5 s. A difference above 21 percentage points for 280 ms qualifies. This estimates a change of instrumentation without identifying individual instruments.
-- After 8 s, a new low or mid attack with strength at least 0.025 can cut. Accents and drops expire after 250 ms.
-- A build above 0.22 suppresses ordinary cuts. A steady track advances after 13 s, extended to 18 s during a build.
-
-### CRT transitions
-
-A cut immediately selects the next channel. For 240 ms, a tracking band rolls through that picture, groups of scanlines shift sideways and the red and blue images drift back into alignment. The same snow generator supplies interference. Once the picture settles, the shader returns to a single program sample.
-
-A drop starts a 360 ms transition. The picture squeezes down to a horizontal line in about 40 ms, holds for 47 ms, then reaches full height by 209 ms. The color split and snow fade over the remaining time. A drop confirmed during an ordinary transition adds the collapse to the same channel. Pausing or losing fresh analysis cancels the effect. Reduced motion keeps the still picture.

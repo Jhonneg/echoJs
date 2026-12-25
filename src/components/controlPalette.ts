@@ -43,10 +43,6 @@ export const controlPalettes: Record<SceneId, ControlPalette> = {
     text: '#dcfaff', body: '#e9fbff', label: '#c2e3ea', soft: '#b8dce4', faint: '#8fb7c2', accent: '#7cfcff',
     onAccent: '#04121a', border: '#4f7f91', surface: '#112235', line: '#2f5466', divider: '#1f3a4a', panel: '#060b1a',
   },
-  transmission: {
-    text: '#d9edff', body: '#e4eef7', label: '#c6d6e5', soft: '#bdcddd', faint: '#95a9bd', accent: '#8dccff',
-    onAccent: '#050e18', border: '#60778b', surface: '#15202a', line: '#384b60', divider: '#253647', panel: '#070d14',
-  },
   delirium: {
     text: '#ede3ff', body: '#f3eaff', label: '#dacbf7', soft: '#cbc3f0', faint: '#a7a0cf', accent: '#b7a6ff',
     onAccent: '#100b28', border: '#817ab5', surface: '#222042', line: '#534f85', divider: '#373454', panel: '#100e28',
