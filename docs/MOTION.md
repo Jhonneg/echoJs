@@ -224,10 +224,30 @@ One sine wave. Agitation = Reactivity × (0.2·sound + 0.8·energy + 0.6·charge
 | --- | --- | --- |
 | None for 1.7 s (0.4 s when paused) | Collapses to a line and a dot over 1.1 s, then static | Light falls, then returns as cold static |
 | A song starts | Rolls and tunes in over 1.5 s | Takes the programme's colours |
-| Bass and bass hits | Can, disc, tunnel gates, storm, moon, bars | Light lifts by up to 30%, at most once every 0.34 s |
-| Mids and mid hits | Sunburst, tiles, rails, pressure lines, scarf, dials | — |
-| Treble and treble hits | Bubbles, dots, stars, rain and lightning, sparks | — |
+| Bass and bass hits | The biggest thing in the programme (table below) | Light lifts by up to 30%, at most once every 0.34 s |
+| Mids and mid hits | People, shapes and colours | — |
+| Treble and treble hits | Small bright things | — |
 | Build-up | Bands tear, snow rises, channels change every 3.6 s down to 0.9 s | — |
-| Drop | Channel changes | Picture spreads over wall and floor in 0.5 s and returns within 4.5 s, at most every 14 s |
+| Drop | Channel changes to a loud programme | The programme leaves the screen in its own way in 0.5 s and is back within 4.5 s, at most every 14 s |
+
+| Programme | Bass | Mids | Treble | On a drop |
+| --- | --- | --- | --- | --- |
+| Commercial | Can jumps | Sunburst turns, price pops | Bubbles | Thrown big over wall and floor |
+| Rave | Crowd jumps, speakers swell | Lasers sweep | Lasers brighten | Lasers fan out of the glass |
+| News | Skyline and reporter bounce, headline changes every 12 hits | Reporter talks, eyebrows lift, searchlight brightens | Wind in the hair | Headlines run round the walls and floor |
+| Arcade | Ship fires, ground glows | Invaders march and explode | Stars | Big blocks, and the ship takes off |
+| Kaleidoscope | Pattern comes closer, centre brightens | Pattern folds, a ring passes on hits | Glass lights up | The mirrors go on across the room |
+| DJ | Head and level ring bounce | Every fourth hit scratches the record | Level bars | A record of light turns round the set |
+| Shapes | Disc swells, tiles turn | Tiles swap | Dots | One tile after another |
+| Deep sea | Jellyfish swim | Weed sways, light brightens | Plankton | The room is under water |
+| Tunnel | Gates | Rails | Stars | Rings race outward |
+| Rocks | Ship fires, rocks swell | Engine burns | Stars, saucer lights | Lines fly past |
+| Weather | Storm | Pressure lines | Rain and lightning | Rain on the wall, rings on the floor |
+| Cartoon | Moon | Scarf | Sparks on the wires | The sky opens sideways |
+| Test card | Bars, sound line | Bars, two dials | Bars, two dials | Its bars run up the wall and out over the boards |
+
+A header along the top names the channel. It opens tall on every change, shrinks to a strip after 3.5 seconds and stays. With reduced motion it is always the strip. Static has none.
+
+The channel changes in one of four ways, in turn: static, rewind, smear and zoom, each at most 0.62 s. Build-ups always cut through static.
 
 A programme stays 18 seconds and then waits for a bass hit, up to 23. A move between loud and calm parts can change it after 6 seconds. Reduced motion and Reactivity 0 leave the static and the channels as they are, with no response.

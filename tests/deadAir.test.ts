@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { test } from 'node:test'
 import { alphabet } from '../src/scenes/dead-air/lettering.ts'
-import { createSignal, pressTelevision, programmes, TIMES, tubeState, updateSignal } from '../src/scenes/dead-air/signal.ts'
+import { calmShows, createSignal, drawn, loudShows, pressTelevision, programmes, shaded, TIMES, tubeState, updateSignal } from '../src/scenes/dead-air/signal.ts'
 import { createMusicAnalysis } from '../src/audio/music/analysis.ts'
 import type { MusicFeaturesV1 } from '../src/audio/musicFeatures.ts'
 import { eyeRest, moveEye, paneFor, rendered, screenArea, screenBox, shapeFor, sideEye } from '../src/scenes/dead-air/frame.ts'
@@ -120,7 +120,7 @@ test('Dead Air: a drop throws the picture into the room, once in a while, and it
     bins[341] = loud ? -30 : -46 + 26 * rise
     music.update(bins, 48000, 2048, now * 1000, true)
     updateSignal(s, music.reader.read(), now, 1 / 60, 1, false)
-    if (s.spill > 0 && last === 0) { spills.push(now); assert.ok(['commercial', 'shapes', 'tunnel', 'weather'].includes(s.channel), s.channel) }
+    if (s.spill > 0 && last === 0) { spills.push(now); assert.ok((loudShows as readonly string[]).includes(s.channel), s.channel) }
     last = s.spill
     built = Math.max(built, s.strain)
     if (s.channel !== channel) { if (channel) quickest = Math.min(quickest, now - changed); channel = s.channel; changed = now }
@@ -148,9 +148,33 @@ test('Dead Air: reduced motion and zero reactivity leave a still set that can be
   for (let i = 0; i < 7; i++) { pressTelevision(p.s); assert.notEqual(p.s.channel, 'static') }
 })
 
+test('Dead Air: every programme can be reached by hand and by the music', () => {
+  assert.deepEqual([...drawn, ...shaded].sort(), [...programmes].sort())
+  assert.equal(new Set(programmes).size, programmes.length)
+  for (const p of programmes) assert.ok(loudShows.includes(p) || calmShows.includes(p), p)
+})
+
+test('Dead Air: channels change in several ways, but always through static to and from an empty tube', () => {
+  const p = player(), kinds = new Set<number>()
+  let last = '', first = true
+  p.run(200, .5, 124, () => {
+    if (p.s.channel === last) return
+    last = p.s.channel
+    if (last === 'static') return
+    if (first) assert.equal(p.s.cutKind, 0)
+    else kinds.add(p.s.cutKind)
+    first = false
+  })
+  assert.deepEqual([...kinds].sort(), [0, 1, 2, 3])
+  pressTelevision(p.s)
+  assert.equal(p.s.cut, 1)
+  p.run(1, .5, 124)
+  assert.equal(p.s.cut, 0)
+})
+
 test('Dead Air: every letter the programmes write can be drawn', () => {
-  const source = readFileSync('src/scenes/dead-air/programmes.ts', 'utf8')
-  const words = [...source.matchAll(/letters\(pen, '([^']+)'/g), ...source.matchAll(/const line = '([^']+)'/g)].map(m => m[1])
+  const source = ['programmes', 'musicShows', 'otherShows', 'header'].map(f => readFileSync(`src/scenes/dead-air/${f}.ts`, 'utf8')).join('')
+  const words = [...source.matchAll(/letters\(pen, '([^']+)'/g), ...source.matchAll(/const (?:line|sign) = '([^']+)'/g), ...source.matchAll(/: \['([A-Z ]+)', '#/g)].map(m => m[1])
   assert.ok(words.length >= 10)
   for (const c of new Set(words.join('') + '0123456789')) assert.ok(c in alphabet, c)
 })

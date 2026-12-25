@@ -4,7 +4,29 @@ Owner workflow from 2026-12-17 onward — commit each completed task locally. Pu
 
 On 2026-12-24 the 39 unpushed commits were regrouped into 13 with identical final files, and the hashes in these docs were updated to match. For checks made before that, a hash names the commit that now holds the version that was tested. Several smaller commits may be folded into it, so its test count can differ from the one recorded.
 
-## Dead Air · Plays along with the music — IMPLEMENTED ON BRANCH `dead-air`, OWNER REVIEW PENDING — 2026-12-24
+## Dead Air · Thirteen channels, a header and a new cat — IMPLEMENTED ON BRANCH `dead-air`, OWNER REVIEW PENDING — 2026-12-25
+
+[Watch every channel](evidence/dead-air/shows/shows.mp4) · [All thirteen](evidence/dead-air/shows/shows.jpg) · [Their drops](evidence/dead-air/shows/drops.jpg) · [Phone](evidence/dead-air/shows/phone.jpg). The clip is silent, and a script picks the channels so that each one and its drop is shown. In use, the song picks them.
+
+The owner approved five more programmes, custom drops and new channel changes. While it was being built the owner added music shows, a drifting-rocks game, a news reporter and a channel header, asked for a better cat, and had the concert, the liquid programme and the band removed.
+
+- **Channels:** commercial, rave, news, arcade, stained glass, DJ, shapes, deep sea, tunnel, space rocks, weather, cartoon and test card. What each instrument does in each is in [MOTION.md](MOTION.md#dead-air-2026-12-24).
+- **Drops:** every programme leaves the screen in its own way.
+- **Changing channel:** rewind, smear and zoom join static.
+- **Header:** the channel's number and name, large on a change and then a strip.
+- **Cat:** remodelled as one body with a proper tail and ears, and the room rendered again.
+
+New `header.ts`, `glass.ts`, `paint.ts`, `people.ts`, `musicShows.ts` and `otherShows.ts`. No new dependency.
+
+Typecheck, lint and build passed, with 582 tests passing plus the known misses VC01 and VC01b. The generated test song played through the app's file input in headless Brave on the GTX 1660 SUPER. At 1600 × 900 it held 60 fps on Standard and Low for the whole song, with a longest frame of 16.8 ms. Every channel and drop was viewed at 1600 × 900, some at 390 × 844, and a channel changed by click with reduced motion.
+
+Flashing was counted for each programme with its drop as brightness reversals of 10% or more. No programme exceeded one flash a second over the picture or 0.5 over the room. At most 4.3% of the frame, in the commercial, was above three a second at once. This is a measurement of one generated song, not a certified photosensitivity test.
+
+Real songs, real shared tabs, the owner's normal browser window, real phones and other GPUs remain untested. `verify-landscape-cards.ts` still expects seven landscapes and was not run.
+
+Next action is the owner's review with a familiar song. The branch and the other version both add landscape 8, so merging both needs their shared lists combined.
+
+## Dead Air · Plays along with the music — EXTENDED BY THE ENTRY ABOVE — 2026-12-24
 
 [Watch a whole test song](evidence/dead-air/music/song.mp4) · [Frames](evidence/dead-air/music/frames.jpg) · [The drop](evidence/dead-air/music/drop.jpg) · [Phone](evidence/dead-air/music/phone.jpg). The clip is silent. The song is generated: intro, groove, build, drop, breakdown, second drop and end.
 

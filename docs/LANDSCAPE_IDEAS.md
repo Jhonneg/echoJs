@@ -14,7 +14,7 @@ A synthwave night bay seen from the shore. A glowing violet-blue ring arcs acros
 
 Owner idea, 2026-12-24: a television in the middle of the scene. Static without music; with music, graphics, commercials and shaders that follow the instruments. The owner chose a dark room over a grass field, the name, and a 3D room with some movement. Another AI is making its own version of the same idea for comparison.
 
-The owner then approved the music response and asked for the room to be cleared so the television is the focus. The dead sets, speakers and plant are gone.
+The owner then approved the music response and asked for the room to be cleared so the television is the focus. The dead sets, speakers and plant are gone. It now has thirteen programmes. The owner added the rave, the DJ, an arcade game in the style of drifting space rocks and a news reporter, asked for the concert, the band and an abstract liquid programme to be taken out, and wants to stay on this landscape for a while.
 
 ## 3. Nightclub
 

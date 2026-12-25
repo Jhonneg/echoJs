@@ -80,7 +80,8 @@ export const roomFragment = /* glsl */`
   varying vec3 place;
   uniform vec2 canvas;
   uniform sampler2D channel;
-  uniform float snow, spill, power, lift;
+  uniform float snow, spill, power, lift, clock, spillAge;
+  uniform int style;
   ${projection}
   ${finish}
   const float wall = -1.;    // the back wall, a metre behind the screen
@@ -104,24 +105,134 @@ export const roomFragment = /* glsl */`
     vec3 boards = texture(street[0], seen).rgb + .55 * texture(tint[0], seen).rgb;
     return light + sharp * there * (.1 + .5 * dot(boards, vec3(.333)));
   }
-  // On a drop the picture leaves the screen: thrown big on the wall behind, and across the
-  // floor toward the viewer.
-  vec3 spilled(vec2 seen) {
-    float grow = 1. + 3.2 * spill, far;
-    vec2 uv;
-    if (place.y < .03 && place.z > -.3) {
-      float z = place.z + .1;
-      uv = vec2(place.x / (1. + .85 * z) / 1.15 + .5, z / (.9 * grow) + .02);
-      far = z / (3.2 * spill + .01);
-    } else {
-      uv = (place.xy - vec2(0., .74)) / (vec2(.88, .66) * grow) + .5;
-      far = length(place.xy - vec2(0., .74)) / (2.9 * spill + .01);
+  // On a drop the picture leaves the screen, and each programme has its own way out. Most are
+  // drawn on a sheet that lies on the wall and folds onto the floor.
+  float dice(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+  vec3 look(vec2 uv, float lod) { return textureLod(channel, uv, lod).rgb; }
+  vec2 mirror(vec2 uv) { return 1. - abs(mod(uv, 2.) - 1.); }
+  vec3 vivid(vec3 c) { return c / max(.25, max(c.r, max(c.g, c.b))); }
+  float caustics(vec2 p, float t) {
+    vec2 i = p;
+    float c = 1.;
+    for (int n = 1; n < 4; n++) {
+      float s = t * (1. - 3.1 / float(n + 1));
+      i = p + vec2(cos(s - i.x) + sin(s + i.y), sin(s - i.y) + cos(s + i.x));
+      c += 1. / length(vec2(p.x / (sin(i.x + s) * 110.), p.y / (cos(i.y + s) * 110.)));
     }
+    return pow(abs(1.17 - pow(c / 4., 1.4)), 8.);
+  }
+  float flyer(vec2 p) {   // the arcade ship, nine blocks by eight
+    int rows[8] = int[8](16, 16, 56, 56, 186, 254, 495, 297);
+    ivec2 c = ivec2(floor(p + vec2(4.5, 4.)));
+    if (c.x < 0 || c.x > 8 || c.y < 0 || c.y > 7) return 0.;
+    return float((rows[7 - c.y] >> c.x) & 1);
+  }
+  vec3 spilled(vec2 seen) {
+    bool under = place.y < .03 && place.z > -.3;
+    float z = place.z + .1, grow = 1. + 3.2 * spill, reach, bright = 1., edge = 1.;
+    vec2 middle = vec2(0., .74), sheet = under ? vec2(place.x, -.5 - z) : place.xy - middle, uv;
+    // The plain way: thrown big on the wall, and across the floor toward the viewer.
+    if (under) {
+      uv = vec2(place.x / (1. + .85 * z) / 1.15 + .5, z / (.9 * grow) + .02);
+      reach = z / (3.2 * spill + .01);
+    } else {
+      uv = sheet / (vec2(.88, .66) * grow) + .5;
+      reach = length(sheet) / (2.9 * spill + .01);
+    }
+    float r = length(sheet), a = atan(sheet.y, sheet.x);
+    edge = inside(uv, .07);
+    vec3 shown;
+    if (style == 1) {          // tunnel: rings race outward
+      float corner = r * mix(1., 1.16 * cos(mod(a + clock * .3, 1.5708) - .7854), .8), wave = abs(fract(corner * 2.1 - clock * .9) - .5), ring = 1.3 * smoothstep(.1, .05, wave) + .22 * smoothstep(.4, .05, wave);
+      shown = (.55 + .45 * cos(6.28318 * (floor(corner * 2.1 - clock * .9) * .13 + vec3(.9, .45, .75)))) * ring;
+      edge = 1.;
+    } else if (style == 2) {   // shapes: one tile after another
+      vec2 cell = floor(uv * vec2(5., 3.75));
+      float late = dice(cell + 3.), on = smoothstep(late * .8, late * .8 + .12, spill);
+      shown = look(uv, 1.6) * on;
+    } else if (style == 3) {   // weather: rain on the wall, rings on the floor
+      shown = look(uv, 1.6) * .75;
+      if (under) {
+        for (int i = 0; i < 2; i++) {
+          vec2 p = place.xz * (2.6 + float(i)) + float(i) * 7.3, cell = floor(p);
+          float t = fract(clock * .8 + dice(cell)), d = length(fract(p) - .5 - .2 * (vec2(dice(cell + 1.), dice(cell + 2.)) - .5));
+          shown += vec3(.5, .8, 1.) * smoothstep(.05, 0., abs(d - t * .42)) * (1. - t);
+        }
+      } else {
+        vec2 p = vec2(place.x * 16. + place.y * 2.5, place.y * 1.6 + clock * 3.);
+        shown += vec3(.45, .7, 1.) * step(.8, dice(vec2(floor(p.x), floor(p.y)))) * smoothstep(.5, .2, abs(fract(p.x) - .5)) * fract(p.y) * .8;
+      }
+      edge = max(edge, .6);
+    } else if (style == 4) {   // midnight: the sky opens sideways, with more stars
+      uv = under ? vec2(uv.x, uv.y) : mirror(vec2(sheet.x / 2.5 + .5, sheet.y / (.66 * (1. + 1.7 * spill)) + .46));
+      shown = look(uv, 1.6);
+      vec2 cell = floor(place.xy * 13.);
+      if (!under) shown += vec3(.8, .9, 1.) * step(.94, dice(cell)) * smoothstep(.2, .0, length(fract(place.xy * 13.) - .5)) * (1. + sin(clock * 5. + dice(cell) * 40.));
+      edge = 1.;
+    } else if (style == 5) {   // test card: its bars run up the wall and out over the boards
+      float x = under ? place.x / (1. + .85 * z) : sheet.x;
+      uv = vec2(clamp(x / (.62 * grow) * .8 + .5, .0, 1.), .5);
+      shown = look(vec2(.2 + .6 * uv.x, .47), 1.) * (.75 + .25 * sin((under ? z : -place.y) * 14. + clock * 6.));
+      edge = smoothstep(.0, .03, uv.x) * smoothstep(1., .97, uv.x);
+    } else if (style == 6) {   // news: headlines run round the walls and across the floor
+      float along = under ? place.z : place.y, row = floor(along / .3), way = mod(row, 2.) * 2. - 1.;
+      float strip = fract(along / .3), told = mod(row, 3.);
+      vec2 from = told < .5 ? vec2(.115, .19) : vec2(.02, .085);
+      float across = 1.1 * fract(place.x * .56 + way * clock * .15 + row * .37);  // a plain gap before it repeats
+      uv = vec2(mix(.052, .948, min(across, 1.)), across > 1. ? from.x : mix(from.x, from.y, clamp((under ? 1. - strip : strip) * 1.16 - .08, 0., 1.)));
+      shown = look(uv, 0.) * (told < .5 ? .62 : 1.5) * smoothstep(.0, .03, strip) * smoothstep(1., .97, strip);
+      edge = 1.;
+    } else if (style == 7) {   // deep sea: the room is under water and the jellyfish swim up
+      vec2 p = (under ? place.xz : place.xy + place.z * .3) * 2.6;
+      float net = clamp(caustics(mod(p * 1.4, 6.28318) - 250., clock * .9), 0., 1.);
+      uv.y -= under ? 0. : .1 * spillAge;
+      vec3 j = look(mirror(uv), 1.2), key = j * smoothstep(.16, .5, max(j.r, j.g * .8));
+      net *= net;
+      shown = vec3(.0, .05, .13) + vec3(.2, .8, 1.) * net * .75 + key * 2.2 * inside(uv, .1);
+      edge = 1.;
+      reach *= .55;
+    } else if (style == 8) {   // arcade: big blocks, and the ship takes off
+      vec2 cell = floor(uv * vec2(16., 12.));
+      float on = step(dice(cell), spill * 1.4);
+      shown = (look((floor(uv * vec2(160., 120.)) + .5) / vec2(160., 120.), 0.) * 1.7 + vec3(.05, .02, .16) * (.5 + dice(cell + 2.))) * on;
+      if (!under) {
+        float fly = clamp(spillAge / 2.6, 0., 1.);
+        vec2 at = mix(vec2(-.1, .1), vec2(1.5, 1.1), fly * fly) + vec2(-.9 * sin(fly * 3.14159), 0.);
+        vec2 p = (sheet - at) / .062;
+        shown = mix(shown, vec3(.3, 1.8, 1.6), flyer(p));
+        shown += vec3(2., .7, .1) * step(abs(p.x), 1.) * step(p.y, -4.) * step(-6. - 5. * dice(vec2(floor(clock * 20.), 1.)), p.y);
+      }
+    } else if (style == 9) {   // kaleidoscope: the mirrors go on for ever
+      float sides = 3.14159 / 6., b = abs(mod(a + clock * .2, 2. * sides) - sides);
+      uv = mirror(.5 + r * .52 * vec2(cos(b), sin(b)));
+      shown = look(uv, 1.2) * 1.15;
+      edge = 1.;
+    } else if (style == 10) {  // DJ: a record of light turns around the set
+      float turn = a - clock * 1.7, groove = .72 + .28 * sin(r * 95.);
+      vec3 c = vivid(look(.5 + vec2(.36, .3) * vec2(cos(a), sin(a)), 4.5));
+      float shine = pow(abs(cos(turn)), 24.) + .5 * pow(abs(cos(turn + 1.1)), 40.);
+      shown = c * groove * (.12 + 1.35 * shine) * smoothstep(.62, .64, r) + (.5 + .5 * cos(6.28318 * (floor((a + clock * 1.7) * 1.27) * .29 + vec3(0., .3, .6)))) * smoothstep(.62, .6, r) * .8 + c * smoothstep(.03, .0, abs(fract(r * 2.2) - .5) - .42) * .12;
+      edge = 1.;
+    } else if (style == 11) {  // rave: lasers sweep out of the glass
+      shown = vec3(0.);
+      for (int i = 0; i < 15; i++) {
+        float k = float(i), at = k * .419 + .55 * sin(clock * .8 + k * 1.9), d = abs(sin((a - at) * .5)) * 2. * r;
+        vec3 c = .5 + .5 * cos(6.28318 * (k * .23 + clock * .04 + vec3(0., .33, .67)));
+        shown += c * (1.6 * smoothstep(.022, .004, d) + .28 * smoothstep(.16, 0., d));
+      }
+      shown += vivid(look(vec2(.5), 5.)) * .16 * exp(-r * .9);
+      edge = 1.;
+    } else if (style == 12) {  // rocks: lines fly past, still bright
+      uv = (uv - .5) * (1.15 - .13 * min(spillAge, 3.)) + .5;
+      shown = look(uv, .8) * 2.4;
+      float ray = floor(a * 15.), away = fract(dice(vec2(ray, 4.)) + clock * .7);
+      shown += vec3(.5, .8, 1.) * step(.55, dice(vec2(ray, 8.))) * smoothstep(.05, 0., abs(fract(a * 15.) - .5) * r) * smoothstep(.22, 0., abs(r - .5 - away * 2.4));
+      edge = max(inside(uv, .07), .5);
+    } else shown = look(uv, 1.6);
     // The papered wall and the boards keep their pattern under it.
     vec3 grainy = clamp((texture(tint[0], seen).rgb + texture(street[0], seen).rgb + .12) / (textureLod(tint[0], seen, 5.).rgb + textureLod(street[0], seen, 5.).rgb + .12), .4, 1.4);
-    float flat_ = place.y < .03 || place.z < wall + .06 ? 1. : .35;
-    vec3 shown = mix(textureLod(channel, uv, 1.6).rgb, vec3(.3), snow);
-    return shown * grainy * grainy * flat_ * inside(uv, .07) * smoothstep(1., .55, far) * smoothstep(.04, .5, spill) * .42;
+    float near_ = under || place.z < wall + .06 ? 1. : style == 7 ? .8 : .35;
+    return min(shown, vec3(1.6)) * bright * grainy * grainy * near_ * edge * smoothstep(1., .55, reach) * smoothstep(.04, .5, spill) * .42;
   }
   void main() {
     vec2 uv = seenAt(place, renderEye[0]);
@@ -142,7 +253,7 @@ export const roomFragment = /* glsl */`
     }
     if (place.y < .02 && place.z > .02) light = mirrored(light, uv);
     light *= 1. - .82 * smoothstep(.45, 1.9, place.z);   // the floor at the viewer's feet stays dark
-    if (spill > .002) light += spilled(uv);
+    if (spill > .002) light += spilled(uv) * (1. - snow);
     vec2 at = gl_FragCoord.xy / canvas - .5;
     light *= 1. - .85 * dot(at, at);
     gl_FragColor = vec4(film(light) + (grain(gl_FragCoord.xy) - .5) / 200., 1.);
@@ -155,7 +266,9 @@ export const depthFragment = /* glsl */`void main() { gl_FragColor = vec4(1.); }
 
 const picture = /* glsl */`
   uniform sampler2D channel;
-  uniform float snow, power, lift, roll, tear, off;
+  uniform sampler2D last;    // what was on before the channel changed
+  uniform float snow, power, lift, roll, tear, off, cut;
+  uniform int cutKind;
   uniform float time;
   float hash(vec3 p) {
     p = fract(p * .1031);
@@ -194,10 +307,48 @@ export const screenFragment = /* glsl */`
   ${projection}
   ${picture}
   ${finish}
+  uniform sampler2D header;
+  uniform float there, tall;
   vec3 tube(vec2 uv) {
     vec2 slip = vec2(.0016, 0.);   // the three guns never quite line up
     vec3 c = vec3(texture(channel, uv + slip).r, texture(channel, uv).g, texture(channel, uv - slip).b);
     return c * .92 + .13 * textureLod(channel, uv, 3.5).rgb + .05 * textureLod(channel, uv, 5.5).rgb;
+  }
+  // The channel's name, in a bar along the top. Its two ends keep to their sides as it shrinks.
+  vec3 named(vec3 c, vec2 uv) {
+    float high = .125 * tall, down = (1. - uv.y - (there - 1.) * high) / high;
+    if (there < .01 || down < 0. || down > 1.) return c;
+    float a = (uv.x - .035) / tall / .93, b = 1. - (.965 - uv.x) / tall / .93, x = a < .72 ? a : b;
+    vec3 bar = x > 0. && x < 1. && (a < .72 || b > .72) ? texture(header, vec2(x, 1. - down)).rgb : vec3(.0035, .004, .018);
+    return bar;
+  }
+  // Three ways to change the channel besides static.
+  vec3 changing(vec2 uv) {
+    float k = 1. - cut;
+    if (cutKind == 1) {        // rewound tape: the old programme runs backwards, then the new one catches
+      float beat = floor(time * 30.), row = floor(uv.y * 60.), jog = hash(vec3(row, beat, 2.)) - .5;
+      float bands = smoothstep(.1, .02, abs(fract(uv.y * .9 + time * 1.1) - .5));
+      vec2 at = vec2(uv.x + jog * (.02 + .16 * bands), fract(uv.y + (k < .6 ? k * k * 3. : (1. - k) * .6)));
+      vec3 c = k < .6 ? texture(last, at).rgb : tube(at);
+      c = mix(c, vec3(dot(c, vec3(.3, .6, .1))), .45);
+      return mix(c, noise(uv), bands * .6 * min(1., cut * 4.));
+    }
+    if (cutKind == 2) {        // smear: the new picture drags the old one off the glass
+      float edge = k * k * 1.5 - .25 + .12 * (hash(vec3(floor(uv.y * 40.), 3., 1.)) - .5);
+      if (uv.x < edge) return tube(uv);
+      float pull = smoothstep(edge + .45, edge, uv.x) * (1. - .2 * k);
+      vec3 x = clamp(vec3(uv.x) + pull * (vec3(.34, .4, .46) - .5 * (uv.x - edge)), 0., 1.);
+      return vec3(texture(last, vec2(x.r, uv.y)).r, texture(last, vec2(x.g, uv.y)).g, texture(last, vec2(x.b, uv.y)).b);
+    }
+    // Zoom: into the old picture and out of the new.
+    vec2 p = uv - .5;
+    vec3 before = vec3(0.), after = vec3(0.);
+    for (int i = 0; i < 7; i++) {
+      float blur = float(i) / 7. * .3 * sin(k * 3.14159);
+      before += texture(last, .5 + p * (1. - .85 * k * k) * (1. - blur)).rgb;
+      after += texture(channel, .5 + p * (.55 + .45 * smoothstep(.3, 1., k)) * (1. - blur)).rgb;
+    }
+    return mix(before, after, smoothstep(.35, .65, k)) / 7.;
   }
   void main() {
     // The picture swells a little on the beat, as an old set's did.
@@ -213,7 +364,8 @@ export const screenFragment = /* glsl */`
     }
     float bar = 0.;
     if (roll > .001) { uv.y = fract(uv.y + roll); bar = smoothstep(.06, .03, min(uv.y, 1. - uv.y)); }
-    vec3 c = snow > .999 ? noise(uv) : mix(tube(uv), noise(uv), snow);
+    vec3 c = snow > .999 ? noise(uv) : mix(cut > 0. && cutKind > 0 ? changing(uv) : tube(uv), noise(uv), snow);
+    c = named(c, uv);
     c *= 1. - .9 * bar;
     if (off > 0.) {
       vec2 past = max(abs(at - .5) - size * .5, 0.) * vec2(1.33, 1.);

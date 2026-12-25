@@ -2,70 +2,10 @@
 // once, and every programme gives the same instrument the same kind of job: bass moves the big
 // thing, mids move shapes and colours, treble adds the sparks. All of it is invented for ECHO.
 import { letterPath } from './lettering.ts'
-import type { Programme, Signal } from './signal.ts'
-
-const W = 640, H = 480
-type Pen = CanvasRenderingContext2D
-
-function seeded(seed: number) {
-  return () => {
-    seed = seed + 0x6d2b79f5 | 0
-    let t = Math.imul(seed ^ seed >>> 15, 1 | seed)
-    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t
-    return ((t ^ t >>> 14) >>> 0) / 4294967296
-  }
-}
-function fade(pen: Pen, x0: number, y0: number, x1: number, y1: number, stops: [number, string][]) {
-  const g = pen.createLinearGradient(x0, y0, x1, y1)
-  for (const [at, color] of stops) g.addColorStop(at, color)
-  return g
-}
-function glow(pen: Pen, x: number, y: number, r: number, stops: [number, string][]) {
-  const g = pen.createRadialGradient(x, y, 0, x, y, r)
-  for (const [at, color] of stops) g.addColorStop(at, color)
-  pen.fillStyle = g
-  pen.fillRect(x - r, y - r, 2 * r, 2 * r)
-}
-function shape(pen: Pen, path: string, fill: string | CanvasGradient) {
-  pen.fillStyle = fill
-  pen.fill(new Path2D(path))
-}
-function disc(pen: Pen, x: number, y: number, r: number, color: string | CanvasGradient) {
-  pen.fillStyle = color
-  pen.beginPath()
-  pen.arc(x, y, Math.max(0, r), 0, 7)
-  pen.fill()
-}
-function letters(pen: Pen, text: string, x: number, y: number, height: number, weight: number, color: string | CanvasGradient, gap = weight * 1.35, middle = true) {
-  const width = letterPath(text, 0, 0, height, gap).width
-  const { path } = letterPath(text, middle ? x - width / 2 : x, y, height, gap)
-  pen.lineCap = pen.lineJoin = 'round'
-  pen.lineWidth = weight
-  pen.strokeStyle = color
-  pen.stroke(path)
-}
-
-
-// A layer painted once.
-function layer(width: number, height: number, paint: (pen: Pen) => void) {
-  const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = height
-  paint(canvas.getContext('2d')!)
-  return canvas
-}
-// Draw a layer about its middle.
-function stamp(pen: Pen, picture: HTMLCanvasElement, x: number, y: number, sx = 1, sy = sx, turn = 0) {
-  pen.save()
-  pen.translate(x, y)
-  pen.rotate(turn)
-  pen.scale(sx, sy)
-  pen.drawImage(picture, -picture.width / 2, -picture.height / 2)
-  pen.restore()
-}
-type Show = (pen: Pen, s: Signal, time: number, dt: number) => void
-const TAU = 2 * Math.PI
-const wave = (t: number, k: number) => Math.sin(t * (.7 + k * .37) + k * 2.4)
+import { arcade, deepSea, news, rocks } from './otherShows.ts'
+import { dj, rave } from './musicShows.ts'
+import { disc, fade, glow, H, layer, letters, seeded, shape, stamp, TAU, W, wave, type Pen, type Show } from './paint.ts'
+import { createSignal, type Drawn, type Signal } from './signal.ts'
 
 // ---------------------------------------------------------------------------------------------
 // BIDU Cola. The can jumps on kicks, the price pops on snares, bubbles rise with the treble.
@@ -445,7 +385,7 @@ function weather(): Show {
     pen.beginPath(); pen.arc(0, 14, 20, .3, Math.PI - .3); pen.stroke()
   })
   const title = layer(600, 80, pen => {
-    letters(pen, 'STORMS TONIGHT', 300, 25, 30, 15, '#0b1c4a', 13)
+    letters(pen, 'STORMS TONIGHT', 300, 25, 30, 15, '#0b1c4a', 20.5)
     letters(pen, 'STORMS TONIGHT', 300, 25, 30, 7.5, '#fff', 20.5)
   })
   const digits = Array.from({ length: 10 }, (_, i) => layer(34, 40, pen => letters(pen, String(i), 17, 9, 22, 6, '#fff', 0)))
@@ -642,9 +582,9 @@ function midnight(): Show {
   })
   const subtitle = layer(W, H, pen => {
     // Subtitle.
-    letters(pen, 'IS ANYONE STILL', W / 2 + 84, 402, 18, 11, '#070420', 6.5)
+    letters(pen, 'IS ANYONE STILL', W / 2 + 84, 402, 18, 11, '#070420', 12.9)
     letters(pen, 'IS ANYONE STILL', W / 2 + 84, 402, 18, 4.6, '#ffe65c', 12.9)
-    letters(pen, 'OUT THERE?', W / 2 + 84, 434, 18, 11, '#070420', 6.5)
+    letters(pen, 'OUT THERE?', W / 2 + 84, 434, 18, 11, '#070420', 12.9)
     letters(pen, 'OUT THERE?', W / 2 + 84, 434, 18, 4.6, '#ffe65c', 12.9)
   })
   const runs = [[620, 52, 10], [592, 52, 34], [532, 52, 54], [608, 86, 114], [592, 140, 196]]
@@ -774,21 +714,27 @@ function testcard(): Show {
   }
 }
 
-const makers: Record<Programme, () => Show> = { commercial, shapes, tunnel, weather, midnight, testcard }
+const idle = createSignal()
+const makers: Record<Drawn, () => Show> = { commercial, shapes, tunnel, weather, midnight, testcard, rave, dj, arcade, rocks, news, deepsea: deepSea }
 
 // The picture on the tube. A programme's layers are painted the first time it is shown.
 export function createStudio() {
   const picture = layer(W, H, pen => { pen.fillStyle = '#000'; pen.fillRect(0, 0, W, H) }), pen = picture.getContext('2d')!
-  const shows = new Map<Programme, Show>()
-  const ready = (name: Programme) => {
+  const shows = new Map<Drawn, Show>()
+  const ready = (name: Drawn) => {
     let show = shows.get(name)
     if (!show) shows.set(name, show = makers[name]())
     return show
   }
   return {
     picture,
-    prepare: ready,
-    draw(name: Programme, s: Signal, time: number, dt: number) {
+    // Painting is put off until something is shown, so preparing a programme means drawing it once.
+    prepare(name: Drawn) {
+      pen.save()
+      ready(name)(pen, idle, 0, 0)
+      pen.restore()
+    },
+    draw(name: Drawn, s: Signal, time: number, dt: number) {
       pen.save()
       ready(name)(pen, s, time, dt)
       pen.restore()

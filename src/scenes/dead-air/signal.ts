@@ -5,12 +5,20 @@
 import { createStructure, resetStructure, updateStructure } from '../../audio/music/structure.ts'
 import { musicFeaturesFresh, type MusicFeaturesV1 } from '../../audio/musicFeatures.ts'
 
-export const programmes = ['commercial', 'shapes', 'tunnel', 'weather', 'midnight', 'testcard'] as const
-export type Programme = typeof programmes[number]
+// Drawn on a canvas, or made by a shader. The order is the one a viewer clicks through.
+export const drawn = ['commercial', 'rave', 'shapes', 'arcade', 'dj', 'tunnel', 'weather', 'rocks', 'news', 'deepsea', 'midnight', 'testcard'] as const
+export const shaded = ['kaleidoscope'] as const
+export type Drawn = typeof drawn[number]
+export type Shaded = typeof shaded[number]
+export type Programme = Drawn | Shaded
+export const programmes: readonly Programme[] = ['commercial', 'rave', 'news', 'arcade', 'kaleidoscope', 'dj', 'shapes', 'deepsea', 'tunnel', 'rocks', 'weather', 'midnight', 'testcard']
 export type Channel = 'static' | Programme
 // What suits a loud part and a calm one. Each list is worked through in turn.
-const loudShows: readonly Programme[] = ['commercial', 'shapes', 'tunnel', 'weather']
-const calmShows: readonly Programme[] = ['midnight', 'testcard', 'weather']
+export const loudShows: readonly Programme[] = ['rave', 'commercial', 'dj', 'news', 'arcade', 'kaleidoscope', 'shapes', 'tunnel', 'rocks', 'weather']
+export const calmShows: readonly Programme[] = ['midnight', 'deepsea', 'news', 'testcard', 'kaleidoscope', 'weather']
+// How one programme gives way to the next.
+export const cuts = ['static', 'rewind', 'smear', 'zoom'] as const
+const cutTimes = [.2, .62, .42, .4]
 
 export const TIMES = {
   tune: 1.5,          // the picture rolls into place when a song starts
@@ -30,7 +38,7 @@ const ease = (from: number, to: number, dt: number, rise: number, fall: number) 
   return next < 1e-4 && !to ? 0 : next
 }
 
-export function createSignal() {
+export function createSignal(start = 0) {
   return {
     session: -1, sequence: 0, song: createStructure(), drops: 0,
     // Instruments, all 0–1. Hits jump up and fade; `beats`, `claps` and `ticks` count them.
@@ -41,8 +49,8 @@ export function createSignal() {
     clock: 0,           // runs faster as the song gets bigger
     // The set.
     phase: 'static' as 'static' | 'tuning' | 'on' | 'off', phaseAge: 99, quiet: Infinity,
-    channel: 'static' as Channel, age: 0, visits: { loud: 0, calm: 0 }, loud: false, wants: false,
-    cut: 0,             // a burst of static on every change
+    channel: 'static' as Channel, age: 0, visits: { loud: start, calm: start }, loud: false, wants: false,
+    cut: 0, cutKind: 0, changes: 0, // falls from 1 to 0 as a change passes, in one of the ways above
     pulse: 0, sincePulse: Infinity, // room light on the beat
     spill: 0, spillAge: Infinity, sinceSpill: Infinity,
   }
@@ -50,10 +58,14 @@ export function createSignal() {
 export type Signal = ReturnType<typeof createSignal>
 
 function change(s: Signal, to: Channel) {
+  const from = s.channel
   s.channel = to
   s.age = 0
   s.wants = false
   s.cut = 1
+  s.changes++
+  // A build-up, or static on either side, always cuts through static.
+  s.cutKind = s.strain > .1 || from === 'static' || to === 'static' ? 0 : s.changes % cuts.length
 }
 function nextShow(s: Signal): Programme {
   const shows = s.loud ? loudShows : calmShows, key = s.loud ? 'loud' : 'calm'
@@ -125,7 +137,7 @@ export function updateSignal(s: Signal, view: MusicFeaturesV1, now: number, delt
   s.quiet = live && Math.max(...raw) > .012 ? 0 : s.quiet + dt
   s.phaseAge += dt
   s.age += dt
-  s.cut = Math.max(0, s.cut - dt / .2)
+  s.cut = Math.max(0, s.cut - dt / cutTimes[s.cutKind])
   const playing = s.quiet === 0, over = s.quiet > (live ? TIMES.silent : TIMES.paused)
   if (!gain && s.phase !== 'static') {
     s.phase = 'static'
@@ -175,7 +187,7 @@ export function tubeState(s: Signal) {
   const tuning = s.phase === 'tuning' ? clamp(s.phaseAge / TIMES.tune) : 1
   const off = s.phase === 'off' ? clamp(s.phaseAge / TIMES.off) : 0
   const warm = s.phase === 'static' ? clamp(s.phaseAge / .7) : 1
-  const burst = s.cut ** 1.4
+  const burst = s.cutKind ? 0 : s.cut ** 1.4
   return {
     snow: s.channel === 'static' ? 1 : Math.max((1 - tuning) ** 1.5, burst, .3 * s.strain ** 2),
     roll: ((1 - tuning) ** 2 * 3) % 1,

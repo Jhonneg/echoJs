@@ -167,7 +167,6 @@ M = {
     'cone': material('Speaker cone', (.022, .021, .021), .7, noise=.2, scale=20),
     'leaf': material('Leaf', (.02, .085, .035), .36, noise=.4, scale=9, coat=.25),
     'pot': material('Clay', (.22, .085, .045), .75, noise=.3, scale=10, bump=.1),
-    'fur': material('Fur', (.012, .011, .012), .8, sheen=.6, noise=.3, scale=60, bump=.3),
     'paper': material('Tape label', (.5, .46, .37), .8), 'mug': material('Mug', (.5, .47, .4), .25, coat=.4),
     'lamp-red': emitter('Red lamp', (1, .05, .02), 60), 'lamp-green': emitter('Green lamp', (.1, 1, .25), 45),
     'lamp-amber': emitter('Amber window', (1, .42, .09), 5.5),
@@ -414,24 +413,90 @@ for kind, radius, points in (
     run(points, kind, radius)
 
 
+def tabby():
+    m = material('Tabby', (.034, .028, .025), .78, noise=.35, scale=150, bump=.12, sheen=.22)
+    nodes, links = m.node_tree.nodes, m.node_tree.links
+    b = next(n for n in nodes if n.type == 'BSDF_PRINCIPLED')
+    coords, wave, ramp, mix = (nodes.new(k) for k in ('ShaderNodeTexCoord', 'ShaderNodeTexWave', 'ShaderNodeValToRGB', 'ShaderNodeMix'))
+    wave.bands_direction = 'Z'
+    for key, value in (('Scale', 9), ('Distortion', 3.2), ('Detail', 2), ('Detail Scale', 1.6)): wave.inputs[key].default_value = value
+    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[1].position = .3, .6
+    ramp.color_ramp.elements[0].color, ramp.color_ramp.elements[1].color = (.28, .26, .26, 1), (1, 1, 1, 1)
+    mix.data_type, mix.blend_type = 'RGBA', 'MULTIPLY'
+    mix.inputs[0].default_value = 1
+    links.new(coords.outputs['Object'], wave.inputs['Vector'])
+    links.new(wave.outputs['Fac'], ramp.inputs[0])
+    links.new(b.inputs['Base Color'].links[0].from_socket, mix.inputs[6])
+    links.new(ramp.outputs[0], mix.inputs[7])
+    links.new(mix.outputs[2], b.inputs['Base Color'])
+    return m
+
+
 def cat(at, turn):
-    """Seen from behind, watching."""
-    m = Matrix.Translation(at) @ Matrix.Rotation(turn, 4, 'Z')
-    ball = bpy.data.metaballs.new('Cat')
-    ball.resolution = ball.render_resolution = .008
-    for x, y, z, r, sx, sy, sz in ((0, 0, .1, .15, .85, .95, .8), (0, .025, .19, .125, .74, .75, 1), (0, .05, .27, .095, .7, .7, .9), (-.07, .02, .06, .09, .8, 1.1, .7), (.07, .02, .06, .09, .8, 1.1, .7),
-                                   (0, .075, .35, .085, .92, .95, .84), (0, .13, .335, .04, .9, 1, .7), (-.035, .11, .05, .05, .5, .7, 1.4), (.035, .11, .05, .05, .5, .7, 1.4)):
-        e = ball.elements.new(type='ELLIPSOID')
-        e.co, e.radius, e.size_x, e.size_y, e.size_z = (x, y, z), r*1.32, sx, sy, sz
-    ball.materials.append(M['fur'])
-    obj = bpy.data.objects.new('Cat', ball)
-    scene.collection.objects.link(obj)
-    obj.matrix_world = m
+    """Seen from behind, watching. Overlapping solids melted into one skin, so nothing looks stuck on."""
+    vertices, faces = [], []
+
+    def solid(rings):
+        start, n = len(vertices), len(rings[0])
+        for ring in rings: vertices.extend(ring)
+        for j in range(len(rings) - 1):
+            for i in range(n):
+                k = (i + 1) % n
+                faces.append((start + j*n + i, start + j*n + k, start + (j+1)*n + k, start + (j+1)*n + i))
+        faces.append(tuple(start + i for i in reversed(range(n))))
+        faces.append(tuple(start + (len(rings) - 1)*n + i for i in range(n)))
+
+    def egg(c, r, lean=0.):
+        spin = Matrix.Rotation(lean, 3, 'X')
+        rows = [-pi/2 + .06 + (pi - .12)*j/18 for j in range(19)]
+        solid([[Vector(c) + spin @ Vector((r[0]*cos(t)*cos(a), r[1]*cos(t)*sin(a), r[2]*sin(t))) for a in (k*pi/14 for k in range(28))] for t in rows])
+
+    egg((0, -.04, .09), (.09, .084, .092))                       # rump
+    egg((0, -.004, .165), (.083, .078, .15), -.2)                 # back
+    egg((0, .045, .262), (.064, .058, .078), -.25)                 # shoulders
+    egg((0, .07, .322), (.05, .05, .056))                          # neck
+    egg((0, .09, .376), (.065, .06, .051))                         # skull
+    egg((0, .138, .358), (.024, .026, .019))                       # muzzle
     for s in (-1, 1):
-        base = Vector((s*.043, .07, .395))
-        v = [base + Vector((.03*cos(a), .013*sin(a), 0)) for a in (k*pi/8 for k in range(16))] + [base + Vector((s*.014, .004, .062))]
-        mesh('Ear', v, [(i, (i+1) % 16, 16) for i in range(16)], M['fur'], True, m)
-    tube('Tail', [(0, -.1, .045), (.1, -.17, .025), (.22, -.12, .022), (.27, .02, .022), (.22, .11, .024)], .021, M['fur'], matrix=m)
+        egg((s*.054, .01, .075), (.055, .098, .08), .15)           # haunch
+        egg((s*.026, .1, .358), (.04, .04, .034))                 # cheek
+        egg((s*.03, .088, .13), (.023, .026, .13), .06)            # front leg
+        egg((s*.03, .118, .014), (.021, .032, .015))               # paw
+        egg((s*.088, .075, .015), (.022, .046, .017))              # hind foot
+        ear = Matrix.Translation((s*.039, .084, .406)) @ Matrix.Rotation(s*.3, 4, 'Y') @ Matrix.Rotation(-s*.35, 4, 'Z')
+        solid([[ear @ Vector((.033*w*cos(a), .013*w*sin(a) + .01*t*t, -.014 + .068*t)) for a in (k*pi/10 for k in range(20))]
+               for t in (k/12 for k in range(13)) for w in ((1 - t**1.35)*.93 + .07,)])
+    # The tail starts well inside the rump and curls round on the floor to a soft tip.
+    path = [Vector(p) for p in ((-.01, -.05, .06), (.02, -.115, .036), (.1, -.158, .023), (.19, -.14, .021), (.25, -.07, .02), (.262, .015, .019), (.225, .075, .018))]
+    ends = [path[0]*2 - path[1], *path, path[-1]*2 - path[-2]]
+    line = []
+    for i in range(1, len(ends) - 2):
+        p, q, r, u = ends[i-1:i+3]
+        line += [.5*((2*q) + (r - p)*t + (2*p - 5*q + 4*r - u)*t*t + (3*q - p - 3*r + u)*t**3) for t in (k/14 for k in range(14))]
+    line.append(ends[-2])
+    rings = []
+    for i, p in enumerate(line):
+        t = i/(len(line) - 1)
+        ahead = (line[min(i+1, len(line)-1)] - line[max(i-1, 0)]).normalized()
+        side = ahead.cross(Vector((0, 0, 1))).normalized()
+        thick = (.024 - .007*t)*max(.12, min(1, (1 - t)/.07))**.5
+        rings.append([p + thick*(side*cos(a) + side.cross(ahead)*sin(a)) for a in (k*pi/8 for k in range(16))])
+    solid(rings)
+
+    raw = bpy.data.meshes.new('Cat')
+    raw.from_pydata([tuple(v) for v in vertices], [], faces)
+    obj = bpy.data.objects.new('Cat', raw)
+    scene.collection.objects.link(obj)
+    melt, soft = obj.modifiers.new('Melt', 'REMESH'), obj.modifiers.new('Soft', 'SMOOTH')
+    melt.mode, melt.voxel_size, melt.use_smooth_shade = 'VOXEL', .0045, True
+    soft.factor, soft.iterations = .5, 7
+    bpy.context.view_layer.update()
+    skin = bpy.data.meshes.new_from_object(obj.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    obj.modifiers.clear()
+    obj.data = skin
+    skin.materials.clear()
+    skin.materials.append(tabby())
+    obj.matrix_world = Matrix.Translation(at) @ Matrix.Rotation(turn, 4, 'Z')
 
 
 cat((.63, -.6, 0), .36)

@@ -1,6 +1,8 @@
 import { AddEquation, BufferAttribute, BufferGeometry, CanvasTexture, CustomBlending, DepthTexture, DoubleSide, LinearMipmapLinearFilter, Mesh, OneFactor, OneMinusDstColorFactor, PerspectiveCamera, Scene, ShaderMaterial, SRGBColorSpace, UnsignedIntType, Vector2, Vector3, Vector4, WebGLRenderTarget, type Texture, type WebGLRenderer } from 'three'
+import { createGlass } from './glass'
+import { createHeader } from './header'
 import { createStudio } from './programmes'
-import { programmes, tubeState, type Signal } from './signal'
+import { drawn, tubeState, type Channel, type Drawn, type Shaded, type Signal } from './signal'
 import { eyeRest, moveEye, paneFor, rendered, screenArea, sideEye, type Eye, type Pane, type Shape } from './frame'
 import { depthFragment, depthVertex, dustFragment, dustVertex, hazeFragment, hazeVertex, roomFragment, roomVertex, screenFragment, screenVertex } from './shaders'
 
@@ -16,14 +18,17 @@ function lookThrough(camera: PerspectiveCamera, eye: Eye, pane: Pane) {
   camera.updateMatrixWorld()
 }
 
+// How each programme leaves the screen on a drop. The numbers are the branches in the shader.
+const ways: Record<Drawn | Shaded, number> = { commercial: 0, tunnel: 1, shapes: 2, weather: 3, midnight: 4, testcard: 5, news: 6, deepsea: 7, arcade: 8, kaleidoscope: 9, dj: 10, rave: 11, rocks: 12 }
+
 // Everything the materials share, and the few operations that change it.
 export function createRoomView() {
-  const studio = createStudio(), picture = new CanvasTexture(studio.picture)
+  const glass = createGlass(), header = createHeader(), studio = createStudio(), picture = new CanvasTexture(studio.picture)
   picture.colorSpace = SRGBColorSpace
   picture.minFilter = LinearMipmapLinearFilter
   picture.generateMipmaps = true
   const uniforms = {
-    time: { value: 0 }, power: { value: 1 }, lift: { value: 0 }, roll: { value: 0 }, tear: { value: 0 }, off: { value: 0 }, spill: { value: 0 }, moved: { value: 0 },
+    time: { value: 0 }, power: { value: 1 }, lift: { value: 0 }, roll: { value: 0 }, tear: { value: 0 }, off: { value: 0 }, spill: { value: 0 }, spillAge: { value: 0 }, style: { value: 0 }, clock: { value: 0 }, cut: { value: 0 }, cutKind: { value: 0 }, last: { value: glass.last }, header: { value: header.picture }, there: { value: 0 }, tall: { value: 1 }, moved: { value: 0 },
     streetLevel: { value: .17 }, lampLevel: { value: 1 }, canvas: { value: new Vector2() },
     renderEye: { value: [0, -sideEye, sideEye].map(x => new Vector3(x, eyeRest.y, eyeRest.z)) }, renderPane: { value: new Vector4() },
     snow: { value: 1 }, channel: { value: picture as Texture }, size: { value: new Vector2(screenArea.width, screenArea.height) }, scale: { value: 1 },
@@ -39,7 +44,7 @@ export function createRoomView() {
     dust: new ShaderMaterial({ uniforms, vertexShader: dustVertex, fragmentShader: dustFragment, ...light }),
   }
   const eye: Eye = { ...eyeRest }
-  let time = 0, waiting = 0, frames = 0
+  let time = 0, waiting = 0, frames = 0, shown: Channel = 'static'
 
   return {
     materials,
@@ -79,16 +84,22 @@ export function createRoomView() {
       }
     },
     // Paint the programmes' layers one at a time after opening, so no channel change stalls.
-    warmUp() {
+    warmUp(gl: WebGLRenderer) {
       let next = 0
       const timer = window.setInterval(() => {
-        studio.prepare(programmes[next++])
-        if (next === programmes.length) window.clearInterval(timer)
+        if (next < drawn.length) {
+          studio.prepare(drawn[next++])
+          if (shown === 'static') picture.needsUpdate = true
+        }
+        else {
+          if (shown !== 'kaleidoscope') glass.prepare(gl, picture)
+          window.clearInterval(timer)
+        }
       }, 200)
       return () => window.clearInterval(timer)
     },
     // Put the signal on the tube. `every` is how many frames share one picture.
-    show(s: Signal, delta: number, every: number, still: boolean) {
+    show(gl: WebGLRenderer, s: Signal, delta: number, every: number, still: boolean) {
       const tube = tubeState(s)
       uniforms.snow.value = still ? +(s.channel === 'static') : tube.snow
       uniforms.roll.value = still ? 0 : tube.roll
@@ -97,11 +108,31 @@ export function createRoomView() {
       uniforms.power.value = tube.off ? Math.max(0, 1 - tube.off * 1.5) : tube.warm
       uniforms.lift.value = s.pulse
       uniforms.spill.value = s.spill
+      uniforms.spillAge.value = Math.min(9, s.spillAge)
+      uniforms.clock.value = s.clock % 600
+      uniforms.cut.value = still ? 0 : s.cut
+      uniforms.cutKind.value = s.cutKind
+      const changed = s.channel !== shown
+      if (changed) {
+        if (s.cutKind && shown !== 'static' && !still) glass.keep(gl, uniforms.channel.value)
+        shown = s.channel
+        uniforms.style.value = shown === 'static' ? 0 : ways[shown]
+        if (shown !== 'static') header.name(shown)
+      }
+      const bar = header.step(shown !== 'static', Math.min(delta, .1), still)
+      uniforms.there.value = bar.there
+      uniforms.tall.value = bar.tall
       waiting += Math.min(delta, .1)
-      if (s.channel === 'static' || (!still && ++frames % every)) return
-      studio.draw(s.channel, s, time, still ? 0 : waiting)
+      if (s.channel === 'static' || (!still && !changed && ++frames % every)) return
+      if (s.channel === 'kaleidoscope') {
+        glass.show(gl, s.channel, s, still ? 0 : waiting)
+        uniforms.channel.value = glass.picture
+      } else {
+        studio.draw(s.channel, s, time, still ? 0 : waiting)
+        picture.needsUpdate = true
+        uniforms.channel.value = picture
+      }
       waiting = 0
-      picture.needsUpdate = true
     },
     step(gl: WebGLRenderer, camera: PerspectiveCamera, aim: { x: number, y: number }, delta: number, aspect: number, still: boolean) {
       if (!still) time += Math.min(delta, .05)
@@ -115,6 +146,8 @@ export function createRoomView() {
     },
     dispose() {
       picture.dispose()
+      glass.dispose()
+      header.dispose()
       for (const m of Object.values(materials)) m.dispose()
     },
   }
