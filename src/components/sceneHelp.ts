@@ -5,7 +5,10 @@ import type { SceneId } from '../scenes/scene'
 export const sceneHelp: Record<SceneId, readonly (readonly [trigger: string, effect: string])[]> = {
   transmission: [
     ['Silence', 'The television returns to static'],
-    ['Music', 'BIDU TV broadcasts a moving test card'],
+    ['Music', 'BIDU TV changes channels every eight seconds'],
+    ['Bass', 'Expands the test card dial and makes the milk carton bounce'],
+    ['Mids', 'Shift Liquid’s colors and turn the Vector loop'],
+    ['Treble', 'Lights the meters and makes the stars sparkle'],
     ['Screen light', 'Colors the bezel and the floor around the TV'],
     ['Camera', 'Drifts slowly around the television'],
     ['Mouse', 'Shifts the viewing angle'],

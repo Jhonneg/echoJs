@@ -4,6 +4,10 @@ Owner workflow from 2026-12-17 onward — commit each completed task locally. Pu
 
 On 2026-12-24 the 39 unpushed commits were regrouped into 13 with identical final files, and the hashes in these docs were updated to match. For checks made before that, a hash names the commit that now holds the version that was tested. Several smaller commits may be folded into it, so its test count can differ from the one recorded.
 
+## Transmission · Channel 04 · Vector — 2026-12-25
+
+Added a 2D trail of neon ellipses, stars and a scrolling perspective grid in vector.ts. Updated Television.tsx, broadcast.ts and Options. Pinned the order and eight-second interval in transmissionBroadcast.test.ts. Lint, typecheck, build, eight focused tests and all 101 test files passed. Headless Brave reached Vector at 30 s with the generated local file. Playwright confirmed a still, centered picture under reduced motion in portrait. Next is saving the review evidence.
+
 ## Transmission · Channel 03 · Commercial Break — 2026-12-25
 
 Added the fictional Moon Milk spot in moonMilk.ts and connected it to the third slot in Television.tsx and broadcast.ts. Bass lifts the carton, mids move the arms and high frequencies brighten the scene with larger stars. Lint, production build and eight focused tests passed. Headless Brave showed Test Signal at 2 s, Liquid at 11 s and Moon Milk at 19 s with generated tones. Pausing restored static. Next is Vector.

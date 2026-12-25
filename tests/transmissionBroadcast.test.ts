@@ -32,6 +32,8 @@ test('the 2D program follows the three bands independently and clears levels on 
 })
 
 test('the station cycles in order across render rates', () => {
+  assert.deepEqual(channels, ['test', 'liquid', 'commercial', 'vector'])
+  assert.equal(channelSeconds, 8)
   for (const hz of [30,60,120]) {
     const b = createBroadcast()
     for (const channel of [...channels,channels[0]]) {

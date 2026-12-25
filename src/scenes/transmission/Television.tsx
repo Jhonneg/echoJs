@@ -6,6 +6,7 @@ import type { MusicFeatureReader } from '../../audio/musicFeatures'
 import { advanceBroadcast, createBroadcast } from './broadcast'
 import { testSignal } from './testSignal'
 import { createMoonMilk } from './moonMilk'
+import { vector } from './vector'
 import * as cabinet from './cabinet'
 import { cabinetFragment, cabinetVertex, pictureLayers } from './screenLight'
 import * as crt from './crt'
@@ -40,7 +41,8 @@ export function Television({ reduced, screenLight, musicFeatures }: Props) {
     canvas.height = 480
     const texture = new CanvasTexture(canvas)
     texture.colorSpace = SRGBColorSpace
-    return { texture, commercial: createMoonMilk(), context: canvas.getContext('2d')!, upload() { texture.needsUpdate = true } }
+    const draw = { test: testSignal, commercial: createMoonMilk(), vector }
+    return { texture, draw, context: canvas.getContext('2d')!, upload() { texture.needsUpdate = true } }
   }, [])
   useEffect(() => () => program.texture.dispose(), [program])
   const signal = useRef<ShaderMaterial>(null)
@@ -61,8 +63,7 @@ export function Television({ reduced, screenLight, musicFeatures }: Props) {
     const frame = Math.floor(b.time * 24)
     if (!channel || frame === b.frame) return
     b.frame = frame
-    if (channel === 'commercial') program.commercial(program.context, b)
-    else testSignal(program.context, b)
+    program.draw[channel](program.context, b)
     program.upload()
   }, -2)
   const source = useLoader(TextureLoader, artwork)
