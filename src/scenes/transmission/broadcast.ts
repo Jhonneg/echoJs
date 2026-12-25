@@ -1,6 +1,6 @@
 import { musicFeaturesFresh, type MusicFeaturesV1 } from '../../audio/musicFeatures.ts'
 
-export const channels = ['test', 'liquid'] as const
+export const channels = ['test', 'liquid', 'commercial'] as const
 export const channelSeconds = 8
 
 export function createBroadcast() {

@@ -5,6 +5,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import type { MusicFeatureReader } from '../../audio/musicFeatures'
 import { advanceBroadcast, createBroadcast } from './broadcast'
 import { testSignal } from './testSignal'
+import { createMoonMilk } from './moonMilk'
 import * as cabinet from './cabinet'
 import { cabinetFragment, cabinetVertex, pictureLayers } from './screenLight'
 import * as crt from './crt'
@@ -39,7 +40,7 @@ export function Television({ reduced, screenLight, musicFeatures }: Props) {
     canvas.height = 480
     const texture = new CanvasTexture(canvas)
     texture.colorSpace = SRGBColorSpace
-    return { texture, context: canvas.getContext('2d')!, upload() { texture.needsUpdate = true } }
+    return { texture, commercial: createMoonMilk(), context: canvas.getContext('2d')!, upload() { texture.needsUpdate = true } }
   }, [])
   useEffect(() => () => program.texture.dispose(), [program])
   const signal = useRef<ShaderMaterial>(null)
@@ -60,7 +61,8 @@ export function Television({ reduced, screenLight, musicFeatures }: Props) {
     const frame = Math.floor(b.time * 24)
     if (!channel || frame === b.frame) return
     b.frame = frame
-    testSignal(program.context, b)
+    if (channel === 'commercial') program.commercial(program.context, b)
+    else testSignal(program.context, b)
     program.upload()
   }, -2)
   const source = useLoader(TextureLoader, artwork)

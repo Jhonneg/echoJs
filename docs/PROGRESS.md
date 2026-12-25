@@ -4,6 +4,10 @@ Owner workflow from 2026-12-17 onward — commit each completed task locally. Pu
 
 On 2026-12-24 the 39 unpushed commits were regrouped into 13 with identical final files, and the hashes in these docs were updated to match. For checks made before that, a hash names the commit that now holds the version that was tested. Several smaller commits may be folded into it, so its test count can differ from the one recorded.
 
+## Transmission · Channel 03 · Commercial Break — 2026-12-25
+
+Added the fictional Moon Milk spot in moonMilk.ts and connected it to the third slot in Television.tsx and broadcast.ts. Bass lifts the carton, mids move the arms and high frequencies brighten the scene with larger stars. Lint, production build and eight focused tests passed. Headless Brave showed Test Signal at 2 s, Liquid at 11 s and Moon Milk at 19 s with generated tones. Pausing restored static. Next is Vector.
+
 ## Transmission · Keep the channel clock through detector resets — 2026-12-24
 
 A generated-tone run showed the third slot briefly and then restarted the first card. The detector may re-prime after a long frame. Clear old band values on session changes but only rewind on inactive playback. Added a restart regression test. All four broadcast tests and lint passed. No audio detector changes.
