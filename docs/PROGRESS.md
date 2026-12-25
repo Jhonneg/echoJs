@@ -6,7 +6,7 @@ On 2026-12-24 the 39 unpushed commits were regrouped into 13 with identical fina
 
 ## Dead Air · Thirteen channels, a header and a new cat — IMPLEMENTED ON BRANCH `dead-air`, OWNER REVIEW PENDING — 2026-12-25
 
-[Watch every channel](evidence/dead-air/shows/shows.mp4) · [All thirteen](evidence/dead-air/shows/shows.jpg) · [Their drops](evidence/dead-air/shows/drops.jpg) · [Phone](evidence/dead-air/shows/phone.jpg). The clip is silent, and a script picks the channels so that each one and its drop is shown. In use, the song picks them. The clip, the drops and the phone picture were made before the channels got their present names.
+[Watch every channel](evidence/dead-air/shows/shows.mp4) · [All thirteen](evidence/dead-air/shows/shows.jpg) · [Their drops](evidence/dead-air/shows/drops.jpg) · [Phone](evidence/dead-air/shows/phone.jpg). The clip is silent, and a script picks the channels so that each one and its drop is shown. In use, the song picks them.
 
 The owner approved five more programmes, custom drops and new channel changes. While it was being built the owner added music shows, a drifting-rocks game, a news reporter and a channel header, asked for a better cat, and had the concert, the liquid programme and the band removed.
 
