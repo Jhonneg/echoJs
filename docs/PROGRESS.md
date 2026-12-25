@@ -4,6 +4,14 @@ Owner workflow from 2026-12-17 onward — commit each completed task locally. Pu
 
 On 2026-12-24 the 39 unpushed commits were regrouped into 13 with identical final files, and the hashes in these docs were updated to match. For checks made before that, a hash names the commit that now holds the version that was tested. Several smaller commits may be folded into it, so its test count can differ from the one recorded.
 
+## Transmission · CRT transitions · Implemented, owner review pending — 2026-12-25
+
+[35 s preview with synthetic sound](evidence/transmission/crt-transitions.mp4) · [Tracking tear](evidence/transmission/tracking.jpg) · [Horizontal collapse](evidence/transmission/collapse.jpg)
+
+- Code and tests are in ccee3df. Updated README, MOTION, DECISIONS and the asset register. Production Brave on Linux showed the tracking tear around 12 s and the horizontal line on frames 440 and 441 around 18.3 s. The floor dimmed with the picture and picked up Vector again as it reopened. No console errors or browser exceptions. Both streams of the 1280 × 720, 24 fps preview decoded successfully. The synthetic track was aligned offline to approximate playback start.
+- Playwright at 390 × 844 on Low used a 292 × 633 buffer. Liquid was visible at 8 s and two reduced-motion screenshots matched while playback continued to 10 s. Idle checks found no tile dropouts across 301 Standard and 300 Low frames. Local Markdown links and whitespace checks passed. The existing bundle warning remains.
+- Next is owner review of the transitions with permitted music. Real-song feel, native capture and device performance are unverified. No push.
+
 ## Transmission · Music-timed CRT transitions — 2026-12-25
 
 Owner approved the CRT pass. Used WORKFLOW.md because the implement-phase skill is unavailable. Updated broadcast.ts, Television.tsx, crt.ts and Options help. The flat picture tears and separates colors during a channel change. Drops add a horizontal collapse. No channel art, 3D geometry, cut order or analysis changes.

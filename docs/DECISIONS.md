@@ -1473,3 +1473,9 @@ Test Signal, the Moon Milk commercial and Vector share one 640 × 480 drawing ca
 ## 2026-12-25 — Transmission · Cut timing
 
 The approved music timing pass supersedes the fixed eight-second slots. A rest followed by new sound suggests a phrase opening. Comparing normalized band shares lets a sustained change in the mix qualify even at constant volume. Shared build and drop signals take priority over ordinary accents. Minimum holds preserve readability and an upper limit keeps ambient tracks moving. The scene uses the existing read-only features with no tempo grid, instrument classifier or change to audio analysis.
+
+## 2026-12-25 — Transmission · CRT transitions
+
+Distort the incoming flat picture inside the existing CRT shader. This keeps the fixed glass, the reflected view and the light from the tube consistent without adding a previous-frame texture. A single monotonic timestamp drives all three passes. Reserve the horizontal collapse for drops so the ordinary cuts stay lighter.
+
+A temporary instrumented build playing the synthetic fixture showed a mix change about 185 ms before drop confirmation. If that happens while the picture is still tuning, the drop takes over the effect without advancing the channel again. This preserves the existing cut sequence and minimum holds.

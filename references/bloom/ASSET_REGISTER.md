@@ -113,3 +113,5 @@ Transmission lighting pass — refreshed the local 640 × 360 picker card (18,32
 Transmission channels — 2026-12-25. Original 2D drawings, lettering with system fonts, procedural line work and shader code for ECHO. Moon Milk is a fictional ad. No external art or audio assets were added. The silent channel preview and screenshots in `docs/evidence/transmission/` show ECHO rendering its own generated tone fixture.
 
 Transmission timing preview — 2026-12-25. `docs/evidence/transmission/music-cuts.mp4` pairs ECHO browser frames with the original locally synthesized verification fixture. Its bass, arpeggio, pad, noise riser and percussion use generated waveforms and deterministic noise. No samples, user files or recorded browser audio were used.
+
+Transmission CRT transitions — 2026-12-25. The new preview and stills use ECHO's own shader and browser renders. `docs/evidence/transmission/crt-transitions.mp4` uses the same generated verification track as the timing preview, aligned offline. No captured audio or external assets.

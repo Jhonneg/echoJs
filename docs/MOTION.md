@@ -238,3 +238,9 @@ Channels play in order. The animation clock runs through cuts. The time spent on
 - After 4 s, the first sound after a rest of at least 350 ms can start the next picture. A sustained change in the mix can also cut. Compare each band's share of the three-band sum over 380 ms and 2.5 s. A difference above 21 percentage points for 280 ms qualifies. This estimates a change of instrumentation without identifying individual instruments.
 - After 8 s, a new low or mid attack with strength at least 0.025 can cut. Accents and drops expire after 250 ms.
 - A build above 0.22 suppresses ordinary cuts. A steady track advances after 13 s, extended to 18 s during a build.
+
+### CRT transitions
+
+A cut immediately selects the next channel. For 240 ms, a tracking band rolls through that picture, groups of scanlines shift sideways and the red and blue images drift back into alignment. The same snow generator supplies interference. Once the picture settles, the shader returns to a single program sample.
+
+A drop starts a 360 ms transition. The picture squeezes down to a horizontal line in about 40 ms, holds for 47 ms, then reaches full height by 209 ms. The color split and snow fade over the remaining time. A drop confirmed during an ordinary transition adds the collapse to the same channel. Pausing or losing fresh analysis cancels the effect. Reduced motion keeps the still picture.
