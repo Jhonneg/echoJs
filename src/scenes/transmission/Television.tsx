@@ -51,6 +51,12 @@ export function Television({ reduced, screenLight, musicFeatures }: Props) {
     const b = broadcast.current
     const channel = advanceBroadcast(b, musicFeatures.read(), performance.now()/1000, delta)
     u.onAir.value = channel !== null
+    u.liquidChannel.value = channel === 'liquid'
+    if (channel === 'liquid') {
+      u.programTime.value = b.time
+      u.bands.value.set(b.low, b.mid, b.high)
+      return
+    }
     const frame = Math.floor(b.time * 24)
     if (!channel || frame === b.frame) return
     b.frame = frame
@@ -95,7 +101,8 @@ export function Television({ reduced, screenLight, musicFeatures }: Props) {
         ? <meshBasicMaterial map={art} toneMapped={false} />
         : <shaderMaterial ref={signal} vertexShader={crt.vertex} fragmentShader={crt.fragment}
             uniforms={{ artwork: { value: art }, seconds: { value: 0 },
-              broadcast: { value: program.texture }, onAir: { value: false } }} />}
+              broadcast: { value: program.texture }, onAir: { value: false },
+              liquidChannel: { value: false }, programTime: { value: 0 }, bands: { value: new Vector3() } }} />}
     </mesh>
     <mesh name="Curved cover" geometry={parts.glass}>
       <meshPhongMaterial transparent opacity={.035} depthWrite={false} color="#253849"

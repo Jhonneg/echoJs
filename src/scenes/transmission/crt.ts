@@ -1,3 +1,5 @@
+import { liquid } from './liquid'
+
 // The plane shares the cabinet's texture atlas. Work in local picture
 // coordinates so the raster stays attached to the tube in both camera passes.
 export const vertex = `
@@ -14,8 +16,13 @@ uniform sampler2D artwork;
 uniform float seconds;
 uniform sampler2D broadcast;
 uniform bool onAir;
+uniform bool liquidChannel;
+uniform vec3 bands;
+uniform float programTime;
 varying vec2 atlas;
 varying vec2 picture;
+
+${liquid}
 
 float hash(vec3 p) {
   p = fract(p * vec3(.1031, .1030, .0973));
@@ -56,7 +63,8 @@ void main() {
   if (onAir) {
     vec2 uv = .5 + .5 * raster;
     uv.x += line * (.001 + .004 * band);
-    light = texture2D(broadcast, uv).rgb + .02 * detail;
+    light = liquidChannel ? liquid(raster, programTime, bands) : texture2D(broadcast, uv).rgb;
+    light += .02 * detail;
   }
   light *= 1. + .075 * scan + .038 * mask - .13 * band;
   light *= 1. - .13 * dot(p*p, p*p);

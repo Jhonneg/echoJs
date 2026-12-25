@@ -4,6 +4,10 @@ Owner workflow from 2026-12-17 onward — commit each completed task locally. Pu
 
 On 2026-12-24 the 39 unpushed commits were regrouped into 13 with identical final files, and the hashes in these docs were updated to match. For checks made before that, a hash names the commit that now holds the version that was tested. Several smaller commits may be folded into it, so its test count can differ from the one recorded.
 
+## Transmission · Channel 02 · Liquid — 2026-12-24
+
+Added a 2D iridescent ink shader in liquid.ts. The second slot follows Test Signal after eight seconds of active signal. Bass changes the contour scale, mids shift color and treble catches highlights. Playwright with generated tones showed Liquid at 0:10, with colored spill and reflection. Removed line jitter from its slope calculation after inspecting that view. Lint, typecheck, build and seven focused tests passed. Next is Commercial Break.
+
 ## Transmission · Channel 01 · Test Signal — 2026-12-24
 
 Owner approved four 2D channels and local commits per step. The earlier Transmission scene is checkpointed at 4571a02. Added the broadcast clock and BIDU TV test card, wired fresh band energy through App and the Transmission scene to the flat CRT, and kept static for silence. No audio code changed. Added broadcast tests and updated Options. The phase skill was unavailable, so this follows WORKFLOW.md.
