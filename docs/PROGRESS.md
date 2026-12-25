@@ -4,6 +4,12 @@ Owner workflow from 2026-12-17 onward — commit each completed task locally. Pu
 
 On 2026-12-24 the 39 unpushed commits were regrouped into 13 with identical final files, and the hashes in these docs were updated to match. For checks made before that, a hash names the commit that now holds the version that was tested. Several smaller commits may be folded into it, so its test count can differ from the one recorded.
 
+## Transmission · Music-timed channel changes — 2026-12-25
+
+Owner approved timing cuts to the music. The implement-phase skill was unavailable, so this follows WORKFLOW.md. Updated broadcast.ts and Options help. The scene reads shared drops, build strength, new accents, rests and sustained changes in the relative balance of the three bands. A cue can change the picture between drawing ticks. The channel order and all artwork are unchanged. Shared analysis and audio code are unchanged.
+
+The first restart test caught a historical accent advancing the channel after re-priming. The first fresh frame now sets the cue cursor. Fourteen focused tests, lint, typecheck and production build passed. These include a synthetic spectrum through the production analyzer and a channel change on the first published drop frame. Next is saving the playback evidence and final checks.
+
 ## Transmission · Four 2D channels · Implemented, owner review pending — 2026-12-25
 
 [Silent 37.5 s preview](evidence/transmission/channels.mp4) · [Test Signal](evidence/transmission/test-signal.jpg) · [Liquid](evidence/transmission/liquid.jpg) · [Moon Milk](evidence/transmission/moon-milk.jpg) · [Vector](evidence/transmission/vector.jpg) · [Portrait](evidence/transmission/channels-portrait.jpg)

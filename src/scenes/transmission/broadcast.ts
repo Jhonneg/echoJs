@@ -1,10 +1,13 @@
 import { musicFeaturesFresh, type MusicFeaturesV1 } from '../../audio/musicFeatures.ts'
 
 export const channels = ['test', 'liquid', 'commercial', 'vector'] as const
-export const channelSeconds = 8
 
 export function createBroadcast() {
-  return { session: -1, hold: 0, time: 0, low: 0, mid: 0, high: 0, frame: -1 }
+  return {
+    session: -1, hold: 0, time: 0, low: 0, mid: 0, high: 0, frame: -1,
+    channel: 0, elapsed: 0, sequence: 0, lastDrop: -Infinity, rest: 0,
+    recent: [0, 0, 0], baseline: [0, 0, 0], shift: 0, primed: false,
+  }
 }
 export type Broadcast = ReturnType<typeof createBroadcast>
 
@@ -13,31 +16,94 @@ function follow(level: number, input: number, dt: number) {
   return level + (target - level) * -Math.expm1(-dt / (target > level ? .045 : .23))
 }
 
-// Short rests keep the signal. A stopped source returns to the station ID.
-// Analysis can also start a new session after a rendering stall. In that case
-// clear stale levels but keep our place in the program.
-export function advanceBroadcast(b: Broadcast, features: MusicFeaturesV1, now: number, delta: number) {
-  if (features.session !== b.session) {
-    b.hold = b.low = b.mid = b.high = 0
-    b.frame = -1
-    b.session = features.session
+// Compare the balance of the mix over two timescales. A volume change alone
+// leaves the shares unchanged. Ignore a lone drum hit or a very short fill.
+const bands = ['low', 'mid', 'high'] as const
+function mixChanged(b: Broadcast, energy: MusicFeaturesV1['energy'], dt: number) {
+  const sum = energy.low + energy.mid + energy.high
+  const fast = b.primed ? -Math.expm1(-dt / .38) : 1
+  const slow = b.primed ? -Math.expm1(-dt / 2.5) : 1
+  let difference = 0
+  for (let i = 0; i < bands.length; i++) {
+    const share = energy[bands[i]] / sum
+    b.recent[i] += (share - b.recent[i]) * fast
+    b.baseline[i] += (share - b.baseline[i]) * slow
+    difference = Math.max(difference, Math.abs(b.recent[i] - b.baseline[i]))
   }
-  if (features.status === 'inactive') b.time = 0
+  b.primed = true
+  b.shift = difference > .21 ? b.shift + dt : 0
+  return b.shift >= .28
+}
+
+function freshAccent(features: MusicFeaturesV1, sequence: number, now: number) {
+  for (let i = features.events.length - 1; i >= 0; i--) {
+    const hit = features.events[i]
+    if (hit.sequence <= sequence) break
+    const age = now - hit.timeSeconds
+    if (hit.session === features.session && age >= 0 && age <= .25 &&
+        hit.band !== 'high' && hit.strength >= .025) return true
+  }
+  return false
+}
+
+function edit(b: Broadcast, features: MusicFeaturesV1, now: number, dt: number) {
+  const lastDrop = features.song?.lastDrop ?? -Infinity
+  const drop = lastDrop > b.lastDrop && now >= lastDrop && now - lastDrop <= .25
+  const returning = b.rest >= .35
+  const change = mixChanged(b, features.energy, dt)
+  const building = (features.song?.build ?? 0) > .22
+  // Give a drop priority. Otherwise leave space to read each picture, and
+  // prefer a phrase break or a change in the mix to an ordinary accent.
+  const cut = (drop && b.elapsed >= 2.5) ||
+    (!building && b.elapsed >= 4 && (returning || change)) ||
+    (!building && b.elapsed >= 8 && freshAccent(features, b.sequence, now)) ||
+    b.elapsed >= (building ? 18 : 13)
+  if (cut) {
+    b.channel = (b.channel + 1) % channels.length
+    b.elapsed = 0
+    b.frame = -1
+    b.primed = false
+    b.shift = 0
+  }
+  b.rest = 0
+}
+
+// Analysis can re-prime after a stall. Discard historical cues then, but
+// only rewind the program when playback stops.
+export function advanceBroadcast(b: Broadcast, features: MusicFeaturesV1, now: number, delta: number) {
   const dt = Number.isFinite(delta) ? Math.max(0, Math.min(.25, delta)) : 0
   const { low, mid, high } = features.energy
   const peak = Math.max(low, mid, high)
   const live = musicFeaturesFresh(features, now) && Number.isFinite(peak) && Math.min(low, mid, high) >= 0
-  if (!live) b.hold = 0
-  else if (peak > .004) b.hold = .55
-  else b.hold = Math.max(0, b.hold - dt)
+  const lastDrop = features.song?.lastDrop ?? -Infinity
+  if (!live || features.session !== b.session || features.sequence < b.sequence) {
+    b.hold = b.low = b.mid = b.high = b.rest = b.shift = 0
+    b.frame = -1
+    b.primed = false
+    b.session = live ? features.session : -1
+    b.sequence = features.sequence
+    b.lastDrop = lastDrop
+  }
+  if (features.status === 'inactive') b.time = b.channel = b.elapsed = 0
+  if (live && peak > .004) {
+    b.hold = .55
+    b.elapsed += dt
+    edit(b, features, now, dt)
+  } else if (live) {
+    b.rest += dt
+    b.hold = Math.max(0, b.hold - dt)
+  }
+  b.sequence = features.sequence
+  b.lastDrop = lastDrop
   if (!b.hold) {
-    b.low = b.mid = b.high = 0
+    b.low = b.mid = b.high = b.shift = 0
+    b.primed = false
     b.frame = -1
     return null
   }
   b.low = follow(b.low, Math.min(1, low), dt)
   b.mid = follow(b.mid, Math.min(1, mid), dt)
   b.high = follow(b.high, Math.min(1, high), dt)
-  b.time = (b.time + dt) % (channels.length * channelSeconds)
-  return channels[Math.floor(b.time / channelSeconds)]
+  b.time += dt
+  return channels[b.channel]
 }
