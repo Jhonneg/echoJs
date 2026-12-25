@@ -107,12 +107,12 @@ function rain(c: Pen, time: number, highs: number) {
   c.strokeStyle = '#fff'
   for (let layer=0; layer<2; layer++) {
     c.beginPath()
-    c.globalAlpha = .17 + highs*.43 + layer*.08
-    c.lineWidth = layer ? 1.8 : 1
+    c.globalAlpha = .26 + highs*.44 + layer*.18
+    c.lineWidth = layer ? 2.5 : 1.25
     for (let i=1; i<=200-layer*145; i++) {
       const y = (i*173 + time*(401 + (i%7)*21 + layer*330))%535 - 45
       const x = (i*311 + 144 - y*.27)%680
-      const length = (8 + i%12 + layer*14) * (1 + .5*highs)
+      const length = (9 + i%12 + layer*19) * (1 + .5*highs)
       c.moveTo(x,y)
       c.lineTo(x-length*.27,y+length)
     }
