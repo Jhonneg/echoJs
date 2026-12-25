@@ -232,19 +232,19 @@ One sine wave. Agitation = Reactivity × (0.2·sound + 0.8·energy + 0.6·charge
 
 | Programme | Bass | Mids | Treble | On a drop |
 | --- | --- | --- | --- | --- |
-| Commercial | Can jumps | Sunburst turns, price pops | Bubbles | Thrown big over wall and floor |
-| Rave | Crowd jumps, speakers swell | Lasers sweep | Lasers brighten | Lasers fan out of the glass |
-| News | Skyline and reporter bounce, headline changes every 12 hits | Reporter talks, eyebrows lift, searchlight brightens | Wind in the hair | Headlines run round the walls and floor |
-| Arcade | Ship fires, ground glows | Invaders march and explode | Stars | Big blocks, and the ship takes off |
-| Kaleidoscope | Pattern comes closer, centre brightens | Pattern folds, a ring passes on hits | Glass lights up | The mirrors go on across the room |
-| DJ | Head and level ring bounce | Every fourth hit scratches the record | Level bars | A record of light turns round the set |
-| Shapes | Disc swells, tiles turn | Tiles swap | Dots | One tile after another |
-| Deep sea | Jellyfish swim | Weed sways, light brightens | Plankton | The room is under water |
-| Tunnel | Gates | Rails | Stars | Rings race outward |
-| Rocks | Ship fires, rocks swell | Engine burns | Stars, saucer lights | Lines fly past |
-| Weather | Storm | Pressure lines | Rain and lightning | Rain on the wall, rings on the floor |
-| Cartoon | Moon | Scarf | Sparks on the wires | The sky opens sideways |
-| Test card | Bars, sound line | Bars, two dials | Bars, two dials | Its bars run up the wall and out over the boards |
+| Commercial (Buy Buy Buy) | Can jumps | Sunburst turns, price pops | Bubbles | Thrown big over wall and floor |
+| Rave (No Sleep TV) | Crowd jumps, speakers swell | Lasers sweep | Lasers brighten | Lasers fan out of the glass |
+| News (808 News) | Skyline and reporter bounce, headline changes every 12 hits | Reporter talks, eyebrows lift, searchlight brightens | Wind in the hair | Headlines run round the walls and floor |
+| Arcade (Insert Coin) | Ship fires, ground glows | Invaders march and explode | Stars | Big blocks, and the ship takes off |
+| Kaleidoscope (Eye Candy) | Pattern comes closer, centre brightens | Pattern folds, a ring passes on hits | Glass lights up | The mirrors go on across the room |
+| DJ (Wax Museum) | Head and level ring bounce | Every fourth hit scratches the record | Level bars | A record of light turns round the set |
+| Shapes (Square Dance) | Disc swells, tiles turn | Tiles swap | Dots | One tile after another |
+| Deep sea (The Deep End) | Jellyfish swim | Weed sways, light brightens | Plankton | The room is under water |
+| Tunnel (No Exit) | Gates | Rails | Stars | Rings race outward |
+| Rocks (Rock Music) | Ship fires, rocks swell | Engine burns | Stars, saucer lights | Lines fly past |
+| Weather (Heavy Weather) | Storm | Pressure lines | Rain and lightning | Rain on the wall, rings on the floor |
+| Cartoon (3 AM Club) | Moon | Scarf | Sparks on the wires | The sky opens sideways |
+| Test card (Please Stand By) | Bars, sound line | Bars, two dials | Bars, two dials | Its bars run up the wall and out over the boards |
 
 A header along the top names the channel. It opens tall on every change, shrinks to a strip after 3.5 seconds and stays. With reduced motion it is always the strip. Static has none.
 

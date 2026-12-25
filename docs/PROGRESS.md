@@ -6,14 +6,14 @@ On 2026-12-24 the 39 unpushed commits were regrouped into 13 with identical fina
 
 ## Dead Air · Thirteen channels, a header and a new cat — IMPLEMENTED ON BRANCH `dead-air`, OWNER REVIEW PENDING — 2026-12-25
 
-[Watch every channel](evidence/dead-air/shows/shows.mp4) · [All thirteen](evidence/dead-air/shows/shows.jpg) · [Their drops](evidence/dead-air/shows/drops.jpg) · [Phone](evidence/dead-air/shows/phone.jpg). The clip is silent, and a script picks the channels so that each one and its drop is shown. In use, the song picks them.
+[Watch every channel](evidence/dead-air/shows/shows.mp4) · [All thirteen](evidence/dead-air/shows/shows.jpg) · [Their drops](evidence/dead-air/shows/drops.jpg) · [Phone](evidence/dead-air/shows/phone.jpg). The clip is silent, and a script picks the channels so that each one and its drop is shown. In use, the song picks them. The clip, the drops and the phone picture were made before the channels got their present names.
 
 The owner approved five more programmes, custom drops and new channel changes. While it was being built the owner added music shows, a drifting-rocks game, a news reporter and a channel header, asked for a better cat, and had the concert, the liquid programme and the band removed.
 
 - **Channels:** commercial, rave, news, arcade, stained glass, DJ, shapes, deep sea, tunnel, space rocks, weather, cartoon and test card. What each instrument does in each is in [MOTION.md](MOTION.md#dead-air-2026-12-24).
 - **Drops:** every programme leaves the screen in its own way.
 - **Changing channel:** rewind, smear and zoom join static.
-- **Header:** the channel's number and name, large on a change and then a strip.
+- **Header:** the channel's number and name, large on a change and then a strip. In order: Buy Buy Buy, No Sleep TV, 808 News, Insert Coin, Eye Candy, Wax Museum, Square Dance, The Deep End, No Exit, Rock Music, Heavy Weather, 3 AM Club and Please Stand By.
 - **Cat:** remodelled as one body with a proper tail and ears, and the room rendered again.
 
 New `header.ts`, `glass.ts`, `paint.ts`, `people.ts`, `musicShows.ts` and `otherShows.ts`. No new dependency.
@@ -24,7 +24,7 @@ Flashing was counted for each programme with its drop as brightness reversals of
 
 Real songs, real shared tabs, the owner's normal browser window, real phones and other GPUs remain untested. `verify-landscape-cards.ts` still expects seven landscapes and was not run.
 
-Next action is the owner's review with a familiar song. The branch and the other version both add landscape 8, so merging both needs their shared lists combined.
+Next action is the owner's review with a familiar song. The owner decided on 2026-12-25 not to merge until the other AI's version is finished and the two have been compared. The branch and the other version both add landscape 8, so merging both needs their shared lists combined.
 
 ## Dead Air · Plays along with the music — EXTENDED BY THE ENTRY ABOVE — 2026-12-24
 

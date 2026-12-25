@@ -316,7 +316,7 @@ export function news(): Show {
   const station = layer(150, 60, pen => {
     pen.fillStyle = ink
     pen.beginPath(); pen.roundRect(0, 0, 150, 60, 8); pen.fill()
-    letters(pen, 'ECHO', 75, 11, 20, 5.5, '#fff', 13)
+    letters(pen, '808', 75, 11, 20, 5.5, '#fff', 13)
     letters(pen, 'NEWS', 75, 40, 10, 3.6, '#ffe27a', 15)
   })
   let hop = 0, mouth = 0, brow = 0, ear = 0, slide = 0, story = 0, since = 9, blink = 1

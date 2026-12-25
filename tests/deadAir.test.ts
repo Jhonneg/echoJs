@@ -174,7 +174,7 @@ test('Dead Air: channels change in several ways, but always through static to an
 
 test('Dead Air: every letter the programmes write can be drawn', () => {
   const source = ['programmes', 'musicShows', 'otherShows', 'header'].map(f => readFileSync(`src/scenes/dead-air/${f}.ts`, 'utf8')).join('')
-  const words = [...source.matchAll(/letters\(pen, '([^']+)'/g), ...source.matchAll(/const (?:line|sign) = '([^']+)'/g), ...source.matchAll(/: \['([A-Z ]+)', '#/g)].map(m => m[1])
+  const words = [...source.matchAll(/letters\(pen, '([^']+)'/g), ...source.matchAll(/const (?:line|sign) = '([^']+)'/g), ...source.matchAll(/: \['([A-Z0-9 ]+)', '#/g)].map(m => m[1])
   assert.ok(words.length >= 10)
   for (const c of new Set(words.join('') + '0123456789')) assert.ok(c in alphabet, c)
 })
