@@ -1,6 +1,6 @@
 import { Component, Suspense, useEffect, useMemo, useRef, useSyncExternalStore, type ReactNode, type RefObject } from 'react'
 import { useFrame, useLoader, useThree } from '@react-three/fiber'
-import { AdditiveBlending, DoubleSide, Vector2, type BufferGeometry, type Mesh, type ShaderMaterial } from 'three'
+import { AdditiveBlending, DoubleSide, Vector2, Vector3, type BufferGeometry, type Mesh, type ShaderMaterial } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import type { MusicFeatureReader } from '../../audio/musicFeatures'
 import type { GraphicsQuality } from '../../engine/quality'
@@ -11,8 +11,11 @@ import { airframe, airframeLights, cockpitView, hullFragment, hullVertex, modelA
 import { iceField, iceFragment, iceVertex, VERTICES_PER_SHARD, ICE_COUNT } from './glacialis'
 import { screenVertex, spaceFragment } from './space'
 import { dustFragment, dustVertex, flightDust, trailCount } from './streaks'
+import { createTunnel, updateTunnel } from './hyperdrive'
 import { projectHud } from './hud'
 import { createResonance, recordResonance } from './resonance'
+import { createRouteMap, updateRouteMap } from './routeMap'
+import { arcFragment, arcQuads, arcVertex, CHAIN, createIceLinks, STRIKE_COUNT, updateIceLinks } from './strikes'
 import './starsector.css'
 
 type Props = { musicFeatures: MusicFeatureReader; quality: GraphicsQuality; reactivity: number }
@@ -52,6 +55,10 @@ function uniforms() {
     iceLight: { value: 0 },
     tailLight: { value: 0 },
     warp: { value: 0 },
+    arrival: { value: 0 },
+    shift: { value: 0 },
+    tunnelColours: { value: new Float32Array(12) },
+    tunnelGlow: { value: new Float32Array(3) },
     charge: { value: 0 },
     speed: { value: 0 },
     activity: { value: 0 },
@@ -70,9 +77,13 @@ function uniforms() {
     thrust: { value: 0 },
     alternate: { value: 0 },
     look: { value: new Vector2() },
+    dropFlash: { value: 0 },
+    sighting: { value: new Vector3(-1, 0, 0) },
+    strikes: { value: new Float32Array(STRIKE_COUNT * 3) },
+    links: { value: new Float32Array(STRIKE_COUNT * CHAIN * 4) },
   }
 }
-function applyFlight(u: ReturnType<typeof uniforms>, s: Flight, aspect: number) {
+function applyFlight(u: ReturnType<typeof uniforms>, s: Flight, tunnel: ReturnType<typeof createTunnel>, aspect: number) {
   u.aspect.value = aspect
   u.clockTime.value = s.clock
   u.travel.value = s.distance
@@ -87,7 +98,11 @@ function applyFlight(u: ReturnType<typeof uniforms>, s: Flight, aspect: number) 
   u.intensity.value = s.intensity
   u.iceLight.value = s.iceLight
   u.tailLight.value = s.tailLight
-  u.warp.value = s.warp
+  u.warp.value = tunnel.warp
+  u.arrival.value = tunnel.arrival
+  u.shift.value = s.shift
+  u.tunnelColours.value = tunnel.colours
+  u.tunnelGlow.value = tunnel.glow
   u.charge.value = s.charge
   u.speed.value = s.speed
   u.activity.value = s.rhythm
@@ -105,6 +120,9 @@ function applyFlight(u: ReturnType<typeof uniforms>, s: Flight, aspect: number) 
   u.waveStrength.value = s.waveStrength
   u.thrust.value = s.thrust
   u.alternate.value = s.detector.alternate * s.kick
+  u.dropFlash.value = s.dropFlash
+  u.sighting.value.set(s.sighting.place, s.sighting.age, s.sighting.seed)
+  u.strikes.value = s.strikes.data
   u.look.value.set(s.lookX * 0.017, s.lookY * 0.013)
 }
 
@@ -112,6 +130,7 @@ const fov = 58
 const halfHeight = Math.tan((fov * Math.PI) / 360)
 function Interceptor({ hud, musicFeatures, quality, reactivity, pointer, reduced }: ViewProps) {
   const flight = useMemo(() => createFlight(), [])
+  const tunnel = useMemo(() => createTunnel(), [])
   const initial = useMemo(() => uniforms(), [])
   const hull = useMemo(() => airframe(), [])
   const dust = useMemo(() => flightDust(), [])
@@ -119,6 +138,10 @@ function Interceptor({ hud, musicFeatures, quality, reactivity, pointer, reduced
   const rockMaterial = useRef<ShaderMaterial>(null)
   const ice = useMemo(() => iceField(), [])
   const resonance = useMemo(() => createResonance(), [])
+  const map = useMemo(() => createRouteMap(), [])
+  const links = useMemo(() => createIceLinks(ice.placements, VERTICES_PER_SHARD), [ice])
+  const arcs = useMemo(() => arcQuads(), [])
+  const arcMaterial = useRef<ShaderMaterial>(null)
   const iceMaterial = useRef<ShaderMaterial>(null)
   const skyMaterial = useRef<ShaderMaterial>(null)
   const hullMaterial = useRef<ShaderMaterial>(null)
@@ -126,6 +149,7 @@ function Interceptor({ hud, musicFeatures, quality, reactivity, pointer, reduced
   const dustMaterial = useRef<ShaderMaterial>(null)
   useFrame(({ size, camera, gl }, delta) => {
     updateFlight(flight, musicFeatures.read(), performance.now() / 1000, delta, reactivity, reduced, pointer.current)
+    updateTunnel(tunnel, flight)
     const aspect = size.width / size.height
     camera.position.set(
       flight.lookX * cockpitView.horizontal(aspect) * 2 * halfHeight,
@@ -133,10 +157,18 @@ function Interceptor({ hud, musicFeatures, quality, reactivity, pointer, reduced
       0
     )
     const field = iceMaterial.current
-    if (field) field.visible = flight.glacialis > 0 && flight.warp < 0.67
+    if (field) field.visible = flight.glacialis > 0 && tunnel.warp < 0.67
+    if (field?.visible) {
+      const { distance: travel, clock } = flight
+      updateIceLinks(links, flight.strikes, { aspect, travel, clock, lookX: flight.lookX * 0.017, lookY: flight.lookY * 0.013 })
+    }
+    if (arcMaterial.current) arcMaterial.current.visible = !!field?.visible && flight.strikes.data.some(x => x > 0)
     if (rockMaterial.current) rockMaterial.current.visible = flight.rockDepths.some(rockInView)
-    for (const ref of [skyMaterial, hullMaterial, dustMaterial, iceMaterial, rockMaterial]) {
-      if (ref.current) applyFlight(ref.current.uniforms as ReturnType<typeof uniforms>, flight, aspect)
+    for (const ref of [skyMaterial, hullMaterial, dustMaterial, iceMaterial, arcMaterial, rockMaterial]) {
+      if (!ref.current) continue
+      const u = ref.current.uniforms as ReturnType<typeof uniforms>
+      applyFlight(u, flight, tunnel, aspect)
+      u.links.value = links.data
     }
     dustGeometry.current?.setDrawRange(0, 6 * trailCount(flight.trails, quality === 'low'))
     if (dustMaterial.current) {
@@ -147,7 +179,8 @@ function Interceptor({ hud, musicFeatures, quality, reactivity, pointer, reduced
     }
     if (skyMaterial.current) skyMaterial.current.uniforms.resolution.value = gl.domElement.height
     recordResonance(resonance, flight, delta)
-    if (hud.current) projectHud(hud.current, size.width, size.height, flight, reduced, resonance)
+    updateRouteMap(map, flight, delta, reduced)
+    if (hud.current) projectHud(hud.current, size.width, size.height, flight, reduced, map, resonance)
   })
   return (
     <>
@@ -187,6 +220,21 @@ function Interceptor({ hud, musicFeatures, quality, reactivity, pointer, reduced
           uniforms={initial}
           vertexShader={iceVertex}
           fragmentShader={iceFragment}
+          transparent
+          depthWrite={false}
+        />
+      </mesh>
+      <mesh frustumCulled={false}>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[arcs, 3]} />
+        </bufferGeometry>
+        <shaderMaterial
+          ref={arcMaterial}
+          uniforms={initial}
+          vertexShader={arcVertex}
+          fragmentShader={arcFragment}
+          blending={AdditiveBlending}
+          side={DoubleSide}
           transparent
           depthWrite={false}
         />

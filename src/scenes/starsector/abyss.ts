@@ -2,7 +2,8 @@
 // over the shadow. Both images sample the same orbiting bands of hot gas.
 export const blackHole = `
 vec3 hotGas(float orbit, float x, float side) {
-  float phi=acos(clamp(x/orbit,-1.,1.))*side-clockTime*1.45/pow(orbit,1.35);
+  float angle=acos(clamp(x/orbit,-1.,1.))*side;
+  float phi=angle-clockTime*1.45/pow(orbit,1.35);
   vec2 flow=vec2(cos(phi),sin(phi));
   float fold=noise(flow*3.7+orbit*3.);
   float band=orbit+.038*fold;
@@ -17,7 +18,9 @@ vec3 hotGas(float orbit, float x, float side) {
   vec3 color=mix(vec3(.45,.035,.045),vec3(1.12,.31,.045),smoothstep(.14,.63,heat));
   color=mix(color,vec3(1.18,.86,.42),smoothstep(.54,1.13,heat));
   color+=vec3(.17,.22,.36)*smoothstep(1.,1.52,heat);
-  return color*(.67+.33*min(heat,1.));
+  color*=.67+.33*min(heat,1.);
+  float flare=discFlare(orbit,angle);
+  return color*(1.+.3*flare)+flare*(.5+.9*stream)*vec3(1.05,1.08,1.3);
 }
 vec3 abyssSky(vec2 p) {
   float wide=smoothstep(.54,1.54,aspect);
@@ -58,6 +61,9 @@ vec3 abyssSky(vec2 p) {
     sky=mix(sky,hotGas(orbit,q.x,-1.),mask);
   }
   sky+=vec3(1.,.66,.26)*exp(-edge*100.)*exp(-abs(q.x)*.58)*(.8+.5*bassPulse);
+  sky+=flareGlare(q,tilt);
+  vec4 ship=wreck(q,1./(scale*resolution));
+  sky=sky*(1.-ship.a)+ship.rgb;
   return sky;
 }
 `

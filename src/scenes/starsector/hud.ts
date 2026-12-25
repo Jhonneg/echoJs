@@ -1,6 +1,7 @@
-import { cockpitView } from './cockpit'
-import { ROUTE, routeProgress, type Flight } from './flight'
+import { cockpitView, routeLayout } from './cockpit'
+import type { Flight } from './flight'
 import { drawResonance, type Resonance } from './resonance'
+import { drawRouteMap, type RouteMap } from './routeMap'
 
 const cyan = '#7cfcff',
   gold = '#ffbd66'
@@ -14,6 +15,7 @@ export function projectHud(
   height: number,
   s: Flight,
   reduced: boolean,
+  map: RouteMap,
   resonance?: Resonance
 ) {
   const c = canvas.getContext('2d')
@@ -121,156 +123,19 @@ export function projectHud(
         y + textSize * 2
       )
   }
-  // Song structure on the glass, upper left. Structure is not read under reduced motion, and
-  // narrow screens keep the glass clear for the relocated route map.
+  // Song structure on the glass, in the gap above Aurelia's planet. Structure is not read under reduced motion, and
+  // small screens keep the glass clear.
   if (resonance && !reduced && width > 740 && height >= 500) {
-    const w = Math.min(width * 0.19, height * 0.36)
-    drawResonance(c, resonance, -width * 0.33, -height * 0.31, w, w * 0.3, textSize)
+    const w = Math.min(width * 0.12, height * 0.22)
+    drawResonance(c, resonance, -width * 0.285, -height * 0.405, w, w * 0.3, textSize)
   }
   // Binnacle display at the physical panel depth.
   c.setTransform(dpr, 0, 0, dpr, 0, 0)
-  if (width <= 740 || height < 500) {
-    // The stacked audio controls cover the console on narrow screens.
-    c.translate(width - 92, 62)
-    c.globalAlpha = 0.86
-    c.fillStyle = '#07122b'
-    c.beginPath()
-    c.ellipse(0, 0, 78, 43, 0, 0, tau)
-    c.fill()
-    drawRoute(c, 58, 28, s, reduced)
-  } else {
-    const pixels = height / cockpitView.mapDepth
-    c.translate(
-      width * 0.5 - s.lookX * cockpitView.horizontal(width / height) * pixels,
-      height * cockpitView.mapCenter + s.lookY * cockpitView.vertical * pixels
-    )
-    const rx = width * 0.064,
-      ry = Math.min(height * 0.041, width * 0.041)
-    drawRoute(c, rx, ry, s, reduced)
-    // The owner's name in the route map's lower-left corner, in the map's label font.
-    c.save()
-    c.globalAlpha = 0.7
-    c.shadowBlur = 0
-    c.textAlign = 'left'
-    c.textBaseline = 'alphabetic'
-    c.font = '600 ' + Math.max(8, labelSize(rx, ry) * 0.95) + 'px monospace'
-    c.fillStyle = '#98bed3'
-    c.fillText('by jonee', -rx * 1.2, ry * 1.4)
-    c.restore()
-  }
-}
-
-const labelSize = (rx: number, ry: number) => Math.max(8, Math.min(rx * 0.18, ry * 0.37))
-
-const colors = ['#ffca65', '#ce94ff', '#86eaff', '#ff7845']
-
-function destination(c: CanvasRenderingContext2D, index: number, r: number) {
-  const color = colors[index]
-  c.strokeStyle = c.fillStyle = c.shadowColor = color
-  c.shadowBlur = r * 0.65
-  c.lineWidth = Math.max(1, r * 0.18)
-  function disc(x: number, y: number, size: number) {
-    c.beginPath()
-    c.arc(x * r, y * r, size * r, 0, tau)
-    c.fill()
-  }
-  c.rotate(-0.35)
-  if (index === 0) {
-    disc(0, 0, 0.78)
-    c.beginPath()
-    c.ellipse(0, 0, r * 1.42, r * 0.34, 0, 0, tau)
-    c.stroke()
-  } else if (index === 1) {
-    disc(-0.46, 0, 0.49)
-    disc(0, -0.22, 0.68)
-    disc(0.54, 0.08, 0.47)
-    c.fillStyle = '#fff'
-    disc(0.1, -0.25, 0.23)
-    disc(-0.66, 0.76, 0.13)
-    disc(0.94, -0.78, 0.15)
-  } else if (index === 2) {
-    disc(-0.33, 0, 0.58)
-    for (const offset of [-0.4, 0, 0.4]) {
-      c.beginPath()
-      c.moveTo(-0.33 * r, offset * r)
-      c.lineTo((1.45 - Math.abs(offset)) * r, offset * r)
-      c.stroke()
-    }
-  } else {
-    c.beginPath()
-    c.arc(0, 0, r * 0.83, 0, tau)
-    c.stroke()
-    c.beginPath()
-    c.moveTo(-1.36 * r, 0)
-    c.lineTo(1.36 * r, 0)
-    c.stroke()
-  }
-}
-
-function drawRoute(c: CanvasRenderingContext2D, rx: number, ry: number, s: Flight, reduced: boolean) {
-  c.save()
-  c.globalAlpha = 1
-  const r = Math.min(ry * 0.20, rx * 0.092)
-  const angle = (leg: number) => Math.PI + leg * tau / ROUTE.length
-  const progress = routeProgress(s)
-  const start = angle(s.region)
-  const end = angle(s.region + 1)
-  // Leave space for the icons at both ends, including the ellipse's tight turns.
-  const clearance = (a: number) => 3.2 * r / Math.hypot(rx * Math.sin(a), ry * Math.cos(a))
-  const departure = start + clearance(start)
-  const ship = departure + (end - clearance(end) - departure) * progress
-  const track = (from: number, to: number, color: string, thickness: number) => {
-    c.beginPath()
-    c.ellipse(0, 0, rx, ry, 0, from, to)
-    c.strokeStyle = c.shadowColor = color
-    c.lineWidth = thickness
-    c.stroke()
-  }
-  c.shadowBlur = 3
-  track(0, tau, '#48778e', 1)
-  track(start, ship, cyan, 1.6)
-  if (s.charge > 0 && s.phase !== 'exit') track(ship, ship + (end - ship) * s.charge, gold, 2)
-  const arrival = !reduced && s.phase === 'recovery' ? Math.sin(Math.PI * Math.min(1, s.elapsed / 1.6)) : 0
-  for (let i = 0; i < ROUTE.length; i++) {
-    c.save()
-    c.translate(Math.cos(angle(i)) * rx, Math.sin(angle(i)) * ry)
-    c.shadowBlur = 0
-    c.beginPath()
-    c.arc(0, 0, r * 1.48, 0, tau)
-    c.fillStyle = '#08162c'
-    c.fill()
-    if (i === s.visibleRegion) {
-      c.strokeStyle = cyan
-      c.lineWidth = 1
-      c.stroke()
-    }
-    destination(c, i, i === s.visibleRegion ? r * (1 + 0.38 * arrival) : r)
-    c.restore()
-  }
-  c.save()
-  c.translate(rx * Math.cos(ship), ry * Math.sin(ship))
-  c.rotate(Math.atan2(ry * Math.cos(ship), -rx * Math.sin(ship)))
-  c.fillStyle = '#fff'
-  c.shadowColor = cyan
-  c.beginPath()
-  c.moveTo(r, 0)
-  c.lineTo(-r, r * 0.74)
-  c.lineTo(-r * 0.48, 0)
-  c.lineTo(-r, -r * 0.74)
-  c.closePath()
-  c.fill()
-  c.restore()
-  const size = labelSize(rx, ry)
-  if (ry >= 20) {
-    c.textAlign = 'center'
-    c.textBaseline = 'middle'
-    c.font = '600 ' + size + 'px monospace'
-    c.shadowColor = '#07112f'
-    c.fillStyle = arrival > 0 ? '#fff' : cyan
-    c.fillText(ROUTE[s.visibleRegion].toUpperCase(), 0, -size * 0.54)
-    c.font = '600 ' + Math.max(8, size * 0.76) + 'px monospace'
-    c.fillStyle = s.charge > 0 ? gold : '#98bed3'
-    c.fillText(s.phase.toUpperCase(), 0, size * 0.56)
-  }
-  c.restore()
+  const pixels = height / cockpitView.mapDepth
+  c.translate(
+    width * 0.5 - s.lookX * cockpitView.horizontal(width / height) * pixels,
+    height * cockpitView.mapCenter + s.lookY * cockpitView.vertical * pixels
+  )
+  const route = routeLayout(width, height)
+  drawRouteMap(c, route, map, s)
 }

@@ -2,6 +2,53 @@
 
 Owner workflow from 2026-12-17 onward — commit each completed task locally. Push only with separate explicit permission.
 
+## Starsector · Smaller Subspace Resonance panel — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
+
+[Old above new, at full size](evidence/starsector/resonance/before-after.jpg) · [New panel in all four places](evidence/starsector/resonance/places.jpg). The traces in these pictures are made up to show every part.
+
+- **Size:** 192 × 58 px instead of 304 × 91 at 1600 × 900, about 40% of the area. It still shows the last 60 s.
+- **Place:** higher and slightly right, in the gap between the canopy and Aurelia's planet. It used to cover the planet's top left.
+- **Labels:** FIELD, PRESSURE and RUPTURE carry the colour of their trace, so the separate colour dashes are gone.
+- **Silence:** it fades out after 2 s without sound and returns with the music.
+
+Updated `resonance.ts`, `hud.ts` and `starsector.test.ts`. What it measures, when jumps happen and the small-screen and reduced-motion rules are unchanged.
+
+Checked in a copy of `1c75ec1` with only these changes. Typecheck, lint and build passed, with 556 tests passing plus the known misses VC01 and VC01b, and the Starsector structure check passed all five rules. Headless Brave with a generated beat showed the panel while playing, gone 4.4 s after pausing and back after resuming. Viewed at 1600 × 900, 2560 × 1080, 1100 × 520, 1024 × 768 and 820 × 1180. Late in a visit the last label touches the planet's edge. Speed was not measured again. Real songs and the owner's normal browser window remain untested.
+
+Next action is owner review with a familiar song.
+
+## Starsector · New star and breaking comet — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
+
+[Watch the star](evidence/starsector/sightings/star.mp4) · [Watch the comet](evidence/starsector/sightings/comet.mp4) · [Star frames](evidence/starsector/sightings/star.jpg) · [Comet frames](evidence/starsector/sightings/comet.jpg) · [Phone](evidence/starsector/sightings/phone-star-comet.jpg). The clips are silent; both events started on their own 18 s into a quiet generated track.
+
+- **Vesper:** gold light grows inside a dark fold of the nebula, then a new star shows through (11 s). It stays lit until the ship moves on. Wide screens have two possible folds; narrow ones use the middle fold.
+- **Glacialis:** the small comet left of centre brightens, cracks and sheds three pieces with tails of their own, which drift apart and fade (13 s). The comet itself flies on.
+
+They follow the freighter's and wreck's rules below, so every place now has a sight of its own. In a song that stays calm the first lap shows the freighter, the comet and the wreck, and the star comes on the second lap. About four visits in ten still have none.
+
+Updated `sightings.ts`, `glacialis.ts`, `space.ts` and `starsectorSightings.test.ts`. No new asset or dependency.
+
+Checked in a copy of `f23f933` with only these changes. Typecheck, lint and build passed, with 555 tests passing plus the known misses VC01 and VC01b. The dropout checks were clean on Standard and Low; they watch the scene at rest, without an event. The Starsector structure check passed all five rules in the working copy.
+
+Speed was measured in headless Brave at 1600 × 900 while other programs kept the GTX 1660 SUPER 64 to 77% busy. A first pass had late frames in three of four runs, up to 50 ms. In a second pass that alternated runs with and without an event, 11 of 12 event runs and all 12 plain runs held 60 fps with a longest frame of 16.8 ms. One star run on Low had 4 late frames, up to 50 ms, and its two repeats had none. Other load is the likely cause, but this was not repeated on an idle GPU. Real songs, the owner's normal browser window, real phones and other GPUs remain untested.
+
+Next action is owner review with a quiet song.
+
+## Starsector · Freighter and wreck — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
+
+[Watch the freighter](evidence/starsector/sightings/freighter.mp4) · [Watch the wreck](evidence/starsector/sightings/wreck.mp4) · [Freighter frames](evidence/starsector/sightings/freighter.jpg) · [Wreck frames](evidence/starsector/sightings/wreck.jpg) · [Phone](evidence/starsector/sightings/phone.jpg). The clips are silent; both events started on their own 18 s into a quiet generated track.
+
+- **Aurelia:** a small cargo ship crosses in front of the planet and its rings, then shrinks to an engine light in the distance (14 s).
+- **The Abyss:** a broken ship drifts round the black hole, heats up and stretches into a glowing thread that falls into the disc (16 s).
+
+One can start after 4 s of calm music, 10 to 34 s into a visit: FIELD below 60%, no build-up, drop or jump, and no fast rhythm. At most one per visit, at least 90 s apart, and about four visits in ten have none. Once started it ignores the music, and a jump leaves it behind. Songs that stay loud never show one. Reduced motion shows none.
+
+Added `sightings.ts` and `starsectorSightings.test.ts`. Updated `flight.ts`, `space.ts`, `abyss.ts` and `StarsectorScene.tsx`. No new asset or dependency.
+
+Typecheck, lint and build passed, with 554 tests passing plus the known misses VC01 and VC01b. The Starsector structure check passed all five rules. Headless Brave on the GTX 1660 SUPER held 60 fps at 1600 × 900 during both events on Standard and on Low, with a longest frame of 16.8 ms. Dropout checks were clean on both. Real songs, the owner's normal browser window, real phones and other GPUs remain untested.
+
+Next action is owner review with a quiet song. The star and comet above were approved and added afterwards.
+
 ## Delirium D10 · Highlight balance and smaller reflections — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
 
 [Watch the matched comparison with generated music](evidence/delirium/balance/comparison.mp4) · [Shower](evidence/delirium/balance/before-after.jpg) · [Skyline with every band at maximum](evidence/delirium/balance/skyline.jpg) · [Low portrait](evidence/delirium/balance/portrait.jpg). D10 is below the original, or on the right in portrait. The bass enters at 4 seconds.
@@ -15,6 +62,26 @@ Both production builds averaged 60 fps on Standard and Low at 1600 × 900 on the
 Typecheck, lint and build passed. All 96 test files passed in the isolated D10 copy. The current checkout passed 551 tests with the known VC01 and VC01b voice cases still marked TODO. The existing bundle warning remains.
 
 Next is owner review with real music in a normal browser. Physical phones and other GPUs remain untested.
+
+## Starsector · Tilted route map — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
+
+[Watch the map through a jump](evidence/starsector/route-map/jump-close-up.mp4) · [Same jump, whole view](evidence/starsector/route-map/jump.mp4) · [Old left, new right](evidence/starsector/route-map/before-after.jpg) · [Phone](evidence/starsector/route-map/phone.jpg). The clips are silent and follow a scripted jump.
+
+The owner approved the mock-up. The cockpit's centre screen now shows the four places as small models on a ring seen at an angle. The current place sits large at the front left, the next one to its right, and the ship flies the lane between them.
+
+- **Names:** "AURELIA → VESPER" replaces the place name and flight phase (such as CRUISE).
+- **Build-up:** the lane ahead and the next name turn gold as the drive charges.
+- **Jump:** both take the destination's colour, then the ring swings round during the tunnel until the destination is at the front. After arrival the ship passes it and the next name appears.
+- **Reduced motion:** the ring does not swing. It changes with the place outside.
+- **Tall phones:** only the current and next places are drawn, with the names on two lines.
+
+New `routeMap.ts` and `starsectorRouteMap.test.ts`. Updated `cockpit.ts`, `hud.ts`, `StarsectorScene.tsx`, the hyperdrive test and the picker picture. The flight and jump rules are unchanged. No new dependency.
+
+Checked in a copy of `58477fd` with only these changes. Typecheck, lint and build passed, with 551 tests passing plus the known misses VC01 and VC01b. `verify-starsector-structure.ts` passed: a generated song with a build and a drop charged the drive, jumped and arrived at Vesper, with the map following. `verify-landscape-cards.ts` passed. Dropout checks were clean over 300 frames on Standard and 301 on Low. Headless Brave held 60 fps at 1600 × 900 on Standard with generated music, and on Low without music; the longest frame was 16.8 ms. Layout was tested on 13 screen shapes and viewed at five sizes.
+
+`verify-starsector-cockpit.ts` was not run. Real songs, the owner's normal browser window, real phones and other GPUs remain untested.
+
+Next action is owner review of the map through a jump with a familiar song.
 
 ## Crimson Horizon · Close embers, round stars, constellations on the beat — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
 
@@ -45,6 +112,18 @@ Real songs, the owner's normal browser window, phones and other GPUs remain unte
 
 Next action is owner review of today's three Crimson Horizon passes with familiar songs.
 
+## Starsector · No more star bursts on drops — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
+
+The owner found the repeated bursts of stars annoying. Every detected drop, including bass simply returning after a gap, sent out extra and longer star trails and sped the ship up, as often as every 6 seconds. Drops no longer affect the stars, debris or speed at all.
+
+In a simulated song whose bass returns every 8 s, each return used to raise the trails from about 740 to 1,360 and the speed from 0.12 to 0.62. Now the trails stay within 70 of where they were and the speed does not move.
+
+Kept: the brief light through the canopy on a drop, the jump and its rules, the trail surge in loud sections (FIELD at 60% for 2 s) and the faster stars in busy rhythms.
+
+Updated `flight.ts`, `streaks.ts`, `StarsectorScene.tsx`, the Options help and two test files. Typecheck, lint, tests and build passed (known misses VC01 and VC01b remain), and a jump ran in headless Brave with no errors. Real songs remain untested.
+
+Next action is owner review with the song that showed the bursts.
+
 ## Crimson Horizon · Rock on the near slopes, cleaner valley floor — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
 
 [Watch old above new while travelling](evidence/crimson/rock/comparison.mp4) · [Drop, chorus and calm, old left and new right](evidence/crimson/rock/before-after.jpg) · [Portrait](evidence/crimson/rock/portrait.jpg). The clip is silent and holds the chorus light still.
@@ -60,6 +139,12 @@ Checked in a copy of `93c51c9` with only these changes, because Redline work was
 The extra GPU cost was not measured. Uncapped runs varied too much to use. The owner's normal browser window, phones and other GPUs remain untested. A spur facing the camera can briefly show rounded, knot-like layers.
 
 Next action is owner review.
+
+## Starsector · "by jonee" removed — IMPLEMENTED — 2026-12-24
+
+At the owner's request, the name no longer appears on the cockpit's route map. The landscape picker's Starsector picture was retaken without it. Updated `hud.ts` and `starsector.webp`. Redline's JONEE number plate is unchanged.
+
+Typecheck, lint and build passed, with 544 tests passing plus the known misses VC01 and VC01b. The landscape picker check passed, and the cockpit looks the same otherwise in headless Brave at 1600 × 900.
 
 ## Crimson Horizon · Sun follows loud sections — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
 
@@ -78,6 +163,24 @@ Checked in a copy of `9019cb5` with only these changes, because Starsector and R
 Real songs, the owner's normal browser window, phones and other GPUs remain untested.
 
 Next action is owner review with a song that has a clear drop and one without. Rock texture and cleaner floor lines followed in the entry above.
+
+## Starsector · Jump colours, sharp arrival and phone map — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
+
+[Watch the four jumps, silent](evidence/starsector/jump/jumps.mp4) · [Jump frames](evidence/starsector/jump/jumps.jpg) · [Phone](evidence/starsector/jump/phone.jpg) · [Phone on its side](evidence/starsector/jump/phone-landscape.jpg). The test script started these jumps at a chosen moment over a generated beat; the structure check covers a jump launched by a real drop.
+
+- **Tunnel:** starts in the colours of the place left behind. The place ahead glows at the far end and its colours pass over the ship and into the cockpit light.
+- **Arrival:** the tunnel tears away in streaks and the whole destination shows after about 0.3 s, settling by 0.85 s. It used to dissolve over 2 s.
+- **Phone map:** on the cockpit's centre screen at every size, instead of over the canopy. The audio controls cover it while they are visible and fade out during playback.
+
+When a drop jumps (FIELD at 80%), the 2 to 4 s tunnel, the 20 s pause and the 90 s route are unchanged. Pausing during an arrival now lets it finish.
+
+Added `hyperdrive.ts` and `starsectorHyperdrive.test.ts`. Updated `flight.ts`, `space.ts`, `streaks.ts`, `cockpit.ts`, `hud.ts` and `StarsectorScene.tsx`. No new asset or dependency.
+
+Checked on a clean copy of the last commit plus these files, because another session was editing Crimson Horizon. Typecheck, lint and build passed, with 539 tests passing plus the known misses VC01 and VC01b. The Starsector structure check passed all five rules. Headless Brave on the GTX 1660 SUPER held 60 fps at 1600 × 900 through the arrivals at all four places on Standard and on Low. One of three Low runs had two single 33 ms frames while other sessions were using the GPU; the other two stayed under 17 ms. Dropout checks were clean on both settings. The silent reduced-motion picture at Aurelia is identical to the previous version.
+
+Real songs, the owner's normal browser window, real phones and other GPUs remain untested.
+
+Next action is owner review with music.
 
 ## Redline · Dusk in long songs — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
 
@@ -145,6 +248,22 @@ Updated `src/audio/music/onsets.ts` and `onsets.test.ts`. The new wobble test fa
 Real songs, shared tab audio, the owner's normal browser window and phones remain untested. The landscapes may feel busier, since their strengths were tuned while some hits were missing.
 
 Next action is owner review of the landscapes with familiar songs.
+
+## Starsector · Drop hit and bass reactions — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
+
+[Watch the drop](evidence/starsector/bass-drop/drop.mp4) · [Watch the four bass reactions](evidence/starsector/bass-drop/bass.mp4) · [Drop frames](evidence/starsector/bass-drop/drop.jpg) · [Bass frames](evidence/starsector/bass-drop/bass.jpg) · [Portrait](evidence/starsector/bass-drop/portrait.jpg). Both clips use generated audio. The drop comes about 5 seconds into the first.
+
+- **Drop:** light bursts through the canopy in the destination's colour, the star trails surge and the cockpit lights up, all as the drop is detected. Drops too small to jump get it too.
+- **Jump:** opens in 0.85 s instead of 1.6 s. The owner's rule that FIELD must reach 80% is unchanged, so the full tunnel still came 1.9 s after the drop in the test song (2.6 s before).
+- **Bass hits:** lightning on Aurelia's dark side, flashes inside Vesper's clouds, arcs between Glacialis's crystals and flares racing around The Abyss. Nothing grows or sends out rings.
+
+Added `strikes.ts` and `starsectorStrikes.test.ts`. Updated `flight.ts`, `space.ts`, `abyss.ts`, `glacialis.ts`, `streaks.ts`, `cockpit.ts`, `StarsectorScene.tsx`, the Options help and the README. No new asset or dependency.
+
+Typecheck, lint and build passed, with 532 tests passing plus the known misses VC01 and VC01b. The Starsector structure check passed all five rules. The Options panel check passed. Dropout checks were clean over 300 frames on Standard and on Low. Headless Brave on the GTX 1660 SUPER held 60 fps at 1600 × 900 in all four destinations on Standard and on Low, with a longest frame of 16.8 ms. Reduced-motion stills in silence matched the previous version within 1 of 255 levels, and reduced motion with music shows no flashes.
+
+Real music, the owner's normal browser window, phones, other GPUs and GPU time remain untested. The shared onset detector missed about a third of the kicks in a steady generated beat. Starsector now works around it (see DECISIONS); other landscapes still rely on it.
+
+Next action is owner review with music.
 
 ## Lavender Peaks · Soft moonlight, builds, silver moon and fixed stars — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
 

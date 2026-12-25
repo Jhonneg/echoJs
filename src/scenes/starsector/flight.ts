@@ -1,7 +1,9 @@
 import { musicFeaturesFresh, type MusicFeaturesV1 } from '../../audio/musicFeatures.ts'
 import { createStructure, resetStructure, updateStructure } from '../../audio/music/structure.ts'
 import { advanceRocks, ROCK_COUNT } from './asteroids.ts'
+import { clearSighting, createSighting, updateSighting } from './sightings.ts'
 import { createTrails, updateTrails } from './streaks.ts'
+import { advanceStrikes, bassAttack, clearStrikes, createStrikes, launchStrike } from './strikes.ts'
 
 type Phase = 'cruise' | 'charge' | 'ignition' | 'tunnel' | 'exit' | 'recovery'
 export const ROUTE = ['Aurelia', 'Vesper', 'Glacialis', 'The Abyss'] as const
@@ -11,11 +13,13 @@ export const FLIGHT = {
   charge: 4,
   hitWindow: 1.65,
   minimumHits: 6,
-  ignition: 1.6,
+  ignition: 0.85,
   minimumTunnel: 2,
   maximumTunnel: 4,
   release: 1.5,
-  exit: 2,
+  // The destination's colours pass over the ship in this time, before the earliest exit.
+  shift: 1.7,
+  exit: 0.85,
   recovery: 20,
   // Song structure: only a build this strong starts a charge, and the charge lets go once the
   // build falls below the hold level. A groove never charges the drive, so the gauge rising
@@ -31,6 +35,8 @@ export const FLIGHT = {
   // with a new section over a second or so. Builds only charge the drive.
   hype: 0.8,
   hypeWindow: 3,
+  // Every drop lands at once, whether or not it goes on to jump: a flash through the canopy.
+  flash: 0.24,
 }
 const clamp = (x: number) => (Number.isFinite(x) ? Math.max(0, Math.min(1, x)) : 0)
 const knee = (x: number) => clamp(x) / (0.14 + clamp(x))
@@ -62,6 +68,9 @@ export function createFlight() {
     detector: createDetector(),
     structure: createStructure(),
     trails: createTrails(),
+    strikes: createStrikes(),
+    sighting: createSighting(),
+    dropFlash: 0,
     launch: 0, // warp when ignition began
     launchCharge: 0, // charge when ignition began
     armed: 0, // seconds left after a drop for FIELD to reach the hype and launch
@@ -75,6 +84,7 @@ export function createFlight() {
     tailLight: 0,
     charge: 0,
     warp: 0,
+    shift: 0, // how far the tunnel has taken on the next destination's colours
     thrust: 0,
     build: 0,
     sub: 0,
@@ -118,7 +128,10 @@ function launch(s: Flight) {
   enter(s, 'ignition')
 }
 function arrive(s: Flight) {
+  // The colours ahead are now the colours here, so the tunnel does not change on this frame.
   s.region = (s.region + 1) % ROUTE.length
+  s.shift = 0
+  s.sighting.visit++
   s.routeTime = 0
   s.regionDistance = 0
 }
@@ -166,6 +179,7 @@ function readMusic(s: Flight, v: MusicFeaturesV1, now: number, dt: number, gain:
         s.kick = Math.max(s.kick, strength)
         s.waveAge = 0
         s.waveStrength = Math.sqrt(strength) * Math.sqrt(gain)
+        if (strength > 0.08) launchStrike(s.strikes, s.waveStrength)
       }
       if (e.band === 'mid') s.ping = Math.max(s.ping, strength)
       if (e.band === 'high') s.spark = Math.max(s.spark, strength)
@@ -183,6 +197,8 @@ function readMusic(s: Flight, v: MusicFeaturesV1, now: number, dt: number, gain:
       }
     }
   }
+  if (gain && !reduced) launchStrike(s.strikes, gain * bassAttack(s.strikes, knee(Math.max(bands.subBass, bands.bass)), dt))
+  else s.strikes.floor = -1
   s.sequence = v.sequence
   if (reduced || !gain) s.kick = s.ping = s.spark = 0
   s.bassPulse = clamp(0.56 * Math.max(s.meters[0], s.meters[1]) + 0.88 * s.kick)
@@ -293,6 +309,7 @@ function advance(s: Flight, dt: number, audible: boolean, reduced: boolean, drop
     s.warp = 1 - ease(s.elapsed / FLIGHT.exit)
     s.charge = s.warp
   }
+  s.shift = s.phase === 'tunnel' ? ease(s.elapsed / FLIGHT.shift) : approach(s.shift, 0, dt, 0.28)
   // Skip the tunnel shader entirely once an interrupted transition settles.
   if (s.warp < 0.0001) s.warp = 0
   s.armed = s.phase === 'ignition' ? 0 : Math.max(0, s.armed - dt)
@@ -306,12 +323,12 @@ function updateRush(s: Flight, now: number, dt: number, gain: number) {
   const window = now - hits[hits.length - 1]
   const density = ease((2.45 - window) / 1.15)
   const recent = 1 - ease((now - hits[0] - 0.48) / 0.44)
-  const { build, section, drop } = s.structure
+  const { build, section } = s.structure
   // Loud choruses can mask subdivisions. Keep moving on a steady stream of
   // strong accents, but let a sustained chord or a quiet breakdown coast.
   const chorus = section * s.rhythm * ease((3.6 - window) / 0.64)
   const pace = recent * Math.max(density * (0.5 + 0.29 * s.rhythm + 0.25 * section), chorus)
-  const target = gain * clamp(pace + 0.65 * build + 0.48 * drop) * (1 - ease(s.warp / 0.65))
+  const target = gain * clamp(pace + 0.65 * build) * (1 - ease(s.warp / 0.65))
   s.rush = approach(s.rush, target, dt, target > s.rush ? 0.32 : 0.78)
   if (s.rush < 0.001) s.rush = 0
   if (s.warp >= 0.62) {
@@ -352,10 +369,17 @@ export function updateFlight(
     s.armed = 0
     s.rockDepths.fill(0)
     if (!gain || newSource) s.meters.fill(0)
-    if (s.phase === 'exit') enter(s, 'recovery')
-    else if (s.phase !== 'cruise' && s.phase !== 'recovery') enter(s, 'cruise')
-    if (reduced) s.warp = s.charge = 0
+    // The ship has already arrived during the exit, so let that short moment finish.
+    if (s.phase === 'exit') {
+      if (reduced) enter(s, 'recovery')
+    } else if (s.phase !== 'cruise' && s.phase !== 'recovery') enter(s, 'cruise')
+    if (reduced) s.warp = s.charge = s.shift = 0
   }
+  if (newSource || reduced) {
+    clearStrikes(s.strikes)
+    s.dropFlash = 0
+  }
+  advanceStrikes(s.strikes, dt)
   readMusic(s, v, now, dt, gain, reduced)
   if (gain && !reduced) detect(s, v, now, dt, audible)
   // Song structure over seconds: builds charge the drive, drops at the hype launch it.
@@ -370,12 +394,22 @@ export function updateFlight(
     dt,
     now
   )
-  updateTrails(s.trails, s.structure, dt, reduced || newSource ? 0 : gain)
   const dropped = s.structure.drops > drops
+  // A drop out of a build lands harder than a bare bass entrance.
+  const hit = gain * s.structure.drop
+  s.dropFlash = dropped ? hit : s.dropFlash * Math.exp(-dt / FLIGHT.flash)
+  if (s.dropFlash < 0.002) s.dropFlash = 0
+  updateTrails(s.trails, s.structure, dt, reduced || newSource ? 0 : gain)
   const demand = clamp(0.42 * s.intensity + 0.35 * s.rhythm + 0.54 * s.bassPulse + 0.24 * s.meters[3])
   s.thrust = approach(s.thrust, demand, dt, reduced ? 1 : demand > s.thrust ? 0.055 : 0.21)
   advance(s, dt, audible, reduced, dropped)
   if (!reduced && gain) updateRush(s, now, dt, gain)
+  if (reduced) clearSighting(s.sighting)
+  else {
+    const steady = audible && s.armed === 0 && (s.phase === 'cruise' || s.phase === 'recovery')
+    const leaving = FLIGHT.passage - FLIGHT.dissolve
+    updateSighting(s.sighting, { place: s.region, routeTime: s.routeTime, leaving, steady, rush: s.rush, structure: s.structure }, dt)
+  }
   const cruise = 0.06 + s.intensity * 0.18 + s.rhythm * 0.26 + s.rush * 0.95
   s.speed = approach(s.speed, cruise + s.charge * 0.35 + s.warp * (0.2 + 1.45 * s.thrust), dt, 0.14)
   if (!reduced) {

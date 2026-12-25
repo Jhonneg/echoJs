@@ -20,6 +20,39 @@ export const cockpitView = {
   mapDepth: 0.94,
   mapCenter: 0.5 - (display[0][1] + display[1][1]) / 4,
 }
+// The route map on the console screen, in CSS pixels from the screen's centre: the ring's centre
+// and radii, the front place's radius, and the size and height of the line of names.
+// Tall phones have a screen narrower than two names, so there the second name goes below.
+const longestNames = 21 // GLACIALIS → THE ABYSS
+export function routeLayout(width: number, height: number) {
+  const half = height * 0.066
+  if (width >= 620 || width > height) {
+    const side = Math.min(width, height)
+    const label = Math.max(8, Math.min(side * 0.0138, (width * 0.166) / (longestNames * 0.61)))
+    const rx = width * 0.066
+    // The places reach about 0.4 of ry beyond the ring, above and below. Centre the ring and
+    // the names together.
+    const line = label * 1.17
+    const ry = Math.min((half * 1.84 - line) / 2.8, side * 0.033, rx * 0.3)
+    const top = -(ry * 2.8 + line) / 2
+    return {
+      stacked: false,
+      y: top + ry * 1.4,
+      rx,
+      ry,
+      place: Math.min(ry * 0.6, rx * 0.17),
+      label,
+      small: label,
+      names: top + ry * 2.8 + label * 0.62,
+    }
+  }
+  const rx = width * 0.052, ry = Math.min(height * 0.014, rx * 0.6), place = rx * 0.44
+  const label = Math.max(8, rx * 0.42), small = Math.min(label, (width * 0.15) / (11 * 0.61))
+  // Centre the ring and both lines together.
+  const y = -label * 1.2
+  return { stacked: true, y, rx, ry, place, label, small, names: y + ry + place * 0.6 + label * 0.9 }
+}
+export type RouteLayout = ReturnType<typeof routeLayout>
 const glass = -1
 const cyan = 0x69faff,
   amber = 0xffb357,
@@ -396,7 +429,8 @@ varying vec3 tint;
 varying vec2 local;
 varying float metal;
 varying vec3 viewPoint, illumination;
-uniform float aspect, vesper, glacialis, abyss, iceLight, warp, sub, beat, mids, melody, glint, charge, alternate;
+uniform float aspect, vesper, glacialis, abyss, iceLight, warp, sub, beat, mids, melody, glint, charge, alternate, dropFlash;
+uniform vec3 tunnelGlow;
 uniform float meters[6];
 void main(){
   float lamp=finish.a;
@@ -406,12 +440,12 @@ void main(){
   vec3 spill=vec3(.92,.45,.18)*(1.-vesper-glacialis-abyss)+vec3(.76,.25,.99)*vesper;
   spill+=vec3(.14,.83,1.)*(1.+iceLight*.45)*glacialis;
   spill+=vec3(1.45,.24,.12)*abyss;
-  spill=mix(spill,vec3(.21,.59,1.),warp);
+  spill=mix(spill,tunnelGlow,warp);
   illumination=spill;
   tint=finish.rgb;
   if(lamp<.5) {
     float rim=smoothstep(.07,.46,max(tint.r,tint.b));
-    tint+=spill*rim*(.08+.05*side+.09*sub+.13*beat);
+    tint+=spill*rim*(.08+.05*side+.09*sub+.13*beat+.8*dropFlash);
   } else {
     float power=.47;
     if(lamp==1.)power=.63+sub+.9*beat;
@@ -431,7 +465,7 @@ void main(){
       if(local.y>floorY+.07) local.y=mix(floorY+.009,local.y,clamp(meter*1.17,0.,1.));
       power=.19+min(1.,meter*3.)*.97;
     }
-    tint*=power;
+    tint*=power+.75*dropFlash;
   }
   vec4 view=modelViewMatrix*vec4(position.x*aspect,-position.z*local.y,position.z,1.);
   viewPoint=view.xyz;
@@ -442,7 +476,8 @@ varying vec3 tint;
 varying vec2 local;
 varying float metal;
 varying vec3 viewPoint, illumination;
-uniform float sub, beat, mids, melody, charge, warp;
+uniform float sub, beat, mids, melody, charge, warp, dropFlash;
+uniform vec3 tunnelGlow;
 float strip(vec2 p,vec2 a,vec2 b) {
   vec2 v=b-a;
   return exp(-length(p-a-v*clamp(dot(p-a,v)/dot(v,v),0.,1.))*58.);
@@ -483,7 +518,9 @@ void main(){
     c*=.64+.36*smoothstep(-.96,-.31,p.y);
     c+=vec3(.03,.67,.94)*(led*(.25+.38*sub+.29*beat)+rim*(.19+.36*charge));
     c+=screen*(local.x>0.?vec3(.02,.52,.87)*melody:vec3(.51,.13,.99)*mids)*.34;
-    c+=vec3(.18,.26,.48)*warp*smoothstep(.4,.94,p.x)*.28;
+    // Light pours in over the dashboard on a drop.
+    c+=dropFlash*(illumination*.5+vec3(.25,.3,.36))*(.12+.7*max(normal.y,0.))*smoothstep(-1.,-.2,p.y);
+    c+=mix(tunnelGlow,vec3(.5),.2)*.48*warp*smoothstep(.4,.94,p.x)*.28;
   }
   gl_FragColor=vec4(c,1.);
 }`

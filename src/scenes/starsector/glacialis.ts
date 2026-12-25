@@ -1,3 +1,6 @@
+import { shatteredComet } from './sightings.ts'
+import { shardGlow } from './strikes.ts'
+
 // The three main comets stay in separate lanes around the flight path. Their
 // broad dust fans curve away from the narrow, treble-lit ion stream.
 export const cometField = `
@@ -22,6 +25,7 @@ vec3 comet(vec2 p, vec2 head, float angle, float size, float phase) {
   c+=vec3(.74,1.,1.)*exp(-r*90.)*(1.+tailLight);
   return c;
 }
+${shatteredComet}
 vec3 glacialisSky(vec2 p, vec3 sky) {
   vec2 q=turn(.35)*p;
   float cloud=clouds(q*vec2(1.8,4.3)+vec2(6.,clockTime*.002));
@@ -43,7 +47,7 @@ vec3 glacialisSky(vec2 p, vec3 sky) {
   c+=comet(p,mainHead,.48,1.15+.35*leg,.6);
   c+=comet(p,leftHead,.58,.61,2.);
   c+=comet(p,lowHead,.39,.49,3.);
-  c+=comet(p,vec2(-.09*span,.132)-vec2(.024,.013)*sin(drift),.53,.25,1.);
+  c+=shatteredComet(p,vec2(-.09*span,.132)-vec2(.024,.013)*sin(drift),.53,.25,1.);
   c+=comet(p,vec2(-.30*span,.02)+vec2(.018,.011)*cos(drift),.57,.38,4.);
   c+=flare(p-mainHead,vec3(.37,.89,1.),.69+tailLight*.43);
   return c;
@@ -104,7 +108,8 @@ uniform vec2 look;
 varying vec3 facePoint;
 varying vec3 triangle;
 varying vec2 glass;
-varying float opacity;
+varying float opacity, struck;
+${shardGlow}
 mat2 spin(float a) {
   float c=cos(a), s=sin(a);
   return mat2(c,s,-s,c);
@@ -126,6 +131,7 @@ void main(){
   glass=p-look*(1.+.45/depth);
   opacity=glacialis*smoothstep(0.,.13,t)*(1.-smoothstep(.86,1.,t));
   opacity*=1.-smoothstep(.18,.67,warp);
+  struck=shardGlow(seed);
   gl_Position=vec4((glass+vec2(0.,.048))*2./vec2(aspect,1.),.99,1.);
 }`
 
@@ -133,7 +139,7 @@ export const iceFragment = `
 varying vec3 facePoint;
 varying vec3 triangle;
 varying vec2 glass;
-varying float opacity;
+varying float opacity, struck;
 uniform float iceLight;
 void main(){
   vec3 n=normalize(cross(dFdx(facePoint),dFdy(facePoint)));
@@ -146,6 +152,7 @@ void main(){
   ice+=vec3(.36,.69,1.)*(.46*edge+.14*frost);
   ice+=vec3(.52,.77,1.)*(rim+.55*step(.83,lit));
   ice+=vec3(.16,.56,.78)*iceLight*(.43+lit);
+  ice+=struck*(vec3(.34,.78,.95)*(.35+lit)+vec3(.7,.9,1.)*edge);
   float clear=smoothstep(.095,.19,length(glass));
-  gl_FragColor=vec4(ice,opacity*clear*min(1.,.39+.46*lit+.21*edge));
+  gl_FragColor=vec4(ice,opacity*clear*min(1.,.39+.46*lit+.21*edge+.5*struck));
 }`

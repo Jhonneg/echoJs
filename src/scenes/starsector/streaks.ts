@@ -13,10 +13,10 @@ export function createTrails() {
 }
 type Trails = ReturnType<typeof createTrails>
 
-// FIELD controls the density step. PRESSURE and RUPTURE can accelerate the
-// approach but cannot switch the extra layers on by themselves.
+// FIELD controls the density step. PRESSURE can accelerate the approach but cannot switch the
+// extra layers on by itself. Drops leave the stars alone.
 export function updateTrails(t: Trails, structure: Structure, dt: number, gain: number) {
-  const { section, build, drop } = structure
+  const { section, build } = structure
   if (gain === 0) {
     t.level = t.surge = t.held = 0
     t.surging = false
@@ -24,7 +24,7 @@ export function updateTrails(t: Trails, structure: Structure, dt: number, gain: 
   }
   t.held = section >= TRAIL_SURGE.on ? t.held + dt : 0
   t.surging = t.surging ? section >= TRAIL_SURGE.off : t.held >= TRAIL_SURGE.hold
-  const target = Math.min(1, section + 0.35 * build + 0.2 * drop) * gain
+  const target = Math.min(1, section + 0.35 * build) * gain
   t.level += (target - t.level) * -Math.expm1(-dt / 0.35)
   t.surge += ((t.surging ? gain : 0) - t.surge) * -Math.expm1(-dt / (t.surging ? 0.24 : 0.65))
   // Integrate velocity so changing the speed never teleports existing trails.
@@ -79,8 +79,11 @@ void main() {
   light=max(.08,coverage)*(.32+.16*trailLevel+.42*rush+.4*air+.46*glint+.21*charge+warp*(.58*thrust-.13))*smoothstep(0.,.12,z)*(1.-smoothstep(.76,1.,z));
 }`
 export const dustFragment = `
+uniform float warp;
+uniform vec3 tunnelGlow;
 varying float light;
 varying vec2 coord;
 void main() {
-  gl_FragColor=vec4(.65,.85,1.,light*(1.-abs(coord.x))*(.25+.75*coord.y));
+  vec3 tint=mix(vec3(.65,.85,1.),mix(vec3(1.),tunnelGlow,.5),warp);
+  gl_FragColor=vec4(tint,light*(1.-abs(coord.x))*(.25+.75*coord.y));
 }`

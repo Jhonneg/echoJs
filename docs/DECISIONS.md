@@ -1172,6 +1172,12 @@ Let each window keep its resting colour. Soften the extra light above that colou
 
 Both wet sand and water already sample a blurred mirror. Halve the mirror dimensions and sample one mip level finer to keep the blur similar. The main view keeps its resolution and the mirror still updates every frame, so moving lights stay in time. The smaller target trades some detail in individual reflected windows for fewer pixels to shade.
 
+## 2026-12-24 — Starsector's route map is a tilted ring that turns to the current place
+
+On the flat ring the current place moved to a different side after every jump, and the place names were not shown with their markers. The owner chose the tilted ring from a mock-up. Turning the ring keeps the current place at the front left and the next one to its right, so the ship always flies left to right.
+
+The map only reads the flight state and eases towards it. The swing runs during the tunnel, while nothing outside gives away the arrival. The flight phase word is gone because the lane, the names and the ship now show it.
+
 ## 2026-12-24 — Crimson Horizon's constellations advance on beats, not every bass hit
 
 V05 meant four beats to draw a figure and four to hold it, but counted every low hit, so bass notes between the kicks doubled the pace. Keep the hits as the clock and require 0.36 s between lines. That separates kicks from offbeat bass at common dance tempos without estimating a tempo. Above about 166 bpm it takes every second beat.
@@ -1195,6 +1201,42 @@ Browsers deliver audio in chunks, so the detector often reads the same audio twi
 Require a low-band peak to reach 20% of the strongest one in the last second. In simulated audio with three chunk sizes, missed kicks were 9.4% with no limit, 5.9% at 5%, 2.5% at 10% and 0.1% at 20%. The limit is relative, so quiet songs work the same way. Leave the mid and high bands alone to keep hi-hats and other soft detail.
 
 Starsector keeps its own check on the measured bass. The two cannot double up, because its strikes have a minimum gap.
+
+## 2026-12-24 — Subspace Resonance shrinks and leaves in silence
+
+The owner approved a smaller panel because it covered part of Aurelia's planet even when empty. It stays on the glass, as chosen on 2026-12-13. The right dashboard screen was considered, but it already shows the treble meter. The gap above the planet is the one spot at the upper left that stays clear at every window shape checked. Two seconds of silence come before the fade, so a short gap in a song doesn't make it blink.
+
+## 2026-12-24 — Vesper and Glacialis get rare sights too
+
+The owner approved the star and the comet under the freighter's and wreck's rules. This changes the entry below: every place can now have one, and Vesper's first comes on the second lap.
+
+The star stays lit until the ship leaves, because a new star that went out again would read as a flash. The wait for the next sight starts once it has settled. It always sits in a dark fold: over bright gas it burned out to a white blob, most of all on phones. The comet that breaks is the one in open sky left of centre. The lower right one was tried first, but its pieces disappeared behind the canopy.
+
+## 2026-12-24 — Rare sights in Starsector ignore the beat
+
+The owner approved a freighter at Aurelia and a wreck at The Abyss, just after asking for the repeating star bursts to go. Music therefore only decides when one may start. The limits per visit and between events keep them rare, and nothing flashes or repeats. Which visits have one follows a fixed spread instead of chance, so the first lap always shows both and tests can check it.
+
+Both are drawn inside the existing sky shader, in their planet's own coordinates. They stay in place against the planet as the view moves, and the tunnel covers them like the rest of the sky. The wreck is measured along its spiral as it falls, so it stretches into a curved thread without extra geometry.
+
+## 2026-12-24 — Drops leave Starsector's stars alone
+
+The owner asked for the star bursts to go. Drops are detected whenever strong bass returns, so a push on the trails repeats through many songs and reads as a glitch. This removes the trail push added earlier the same day and the older, smaller drop response in trail flow and debris. Only sustained loudness, builds and rhythm move the stars now.
+
+## 2026-12-24 — Starsector jumps in the colours of its destinations
+
+The blue and magenta tunnel looked the same on every leg, and the 2 s dissolve hid the arrival. The tunnel now takes two colours from each end of the leg. The change finishes 1.7 s into the tunnel, before the earliest exit, so the colours never switch at the arrival itself.
+
+Keep the flight's own warp easing gently, because the drive readout and the no-jump-cut limit depend on it. Only the drawn tunnel follows a faster curve. The walls tear away in uneven streaks with no bright rim, since the owner removed expanding rings.
+
+The route map returns to the console on small screens, which replaces the upper-right position from 2026-12-13. The audio controls that used to cover the console now fade out during playback. Tall phones have a centre screen narrower than the place names, so there the names go below a smaller route.
+
+## 2026-12-24 — Starsector drop hit and bass strikes
+
+The jump waits for FIELD to reach 80%, which takes about a second after a drop. The owner set that rule, so keep it and make the drop itself visible at once. The hit scales with the drop, so a bare bass entrance gets less than a drop out of a build. The jump opens in 0.85 s, the shortest that stays inside the existing limit against jump cuts.
+
+The bass reactions replace the pulses and rings the owner removed on 2026-12-13. Each is a short light at one place, so nothing changes size. Hits are at least 0.34 s apart, which keeps flashes under three a second for photosensitive viewers. Reduced motion turns them off.
+
+In a steady generated beat the shared onset detector skipped about a third of the kicks. Every landscape depends on its tuning, so Starsector also watches the measured bass for a sharp rise instead of changing the detector.
 
 ## 2026-12-24 — Lavender Peaks light without a drop
 

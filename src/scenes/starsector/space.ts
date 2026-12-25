@@ -1,5 +1,8 @@
 import { blackHole } from './abyss'
 import { cometField } from './glacialis'
+import { tunnelShader } from './hyperdrive'
+import { sightingShader } from './sightings'
+import { skyStrikes } from './strikes'
 
 // Distances on the sky are fractions of viewport height. The planet and its
 // inclined ring plane share a local coordinate frame, including the shadows.
@@ -19,7 +22,7 @@ varying vec2 vUv, parallax;
 uniform float resolution, aspect, clockTime, travel, region, passage, vesper, warp, charge;
 uniform float bass, sub, mids, melody, air, glint, hue, beat, activity;
 uniform float bassPulse, thrust, waveAge, waveStrength;
-uniform float glacialis, tailLight, abyss, intensity;
+uniform float glacialis, tailLight, abyss, intensity, dropFlash;
 uniform vec2 look;
 const float PI = 3.14159265;
 mat2 turn(float a) { float c=cos(a), s=sin(a); return mat2(c,s,-s,c); }
@@ -75,6 +78,8 @@ vec3 stars(vec2 p) {
   vec3 tint=mix(vec3(.4,.72,1.),vec3(1.,.86,.69),noise(p*78.));
   return tint*(small*.6+medium*.85+bright)*(1.+air+glint*1.3);
 }
+${skyStrikes}
+${sightingShader}
 ${cometField}
 ${blackHole}
 vec3 moon(vec3 sky, vec2 d, float radius) {
@@ -117,6 +122,7 @@ vec3 aurelia(vec2 p, vec3 sky, float width) {
     float shadowRadius=length((n+sun*t).xz);
     body*=1.-.33*step(0.,t)*smoothstep(1.18,1.28,shadowRadius)*(1.-smoothstep(1.88,2.,shadowRadius));
     body+=vec3(1.,.49,.14)*(.16*bass+.07*beat)*smoothstep(.38,.7,stripes);
+    if(light<1.) body+=nightStorm(q,eddy)*(1.-light);
     body+=mix(vec3(.41,.23,.58),vec3(1.,.91,.58),light)*pow(r,29.);
     sky=body;
   }
@@ -137,6 +143,8 @@ vec3 aurelia(vec2 p, vec3 sky, float width) {
     ring*=mix(.39,1.,smoothstep(.9,1.02,shade)+step(0.,dot(point,sun))*(1.-smoothstep(.9,1.02,shade)));
     sky=mix(sky,ring,clamp(density,0.,1.));
   }
+  vec4 ship=freighter(q,1./(size*resolution));
+  sky=sky*(1.-ship.a)+ship.rgb;
   vec2 marker=vec2(min(.245,aspect*.17),.32-.10*width);
   sky+=flare(p-marker,vec3(1.,.72,.38),1.4+.3*air);
   sky=moon(sky,p+1.45*parallax-vec2(min(.38,aspect*.29),.08-leg*.07),.041*(1.+.45*leg));
@@ -158,6 +166,9 @@ vec3 vesperSky(vec2 p, vec3 sky) {
   sky+=pink*(ion+.41*gas)*(.76+.7*melody);
   sky+=vec3(.45,.42,.82)*pow(f,4.)*(1.+.84*sub+.12*beat);
   sky*=.32+.68*smoothstep(.28,.56,folds);
+  // Gas that already glows takes less of it, which keeps the clouds' shape.
+  sky+=nebulaFlash(p,folds,gas,edge)*(1.-.65*min(vec3(1.),sky));
+  sky+=newStar(p,folds,gas,edge)*(1.-.5*min(vec3(1.),sky));
   sky+=stars(p*1.37+6.)*smoothstep(.38,.66,gas)*(1.+glint);
   for(int i=0;i<9;i++) {
     float j=float(i);
@@ -169,25 +180,7 @@ vec3 vesperSky(vec2 p, vec3 sky) {
   }
   return sky;
 }
-// Inverse radius gives depth inside a cylinder. Sample periodic coordinates
-// around the cylinder to avoid a seam along the negative x axis.
-vec3 tunnel(vec2 p){
-  float r=max(length(p),.003);
-  vec2 dir=p/r;
-  float z=.27/(r+.072);
-  vec2 spoke=turn(z*.14+clockTime*.05)*dir;
-  float streak=noise(spoke*67.+travel*.17);
-  float vein=clouds(spoke*4.8+vec2(z+travel*1.75,z*.4));
-  float wave=pow(.5+.5*sin(z*12.+travel*15.+vein*4.),6.);
-  vec3 tint=mix(vec3(.03,.62,1.),vec3(.94,.19,.69),.5+.5*spoke.x);
-  vec3 c=mix(vec3(.018,.022,.09),vec3(.097,.044,.32),vein);
-  c+=tint*(vein*vein*(.4+thrust)+pow(streak,6.)*(.48+air)+wave*(.06+.41*bass));
-  c+=vec3(.17,.37,.53)*smoothstep(.59,.8,vein)*(.32+melody+activity*.32);
-  float wake=abs(r-waveAge*2.6);
-  c+=vec3(.24,.64,.92)*waveStrength*exp(-wake*19.)*(1.-smoothstep(.22,.42,waveAge));
-  return c*smoothstep(.012,.106,r)+vec3(.22,.6,.93)*exp(-r*29.)*(.45+bassPulse);
-}
-
+${tunnelShader}
 void main(){
   vec2 screen=(vUv-.5)*vec2(aspect,1.);
   vec2 p=screen-vec2(0.,.048)+look;
@@ -199,6 +192,7 @@ void main(){
   float turbulence=(noise(p*6.+travel*.31)-.5)*.13*warp;
   float distanceToFront=r-frontier+turbulence;
   float inside=(1.-smoothstep(-.07,.07,distanceToFront))*smoothstep(.0,.21,warp);
+  if(arrival>0.) inside=tunnelRemains(p,reach);
   vec3 c=vec3(0.);
   if(inside<1.) {
     vec2 skyPoint=p*(1.+1.6*warp*warp)+vec2(0.,.048);
@@ -212,8 +206,20 @@ void main(){
     if(abyss>0.) c+=abyss*abyssSky(skyPoint);
   }
   if(inside>0.) c=mix(c,tunnel(p),inside);
-  c+=vec3(.21,.54,.78)*exp(-abs(distanceToFront)*32.)*smoothstep(.04,.4,warp);
-  c+=vec3(.07,.17,.24)*charge*exp(-length(p)*5.);
+  if(arrival==0.) c+=mix(tunnelColours[0],vec3(.6),.25)*.8*exp(-abs(distanceToFront)*32.)*smoothstep(.04,.4,warp);
+  c+=mix(tunnelColours[2],vec3(.5),.3)*.24*charge*exp(-length(p)*5.);
+  if(dropFlash>0.) {
+    // The drop lands as light through the canopy, in the destination's own colour.
+    vec3 tint=vec3(1.,.8,.52)*max(0.,1.-vesper-glacialis-abyss)+vec3(1.,.6,1.)*vesper;
+    tint+=vec3(.52,.95,1.)*glacialis+vec3(1.,.58,.3)*abyss;
+    tint=mix(tint*tint,vec3(.5,.8,1.),.12);
+    tint=mix(tint,mix(tunnelColours[0],vec3(1.),.3),.8*inside);
+    vec2 dir=p/max(r,.001);
+    float rays=pow(noise(dir*7.+3.),2.)+.7*pow(noise(dir*19.+9.),3.);
+    vec3 burst=dropFlash*(tint*(.62*exp(-r*4.6)+1.25*rays*exp(-r*1.7)+.05)+.75*exp(-r*24.));
+    // Bright scenery takes less of it, so the view stays readable through the flash.
+    c+=burst*(1.-.55*min(vec3(1.),max(c,vec3(0.))));
+  }
   c*=1.-.34*smoothstep(.3,.82,length(vUv-.5));
   gl_FragColor=vec4(c+(hash(gl_FragCoord.xy)-.5)/255.,1.);
 }`

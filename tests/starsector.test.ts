@@ -554,6 +554,25 @@ test('the resonance trace samples at a fixed rate, marks each drop once and clea
   assert.ok(r.head <= Math.ceil(0.25 / RESONANCE.interval), 'a long stall adds at most a few samples')
 })
 
+test('the resonance panel appears with sound, stays through short gaps and fades out in silence', () => {
+  for (const hz of [30, 60, 144]) {
+    const s = createFlight(), r = createResonance()
+    const run = (seconds: number, level: number) => {
+      s.meters.fill(level)
+      for (let i = 0; i < Math.round(seconds * hz); i++) recordResonance(r, s, 1 / hz)
+      return r.shown
+    }
+    assert.equal(run(5, 0), 0, 'nothing before the music')
+    assert.equal(run(1, 0.2), 1)
+    assert.equal(run(1.5, 0), 1, 'a short gap keeps it')
+    run(1, 0.2)
+    const fading = run(2.7, 0)
+    assert.ok(fading > 0.2 && fading < 0.8, `${hz} Hz: fades gradually (${fading})`)
+    assert.equal(run(1.5, 0), 0)
+    assert.equal(run(1, 0.2), 1, 'and returns')
+  }
+})
+
 test('fast rhythm accelerates debris with a steady view during recovery and coasts out on the breakdown', () => {
   for (const hz of [30, 60, 120]) {
     const { s, play } = passage(hz)
@@ -696,12 +715,18 @@ test('only a maintained FIELD peak fires the trail surge; brief spikes never do'
   }
 })
 
-test('build and drop can increase trail flow without triggering the FIELD surge', () => {
-  const s = createFlight()
-  s.structure.build = s.structure.drop = 1
-  updateTrails(s.trails, s.structure, 0.1, 1)
-  assert.ok(s.trails.offset > 0 && s.trails.level > 0)
-  assert.equal(s.trails.surging, false)
+test('a build can increase trail flow without triggering the FIELD surge, and a drop never moves the stars', () => {
+  const after = (build: number, drop: number) => {
+    const s = createFlight()
+    Object.assign(s.structure, { build, drop })
+    updateTrails(s.trails, s.structure, 0.1, 1)
+    return s.trails
+  }
+  const built = after(1, 0)
+  assert.ok(built.offset > 0 && built.level > 0)
+  assert.equal(built.surging, false)
+  assert.deepEqual(after(0, 1), after(0, 0))
+  assert.deepEqual(after(1, 1), built)
 })
 
 test('rocks enter at the far plane even on repeated surges and finish their passes in quiet music', () => {
