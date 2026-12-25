@@ -1332,7 +1332,7 @@ Fade on silence, stale input and pause. Clear the previous response when fresh i
 
 ## 2026-12-21 — Remove the pre-Windflower Lavender renderer and unused utility components
 
-The owner approved deleting code that nothing in the app reaches. This reverses the earlier choice to keep the historical fullscreen, performance and signal-diagnostic components in source. Removed the ten modules of the scrolling-ridge Lavender renderer that Windflower Ridge replaced, along with their nine tests and eighteen LP01–LP07, corona and sun-pulse scripts. Those scripts could no longer run against the current scene. `verify-lavender-steady-moon.ts`, `capture-lavender-sun.ts` and the Blender scripts stay because they work with Windflower. Everything removed remains in Git at `52e427c`.
+The owner approved deleting code that nothing in the app reaches. This reverses the earlier choice to keep the historical fullscreen, performance and signal-diagnostic components in source. Removed the ten modules of the scrolling-ridge Lavender renderer that Windflower Ridge replaced, along with their nine tests and eighteen LP01–LP07, corona and sun-pulse scripts. Those scripts could no longer run against the current scene. `verify-lavender-steady-moon.ts`, `capture-lavender-sun.ts` and the Blender scripts stay because they work with Windflower. Everything removed remains in Git at `9a4b371`.
 
 ## 2026-12-21 — Delirium ocean and shoreline (D04)
 

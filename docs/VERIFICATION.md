@@ -254,7 +254,7 @@ After build, run `node scripts/verify-quick-actions.ts`. The production/fresh-pr
 
 ## Lavender Peaks LP02 migration checkpoint
 
-> Removed 2026-12-21: the LP01–LP07, corona, start-sun and sun-pulse scripts below, and the old renderer they checked, are no longer in the tree. They remain in Git at `52e427c`. The retained evidence describes the previous renderer. For the current Windflower scene, use the steady-moon check.
+> Removed 2026-12-21: the LP01–LP07, corona, start-sun and sun-pulse scripts below, and the old renderer they checked, are no longer in the tree. They remain in Git at `9a4b371`. The retained evidence describes the previous renderer. For the current Windflower scene, use the steady-moon check.
 
 Run `node --test tests/*.test.ts`, typecheck/lint/build, then `node scripts/verify-lavender-lp02.ts` for the current reader-only scene. Browser helper needs local socket/browser permission and existing Brave/ffmpeg; it builds an isolated temporary copy, adds scalar-only probes/explicit gain/stale overrides there, uses the generated65s matrix WAV, and saves evidence under `docs/evidence/lavender-peaks/lp02`. No captured owner media. It asserts fixed camera, constant drift through silence/gain0, numeric six-band isolation/quiet-loud ordering/qualified attacks, actual sun uniform delivery, stale fade, reduced freeze, quality/re-entry/source continuity, pixel-identical matched rest and whole-period render tolerance. Histories are validated by focused response tests, periodicity/cadence through1000s by motion tests.
 

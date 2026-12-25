@@ -2,6 +2,8 @@
 
 Owner workflow from 2026-12-17 onward — commit each completed task locally. Push only with separate explicit permission.
 
+On 2026-12-24 the 39 unpushed commits were regrouped into 13 with identical final files, and the hashes in these docs were updated to match. For checks made before that, a hash names the commit that now holds the version that was tested. Several smaller commits may be folded into it, so its test count can differ from the one recorded.
+
 ## Bloom · Water removed, monolith only hovers — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
 
 [Watch a quiet part, build, drop and loud section](evidence/bloom/hover/hover.mp4) · [The hover's path over 20 s](evidence/bloom/hover/path.jpg) · [Frames](evidence/bloom/hover/frames.jpg). The clip is silent and scripted.
@@ -13,7 +15,7 @@ Owner workflow from 2026-12-17 onward — commit each completed task locally. Pu
 
 Deleted `risingWater.ts` and `bloomRisingWater.test.ts`. Updated `music.ts`, `monolith.ts`, `BloomScene.tsx`, the Bloom help, the README, `MOTION.md` and `bloomMusic.test.ts`. `water.ts` is back to its version before the water effect.
 
-Checked in a copy of `158a165` with only these changes. Typecheck, lint and build passed, with 569 tests passing plus the known misses VC01 and VC01b. New tests at 30, 60 and 120 Hz cover range, speed, smoothness, clearance above the lake and the top staying in view at 16:9. The song-shape check (as three parallel parts) and the level-bar check passed, and the bass-flash script, which only reports measurements, ran without errors. Idle frames with reduced motion are pixel-identical to the version before the water on Standard and Low. Headless Brave at 1600 × 900 had a median frame of 16.7 ms on both, with one 34.3 ms frame in 20 s on Standard and a longest of 22.0 ms on Low.
+Checked in a copy of `2090142` with only these changes. Typecheck, lint and build passed, with 569 tests passing plus the known misses VC01 and VC01b. New tests at 30, 60 and 120 Hz cover range, speed, smoothness, clearance above the lake and the top staying in view at 16:9. The song-shape check (as three parallel parts) and the level-bar check passed, and the bass-flash script, which only reports measurements, ran without errors. Idle frames with reduced motion are pixel-identical to the version before the water on Standard and Low. Headless Brave at 1600 × 900 had a median frame of 16.7 ms on both, with one 34.3 ms frame in 20 s on Standard and a longest of 22.0 ms on Low.
 
 Not run: the dropout check, because no drawing code was added. Real songs, the owner's normal browser window, phones and other GPUs remain untested.
 
@@ -57,7 +59,7 @@ The owner asked for water rising off the lake, rejected a first version made of 
 
 New `risingWater.ts` and `bloomRisingWater.test.ts`. Updated `music.ts`, `monolith.ts`, `water.ts`, `BloomScene.tsx`, the Bloom help, the README, `MOTION.md` and `bloomMusic.test.ts`. No new asset or dependency; the reference video is not stored or used by the app.
 
-Checked in a copy of `1c75ec1` with only these changes. Typecheck, lint and build passed, with 563 tests passing plus the known misses VC01 and VC01b. `verify-bloom-song-shape.ts` passed, run as three parallel parts. In its generated song no water rose before the drop at 30.2 s, about 400 strands filled the view through the loud section, and rising stopped 2.4 s after that section ended. The level-bar, bass-flash and Options panel checks passed too, and dropout checks were clean on Standard and Low. Idle frames with reduced motion are pixel-identical to the previous version on both. Headless Brave held 60 fps at 1600 × 900 on Standard and Low during the scripted drop, with a longest frame of 19.5 ms against 18.7 ms before the change, while other work shared the graphics card.
+Checked in a copy of `af05d1b` with only these changes. Typecheck, lint and build passed, with 563 tests passing plus the known misses VC01 and VC01b. `verify-bloom-song-shape.ts` passed, run as three parallel parts. In its generated song no water rose before the drop at 30.2 s, about 400 strands filled the view through the loud section, and rising stopped 2.4 s after that section ended. The level-bar, bass-flash and Options panel checks passed too, and dropout checks were clean on Standard and Low. Idle frames with reduced motion are pixel-identical to the previous version on both. Headless Brave held 60 fps at 1600 × 900 on Standard and Low during the scripted drop, with a longest frame of 19.5 ms against 18.7 ms before the change, while other work shared the graphics card.
 
 Not run: the older Bloom water and performance scripts. Real songs, the owner's normal browser window, real phones and other GPUs remain untested.
 
@@ -74,7 +76,7 @@ Next action is owner review with a familiar song that has a big drop.
 
 Updated `resonance.ts`, `hud.ts` and `starsector.test.ts`. What it measures, when jumps happen and the small-screen and reduced-motion rules are unchanged.
 
-Checked in a copy of `1c75ec1` with only these changes. Typecheck, lint and build passed, with 556 tests passing plus the known misses VC01 and VC01b, and the Starsector structure check passed all five rules. Headless Brave with a generated beat showed the panel while playing, gone 4.4 s after pausing and back after resuming. Viewed at 1600 × 900, 2560 × 1080, 1100 × 520, 1024 × 768 and 820 × 1180. Late in a visit the last label touches the planet's edge. Speed was not measured again. Real songs and the owner's normal browser window remain untested.
+Checked in a copy of `af05d1b` with only these changes. Typecheck, lint and build passed, with 556 tests passing plus the known misses VC01 and VC01b, and the Starsector structure check passed all five rules. Headless Brave with a generated beat showed the panel while playing, gone 4.4 s after pausing and back after resuming. Viewed at 1600 × 900, 2560 × 1080, 1100 × 520, 1024 × 768 and 820 × 1180. Late in a visit the last label touches the planet's edge. Speed was not measured again. Real songs and the owner's normal browser window remain untested.
 
 Next action is owner review with a familiar song.
 
@@ -89,7 +91,7 @@ They follow the freighter's and wreck's rules below, so every place now has a si
 
 Updated `sightings.ts`, `glacialis.ts`, `space.ts` and `starsectorSightings.test.ts`. No new asset or dependency.
 
-Checked in a copy of `f23f933` with only these changes. Typecheck, lint and build passed, with 555 tests passing plus the known misses VC01 and VC01b. The dropout checks were clean on Standard and Low; they watch the scene at rest, without an event. The Starsector structure check passed all five rules in the working copy.
+Checked in a copy of `af05d1b` with only these changes. Typecheck, lint and build passed, with 555 tests passing plus the known misses VC01 and VC01b. The dropout checks were clean on Standard and Low; they watch the scene at rest, without an event. The Starsector structure check passed all five rules in the working copy.
 
 Speed was measured in headless Brave at 1600 × 900 while other programs kept the GTX 1660 SUPER 64 to 77% busy. A first pass had late frames in three of four runs, up to 50 ms. In a second pass that alternated runs with and without an event, 11 of 12 event runs and all 12 plain runs held 60 fps with a longest frame of 16.8 ms. One star run on Low had 4 late frames, up to 50 ms, and its two repeats had none. Other load is the likely cause, but this was not repeated on an idle GPU. Real songs, the owner's normal browser window, real phones and other GPUs remain untested.
 
@@ -116,7 +118,7 @@ Next action is owner review with a quiet song. The star and comet above were app
 
 Windows and rooflines stay distinct when the quay lights up. The arc has a softer halo, the clouds retain more pink and the blue glow follows the foam more closely. Meteor glows fade at the tip without a square edge. The bass pulse, shower timing, camera and wave motion are unchanged. Updated `DeliriumScene.tsx`, `shaders.ts` and `tide.ts`.
 
-Replayed the same scene inputs from generated music against `58477fd` and D10 in headless Playwright Chromium 159. At 13.12 s in the source, the 1600 × 900 skyline region (left 44%, 45–66.7% down) had 3,348 near-white pixels, down from 7,696 (all channels at least 245/255). Also checked 1890 × 810 and 390 × 844. The reflection uses 75% fewer pixels at 16:9. Fine reflected details vary slightly, especially on Low.
+Replayed the same scene inputs from generated music against the version just before D10 and D10 in headless Playwright Chromium 159. At 13.12 s in the source, the 1600 × 900 skyline region (left 44%, 45–66.7% down) had 3,348 near-white pixels, down from 7,696 (all channels at least 245/255). Also checked 1890 × 810 and 390 × 844. The reflection uses 75% fewer pixels at 16:9. Fine reflected details vary slightly, especially on Low.
 
 Both production builds averaged 60 fps on Standard and Low at 1600 × 900 on the GTX 1660 SUPER over 6 s with the shower. Longest frame interval was 16.8 ms. GPU time was not measured. On D10, headless Brave found no dropouts in 300 frames per quality. Low portrait with reduced motion was byte-identical before playback, during playback and after switching away and back.
 
@@ -138,7 +140,7 @@ The owner approved the mock-up. The cockpit's centre screen now shows the four p
 
 New `routeMap.ts` and `starsectorRouteMap.test.ts`. Updated `cockpit.ts`, `hud.ts`, `StarsectorScene.tsx`, the hyperdrive test and the picker picture. The flight and jump rules are unchanged. No new dependency.
 
-Checked in a copy of `58477fd` with only these changes. Typecheck, lint and build passed, with 551 tests passing plus the known misses VC01 and VC01b. `verify-starsector-structure.ts` passed: a generated song with a build and a drop charged the drive, jumped and arrived at Vesper, with the map following. `verify-landscape-cards.ts` passed. Dropout checks were clean over 300 frames on Standard and 301 on Low. Headless Brave held 60 fps at 1600 × 900 on Standard with generated music, and on Low without music; the longest frame was 16.8 ms. Layout was tested on 13 screen shapes and viewed at five sizes.
+Checked in a copy of `98703e2` with only these changes. Typecheck, lint and build passed, with 551 tests passing plus the known misses VC01 and VC01b. `verify-starsector-structure.ts` passed: a generated song with a build and a drop charged the drive, jumped and arrived at Vesper, with the map following. `verify-landscape-cards.ts` passed. Dropout checks were clean over 300 frames on Standard and 301 on Low. Headless Brave held 60 fps at 1600 × 900 on Standard with generated music, and on Low without music; the longest frame was 16.8 ms. Layout was tested on 13 screen shapes and viewed at five sizes.
 
 `verify-starsector-cockpit.ts` was not run. Real songs, the owner's normal browser window, real phones and other GPUs remain untested.
 
@@ -167,7 +169,7 @@ The bass fix of the same day was not the cause. The detector before it gave the 
 
 Updated `embers.ts`, `constellationBeats.ts`, `CrimsonHorizonScene.tsx`, the README and the ember and constellation tests. No new asset or dependency.
 
-Checked in a copy of `8c6f52a` with only these changes. Typecheck, lint and build passed, with 548 tests passing plus the known misses VC01 and VC01b. `verify-crimson-candidate.ts` passed. Dropout checks were clean over 301 frames on Standard and 300 on Low. Headless Brave on the GTX 1660 SUPER held 60 fps at 1600 × 900 on Standard and on Low with generated music, with a longest frame of 16.8 ms.
+Checked in a copy of `af05d1b` with only these changes. Typecheck, lint and build passed, with 548 tests passing plus the known misses VC01 and VC01b. `verify-crimson-candidate.ts` passed. Dropout checks were clean over 301 frames on Standard and 300 on Low. Headless Brave on the GTX 1660 SUPER held 60 fps at 1600 × 900 on Standard and on Low with generated music, with a longest frame of 16.8 ms.
 
 Real songs, the owner's normal browser window, phones and other GPUs remain untested.
 
@@ -195,7 +197,7 @@ Next action is owner review with the song that showed the bursts.
 
 Updated `material.ts` and `crimsonShaderSafety.test.ts`. The mountains' shape, triangle count (83,570), draw calls (7), sun, sky, camera and music response are unchanged. No new asset or dependency.
 
-Checked in a copy of `93c51c9` with only these changes, because Redline work was in progress. Typecheck, lint and build passed, with 545 tests passing plus the known misses VC01 and VC01b. `verify-crimson-candidate.ts` passed. Dropout checks were clean over 298 frames on Standard and 301 on Low. Headless Brave on the GTX 1660 SUPER held 60 fps at 1600 × 900 on Standard and on Low with generated music, with a longest frame of 16.8 ms. Across two terrain joins the largest change was within one level of the old version (32 and 9 of 255, 31 and 8 before). Frame-to-frame flicker on the left slope averaged 3.9 levels, 3.5 before.
+Checked in a copy of `98703e2` with only these changes, because Redline work was in progress. Typecheck, lint and build passed, with 545 tests passing plus the known misses VC01 and VC01b. `verify-crimson-candidate.ts` passed. Dropout checks were clean over 298 frames on Standard and 301 on Low. Headless Brave on the GTX 1660 SUPER held 60 fps at 1600 × 900 on Standard and on Low with generated music, with a longest frame of 16.8 ms. Across two terrain joins the largest change was within one level of the old version (32 and 9 of 255, 31 and 8 before). Frame-to-frame flicker on the left slope averaged 3.9 levels, 3.5 before.
 
 The extra GPU cost was not measured. Uncapped runs varied too much to use. The owner's normal browser window, phones and other GPUs remain untested. A spur facing the camera can briefly show rounded, knot-like layers.
 
@@ -219,7 +221,7 @@ The sun used to close back into an eclipse while the chorus was still playing, a
 
 Updated `songShape.ts`, `material.ts`, `CrimsonHorizonScene.tsx`, the Options help, the README and `crimsonSongShape.test.ts`. The sun's design, palette, camera, travel speed and bass response are unchanged. No new asset or dependency.
 
-Checked in a copy of `9019cb5` with only these changes, because Starsector and Redline work was in progress. Typecheck, lint and build passed, with 538 tests passing plus the known misses VC01 and VC01b. `verify-crimson-candidate.ts` passed. Dropout checks were clean over 299 frames on Standard and 300 on Low. Headless Brave on the GTX 1660 SUPER averaged 60 fps at 1600 × 900 on Standard and on Low. Standard had one 100 ms frame in the first run and one 33 ms frame in a repeat. The old version had none in its single run, so the cause is not known. Reduced motion stops travel, has no drop flash and eases the chorus light in slowly.
+Checked in a copy of `01de6cc` with only these changes, because Starsector and Redline work was in progress. Typecheck, lint and build passed, with 538 tests passing plus the known misses VC01 and VC01b. `verify-crimson-candidate.ts` passed. Dropout checks were clean over 299 frames on Standard and 300 on Low. Headless Brave on the GTX 1660 SUPER averaged 60 fps at 1600 × 900 on Standard and on Low. Standard had one 100 ms frame in the first run and one 33 ms frame in a repeat. The old version had none in its single run, so the cause is not known. Reduced motion stops travel, has no drop flash and eases the chorus light in slowly.
 
 Real songs, the owner's normal browser window, phones and other GPUs remain untested.
 
@@ -286,7 +288,7 @@ Typecheck, lint and build passed, with 536 tests passing plus the known misses V
 
 [Before and after](evidence/redline/black-sides/before-after.jpg) · [Portrait](evidence/redline/black-sides/portrait.jpg)
 
-Redline's left and right sides no longer go black when the car speeds up. The side blur copies the canvas, which WebGL refuses while the canvas is multisampled (since `18ec8b0`). `src/engine/multisample.ts` now resolves the picture first and copies that. No Redline code changed, and the blur works as before.
+Redline's left and right sides no longer go black when the car speeds up. The side blur copies the canvas, which WebGL refuses while the canvas is multisampled (since `cc5acad`). `src/engine/multisample.ts` now resolves the picture first and copies that. No Redline code changed, and the blur works as before.
 
 Added a test to `multisample.test.ts`. Typecheck, lint and build passed, with 535 tests passing plus the known misses VC01 and VC01b. In headless Brave on the GTX 1660 SUPER, a generated 26 s song turned the sides black on the old build and never on the new one. That held on Standard and Low at 1600 × 900, in portrait at 390 × 844 and when resized during playback, at a 60 fps median with no WebGL errors. One Standard run had a single 33 ms frame; the others stayed under 17 ms. Dropout checks were clean in all seven landscapes on Standard and on Low.
 
@@ -304,7 +306,7 @@ This affects hits in Bloom, Lavender Peaks, Crimson Horizon, Nocturne, Redline a
 
 Updated `src/audio/music/onsets.ts` and `onsets.test.ts`. The new wobble test fails on the old detector. No scene code, asset or dependency changed. Typecheck, lint and build passed, with 534 tests passing plus the known misses VC01 and VC01b. All seven landscapes ran with a house beat at 60 fps at 1600 × 900 on Standard, with no browser errors.
 
-**Bug found in that check, since fixed (see above):** Redline's left and right sides go black about 4 seconds into the music and stay black, leaving the middle 38% of the picture. The bass fix did not cause it. The flicker fix `18ec8b0` did: Redline's side blur copies the canvas, and WebGL can't copy from the multisampled buffer that commit introduced. The build just before it is fine. No other landscape copies the canvas this way. Copying from the resolved picture instead fixed it in a scratch build.
+**Bug found in that check, since fixed (see above):** Redline's left and right sides go black about 4 seconds into the music and stay black, leaving the middle 38% of the picture. The bass fix did not cause it. The flicker fix `cc5acad` did: Redline's side blur copies the canvas, and WebGL can't copy from the multisampled buffer that commit introduced. The build just before it is fine. No other landscape copies the canvas this way. Copying from the resolved picture instead fixed it in a scratch build.
 
 Real songs, shared tab audio, the owner's normal browser window and phones remain untested. The landscapes may feel busier, since their strengths were tuned while some hits were missing.
 
@@ -435,7 +437,7 @@ Next action is owner review of streak visibility and drop timing with music. D08
 
 In `lighting.ts` the arc now has a 40 ms attack while the waterfront keeps its 55 ms attack. In `shaders.ts` the bass-driven increase in line width is 50% larger at equal pulse strength. The arc’s resting width, release and sustained glow are unchanged. Updated deliriumLights tests, README and decisions.
 
-Passed typecheck, lint, build and all 91 test files. Compared with `1d3a4a1` at 30, 60 and 120 fps using synthetic feature inputs. City and halo values matched exactly. Playwright Chromium 159 verified 643 matching sky and reflection draw pairs, pause and resume, scene switching and reduced motion. Low portrait at 390 × 844 stayed pixel-identical during generated bass, mid and high tones. Local links and whitespace passed.
+Passed typecheck, lint, build and all 91 test files. Compared with the first version of the bass pulse (both are now in `df67ef2`) at 30, 60 and 120 fps using synthetic feature inputs. City and halo values matched exactly. Playwright Chromium 159 verified 643 matching sky and reflection draw pairs, pause and resume, scene switching and reduced motion. Low portrait at 390 × 844 stayed pixel-identical during generated bass, mid and high tones. Local links and whitespace passed.
 
 Headless Chromium on Linux with a GTX 1660 SUPER averaged 60 fps at 1440 × 810 on Standard and Low during generated playback. Both six-second samples after two seconds of warm-up had a 17.1 ms 95th percentile frame interval. Existing bundle size and Three.js Clock warnings remain. No real music, native sharing, physical phone or software rendering check this round.
 
@@ -479,9 +481,9 @@ The owner approved removing code that the app no longer reaches. Removed 43 file
 - **Lavender:** the ten modules of the scrolling-ridge renderer that Windflower Ridge replaced, their nine tests, and eighteen LP01–LP07, corona and sun-pulse scripts. Those scripts could no longer run against the current scene.
 - **Components:** `FullscreenControls`, `PerformancePanel`, `PerformanceProbe` and `SignalDiagnostics`, plus `src/engine/performance.ts` and its test.
 
-Everything removed remains in Git at `52e427c`. `tests/lavenderResponse.test.ts` no longer reads the deleted `motion.ts`. Updated ARCHITECTURE, VERIFICATION and DECISIONS. Kept `verify-lavender-steady-moon.ts`, `capture-lavender-sun.ts` and the Blender scripts. No runtime behaviour changes.
+Everything removed remains in Git at `9a4b371`. `tests/lavenderResponse.test.ts` no longer reads the deleted `motion.ts`. Updated ARCHITECTURE, VERIFICATION and DECISIONS. Kept `verify-lavender-steady-moon.ts`, `capture-lavender-sun.ts` and the Blender scripts. No runtime behaviour changes.
 
-Passed typecheck, lint, production build, 90 test files (505 passing) and checks of 1,961 local links and whitespace. The two voice-detector cases are marked known misses (VC01 and VC01b) and fail the same way at `52e427c`. The existing bundle size warning remains. Browser checks were not run because nothing the app loads changed.
+Passed typecheck, lint, production build, 90 test files (505 passing) and checks of 1,961 local links and whitespace. The two voice-detector cases are marked known misses (VC01 and VC01b) and fail the same way at `9a4b371`. The existing bundle size warning remains. Browser checks were not run because nothing the app loads changed.
 
 Delirium D04 owner review remains the next step.
 
