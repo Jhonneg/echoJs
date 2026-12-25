@@ -2,6 +2,23 @@
 
 Owner workflow from 2026-12-17 onward — commit each completed task locally. Push only with separate explicit permission.
 
+## Bloom · Water removed, monolith only hovers — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
+
+[Watch a quiet part, build, drop and loud section](evidence/bloom/hover/hover.mp4) · [The hover's path over 20 s](evidence/bloom/hover/path.jpg) · [Frames](evidence/bloom/hover/frames.jpg). The clip is silent and scripted.
+
+- **Removed:** the rising water, its rings on the lake, and the monolith's climb, plunge and spring.
+- **Hover:** the same up-and-down hover goes higher, lower and faster as the song gets bigger. At its strongest it travels seven times as far as the calm hover, and a full cycle takes 2.6 s instead of 9 s.
+- **Smooth:** the owner asked for this while it was being built. The hover is one sine wave, and its size and speed ease in, so a drop cannot jerk it.
+- **Calm cases:** silence, a paused float and Reactivity 0 keep the calm hover. Reduced motion holds the stone still.
+
+Deleted `risingWater.ts` and `bloomRisingWater.test.ts`. Updated `music.ts`, `monolith.ts`, `BloomScene.tsx`, the Bloom help, the README, `MOTION.md` and `bloomMusic.test.ts`. `water.ts` is back to its version before the water effect.
+
+Checked in a copy of `158a165` with only these changes. Typecheck, lint and build passed, with 569 tests passing plus the known misses VC01 and VC01b. New tests at 30, 60 and 120 Hz cover range, speed, smoothness, clearance above the lake and the top staying in view at 16:9. The song-shape check (as three parallel parts) and the level-bar check passed, and the bass-flash script, which only reports measurements, ran without errors. Idle frames with reduced motion are pixel-identical to the version before the water on Standard and Low. Headless Brave at 1600 × 900 had a median frame of 16.7 ms on both, with one 34.3 ms frame in 20 s on Standard and a longest of 22.0 ms on Low.
+
+Not run: the dropout check, because no drawing code was added. Real songs, the owner's normal browser window, phones and other GPUs remain untested.
+
+Next action is owner review with a familiar song.
+
 ## All landscapes · Volume no longer dims the visuals, and landscapes share the song — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
 
 - **Volume:** with an audio file, the slider now sets only what you hear. The visuals always get the song at the level the old 50% setting gave, so the default look is unchanged. At volume 0 they keep going. Shared tabs still follow the volume set on the site.
@@ -25,7 +42,9 @@ Typecheck, lint and build passed, with 575 tests passing plus the known misses V
 
 Next action is owner review: move the volume during a song, and switch landscapes in a loud section.
 
-## Bloom · Water rises in the hype, monolith moves with the song — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
+## Bloom · Water rises in the hype, monolith moves with the song — REMOVED AT THE OWNER'S REQUEST — 2026-12-24
+
+Replaced by the hover-only version in the newer Bloom entry above.
 
 [Watch a build, drop and hype](evidence/bloom/rising-water/drop-and-hype.mp4) · [Frames](evidence/bloom/rising-water/frames.jpg) · [Generated song frames](evidence/bloom/rising-water/song.jpg) · [Phone](evidence/bloom/rising-water/phone.jpg). The clip is silent and scripted.
 

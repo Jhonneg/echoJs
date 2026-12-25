@@ -1,7 +1,7 @@
 import './bloom.css'
 import { Component, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { BackSide, BufferAttribute, BufferGeometry, Color, DoubleSide, DynamicDrawUsage, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, OctahedronGeometry, PerspectiveCamera, PlaneGeometry, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three'
+import { BackSide, BufferAttribute, BufferGeometry, Color, Mesh, OctahedronGeometry, PerspectiveCamera, PlaneGeometry, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three'
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import type { MusicFeatureReader } from '../../audio/musicFeatures'
@@ -12,7 +12,6 @@ import { buildRange, rangeCells, rangeFragmentShader, rangeVertexShader } from '
 import { CURTAINS, SKY_DEFINES, auroraGain, curtainPhases, hueShift, skyFragmentShader, skyVertexShader } from './sky'
 import { MONOLITH_DEFINES, crystalBarLift, crystalFragmentShader, crystalPose, crystalVertexShader, monolithFragmentShader, monolithHover, monolithVertexShader } from './monolith'
 import { RING_CENTER, WATER_PLANE, WATER_SHADER, reflectionSize, waterPhases } from './water'
-import { createRisingWater, strandFragmentShader, strandVertexShader, updateRisingWater, type RisingWater } from './risingWater'
 import { RIVERS, riverBox, riverPath, riverPhases } from './rivers'
 import { bloomMusicOutputs, createBloomMusic, updateBloomMusic } from './music'
 import { parallaxStep, pointerTarget } from './parallax'
@@ -23,8 +22,7 @@ import { parallaxStep, pointerTarget } from './parallax'
 // the reflective lake; BR6 added glowing rivers; BR7 adaptive framing; BR8 added the music
 // response (music.ts) and mouse parallax (parallax.ts); BR9 adds song structure (night mood,
 // build fog, drop swell and ring burst), the warm bass seam and the aurora hue shift. The song
-// shape (music.ts SONG) lets a build charge the aurora and a drop release it as a storm. Strings
-// of water rise off the lake with the music and rain back on a drop (risingWater.ts).
+// shape (music.ts SONG) lets a build charge the aurora and a drop release it as a storm.
 
 const SKY_RADIUS = 450
 const SKY_TOP = '#3d3a68'
@@ -47,11 +45,10 @@ const MUSIC = {
   uRingBurst: { value: new Vector2(99, 0) },
   // Level bars (seam fill and peak; 0 = off, the resting look) and the crystals' 0–1 levels
   uSeamFill: { value: 0 }, uSeamPeak: { value: 0 }, uSeamPeakShow: { value: 0 },
-  liftFraction: 0, heave: 0, hover: { seconds: 0, strength: 1 }, crystalLift: [0, 0],
+  liftFraction: 0, hover: { seconds: 0, agitation: 0 }, crystalLift: [0, 0],
   // Song shape: build charge, curtain height, drop storm, sky highlight roll-off, seam halo, river surge
   uCharge: { value: 0 }, uReach: { value: 1 }, uStorm: { value: 0 }, uRolloff: { value: 0 }, uSeamHalo: { value: 0 },
   uRiverSurge: { value: new Vector2(99, 0) },
-  uRain: { value: 0 }, // how much rising or falling water dimples the lake
 }
 // Aurora colours (BR9: hue-shifted with the music each frame), shared by the sky curtains and
 // the aurora light on the ranges, monolith and crystals. AURORA_BASE holds the approved colours.
@@ -203,7 +200,7 @@ function Monolith({ quality, reducedMotion }: { quality: GraphicsQuality, reduce
   useFrame(state => {
     const hover = monolithHover(state.clock.elapsedTime, reducedMotion, MUSIC.hover), m = mesh.current
     if (!m) return
-    m.position.y = MONOLITH.center[1] + hover.y + (MUSIC.liftFraction + MUSIC.heave) * MONOLITH.height
+    m.position.y = MONOLITH.center[1] + hover.y + MUSIC.liftFraction * MONOLITH.height
     m.rotation.y = MONOLITH.yaw + hover.yaw
   })
   return <mesh ref={mesh} geometry={geometry} material={material} position={MONOLITH.center} rotation={[0, MONOLITH.yaw, 0]} />
@@ -248,7 +245,6 @@ function Water({ quality }: { quality: GraphicsQuality }) {
     material.uniforms.uRingCenter = { value: new Vector2(RING_CENTER[0], RING_CENTER[1]) }
     material.uniforms.uRingPulse = MUSIC.uRingPulse
     material.uniforms.uRingBurst = MUSIC.uRingBurst
-    material.uniforms.uRain = MUSIC.uRain
     material.uniforms.uMood = MUSIC.uMood
     material.uniforms.uFog = MUSIC.uFog
     material.uniforms.uDeep = { value: new Color('#2a2238') }
@@ -262,34 +258,6 @@ function Water({ quality }: { quality: GraphicsQuality }) {
   return <primitive object={reflector} />
 }
 
-// Water rising off the lake. The simulation in risingWater.ts packs the visible strands at the
-// start of its buffers.
-function RisingStrands({ water }: { water: RisingWater }) {
-  const geometry = useMemo(() => {
-    const g = new InstancedBufferGeometry()
-    g.setAttribute('position', new BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]), 3))
-    g.setIndex([0, 1, 2, 0, 2, 3])
-    g.setAttribute('place', new InstancedBufferAttribute(water.place, 4).setUsage(DynamicDrawUsage))
-    g.setAttribute('look', new InstancedBufferAttribute(water.look, 4).setUsage(DynamicDrawUsage))
-    g.instanceCount = 0
-    return g
-  }, [water])
-  const material = useMemo(() => new ShaderMaterial({
-    vertexShader: strandVertexShader, fragmentShader: strandFragmentShader, transparent: true, depthWrite: false, side: DoubleSide,
-    uniforms: { uSeam: { value: new Color('#ffe0ef') }, ...auroraLight() },
-  }), [])
-  useEffect(() => () => geometry.dispose(), [geometry])
-  useEffect(() => () => material.dispose(), [material])
-  const mesh = useRef<Mesh<InstancedBufferGeometry>>(null)
-  useFrame(() => {
-    const drawn = mesh.current?.geometry
-    if (!drawn) return
-    drawn.instanceCount = water.active
-    drawn.attributes.place.needsUpdate = drawn.attributes.look.needsUpdate = water.active > 0
-  })
-  return <mesh ref={mesh} geometry={geometry} material={material} frustumCulled={false} />
-}
-
 type CompositionProps = {
   onRenderTime: (now: number) => void, quality: GraphicsQuality, reducedMotion: boolean,
   musicFeatures: MusicFeatureReader, reactivity: number, playing: boolean,
@@ -297,7 +265,6 @@ type CompositionProps = {
 function Composition({ onRenderTime, quality, reducedMotion, musicFeatures, reactivity, playing }: CompositionProps) {
   const aurora = AURORA
   const music = useRef(createBloomMusic())
-  const rising = useMemo(() => createRisingWater(quality), [quality])
   useFrame((state, delta) => {
     // Music (BR8): read the shared analysis once, then drive the shared shader values.
     const now = performance.now()
@@ -320,7 +287,6 @@ function Composition({ onRenderTime, quality, reducedMotion, musicFeatures, reac
     MUSIC.uSparkle.value = out.sparkle
     MUSIC.uRingPulse.value.set(Math.min(out.ring.age, 99), out.ring.strength)
     MUSIC.liftFraction = out.liftFraction
-    MUSIC.heave = out.heave
     MUSIC.hover = out.hover
     MUSIC.uMood.value = out.mood
     MUSIC.uFog.value = out.fog
@@ -337,8 +303,6 @@ function Composition({ onRenderTime, quality, reducedMotion, musicFeatures, reac
     MUSIC.uRolloff.value = out.rolloff
     MUSIC.uSeamHalo.value = out.seamHalo
     MUSIC.uRiverSurge.value.set(Math.min(out.surge.along, 99), out.surge.strength)
-    updateRisingWater(rising, out, delta, reducedMotion)
-    MUSIC.uRain.value = rising.rain
     applyHue(out.hue)
     onRenderTime(now)
   })
@@ -349,7 +313,6 @@ function Composition({ onRenderTime, quality, reducedMotion, musicFeatures, reac
     {RANGES.map((_, i) => <Range key={i} index={i} quality={quality} aurora={aurora} />)}
     <Water quality={quality} />
     <Monolith quality={quality} reducedMotion={reducedMotion} />
-    <RisingStrands water={rising} />
     {CRYSTALS.map((_, i) => <Crystal key={i} index={i} reducedMotion={reducedMotion} />)}
   </>
 }

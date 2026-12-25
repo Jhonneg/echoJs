@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { FLASH, LIMITS, RIVER_PULSE_SECONDS, SONG, bloomMusicOutputs, createBloomMusic, knee, updateBloomMusic } from '../src/scenes/bloom/music.ts'
 import { MONOLITH, projectForAspect } from '../src/scenes/bloom/composition.ts'
-import { monolithHover } from '../src/scenes/bloom/monolith.ts'
+import { HOVER, monolithHover } from '../src/scenes/bloom/monolith.ts'
 import { PARALLAX, parallaxStep, pointerTarget } from '../src/scenes/bloom/parallax.ts'
 import type { OnsetBand } from '../src/audio/musicFeatures.ts'
 import type { SixBandValues } from '../src/audio/signal.ts'
@@ -222,45 +222,42 @@ test('Bass flash: rivers follow the louder mid band quickly, brighter and wider'
   f.silence(); f.run(90); assert.ok(f.s.river < 0.1, 'falls back within 1.5 s')
 })
 
-test('Bloom hover: loud sections swing the monolith further and faster; a build lifts it, a drop plunges it', () => {
-  const height = (o: ReturnType<typeof bloomMusicOutputs>) => o.liftFraction + o.heave + (monolithHover(0, false, o.hover).y) / MONOLITH.height
-  // The calm float is the approved one, on the same clock.
-  const calm = fixture(); calm.run(600, { playing: true })
-  assert.ok(Math.abs(bloomMusicOutputs(calm.s).hover.strength - 1) < 1e-6 && Math.abs(calm.s.heave) < 1e-6)
-  assert.ok(Math.abs(calm.s.hoverClock - 601 / 60) < 1e-6)
+test('Bloom hover: the monolith hovers further and faster as the song gets bigger, without leaving the view or touching the lake', () => {
+  const soft = { bass: 0.04, subBass: 0.04, lowMids: 0.05, highMids: 0.05, presence: 0.02, air: 0.02 }
+  const loud = { bass: 0.8, subBass: 0.8, lowMids: 0.3, highMids: 0.3, presence: 0.3, air: 0.3 }
   for (const dt of [1 / 30, 1 / 60, 1 / 120]) {
-    const f = fixture(), seen: number[] = []
-    let early = false
-    const go = (seconds: number, o: StepOptions) => { let low = 9, high = -9; for (let i = 0; i < seconds / dt; i++) { f.step({ ...o, dt, playing: true }); const h = height(bloomMusicOutputs(f.s)); seen.push(h); low = Math.min(low, h); high = Math.max(high, h) } return { low, high, swing: high - low } }
-    const soft = { bass: 0.04, subBass: 0.04, lowMids: 0.05, highMids: 0.05, presence: 0.02, air: 0.02 }
-    go(6, { energy: soft }); const before = go(9, { energy: soft })
-    // A rising build, then a loud bass drop.
-    for (let i = 0; i < 12 / dt; i++) { const k = i * dt / 12; f.step({ dt, playing: true, energy: { ...soft, presence: 0.02 + 0.5 * k, air: 0.02 + 0.5 * k, highMids: 0.05 + 0.2 * k } }); early ||= f.s.hyped; seen.push(height(bloomMusicOutputs(f.s))) }
-    const charged = f.s.heave, charge = f.s.charge
-    assert.ok(charge > 0.3 && charged > 0.01, `climbs in the build (${charge.toFixed(2)}, ${charged.toFixed(3)})`)
-    const loud = { bass: 0.8, subBass: 0.8, lowMids: 0.3, highMids: 0.3, presence: 0.3, air: 0.3 }
-    const drop = go(1.2, { energy: loud })
-    assert.equal(f.s.structure.drops, 1); assert.ok(drop.low < before.low - 0.03, `plunges on the drop (${drop.low.toFixed(3)})`)
-    // Hype: not in the soft part or the build, on from the drop through the loud section, then over.
-    assert.ok(!early && f.s.hyped && f.s.hype > 0.9)
-    go(6, { energy: loud }); assert.ok(f.s.hyped); const after = go(9, { energy: loud })
-    assert.ok(after.swing > before.swing * 2.2, `swing ${before.swing.toFixed(3)} → ${after.swing.toFixed(3)}`)
-    assert.ok(f.s.hyped); go(2.5, { energy: soft }); assert.ok(!f.s.hyped, 'the hype ends in a soft section')
-    // The base stays above the lake and the top stays in view on a 16:9 screen.
-    const low = Math.min(...seen) * MONOLITH.height, high = Math.max(...seen) * MONOLITH.height
-    assert.ok(MONOLITH.bottom + low > 0.08, `base ${(MONOLITH.bottom + low).toFixed(2)}`)
+    const f = fixture()
+    let last = monolithHover(0, false, bloomMusicOutputs(f.s).hover).y, speed = NaN, fastest = 0, sharpest = 0, low = 9, high = -9
+    const go = (seconds: number, energy: (k: number) => Partial<SixBandValues>) => {
+      let bottom = 9, top = -9, turns = 0, rising = false
+      for (let i = 0; i < seconds / dt; i++) {
+        f.step({ dt, playing: true, energy: energy(i * dt / seconds) })
+        const o = bloomMusicOutputs(f.s), y = monolithHover(0, false, o.hover).y, h = y + o.liftFraction * MONOLITH.height
+        const moved = (y - last) / dt
+        fastest = Math.max(fastest, Math.abs(moved)); if (!Number.isNaN(speed)) sharpest = Math.max(sharpest, Math.abs(moved - speed) / dt); speed = moved // skips the first frame
+        if (y > last !== rising) { rising = !rising; turns++ }
+        last = y; bottom = Math.min(bottom, y); top = Math.max(top, y); low = Math.min(low, h); high = Math.max(high, h)
+      }
+      return { range: top - bottom, turns }
+    }
+    go(6, () => soft); const quiet = go(18, () => soft)
+    const build = go(12, k => ({ ...soft, presence: 0.02 + 0.5 * k, air: 0.02 + 0.5 * k, highMids: 0.05 + 0.2 * k }))
+    go(8, () => loud); assert.equal(f.s.structure.drops, 1)
+    const big = go(18, () => loud)
+    assert.ok(build.range > quiet.range * 1.2 && big.range > quiet.range * 2, `${quiet.range.toFixed(2)} → ${build.range.toFixed(2)} → ${big.range.toFixed(2)}`)
+    assert.ok(big.turns > quiet.turns * 1.6, `turns ${quiet.turns} → ${big.turns}`)
+    assert.ok(fastest < 1.2 && sharpest < 3, `smooth: ${fastest.toFixed(2)} units/s, ${sharpest.toFixed(2)} units/s²`)
+    assert.ok(MONOLITH.bottom + low > 0.15, `base ${(MONOLITH.bottom + low).toFixed(2)}`)
     assert.ok(projectForAspect(0, MONOLITH.bottom + MONOLITH.height + high, 0, 16 / 9).y > 0, `top ${high.toFixed(2)}`)
   }
 })
 
-test('Bloom hover: pausing the float, Reactivity 0 and reduced motion keep the calm hover', () => {
+test('Bloom hover: silence, a paused float, Reactivity 0 and reduced motion keep the calm hover', () => {
   const loud = { bass: 0.8, subBass: 0.8, lowMids: 0.3, highMids: 0.3, presence: 0.3, air: 0.3 }
   for (const o of [{ playing: false }, { playing: true, gain: 0 }, { playing: true, reduced: true }]) {
-    const f = fixture()
-    f.run(600, { energy: { presence: 0.4 }, ...o }); f.run(300, { energy: loud, ...o })
-    assert.ok(Math.abs(f.s.hoverStrength - 1) < 1e-6 && f.s.heave === 0)
-    if (o.gain === 0 || o.reduced) assert.equal(f.s.hype, 0)
+    const f = fixture(); f.run(600, { energy: loud, ...o }); assert.equal(f.s.agitation, 0)
   }
-  assert.deepEqual(monolithHover(5, true, { seconds: 5, strength: 4 }), { y: 0, yaw: 0 })
-  assert.deepEqual(monolithHover(5, false), monolithHover(5, false, { seconds: 5, strength: 1 }))
+  const f = fixture(); f.run(600, { playing: true }); assert.ok(f.s.agitation < 1e-9 && Math.abs(f.s.hoverClock - 601 / 60) < 1e-6)
+  assert.deepEqual(monolithHover(5, true, { seconds: 5, agitation: 1 }), { y: 0, yaw: 0 })
+  assert.equal(monolithHover(5, false).y, HOVER.lift * Math.sin(5 / 9 * Math.PI * 2))
 })

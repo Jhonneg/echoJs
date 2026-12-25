@@ -1,6 +1,7 @@
 // BR4: the monolith and its two crystals. Pure motion helpers (testable) and shaders.
 // Lit by a key from the right plus the shared BR3 aurora light, so they stay in sync with the sky.
 import { MONOLITH, SEAM } from './composition.ts'
+import { HOVER_SONG } from './music.ts'
 
 const TAU = Math.PI * 2
 const wrap = (t: number, period: number) => ((t % period) + period) % period / period * TAU
@@ -8,10 +9,12 @@ const wrap = (t: number, period: number) => ((t % period) + period) % period / p
 // Gentle hover: about 1% of the monolith's height over ~9 s, with a faint yaw sway.
 // Reduced motion (or a bad clock) returns the exact rest pose, which is the approved layout.
 export const HOVER = { lift: MONOLITH.height * 0.01, period: 9, sway: 0.006, swayPeriod: 23 }
-// With music the hover runs on its own clock and swings further (music.ts HEAVE); the sway doesn't.
-export function monolithHover(seconds: number, reducedMotion: boolean, hover = { seconds, strength: 1 }) {
+// With music it runs on its own clock and reaches further (music.ts HOVER_SONG),
+// always as one smooth rise and fall. The sway stays calm.
+export function monolithHover(seconds: number, reducedMotion: boolean, hover = { seconds, agitation: 0 }) {
   if (reducedMotion || !Number.isFinite(seconds)) return { y: 0, yaw: 0 }
-  return { y: HOVER.lift * hover.strength * Math.sin(wrap(hover.seconds, HOVER.period)), yaw: HOVER.sway * Math.sin(wrap(seconds, HOVER.swayPeriod)) }
+  const lift = HOVER.lift * (1 + (HOVER_SONG.height - 1) * hover.agitation)
+  return { y: lift * Math.sin(wrap(hover.seconds, HOVER.period)), yaw: HOVER.sway * Math.sin(wrap(seconds, HOVER.swayPeriod)) }
 }
 
 // Crystals bob and turn slowly, each on its own timing.

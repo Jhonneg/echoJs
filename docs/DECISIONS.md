@@ -1166,7 +1166,13 @@ The owner could barely see the painted halo and chose to make it the focus of th
 
 The owner found the disc too static and approved subtle expansion, a changing corona and passing clouds. Allow up to 8% expansion on the existing halo response, preserving the centre and orientation. Use the sky’s animation phases for the silver wisps and thin cloud so both pause with reduced motion. Keep the painted crater pattern and the previous drop timing.
 
+## 2026-12-24 — Bloom keeps only the monolith's hover
+
+This replaces the entry below. The owner removed the rising water and the monolith's climb, plunge and spring. The stone keeps its up-and-down hover, which goes higher, lower and faster as the song gets bigger. They then asked for it to stay smooth, so it is a single sine wave and its size and speed are eased twice; a second, quicker wave was tried and dropped.
+
 ## 2026-12-24 — Bloom's water and monolith move with the song's peaks
+
+Superseded the same day by the entry above.
 
 This revises the 2026-11-26 choice of a light-only music response, at the owner's request. The lake stays flat because its planar reflection needs it, so the water is separate strands above it.
 

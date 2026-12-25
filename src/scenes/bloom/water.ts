@@ -56,7 +56,6 @@ uniform vec2 uRingCenter;
 uniform vec3 uDeep, uMist, uSeamGlow;
 uniform vec2 uRingPulse; // BR8 bass hit: seconds since the hit, strength
 uniform vec2 uRingBurst; // BR9 drop: seconds since the drop, strength
-uniform float uRain; // rising or falling water dimpling the lake (0 = none)
 uniform float uMood, uFog;
 varying vec3 vLocal;
 varying vec3 vWorld;
@@ -64,14 +63,6 @@ float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + 1.0), u.x), u.y);
-}
-// Small rings where water leaves or meets the lake, one per grid cell, each on its own timing.
-float dimples(vec2 p, float time, float dist) {
-  vec2 cell = floor(p), at = fract(p) - 0.5;
-  float seed = hash(cell), beat = time + seed, age = fract(beat);
-  vec2 middle = (vec2(hash(cell + floor(beat) * 7.0), hash(cell + floor(beat) * 7.0 + 31.0)) - 0.5) * 0.5;
-  float front = (length(at - middle) - age * 0.2) / (0.006 + 0.0025 * dist);
-  return exp(-front * front) * (1.0 - age) * step(hash(cell + floor(beat) * 3.0 + 5.0), uRain * 1.4);
 }
 void main() {
   vec4 vUv = textureMatrix * vec4(vLocal, 1.0); // reflection lookup, per pixel
@@ -103,9 +94,6 @@ void main() {
     hit += exp(-f * f) * uRingBurst.y * exp(-age / 2.0);
   }
   ring += hit * 1.5;
-  float drops = 0.0;
-  if (uRain > 0.002) drops = (dimples(p * 1.7, uPhase.z * 9.0, dist) + dimples(p * 2.9 + 17.0, uPhase.z * 13.0, dist)) * smoothstep(17.0, 5.0, dist) * min(1.0, uRain * 3.0);
-  ring += drops * 0.35;
   vec2 offset = vec2(side * 0.5, w + ring * 1.6) * 0.012 * calm;
   vec3 sampled = texture2DProj(tDiffuse, vUv + vec4(offset * vUv.w, 0.0, 0.0)).rgb;
   // Darken the reflection overall but keep its highlights (seam, aurora) bright.
@@ -119,7 +107,7 @@ void main() {
   // Bright thin rings and a soft glow on the water where the seam's light meets it.
   float rings = pow(max(ring, 0.0), 3.0) * exp(-r / 5.0);
   float contact = exp(-abs(p.x - uRingCenter.x) / 0.9) * exp(-r / 7.0);
-  water += uSeamGlow * (rings * 2.2 + contact * 0.3 + hit * 0.7 + drops * 0.22 + contact * uRingPulse.y * exp(-uRingPulse.x / 0.4) * 0.6);
+  water += uSeamGlow * (rings * 2.2 + contact * 0.3 + hit * 0.7 + contact * uRingPulse.y * exp(-uRingPulse.x / 0.4) * 0.6);
   // Luminous mist lying along the horizon.
   water = mix(water, mistColor, smoothstep(16.0, 150.0, dist) * (0.62 + ${NIGHT_WATER.fogMist.toFixed(2)} * uFog));
   gl_FragColor = vec4(water, 1.0);
@@ -130,7 +118,7 @@ export const WATER_SHADER = {
   name: 'BloomWater',
   uniforms: {
     color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null },
-    uPhase: { value: null }, uRingCenter: { value: null }, uRingPulse: { value: null }, uRingBurst: { value: null }, uRain: { value: null },
+    uPhase: { value: null }, uRingCenter: { value: null }, uRingPulse: { value: null }, uRingBurst: { value: null },
     uMood: { value: null }, uFog: { value: null },
     uDeep: { value: null }, uMist: { value: null }, uSeamGlow: { value: null },
   },

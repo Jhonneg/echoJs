@@ -214,8 +214,6 @@ While playing, the seam's lit height = knee(0.6·max band + 0.4·mean of six ban
 
 Fresh low hit (not reduced, Reactivity > 0): kick = max(kick, min(1, 2·strength·Reactivity)), decaying with τ 0.3 s; flash follows kick with τ 0.04 s. Ranges: lit += (lit·0.9 + aurora·0.25)·flash·(0.75 + 0.25·max(n.y, 0)). Curtains and aurora light ×(1 + 0.4·flash). Rivers: level = knee(min(1, 2·max(lowMids, highMids)))·Reactivity, rise 0.15 s / fall 0.6 s; gain 1 + 2.5·level; halo width ×(1 + level), core ×(1 + 0.35·level); + 2·flash on the glow; mid-hit pulse ×3.5 (was 1.4), half-width 0.08 (was 0.06).
 
-## Bloom rising water and monolith hover (2026-12-24)
+## Bloom monolith hover (2026-12-24)
 
-Hype: on at a drop (held 4 s) or at section loudness ≥ 0.8 with the 2.5 s average ≥ 0.9 of the section's; off below 0.6, below 0.72 of the section's level, or in a build. Envelope 0.25 s up, 0.6 s down, × Reactivity. Strands per second = (85 + 90·storm)·hype, + 110·strength at a drop, + 16·√strength per low hit; speed (2 + 2.6·storm)·hype at the monolith's distance, × (1 + 1.1·√strength) on a hit, fading over 0.22 s. When the hype ends all strands fall at 8 units/s². At most 460 strands, 180 on Low.
-
-Monolith: hover height ×(1 + 3·energy + charge) and speed ×(1 + energy + 1.5·charge) of the calm hover. Climb 0.04 × height × charge, on a spring (3.4 rad/s, damping 0.3); a drop kicks it down by about 0.115 × height, limited to −0.09…+0.06. Reduced motion: no water, no added movement.
+One sine wave. Agitation = Reactivity × (0.2·sound + 0.8·energy + 0.6·charge + 0.8·storm), limited to 0–1 and eased twice (0.6 s each up; 1.2 s then 0.6 s down). Height = the calm ±0.06 units × (1 + 6·agitation), up to ±0.42. Speed = 1 + 2.4·agitation on the hover's own clock, so a full cycle goes from 9 s down to 2.6 s. The yaw sway and the 3% playback lift are unchanged. Silence, a paused float and Reactivity 0 keep the calm hover; reduced motion holds still.
