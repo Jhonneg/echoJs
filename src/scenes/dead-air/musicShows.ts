@@ -1,5 +1,7 @@
 // Programmes about music itself: a rave and a DJ. Everyone in them
 // is invented. Kicks move bodies, mids swing the lights, treble is the small bright things.
+import { drawDJ, drawArms } from './waxDJ.ts'
+import { createPerformance, perform } from './waxMotion.ts'
 import { crowd, lit, standing, type Pose } from './people.ts'
 import { disc, fade, glow, H, layer, letters, shape, TAU, W, wave, type Pen, type Show } from './paint.ts'
 
@@ -132,16 +134,11 @@ export function dj(): Show {
   })
   const sign = 'ON THE DECKS    REQUESTS IGNORED    TURN IT UP    '
   const ticker = layer(1240, 46, pen => letters(pen, sign, 6, 13, 18, 5, '#ffd84a', 11, false))
-  const turn = [0, 0]
-  let hop = 0, raise = 0, scratch = 0, claps = 0, slide = 0
+  const performer = createPerformance()
+  let slide = 0
   return (pen, s, _time, dt) => {
-    hop = follow(hop, s.kick, dt, .04)
-    raise = follow(raise, s.strain > .3 || s.drop > .2 || (s.energy > .6 && s.beats % 16 > 11) ? 1 : 0, dt, .16)
-    for (; claps < s.claps; claps++) if (claps % 4 === 3) scratch = 1
-    scratch = Math.max(0, scratch - dt / .34)
-    const pull = Math.sin(scratch * TAU * 1.5) * scratch
-    turn[0] += dt * (3.4 + 17 * pull)
-    turn[1] += dt * 3.4
+    perform(performer, s, dt)
+    const { hop } = performer
     const hue = 265 + 60 * Math.sin(s.clock * .17)
     pen.fillStyle = fade(pen, 0, 0, 0, 340, [[0, `hsl(${hue},75%,14%)`], [1, `hsl(${hue + 50},85%,38%)`]])
     pen.fillRect(0, 0, W, H)
@@ -158,44 +155,7 @@ export function dj(): Show {
       pen.stroke()
     }
     disc(pen, 320, 165, 118 + 10 * hop, `hsl(${hue - 10},80%,16%)`)
-    // Somebody in a hoodie.
-    const y = 9 * hop, x = 320 + 7 * wave(s.clock, 1), ink = '#120a24'
-    const arm = (side: number, hx: number, hy: number, ex: number, ey: number) => {
-      for (const [color, width] of [[ink, 50], ['#ff5a2e', 40]] as const) {
-        pen.lineCap = pen.lineJoin = 'round'
-        pen.beginPath(); pen.moveTo(x + side * 62, 236 + y); pen.quadraticCurveTo(ex, ey, hx, hy)
-        pen.lineWidth = width
-        pen.strokeStyle = color
-        pen.stroke()
-      }
-      disc(pen, hx, hy, 21, ink)
-      disc(pen, hx, hy, 16, '#e9a77c')
-    }
-    const body = `M${x - 88} 344L${x - 82} ${240 + y}Q${x - 74} ${200 + y} ${x - 28} ${194 + y}H${x + 28}Q${x + 74} ${200 + y} ${x + 82} ${240 + y}L${x + 88} 344Z`
-    pen.lineJoin = 'round'
-    pen.lineWidth = 10
-    pen.strokeStyle = ink
-    pen.stroke(new Path2D(body))
-    shape(pen, body, '#ff5a2e')
-    shape(pen, `M${x - 34} ${196 + y}Q${x} ${236 + y} ${x + 34} ${196 + y}L${x + 22} ${182 + y}H${x - 22}Z`, '#c23a1a')
-    letters(pen, 'BIDU', x, 262 + y, 24, 8, '#fff3cf', 14)
-    pen.save()
-    pen.translate(x, 150 + y * 1.6)
-    pen.rotate(.07 * wave(s.clock, 2) + .1 * hop * (s.beats % 2 ? 1 : -1))
-    pen.beginPath(); pen.ellipse(0, 0, 47, 55, 0, 0, 7); pen.fillStyle = ink; pen.fill()
-    pen.beginPath(); pen.ellipse(0, 0, 42, 50, 0, 0, 7); pen.fillStyle = '#e9a77c'; pen.fill()
-    shape(pen, 'M-46-6Q-50-62 0-62Q50-62 46-6Q24-22 0-22Q-24-22-46-6Z', '#1fd6e8')
-    shape(pen, 'M-50-10Q0-34 50-10Q54 4 40 2Q0-14-40 2Q-54 4-50-10Z', '#0f9fc0')
-    shape(pen, 'M-36 0H36V11Q34 22 20 22Q6 22 3 11H-3Q-6 22-20 22Q-34 22-36 11Z', ink)
-    pen.fillStyle = `hsl(${hue + 120},100%,75%)`
-    for (let i = 0; i < 3; i++) { pen.fillRect(-31 + i * 8, 5, 5, 3 + 10 * s.bands[i]); pen.fillRect(10 + i * 8, 5, 5, 3 + 10 * s.bands[i + 3]) }
-    pen.lineWidth = 4.5
-    pen.strokeStyle = ink
-    pen.beginPath(); pen.arc(0, 25, 12, .3, 2.84); pen.stroke()
-    pen.lineWidth = 9
-    pen.beginPath(); pen.arc(0, -8, 54, Math.PI * 1.08, Math.PI * 1.92); pen.stroke()
-    for (const side of [-1, 1]) { pen.beginPath(); pen.roundRect(side * 50 - 12, -14, 24, 40, 10); pen.fillStyle = ink; pen.fill(); pen.beginPath(); pen.roundRect(side * 50 - 7, -9, 14, 30, 7); pen.fillStyle = '#ffd84a'; pen.fill() }
-    pen.restore()
+    const shoulders = drawDJ(pen, performer, s, hue)
     pen.drawImage(desk, 0, 290)
     ;[158, 482].forEach((dx, i) => {
       const dy = 366, squash = .37
@@ -203,7 +163,7 @@ export function dj(): Show {
       pen.save()
       pen.translate(dx, dy - 2 * hop)
       pen.scale(.9, .9 * squash)
-      pen.rotate(turn[i])
+      pen.rotate(i ? performer.rightTurn : performer.leftTurn)
       pen.drawImage(records[i], -130, -130)
       pen.restore()
       // Tone arm.
@@ -220,9 +180,7 @@ export function dj(): Show {
       pen.fillStyle = '#f4f4f0'
       pen.fillRect(fx - 7, 388 - 48 * v, 14, 8)
     })
-    // One hand works the record, the other is for the crowd.
-    arm(-1, 172 + 26 * pull, 352 - 4 * hop, 178, 296)
-    arm(1, 452 + (506 - 452) * raise, 350 + (74 - 350) * raise - 22 * hop * raise, 462 + 40 * raise, 296 - 60 * raise)
+    drawArms(pen, performer, shoulders)
     slide += dt * (50 + 60 * s.level)
     pen.drawImage(ticker, -(slide % 990), 424)
     pen.drawImage(ticker, 990 - slide % 990, 424)

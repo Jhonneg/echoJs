@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { test } from 'node:test'
+import { createPerformance, perform } from '../src/scenes/dead-air/waxMotion.ts'
 import { alphabet } from '../src/scenes/dead-air/lettering.ts'
 import { calmShows, createSignal, drawn, loudShows, pressTelevision, programmes, shaded, TIMES, tubeState, updateSignal } from '../src/scenes/dead-air/signal.ts'
 import { createMusicAnalysis } from '../src/audio/music/analysis.ts'
@@ -172,8 +173,48 @@ test('Dead Air: channels change in several ways, but always through static to an
   assert.equal(p.s.cut, 0)
 })
 
+test('Wax Museum: the left hand scratches the record for 420 ms while the other deck spins', () => {
+  for (const fps of [30, 60, 120]) {
+    const s = createSignal(), dj = createPerformance()
+    s.claps = 3
+    perform(dj, s, 0)
+    s.claps++
+    let forward = false, back = false
+    for (let frame = 1; frame <= fps; frame++) {
+      perform(dj, s, 1 / fps)
+      const t = frame / fps
+      forward ||= dj.pull > .4
+      back ||= dj.pull < -.4
+      assert.ok(Math.abs(dj.leftTurn - dj.pull - 3.4 * Math.max(0, t - .42)) < 1e-9)
+      assert.ok(Math.abs(dj.rightTurn - 3.4 * t) < 1e-9)
+    }
+    assert.ok(forward && back)
+    assert.equal(dj.scratch, 0)
+    assert.equal(dj.pull, 0)
+  }
+})
+
+test('Wax Museum: head follows shoulders, hand rises on a drop and channel changes forget old hits', () => {
+  const s = createSignal(), dj = createPerformance()
+  s.kick = s.drop = 1
+  perform(dj, s, 1 / 60)
+  assert.ok(dj.hop > dj.nod && dj.nod > 0)
+  for (let i = 0; i < 30; i++) perform(dj, s, 1 / 60)
+  assert.ok(dj.raise > .95)
+  const frozen = { ...dj }
+  perform(dj, s, 0)
+  assert.deepEqual(dj, frozen)
+  s.changes++
+  s.kick = s.drop = 0
+  s.claps = 12
+  perform(dj, s, 1 / 60)
+  assert.equal(dj.scratch, 0)
+  assert.equal(dj.raise, 0)
+  assert.equal(dj.nod, 0)
+})
+
 test('Dead Air: every letter the programmes write can be drawn', () => {
-  const source = ['programmes', 'musicShows', 'otherShows', 'header'].map(f => readFileSync(`src/scenes/dead-air/${f}.ts`, 'utf8')).join('')
+  const source = ['programmes', 'musicShows', 'waxDJ', 'otherShows', 'header'].map(f => readFileSync(`src/scenes/dead-air/${f}.ts`, 'utf8')).join('')
   const words = [...source.matchAll(/letters\(pen, '([^']+)'/g), ...source.matchAll(/const (?:line|sign) = '([^']+)'/g), ...source.matchAll(/: \['([A-Z0-9 ]+)', '#/g)].map(m => m[1])
   assert.ok(words.length >= 10)
   for (const c of new Set(words.join('') + '0123456789')) assert.ok(c in alphabet, c)

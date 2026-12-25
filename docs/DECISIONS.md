@@ -1523,3 +1523,7 @@ The owner scrapped the TV landscape. Remove it from the active project and keep 
 ## 2026-12-25 — Dead Air is the television landscape
 
 The owner compared Dead Air with Transmission and preferred Dead Air. It joins the picker as the eighth landscape, after Delirium, so the first seven keep their order and number keys. Transmission stays retired.
+
+## 2026-12-25 — Wax Museum character animation trial
+
+Keep the silhouettes and music cues that distinguish each programme. On channel 06 the DJ still wears turquoise, orange and yellow, with six moving bars in the glasses. Shoulders lead the head on a kick so the bounce reads through the small CRT. The left wrist and record share one angular offset during a scratch. The right hand points during builds, drops and the last four beats of an energetic sixteen. Channel changes clear pending gestures so hits from another show cannot trigger a scratch on return. This trial leaves the room, other programmes and shared audio analysis alone.

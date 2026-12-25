@@ -237,7 +237,7 @@ One sine wave. Agitation = Reactivity × (0.2·sound + 0.8·energy + 0.6·charge
 | News (808 News) | Skyline and reporter bounce, headline changes every 12 hits | Reporter talks, eyebrows lift, searchlight brightens | Wind in the hair | Headlines run round the walls and floor |
 | Arcade (Insert Coin) | Ship fires, ground glows | Invaders march and explode | Stars | Big blocks, and the ship takes off |
 | Kaleidoscope (Eye Candy) | Pattern comes closer, centre brightens | Pattern folds, a ring passes on hits | Glass lights up | The mirrors go on across the room |
-| DJ (Wax Museum) | Head and level ring bounce | Every fourth hit scratches the record | Level bars | A record of light turns round the set |
+| DJ (Wax Museum) | Shoulders lead the nod, torso rocks on alternate beats, level ring bounces | Left hand and vinyl scratch together for 0.42 s on every fourth hit | Lens, ring and mixer bars | DJ points up, a record of light turns round the set |
 | Shapes (Square Dance) | Disc swells, tiles turn | Tiles swap | Dots | One tile after another |
 | Deep sea (The Deep End) | Jellyfish swim | Weed sways, light brightens | Plankton | The room is under water |
 | Tunnel (No Exit) | Gates | Rails | Stars | Rings race outward |
