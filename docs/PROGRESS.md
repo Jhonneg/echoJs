@@ -4,6 +4,12 @@ Owner workflow from 2026-12-17 onward — commit each completed task locally. Pu
 
 On 2026-12-24 the 39 unpushed commits were regrouped into 13 with identical final files, and the hashes in these docs were updated to match. For checks made before that, a hash names the commit that now holds the version that was tested. Several smaller commits may be folded into it, so its test count can differ from the one recorded.
 
+## Transmission · Music-timed CRT transitions — 2026-12-25
+
+Owner approved the CRT pass. Used WORKFLOW.md because the implement-phase skill is unavailable. Updated broadcast.ts, Television.tsx, crt.ts and Options help. The flat picture tears and separates colors during a channel change. Drops add a horizontal collapse. No channel art, 3D geometry, cut order or analysis changes.
+
+The initial synthetic playback showed a normal change on the bass entrance. A temporary copy of the build showed that the shared detector confirmed the drop about 185 ms after the mix changed. A fresh drop during tuning now strengthens the same transition without advancing twice. Added timing, cancellation and delayed-drop tests in transmissionBroadcast.test.ts. Lint, typecheck, build, 17 focused checks and all 101 test files passed. The corrected playback showed the line and recovery on Vector. Next is saving the review evidence.
+
 ## Transmission · Music timing · Implemented, owner review pending — 2026-12-25
 
 [35 s preview with synthetic audio](evidence/transmission/music-cuts.mp4)

@@ -3,7 +3,7 @@ import { useFrame, useLoader } from '@react-three/fiber'
 import { CanvasTexture, CatmullRomCurve3, SRGBColorSpace, type ShaderMaterial, type Texture, TextureLoader, Vector3 } from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import type { MusicFeatureReader } from '../../audio/musicFeatures'
-import { advanceBroadcast, createBroadcast } from './broadcast'
+import { advanceBroadcast, createBroadcast, tuningProgress } from './broadcast'
 import { testSignal } from './testSignal'
 import { createMoonMilk } from './moonMilk'
 import { vector } from './vector'
@@ -52,8 +52,11 @@ export function Television({ reduced, screenLight, musicFeatures }: Props) {
     const u = signal.current.uniforms
     u.seconds.value = clock.elapsedTime % 600
     const b = broadcast.current
-    const channel = advanceBroadcast(b, musicFeatures.read(), performance.now()/1000, delta)
+    const now = performance.now()/1000
+    const channel = advanceBroadcast(b, musicFeatures.read(), now, delta)
     u.onAir.value = channel !== null
+    u.tuning.value = tuningProgress(b, now)
+    u.dropCut.value = b.dropCut
     u.liquidChannel.value = channel === 'liquid'
     if (channel === 'liquid') {
       u.programTime.value = b.time
@@ -105,6 +108,7 @@ export function Television({ reduced, screenLight, musicFeatures }: Props) {
         : <shaderMaterial ref={signal} vertexShader={crt.vertex} fragmentShader={crt.fragment}
             uniforms={{ artwork: { value: art }, seconds: { value: 0 },
               broadcast: { value: program.texture }, onAir: { value: false },
+              tuning: { value: 1 }, dropCut: { value: false },
               liquidChannel: { value: false }, programTime: { value: 0 }, bands: { value: new Vector3() } }} />}
     </mesh>
     <mesh name="Curved cover" geometry={parts.glass}>

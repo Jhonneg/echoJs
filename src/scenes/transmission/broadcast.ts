@@ -6,10 +6,18 @@ export function createBroadcast() {
   return {
     session: -1, hold: 0, time: 0, low: 0, mid: 0, high: 0, frame: -1,
     channel: 0, elapsed: 0, sequence: 0, lastDrop: -Infinity, rest: 0,
+    cutAt: -Infinity, dropCut: false,
     recent: [0, 0, 0], baseline: [0, 0, 0], shift: 0, primed: false,
   }
 }
 export type Broadcast = ReturnType<typeof createBroadcast>
+
+// Use wall time so a late frame or a return from reduced motion can't
+// stretch a brief tuning effect. One means the picture is locked.
+export function tuningProgress(b: Broadcast, now: number) {
+  const age = now - b.cutAt
+  return age >= 0 ? Math.min(1, age / (b.dropCut ? .36 : .24)) : 1
+}
 
 function follow(level: number, input: number, dt: number) {
   const target = input / (.15 + .85 * input)
@@ -58,6 +66,13 @@ function edit(b: Broadcast, features: MusicFeaturesV1, now: number, dt: number) 
     (!building && b.elapsed >= 4 && (returning || change)) ||
     (!building && b.elapsed >= 8 && freshAccent(features, b.sequence, now)) ||
     b.elapsed >= (building ? 18 : 13)
+  // The mix can change a few frames before the detector confirms the
+  // bass drop. Finish that same retune with a collapse, without skipping
+  // the channel we just selected.
+  if (cut || (drop && !b.dropCut && tuningProgress(b, now) < 1)) {
+    b.cutAt = now
+    b.dropCut = drop
+  }
   if (cut) {
     b.channel = (b.channel + 1) % channels.length
     b.elapsed = 0
@@ -77,6 +92,7 @@ export function advanceBroadcast(b: Broadcast, features: MusicFeaturesV1, now: n
   const live = musicFeaturesFresh(features, now) && Number.isFinite(peak) && Math.min(low, mid, high) >= 0
   const lastDrop = features.song?.lastDrop ?? -Infinity
   if (!live || features.session !== b.session || features.sequence < b.sequence) {
+    b.cutAt = -Infinity
     b.hold = b.low = b.mid = b.high = b.rest = b.shift = 0
     b.frame = -1
     b.primed = false

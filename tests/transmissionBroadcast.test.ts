@@ -3,7 +3,7 @@ import test from 'node:test'
 import { createMusicAnalysis } from '../src/audio/music/analysis.ts'
 import { createStructure } from '../src/audio/music/structure.ts'
 import { createMusicFeatureStore, type MusicFeaturesV1 } from '../src/audio/musicFeatures.ts'
-import { advanceBroadcast, createBroadcast, channels } from '../src/scenes/transmission/broadcast.ts'
+import { advanceBroadcast, createBroadcast, channels, tuningProgress } from '../src/scenes/transmission/broadcast.ts'
 
 const idle = createMusicFeatureStore().reader.read()
 const quiet: MusicFeaturesV1 = { ...idle, status: 'active', updatedAtSeconds: 10, session: 1 }
@@ -160,4 +160,57 @@ test('the shared detector cuts on the first frame of a drop after a generated bu
     previous = b.channel
   }
   assert.equal(cuts, 1)
+})
+
+test('channel cuts start a single timed retune, with a longer collapse on drops', () => {
+  for (const hz of [30,60,120]) {
+    const b = createBroadcast()
+    play(b, 5, tone, hz)
+    assert.equal(tuningProgress(b, 10), 1)
+    play(b, .4, quiet, hz)
+    assert.equal(advanceBroadcast(b, tone, 10, 1/hz), 'liquid')
+    assert.equal(b.dropCut, false)
+    assert.equal(tuningProgress(b, 10), 0)
+    assert.ok(Math.abs(tuningProgress(b, 10.12) - .5) < 1e-6)
+    assert.equal(tuningProgress(b, 10.25), 1)
+
+    play(b, 3, tone, hz)
+    assert.equal(advanceBroadcast(b, drop, 10, 1/hz), 'commercial')
+    assert.equal(b.dropCut, true)
+    assert.equal(tuningProgress(b, 10), 0)
+    advanceBroadcast(b, drop, 10.18, 1/hz)
+    assert.ok(Math.abs(tuningProgress(b, 10.18) - .5) < 1e-6)
+    assert.equal(tuningProgress(b, 10.37), 1)
+    assert.equal(tuningProgress(b, 40), 1)
+  }
+})
+
+test('stopping or losing the signal cancels a transition without replaying it', () => {
+  for (const off of [idle, { ...tone, status: 'priming' as const }, { ...tone, updatedAtSeconds: 9 }]) {
+    const b = createBroadcast()
+    play(b, 4)
+    advanceBroadcast(b, drop, 10, .01)
+    assert.equal(tuningProgress(b, 10), 0)
+    assert.equal(advanceBroadcast(b, off, 10.01, .01), null)
+    assert.equal(tuningProgress(b, 10.01), 1)
+    advanceBroadcast(b, drop, 10.02, .01)
+    assert.equal(tuningProgress(b, 10.02), 1)
+  }
+})
+
+test('a drop confirmed during a cut adds the collapse without skipping the new channel', () => {
+  for (const delay of [.185, .3]) {
+    const b = createBroadcast()
+    play(b, 5)
+    play(b, .4, quiet)
+    advanceBroadcast(b, tone, 10, .01)
+    const now = 10 + delay
+    const hit = { ...drop, updatedAtSeconds: now, song: { ...drop.song, lastDrop: now } }
+    assert.equal(advanceBroadcast(b, hit, now, .01), 'liquid')
+    assert.equal(b.dropCut, delay === .185)
+    assert.equal(tuningProgress(b, now), delay === .185 ? 0 : 1)
+    advanceBroadcast(b, hit, now + .05, .05)
+    assert.ok(tuningProgress(b, now + .05) > 0)
+    assert.equal(tuningProgress(b, now + .37), 1)
+  }
 })

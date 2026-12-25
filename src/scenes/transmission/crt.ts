@@ -16,6 +16,8 @@ uniform sampler2D artwork;
 uniform float seconds;
 uniform sampler2D broadcast;
 uniform bool onAir;
+uniform float tuning;
+uniform bool dropCut;
 uniform bool liquidChannel;
 uniform vec3 bands;
 uniform float programTime;
@@ -36,6 +38,38 @@ float snow(vec2 cell, float field) {
   vec3 p = vec3(floor(cell), field);
   float grain = mix(hash(p), hash(p + vec3(1,0,0)), fract(cell.x));
   return grain + .18 * hash(p - vec3(0,0,1));
+}
+
+vec3 programColor(vec2 p, float jitter) {
+  if (liquidChannel) return liquid(p, programTime, bands);
+  return texture2D(broadcast, .5 + .5 * p + vec2(jitter, 0.)).rgb;
+}
+
+// Work inside the tube. The cabinet, glass and scanlines stay in place
+// while the incoming signal loses horizontal sync and the colors realign.
+vec3 retune(vec2 p, float field, float line, vec3 noise) {
+  float fade = 1. - smoothstep(.08, 1., tuning);
+  float tracking = 1. - smoothstep(.03, .27, abs(p.y - mix(-.83, 1.25, tuning)));
+  float block = hash(vec3(floor(p.y * 12.), field, 3.));
+  float slip = (.13 * block + tracking * (.23 + .16 * line)) * fade;
+  float split = (.038 + .05 * tracking) * fade;
+
+  // Only a drop pinches the raster into a thin phosphor line. Reopen
+  // quickly so the channel is legible while the tracking band clears.
+  float pinch = dropCut ? smoothstep(0., .11, tuning) * (1. - smoothstep(.24, .58, tuning)) : 0.;
+  float height = 1. - .984 * pinch;
+  vec2 q = vec2(p.x + slip, clamp(p.y / height, -1., 1.));
+  vec2 offset = vec2(split, 0.);
+  vec3 signal = vec3(programColor(q + offset, 0.).r,
+                     programColor(q, 0.).g,
+                     programColor(q - offset, 0.).b);
+  float edge = smoothstep(height - .012, height + .012, abs(p.y)) * step(.001, pinch);
+  edge = max(edge, smoothstep(.99, 1.04, abs(q.x)) * fade);
+  float snowMix = fade * (.12 + .48 * tracking + .18 * abs(block));
+  vec3 color = mix(signal, noise, snowMix);
+  color = mix(color, noise * .035, edge);
+  float beam = exp(-abs(p.y) * 27.) * (1. - .75 * p.x * p.x);
+  return color + vec3(.48, .87, 1.) * beam * pow(pinch, 4.);
 }
 
 void main() {
@@ -61,9 +95,8 @@ void main() {
                * (1. - .65 * smoothstep(.8, 2., width));
   vec3 light = vec3(.37, .635, .84) + detail * vec3(.86, 1., 1.);
   if (onAir) {
-    vec2 uv = .5 + .5 * raster;
-    uv.x += line * (.001 + .004 * band);
-    light = liquidChannel ? liquid(raster, programTime, bands) : texture2D(broadcast, uv).rgb;
+    if (tuning < 1.) light = retune(raster, field, line, light);
+    else light = programColor(raster, line * (.001 + .004 * band));
     light += .02 * detail;
   }
   light *= 1. + .075 * scan + .038 * mask - .13 * band;
