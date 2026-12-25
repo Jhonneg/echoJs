@@ -2,6 +2,25 @@
 
 Owner workflow from 2026-12-17 onward — commit each completed task locally. Push only with separate explicit permission.
 
+## Bloom · Water rises in the hype, monolith moves with the song — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
+
+[Watch a build, drop and hype](evidence/bloom/rising-water/drop-and-hype.mp4) · [Frames](evidence/bloom/rising-water/frames.jpg) · [Generated song frames](evidence/bloom/rising-water/song.jpg) · [Phone](evidence/bloom/rising-water/phone.jpg). The clip is silent and scripted.
+
+The owner asked for water rising off the lake, rejected a first version made of large drops, then supplied a video reference and limited the effect to hype and drop moments. They also asked for a stronger hover that follows the song.
+
+- **Water:** beaded strands lift off the whole lake, near and far, like rain in reverse. A drop throws them up. They keep rising while the section stays at its loudest, and bass hits jolt them. When the hype ends they fall back as rain. None rise in quiet parts or builds.
+- **Lake:** the strands reflect in it, and small rings show where water leaves or lands. The surface stays flat.
+- **Monolith:** it climbs through a build, plunges toward the lake on a drop and springs back. In loud sections it swings up to four times as far and twice as fast.
+- **Calm cases:** reduced motion and Reactivity 0 have no water and keep the calm hover. Pausing the float keeps the hover calm too.
+
+New `risingWater.ts` and `bloomRisingWater.test.ts`. Updated `music.ts`, `monolith.ts`, `water.ts`, `BloomScene.tsx`, the Bloom help, the README, `MOTION.md` and `bloomMusic.test.ts`. No new asset or dependency; the reference video is not stored or used by the app.
+
+Checked in a copy of `1c75ec1` with only these changes. Typecheck, lint and build passed, with 563 tests passing plus the known misses VC01 and VC01b. `verify-bloom-song-shape.ts` passed, run as three parallel parts. In its generated song no water rose before the drop at 30.2 s, about 400 strands filled the view through the loud section, and rising stopped 2.4 s after that section ended. The level-bar, bass-flash and Options panel checks passed too, and dropout checks were clean on Standard and Low. Idle frames with reduced motion are pixel-identical to the previous version on both. Headless Brave held 60 fps at 1600 × 900 on Standard and Low during the scripted drop, with a longest frame of 19.5 ms against 18.7 ms before the change, while other work shared the graphics card.
+
+Not run: the older Bloom water and performance scripts. Real songs, the owner's normal browser window, real phones and other GPUs remain untested.
+
+Next action is owner review with a familiar song that has a big drop.
+
 ## Starsector · Smaller Subspace Resonance panel — IMPLEMENTED, OWNER REVIEW PENDING — 2026-12-24
 
 [Old above new, at full size](evidence/starsector/resonance/before-after.jpg) · [New panel in all four places](evidence/starsector/resonance/places.jpg). The traces in these pictures are made up to show every part.

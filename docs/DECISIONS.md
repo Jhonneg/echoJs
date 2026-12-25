@@ -1166,6 +1166,14 @@ The owner could barely see the painted halo and chose to make it the focus of th
 
 The owner found the disc too static and approved subtle expansion, a changing corona and passing clouds. Allow up to 8% expansion on the existing halo response, preserving the centre and orientation. Use the sky’s animation phases for the silver wisps and thin cloud so both pause with reduced motion. Keep the painted crater pattern and the previous drop timing.
 
+## 2026-12-24 — Bloom's water and monolith move with the song's peaks
+
+This revises the 2026-11-26 choice of a light-only music response, at the owner's request. The lake stays flat because its planar reflection needs it, so the water is separate strands above it.
+
+The owner limited rising water to hype and drops. Hype starts on a drop or at 80% section loudness, the level Starsector's jump uses, and holds for at least 4 s after a drop because loudness lags. That reading averages over about 9 s, so waiting for it alone left the water rising about 4 s after a loud part ended. The hype therefore also ends when the last few seconds fall below 72% of the section's level.
+
+The monolith's plunge stops just above the lake and its climb keeps the top in view on a 16:9 screen.
+
 ## 2026-12-24 — Delirium highlight balance and reflection cost (D10)
 
 Let each window keep its resting colour. Soften the extra light above that colour or 70% per channel, whichever is higher. This keeps the buildings distinct when the three bands overlap and avoids dimming a window when another band rises. Keep the arc's bass-driven width and reduce the surrounding light during sustained music.

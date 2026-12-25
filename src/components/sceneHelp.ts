@@ -9,8 +9,9 @@ export const sceneHelp: Record<SceneId, readonly (readonly [trigger: string, eff
     ['Mids', 'Light runs down the mountains'],
     ['High mids', 'The stone’s seam brightens'],
     ['Low hits', 'The lake ripples'],
-    ['Build-up', 'The aurora quickens and stretches, the sky darkens and the mist lifts'],
-    ['Drop', 'An aurora storm over the land and the lake'],
+    ['Build-up', 'The monolith climbs, the aurora quickens, the sky darkens and the mist lifts'],
+    ['Drop', 'The monolith plunges, water rises off the lake and an aurora storm breaks'],
+    ['Loudest sections', 'The monolith swings further and the water keeps rising, then rains back'],
     ['Mouse', 'Shifts the view slightly'],
   ],
   'lavender-peaks': [

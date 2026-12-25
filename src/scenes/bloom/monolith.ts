@@ -8,9 +8,10 @@ const wrap = (t: number, period: number) => ((t % period) + period) % period / p
 // Gentle hover: about 1% of the monolith's height over ~9 s, with a faint yaw sway.
 // Reduced motion (or a bad clock) returns the exact rest pose, which is the approved layout.
 export const HOVER = { lift: MONOLITH.height * 0.01, period: 9, sway: 0.006, swayPeriod: 23 }
-export function monolithHover(seconds: number, reducedMotion: boolean) {
+// With music the hover runs on its own clock and swings further (music.ts HEAVE); the sway doesn't.
+export function monolithHover(seconds: number, reducedMotion: boolean, hover = { seconds, strength: 1 }) {
   if (reducedMotion || !Number.isFinite(seconds)) return { y: 0, yaw: 0 }
-  return { y: HOVER.lift * Math.sin(wrap(seconds, HOVER.period)), yaw: HOVER.sway * Math.sin(wrap(seconds, HOVER.swayPeriod)) }
+  return { y: HOVER.lift * hover.strength * Math.sin(wrap(hover.seconds, HOVER.period)), yaw: HOVER.sway * Math.sin(wrap(seconds, HOVER.swayPeriod)) }
 }
 
 // Crystals bob and turn slowly, each on its own timing.

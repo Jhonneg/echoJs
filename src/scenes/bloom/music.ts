@@ -70,6 +70,21 @@ export const SONG = {
   // white. Without the song shape the aurora reaches 1.8 at most, so this never binds there.
   auroraCap: 2.5,
 }
+// Monolith hover (owner request, 2026-12-24): the stone floats further and faster as sections get
+// louder, climbs through a build, and on a drop plunges toward the lake and springs back.
+// `loud` and `build` are extra multiples of the calm hover's height and speed; `climb` and
+// `plunge` are fractions of the monolith's height. The plunge stops just above the water.
+export const HEAVE = {
+  loud: 3, build: 1, loudSpeed: 1, buildSpeed: 1.5, settle: 0.6,
+  climb: 0.04, plunge: 0.115, frequency: 3.4, damping: 0.3, lowest: -0.09, highest: 0.06,
+}
+// Hype (owner request, 2026-12-24): water rises off the lake on drops and while a section is at its
+// loudest, never in quiet parts or builds. It starts at `on` (section loudness, as Starsector's
+// jump does) or on a drop, and ends below `off`, at least `least` seconds after a drop, because
+// loudness needs a few seconds to catch up with a new section. A new build ends it too.
+// Section loudness is slow to fall, so it also ends once the last few seconds average below
+// `breaks` of the section, and cannot start below `steady`.
+export const HYPE = { on: 0.8, off: 0.6, build: 0.3, steady: 0.9, breaks: 0.72, least: 4, rise: 0.25, fall: 0.6 }
 const EVENT_MAX_AGE = 0.5 // ignore hits older than this (seconds) — no replays after a gap
 
 export function createBloomMusic() {
@@ -80,6 +95,9 @@ export function createBloomMusic() {
     ringAge: Infinity, ringStrength: 0, // bass-hit ring on the water
     pulseAlong: Infinity, pulseStrength: 0, // mid-hit pulse running down the rivers
     lift: 0, liftVelocity: 0, // 0 = approved idle pose, 1 = raised while playing
+    hyped: false, hypeHold: 0, hype: 0, // at a peak of the song (HYPE), seconds left to hold, envelope
+    hoverClock: 0, hoverStrength: 1, // the monolith's hover: its own clock and how far it swings
+    heave: 0, heaveVelocity: 0, // climb through a build, plunge on a drop (fractions of its height)
     auroraClock: 0, riverClock: 0, // clocks that run faster with the music
     structure: createStructure(), // BR9 song structure
     mood: 0, fog: 0, swell: 0, hue: 0, // night mood, build fog, drop sky swell, aurora hue
@@ -105,7 +123,7 @@ export function updateBloomMusic(s: BloomMusic, view: MusicFeaturesV1, nowSecond
   if (view.session !== s.session) {
     s.session = view.session; s.lastSequence = view.sequence
     s.seamAccent = 0; s.flashKick = 0; s.bassFlash = 0; s.ringAge = Infinity; s.ringStrength = 0; s.pulseAlong = Infinity; s.pulseStrength = 0
-    resetStructure(s.structure); s.burstAge = Infinity; s.burstStrength = 0; s.drops = 0
+    resetStructure(s.structure); s.burstAge = Infinity; s.burstStrength = 0; s.drops = 0; s.hypeHold = 0
     s.surgeAlong = Infinity; s.surgeStrength = 0
   }
   const six = view.energy.six
@@ -162,9 +180,12 @@ export function updateBloomMusic(s: BloomMusic, view: MusicFeaturesV1, nowSecond
 
   // BR9 song structure: sections, builds and drops, from the same kneed levels.
   const st = s.structure
+  let plunge = 0, plunged = false
   updateStructure(st, knee(bassLevel), knee((six.lowMids + six.highMids) / 2), knee((six.presence + six.air) / 2), live, dt, nowSeconds)
   if (st.drops !== s.drops) {
     s.drops = st.drops
+    plunged = true
+    if (!reducedMotion && playing) plunge = clamp01(st.drop * gain)
     if (!reducedMotion) { s.burstAge = 0; s.burstStrength = st.drop * gain; s.surgeAlong = 0; s.surgeStrength = st.drop * gain }
   }
   s.burstAge += dt
@@ -178,6 +199,23 @@ export function updateBloomMusic(s: BloomMusic, view: MusicFeaturesV1, nowSecond
   s.charge = approach(s.charge, st.build * scale, dt, SONG.chargeUp, SONG.chargeDown)
   s.storm = reducedMotion ? 0 : approach(s.storm, st.drop * scale, dt, SONG.stormUp, SONG.stormDown)
   s.energy = approach(s.energy, st.section * (1 - st.build) * scale, dt, SONG.energyUp, SONG.energyDown)
+  if (plunged) s.hypeHold = HYPE.least
+  s.hypeHold = Math.max(0, s.hypeHold - dt)
+  s.hyped = scale > 0 && !reducedMotion && (s.hypeHold > 0 || (st.short >= st.sectionAvg * (s.hyped ? HYPE.breaks : HYPE.steady) && st.build < HYPE.build * (s.hyped ? 1.5 : 1) && st.section >= (s.hyped ? HYPE.off : HYPE.on)))
+  s.hype = approach(s.hype, s.hyped ? gain : 0, dt, HYPE.rise, HYPE.fall)
+  // Monolith hover. It stays at the calm float when nothing plays or floating is paused.
+  const float = playing && !reducedMotion ? 1 : 0
+  s.hoverStrength = approach(s.hoverStrength, 1 + float * (HEAVE.loud * s.energy + HEAVE.build * s.charge), dt, HEAVE.settle, HEAVE.settle)
+  s.hoverClock += dt * (1 + float * (HEAVE.loudSpeed * s.energy + HEAVE.buildSpeed * s.charge))
+  // A lightly damped spring, in short steps so a slow frame cannot make it overshoot. A kick of
+  // v reaches about 0.68 v / frequency.
+  s.heaveVelocity -= (plunge * HEAVE.plunge * HEAVE.frequency) / 0.68
+  for (let left = dt; left > 0; left -= 1 / 120) {
+    const step = Math.min(left, 1 / 120), w = HEAVE.frequency
+    s.heaveVelocity += (w * w * (float * HEAVE.climb * s.charge - s.heave) - 2 * HEAVE.damping * w * s.heaveVelocity) * step
+    s.heave += s.heaveVelocity * step
+  }
+  if (reducedMotion) { s.heave = 0; s.heaveVelocity = 0; s.hoverStrength = 1 }
   // Clocks: the aurora drifts and the rivers flow faster with the highs and mids, faster still
   // through a build, and race in a drop's storm. Reduced motion holds both still (sky.ts, rivers.ts).
   s.auroraClock += dt * (1 + LIMITS.shimmer * s.shimmer + SONG.speedCharge * s.charge + SONG.speedEnergy * s.energy + SONG.speedStorm * s.storm)
@@ -206,6 +244,8 @@ export function bloomMusicOutputs(s: BloomMusic) {
     ring: { age: s.ringAge, strength: s.ringStrength },
     pulse: { along: s.pulseAlong, strength: s.pulseStrength },
     liftFraction: LIMITS.playLift * Math.min(1.05, Math.max(0, s.lift)),
+    hover: { seconds: s.hoverClock, strength: s.hoverStrength },
+    heave: Math.min(HEAVE.highest, Math.max(HEAVE.lowest, s.heave)),
     // BR9 (all 0 at idle, so the calm scene is the approved look)
     seamWarmth: Math.min(1, s.seam * 1.2),
     mood: clamp01(s.mood), fog: clamp01(s.fog), swell: clamp01(s.swell), hue: Math.max(-LIMITS.hue, Math.min(LIMITS.hue, s.hue)),
@@ -215,6 +255,7 @@ export function bloomMusicOutputs(s: BloomMusic) {
     seamPeak: clamp01(s.peak),
     seamPeakShow: s.peak > 0 ? clamp01(s.barMode) : 0,
     crystalLift: s.crystalLevels.map(clamp01),
+    hyped: s.hyped, hype: clamp01(s.hype), // water rises off the lake
     // Song shape (all 0, reach 1, at idle).
     charge, storm, energy,
     reach: s.still ? 1 : 1 + SONG.reachCharge * charge + SONG.reachEnergy * energy + SONG.reachStorm * storm,
