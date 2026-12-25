@@ -109,3 +109,5 @@ Generated for ECHO with OpenAI ImageGen from a text description of the owner's c
 The Transmission 3D pass reuses the same local artwork as a UV texture for the faceplate, controls and flat screen. The case, curved glass, aerials, feet, cord and floor are original procedural geometry. The updated 640 × 360 card (18,380 bytes) is a reduced-motion browser render of this scene.
 
 Transmission lighting pass — refreshed the local 640 × 360 picker card (18,326 bytes) from the reduced-motion view with the new bezel and floor lighting. The split-color screenshot in the evidence folder is generated test imagery only.
+
+Transmission channels — 2026-12-25. Original 2D drawings, lettering with system fonts, procedural line work and shader code for ECHO. Moon Milk is a fictional ad. No external art or audio assets were added. The silent channel preview and screenshots in `docs/evidence/transmission/` show ECHO rendering its own generated tone fixture.

@@ -4,6 +4,17 @@ Owner workflow from 2026-12-17 onward — commit each completed task locally. Pu
 
 On 2026-12-24 the 39 unpushed commits were regrouped into 13 with identical final files, and the hashes in these docs were updated to match. For checks made before that, a hash names the commit that now holds the version that was tested. Several smaller commits may be folded into it, so its test count can differ from the one recorded.
 
+## Transmission · Four 2D channels · Implemented, owner review pending — 2026-12-25
+
+[Silent 37.5 s preview](evidence/transmission/channels.mp4) · [Test Signal](evidence/transmission/test-signal.jpg) · [Liquid](evidence/transmission/liquid.jpg) · [Moon Milk](evidence/transmission/moon-milk.jpg) · [Vector](evidence/transmission/vector.jpg) · [Portrait](evidence/transmission/channels-portrait.jpg)
+
+- Completed the approved channel pass in local steps ec0ebaf, 42eb3d2, 1555dfd, 53e5413 and acfa4d6. Updated README, MOTION, DECISIONS and the asset register. The existing camera, cabinet and audio detector are unchanged. Each channel runs for eight seconds of signal and follows three frequency bands. No instrument separation or phrase-based cuts.
+- Lint, typecheck, production build, whitespace, local Markdown links and 101 test files passed. The detailed run had 577 passes, zero failures and the existing VC01 and VC01b voice TODOs. The existing large bundle warning remains.
+- Headless Brave on Linux played the generated 45 s local WAV. The four pictures appeared at 2, 11, 19 and 30 s. Pausing returned the TV to snow. The 1280 × 720 preview contains 900 frames of ECHO at 24 fps without audio. No browser exceptions. Idle tile checks found zero dropouts across 301 Standard and 300 Low frames.
+- Playwright at 390 × 844 showed the test card. With reduced motion enabled, two PNGs before and after mouse movement matched while playback advanced. Native capture, real music, device performance and owner visual acceptance remain unverified.
+
+Next action is owner review of the channels before timing cuts to musical phrases. No push.
+
 ## Transmission · Channel 04 · Vector — 2026-12-25
 
 Added a 2D trail of neon ellipses, stars and a scrolling perspective grid in vector.ts. Updated Television.tsx, broadcast.ts and Options. Pinned the order and eight-second interval in transmissionBroadcast.test.ts. Lint, typecheck, build, eight focused tests and all 101 test files passed. Headless Brave reached Vector at 30 s with the generated local file. Playwright confirmed a still, centered picture under reduced motion in portrait. Next is saving the review evidence.

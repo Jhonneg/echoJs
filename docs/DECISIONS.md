@@ -1463,3 +1463,9 @@ The 2D picture uses procedural snow with a shared time value set before the mirr
 ## 2026-12-24 — Transmission · Light from the 2D picture
 
 The flat picture alone feeds a small 128 × 96 light texture before the reflection and main view render. The cabinet samples nearby color. The floor samples the lower screen and blends toward a wider average with distance. Sampling blurred levels keeps fine snow from flashing across the room and avoids reading pixels back to the CPU. The mirror still supplies the distinct reflected image. No audio signal or channel-specific color drives the light.
+
+## 2026-12-25 — Transmission · Four 2D channels
+
+Use the existing music analysis to animate each picture. Fixed eight-second slots make the four designs repeatable for review. The timer counts active signal so a quiet passage can return to static without skipping a channel. Only inactive playback rewinds it, since analysis can start a new session after a long frame. Timing cuts to musical phrases remains a separate task.
+
+Test Signal, the Moon Milk commercial and Vector share one 640 × 480 drawing canvas. Liquid runs directly in the CRT shader. The picture feeds the existing screen light and mirror before the main view renders. Reduced motion keeps the original still screen.

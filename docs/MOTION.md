@@ -220,6 +220,12 @@ One sine wave. Agitation = Reactivity × (0.2·sound + 0.8·energy + 0.6·charge
 
 ## Transmission · 3D camera
 
-The set stands still. The camera looks toward the center of the TV along a constant-radius arc. It drifts about 10° to either side over a 22 s cycle. Mouse movement adds up to 9.4° horizontally and a small vertical shift. Leaving the scene or blurring the window releases the mouse offset. Touch does not steer the camera. Reduced motion holds the original centered view. The screen is a separate 2D picture. Its blue-white snow changes at 24 fields per second. A dim tracking band crosses the picture once every six seconds. Scanlines and phosphor stripes fade when too small to resolve. Reduced motion displays the original still texture. Playback does not change the picture yet.
+The set stands still. The camera looks toward the center of the TV along a constant-radius arc. It drifts about 10° to either side over a 22 s cycle. Mouse movement adds up to 9.4° horizontally and a small vertical shift. Leaving the scene or blurring the window releases the mouse offset. Touch does not steer the camera. Reduced motion holds the original centered view. The screen is a separate 2D picture. Its blue-white snow changes at 24 fields per second. A dim tracking band crosses the picture once every six seconds. Scanlines and phosphor stripes fade when too small to resolve. Reduced motion displays the original still texture.
 
 The bezel and floor pick up the colors of the same 2D field that appears in the reflection. Broad spatial averages soften the response to individual snow grains. With reduced motion the still screen also holds the light steady.
+
+## Transmission · 2D channels
+
+With motion enabled, fresh low, mid or high energy over 0.004 tunes in BIDU TV. The signal holds for 0.55 s across rests. Longer silence pauses the channel clock and brings back snow. Inactive playback rewinds to Test Signal. An analysis gap clears the levels and leaves the clock in place. Each channel lasts eight seconds of signal. The drawn channels update at 24 frames per second and Liquid runs as a shader on the same screen.
+
+The three bands rise over 45 ms and fall over 230 ms. On Test Signal they control the dial, trace and meters respectively. On Liquid they change contour size, color and highlights. On Moon Milk they lift the carton, swing its arms and enlarge the stars. On Vector they expand the loop, turn it and brighten the stars.
