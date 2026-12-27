@@ -1,0 +1,80 @@
+{
+ "mode": "flash",
+ "source": "Production build of a throwaway copy, fresh headless Brave profiles. Generated audio only, analysed by the app and stepped frame by frame.",
+ "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2)",
+ "base": "none",
+ "parts": [
+  "new song -0.5 to 11 s: brightness 3.24% at 9.0, red 7.96% at 9.7",
+  "new song 9 to 19 s: brightness 18.16% at 9.2, red 10.34% at 9.3",
+  "new song 17 to 25 s: brightness 18.23% at 1.1, red 13.94% at 7.8",
+  "new song 23 to 38 s: brightness 17.60% at 9.5, red 16.97% at 9.0",
+  "new hammer : brightness 3.93% at 1.4, red 7.92% at 11.7"
+ ],
+ "flashes": {
+  "new song general": {
+   "frames": 480,
+   "meanLuminance": 0.05895522335568229,
+   "mostFlashes": 9,
+   "worstShare": 0.18225563909774437,
+   "worstShareOfPage": 0.025822222222222222,
+   "everOver": 0.19085555555555556,
+   "worstAt": 18.15,
+   "worstPlace": [
+    0.16625,
+    0.43777777777777777
+   ],
+   "wcagPixelsShare": 0.3079044117647059
+  },
+  "new song red": {
+   "frames": 900,
+   "meanLuminance": 0.05099914660398052,
+   "mostFlashes": 9,
+   "worstShare": 0.16972431077694236,
+   "worstShareOfPage": 0.029022222222222224,
+   "everOver": 0.1342,
+   "worstAt": 32.02,
+   "worstPlace": [
+    0.24875,
+    0.16666666666666666
+   ],
+   "wcagPixelsShare": 0.24283088235294117
+  },
+  "new hammer general": {
+   "frames": 718,
+   "meanLuminance": 0.016719894068984963,
+   "mostFlashes": 7,
+   "worstShare": 0.03929824561403509,
+   "worstShareOfPage": 0.0056,
+   "everOver": 0.01838888888888889,
+   "worstAt": 1.35,
+   "worstPlace": [
+    0.49625,
+    0.24222222222222223
+   ],
+   "wcagPixelsShare": 0.039705882352941174
+  },
+  "new hammer red": {
+   "frames": 718,
+   "meanLuminance": 0.016719894068984963,
+   "mostFlashes": 7,
+   "worstShare": 0.07919799498746867,
+   "worstShareOfPage": 0.013911111111111112,
+   "everOver": 0.13183333333333333,
+   "worstAt": 11.67,
+   "worstPlace": [
+    0.83375,
+    0.2866666666666667
+   ],
+   "wcagPixelsShare": 0.14522058823529413
+  }
+ },
+ "tookSeconds": 66,
+ "checks": [
+  "pass  drawn by the graphics card (ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2))",
+  "pass  song: brightness flashing stays under the limit (at most 18.23% of a 10° view flashes more than three times in a second, at 18.15 s; limit 25%)",
+  "pass  song: saturated red flashing stays under the limit (at most 16.97% of a 10° view flashes more than three times in a second, at 32.02 s; limit 25%)",
+  "pass  hammer: brightness flashing stays under the limit (at most 3.93% of a 10° view flashes more than three times in a second, at 1.35 s; limit 25%)",
+  "pass  hammer: saturated red flashing stays under the limit (at most 7.92% of a 10° view flashes more than three times in a second, at 11.67 s; limit 25%)"
+ ],
+ "problems": []
+}

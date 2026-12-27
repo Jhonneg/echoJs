@@ -242,6 +242,31 @@ Fresh low hit (not reduced, Reactivity > 0): kick = max(kick, min(1, 2·strength
 
 One sine wave. Agitation = Reactivity × (0.2·sound + 0.8·energy + 0.6·charge + 0.8·storm), limited to 0–1 and eased twice (0.6 s each up; 1.2 s then 0.6 s down). Height = the calm ±0.06 units × (1 + 6·agitation), up to ±0.42. Speed = 1 + 2.4·agitation on the hover's own clock, so a full cycle goes from 9 s down to 2.6 s. The yaw sway and the 3% playback lift are unchanged. Silence, a paused float and Reactivity 0 keep the calm hover; reduced motion holds still.
 
+## Crimson Horizon — the ground breaks apart (2026-12-27)
+
+This replaces every older Crimson section in this file except the constant 24 m/s flight and the mouse movement. `story.ts` holds the timings.
+
+| Music | What happens |
+| --- | --- |
+| Always | A straight flight at 24 m/s. The dark sun hovers by a quarter of a degree every 12 s |
+| Bass | The sun swells by up to 20% and its rim brightens, as before |
+| Low hits | Light runs along the cracks at 150 m/s towards the sun, and floating slabs dip as it passes. The constellations respond as before |
+| Mids | Each hit lights the undersides of a third of the slabs, taking turns |
+| Treble | Sparks rising off the ground flare |
+| Build-up | The sky darkens, the cracks widen, and pebbles and then larger stones lift |
+| Drop | Light races down the valley in about 1 s. The ground comes loose as it passes and the sun catches fire from its rim inward |
+| Loud section | The ground stays open for at least 7 s after a drop |
+| Quieter for 2.5 s, or 3 s without bass | The slabs sink back over about 5 s, the cracks cool and the sun goes dark |
+| No drop | After 14 s of a loud section, and 35 s into the song, the ground opens slowly. It stays open up to 60 s, then rests at least 60 s |
+
+Breaking the ground is meant to be rare. After it closes, a drop only opens it again after 60 s, or 30 s if a clear build led up to it. In the first 20 s a drop needs a clear build too. During the rest the sun still flares on drops, and builds only stir the ground a little. While the ground is open, more drops only keep it open, and light runs down the valley again at most every 30 s.
+
+Pausing, silence and Reactivity 0 close the ground. In between, Reactivity scales how far everything opens.
+
+Slabs on the flight path either stay low or hang at least 16 m up. The high ones only rise while they are at least 45 m ahead and only sink while at least 85 m ahead, so none crosses the view.
+
+With reduced motion the flight stops, the ground stays whole and the mouse does nothing. Only the sun and its light follow the loudness, over several seconds.
+
 ## Delirium — the planet in the water (2026-12-27)
 
 The arc is the rim of a huge planet.

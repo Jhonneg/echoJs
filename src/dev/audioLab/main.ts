@@ -42,7 +42,7 @@ root.innerHTML = `<h1>ECHO · Audio lab</h1><p>Development only · live tab diag
 <p>*Six-band legacy values are fast envelopes; candidate values are instantaneous spectral estimates.</p>
 <canvas id="energy-plot" width="1100" height="160" aria-label="Legacy and candidate normalized energy history for selected band"></canvas><p>Selected graph band: legacy green · linear orange · soft knee violet. Scale 0–1.</p>
 <p id="energy-assessment" role="status">Synthetic validation: run energy comparison to evaluate the approved targets.</p>
-<h2>MI05 · Crimson pilot</h2><p>Use the same source above. Compare Legacy and Candidate with shared volume, quality and Reactivity. Switching keeps your journey; closing releases the preview only.</p>
+<h2>Crimson Horizon</h2><p>Use the same source above to see the landscape beside its measurements. Closing releases the preview only.</p>
 <button id="crimson-open" aria-expanded="false">Open Crimson preview</button><div id="crimson-preview"></div>
 <h2>MI02b · Range and noise comparison</h2><p>Experimental shared gain ${RANGE_SETTINGS.minGain}–${RANGE_SETTINGS.maxGain}× · 2 s hold · 5 s rise / 300 ms reduction · no increase below −50 dBFS RMS. One gain scales all bands; audio playback is unchanged. Fixed scaling remains the accepted lab candidate.</p>
 <pre id="range-state"></pre><div class="scroll"><table><thead><tr><th>Band</th><th>Fixed linear</th><th>Adaptive experiment</th></tr></thead><tbody id="range-meters"></tbody></table></div>
@@ -99,7 +99,7 @@ el('crimson-open').onclick = async () => {
   try {
     const { mountCrimsonPreview } = await import('./mountCrimsonPreview')
     if (request !== previewRequest) return
-    closeCrimson = mountCrimsonPreview(el('crimson-preview'), analysis.signal, musicBridge.reader)
+    closeCrimson = mountCrimsonPreview(el('crimson-preview'), musicBridge.reader)
     el('crimson-open').textContent = 'Close Crimson preview'
     el('crimson-open').setAttribute('aria-expanded', 'true')
   } catch {

@@ -203,7 +203,7 @@ export default function App() {
               ? StarsectorScene && <StarsectorScene musicFeatures={analysis.musicFeatures!} quality={quality} reactivity={reactivity} />
               : scene === 'nocturne'
                 ? NeonCityScene && <NeonCityScene musicFeatures={analysis.musicFeatures!} quality={quality} reactivity={reactivity} />
-                : CrimsonHorizonScene && <CrimsonHorizonScene pilot={analysis.musicFeatures ? { reader: analysis.musicFeatures, profile: 'candidate' } : undefined} quality={quality} signal={analysis.signal} reactivity={reactivity} />}
+                : CrimsonHorizonScene && <CrimsonHorizonScene quality={quality} musicFeatures={analysis.musicFeatures!} reactivity={reactivity} />}
         </LandscapeBoundary>
         <SceneStatus pending={pending && { name: sceneNames[pending.id], status: pending.status }}
           graphicsLost={graphics.status === 'lost'} lossEpisode={graphics.episode} sceneName={sceneNames[scene]}

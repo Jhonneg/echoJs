@@ -440,3 +440,9 @@ After changing a billboard ad, run `node scripts/compare-neon-ads.ts <output-dir
 ## Delirium's planet
 
 Run typecheck, lint, `npm test` and build, then `node scripts/verify-delirium-planet.ts <shots|flash|speed|life|video> <output-dir>` with installed Brave (or ECHO_BROWSER). It mounts the real scene in a temporary copy and steps through a generated song. `shots` saves stills through the song at five sizes and settings, and under reduced motion. `flash` estimates flashing against WCAG 2.3.1 (about 55 seconds). `speed` compares GPU time with an earlier commit, `--base <ref>`, in turns (about 40 seconds); run it with nothing else using the graphics card. `life` resizes, loses and restores the graphics context, and reopens the scene. `video` needs ffmpeg. Run `flash` after any change to the wave or foam, because fine moving detail flashes easily.
+
+## Crimson Horizon's valley
+
+Run typecheck, lint, `npm test` and build, then `node scripts/verify-crimson-valley.ts <shots|flash|speed|life|video> <output-dir>` with installed Brave (or ECHO_BROWSER). It mounts the real scene in a temporary copy and steps through a generated song. `shots` saves stills at five sizes and settings and checks the story and reduced motion (about 30 seconds). `flash` estimates flashing against WCAG 2.3.1 (about a minute; `--base none` leaves out the comparison). `speed` compares GPU time with an earlier commit, `--base <ref>`, in turns (about 50 seconds); run it with nothing else using the graphics card. `life` resizes, loses and restores the graphics context, and reopens the scene. `video` needs ffmpeg. Run `flash` after any change to the rock's colours, because rock passing close flashes easily.
+
+After changing a shape in `ground.ts`, rebuild the slabs with `scripts/crimson-slabs.ts`; a test fails if they no longer match. The older Crimson sections above name scripts that were removed with the old valley. They remain in Git at `53ec472`.

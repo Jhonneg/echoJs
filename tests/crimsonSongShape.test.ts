@@ -3,8 +3,6 @@ import assert from 'node:assert/strict'
 import { createMusicFeatureStore } from '../src/audio/musicFeatures.ts'
 import { emptySixBands } from '../src/audio/signal.ts'
 import { SONG_SHAPE, createSongShape, updateSongShape } from '../src/scenes/crimson-horizon/songShape.ts'
-import { createValley, launchValleyWave, writeValleyUniforms, VALLEY_LIFETIME } from '../src/scenes/crimson-horizon/valley.ts'
-import { terrainFragment } from '../src/scenes/crimson-horizon/material.ts'
 
 // Bloom's calibrated BR9 song as kneed levels, converted back to the raw six-band energies the
 // shared analysis publishes: intro 0–14 s, build 14–30 s, drop at 30 s, breakdown from 46 s.
@@ -72,21 +70,6 @@ test('Reactivity 0, Legacy and steady music never react; reduced motion keeps th
   const reduced = run(40, song, { reduced: true })
   assert.ok(reduced.every(r => r.surge === 0 && r.wave === 0 && r.afterglow === 0 && r.corona === 0), 'no wave or flare in reduced motion')
   assert.ok(at(reduced, 29.5).build > 0.5 && at(reduced, 29.5).rim > 0.5, 'the slow build response remains')
-})
-
-test('the drop wave is wider and longer than a full bass wave, and swells the sun base no more', () => {
-  const valley = createValley(), hit = new Float32Array(16), drop = new Float32Array(16)
-  launchValleyWave(valley, 0, 10, 1)
-  writeValleyUniforms(valley, 0, 10.5, 1, hit)
-  launchValleyWave(valley, 0, 10, SONG_SHAPE.dropWave)
-  writeValleyUniforms(valley, 0, 10.5, 1, drop)
-  const slot = 4 // the second launch took the next free slot
-  assert.ok(drop[slot + 1] > hit[1] && drop[slot + 2] > hit[2] && drop[slot + 3] > hit[3], 'brighter, wider, longer trail')
-  assert.equal(valley.swell, 1)
-  const end = new Float32Array(16); writeValleyUniforms(valley, 0, 10 + VALLEY_LIFETIME + .01, 1, end)
-  assert.ok(end[1] === 0 && end[5] === 0, 'both end on the usual lifetime')
-  assert.match(terrainFragment, /songRim \* RIM_BUILD/)
-  assert.match(terrainFragment, /songRim \* FLOOR_RIM_BUILD/)
 })
 
 test('the eclipse opens from the rim during builds, ignites on a drop and cools back down', () => {
@@ -160,7 +143,6 @@ test('a build opens the sun but keeps the valley dark until the drop', () => {
   // A build inside an already loud song pulls the valley back too.
   const loud = run(60, t => ({ bass: pulse(t, 0.4), mids: 0.16 + (t > 40 ? .1 * (t - 40) / 20 : 0), highs: t > 40 ? .3 * (t - 40) / 20 : 0 }))
   assert.ok(at(loud, 59).build > .5 && at(loud, 59).light < .6 * at(loud, 38).light)
-  assert.match(terrainFragment, /mix\(min\(heldLight,ignition\),ignition,/)
 })
 
 test('Reactivity scales the held light and turns it off at zero; reduced motion keeps it slow', () => {

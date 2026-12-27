@@ -1,0 +1,80 @@
+{
+ "mode": "life",
+ "source": "Production build of a throwaway copy, fresh headless Brave profiles. Generated audio only, analysed by the app and stepped frame by frame.",
+ "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2)",
+ "rounds": [
+  {
+   "live": {
+    "Texture": 26,
+    "Framebuffer": 20,
+    "Renderbuffer": 5,
+    "Buffer": 73,
+    "Program": 15,
+    "VertexArray": 33
+   },
+   "contexts": 1,
+   "heapMB": 43.1
+  },
+  {
+   "live": {
+    "Texture": 26,
+    "Framebuffer": 20,
+    "Renderbuffer": 5,
+    "Buffer": 73,
+    "Program": 15,
+    "VertexArray": 33
+   },
+   "contexts": 1,
+   "heapMB": 43.5
+  },
+  {
+   "live": {
+    "Texture": 26,
+    "Framebuffer": 20,
+    "Renderbuffer": 5,
+    "Buffer": 73,
+    "Program": 15,
+    "VertexArray": 33
+   },
+   "contexts": 1,
+   "heapMB": 43.8
+  },
+  {
+   "live": {
+    "Texture": 26,
+    "Framebuffer": 20,
+    "Renderbuffer": 5,
+    "Buffer": 73,
+    "Program": 15,
+    "VertexArray": 33
+   },
+   "contexts": 1,
+   "heapMB": 43.8
+  },
+  {
+   "live": {
+    "Texture": 26,
+    "Framebuffer": 20,
+    "Renderbuffer": 5,
+    "Buffer": 73,
+    "Program": 15,
+    "VertexArray": 33
+   },
+   "contexts": 1,
+   "heapMB": 44
+  }
+ ],
+ "tookSeconds": 15,
+ "checks": [
+  "pass  drawn by the graphics card (ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2))",
+  "pass  draws at 844 × 390 (brightness spread 31.63)",
+  "pass  draws at 390 × 844 (brightness spread 35.78)",
+  "pass  draws at 2560 × 1080 (brightness spread 31.07)",
+  "pass  draws at 1600 × 900 (brightness spread 32.89)",
+  "pass  the picture returns after resizing (0.00% of pixels differ)",
+  "pass  the picture returns after a lost graphics context (0.00% of pixels differ)",
+  "pass  opening it five times leaves nothing behind (contexts 1, 1, 1, 1, 1; objects 172, 172, 172, 172, 172)",
+  "pass  memory settles (43.1 MB, 43.5 MB, 43.8 MB, 43.8 MB, 44 MB)"
+ ],
+ "problems": []
+}

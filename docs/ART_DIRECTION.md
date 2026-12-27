@@ -35,6 +35,8 @@ Lavender Peaks sun refinement (2026-11-16): owner requested a faint warm sun beh
 
 ## Crimson Horizon — static composition preview
 
+> Replaced 2026-12-27: this and the other Crimson sections describe the old valley. The new one keeps its crimson palette, plasma sun and constellations. The valley is wider, with sharp dark mountains lit only on their crests, a larger and lower sun, and a cracked floor that breaks into slabs. The [plan](ROADMAP.md#crimson-horizon--the-sun-pulls-the-ground-apart) describes the look.
+
 Owner selected the dark sun valley JPEG (filename beginning `rblopP`) and named the scene Crimson Horizon. A nearly black sky surrounds a large pale pink sun low in the center. Four asymmetric terrain layers form a jagged valley opening toward it, with broad dark foreground slopes and selective crimson faces along sun-facing edges. Distant terrain partially obscures the sun. Use soft localized glow, no heavy bloom. This is an approved palette variation for a distinct scene, not a change to Bloom's palette.
 
 The first preview keeps terrain, sun and lighting static while inheriting shared camera roll. Preserve the valley opening and sun at desktop/portrait sizes; use procedural geometry/shaders and keep the JPEG conceptual only. Scene-specific audio motion requires a later task and owner review.

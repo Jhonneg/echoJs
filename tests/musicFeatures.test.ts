@@ -4,8 +4,7 @@ import assert from 'node:assert/strict'
 import { createSnapshot } from '../src/dev/audioLab/diagnostics.ts'
 import { createMusicBridge } from '../src/dev/audioLab/musicBridge.ts'
 import { createMusicPilot, updateMusicPilot, onsetEnvelope, type CrimsonProfile } from '../src/scenes/crimson-horizon/musicPilot.ts'
-import { createJourney, updateJourney } from '../src/scenes/crimson-horizon/journey.ts'
-import { silentSignal } from '../src/audio/signal.ts'
+import { } from '../src/audio/signal.ts'
 import type { OnsetBand } from '../src/audio/musicFeatures.ts'
 function setup() {
   const snapshot = createSnapshot(), bridge = createMusicBridge()
@@ -65,26 +64,23 @@ test('isolated strengths proportional, bands independent, cadence peak variation
   }
   assert.equal(onsetEnvelope(-1),0);assert.equal(onsetEnvelope(3),0)
 })
-test('sun energy is monotonic, constant energy never pulses; reduced motion and terrain clamp remain safe', () => {
+test('sun energy is monotonic, constant energy never pulses; reduced motion stays safe', () => {
   let previous=0
   for(const energy of [.001,.1,.3,.6,1]) {
-    const { snapshot, bridge }=setup(), p=createMusicPilot(), j=createJourney(), signal=silentSignal()
+    const { snapshot, bridge }=setup(), p=createMusicPilot()
     snapshot.energy.linear.bass=energy;snapshot.context.intensityTarget=energy
-    for(let i=0;i<240;i++) {const now=1+i/60;snapshot.timestamp=now*1000;bridge.publish(snapshot);updateMusicPilot(p,bridge.reader,'candidate',1/60,now,1,false);updateJourney(j,signal,1,false,1/60,now*1000,10,p)}
-    assert.equal(p.low,0);assert.ok(p.speed>=previous);previous=p.speed;assert.ok(j.distance<=10);assert.ok(j.distance>=0)
-    updateMusicPilot(p,bridge.reader,'candidate',1/60,5.1,0,false);updateJourney(j,signal,0,false,1/60,5100,10,p);assert.equal(j.speed,0)
-    updateMusicPilot(p,bridge.reader,'candidate',1/60,5.1,1,true);updateJourney(j,signal,1,true,1/60,5100,10,p);assert.equal(j.speed,0);assert.equal(p.low,0)
+    for(let i=0;i<240;i++) {const now=1+i/60;snapshot.timestamp=now*1000;bridge.publish(snapshot);updateMusicPilot(p,bridge.reader,'candidate',1/60,now,1,false);}
+    assert.equal(p.low,0);assert.ok(p.speed>=previous);previous=p.speed;
+    updateMusicPilot(p,bridge.reader,'candidate',1/60,5.1,0,false);
+    updateMusicPilot(p,bridge.reader,'candidate',1/60,5.1,1,true);assert.equal(p.low,0)
   }
 })
-test('profile blends preserve one distance integrator, partial gain scales effects, and format priming is inactive', () => {
-  const { snapshot, bridge }=setup(), p=createMusicPilot(), j=createJourney(), signal=silentSignal()
+test('partial gain scales effects, and format priming is inactive', () => {
+  const { snapshot, bridge }=setup(), p=createMusicPilot()
   snapshot.context.intensityTarget=.5;snapshot.energy.linear.bass=.5
-  let last=0
   for(let i=1;i<600;i++) {
     const now=1+i/60;snapshot.timestamp=now*1000;bridge.publish(snapshot)
     updateMusicPilot(p,bridge.reader,i%120<60?'legacy':'candidate',1/60,now,1,false)
-    updateJourney(j,signal,1,false,1/60,now*1000,Infinity,p)
-    assert.ok(j.distance>=last);assert.ok(j.distance-last<=24/60+1e-9);last=j.distance
   }
   snapshot.onsets.primed=false;snapshot.fftSize=4096;snapshot.sampleRate=96000;snapshot.timestamp=12000;bridge.publish(snapshot)
   assert.equal(bridge.reader.read().status,'priming');assert.equal(bridge.reader.read().fftSize,4096)

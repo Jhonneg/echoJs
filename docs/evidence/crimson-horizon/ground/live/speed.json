@@ -1,0 +1,537 @@
+{
+ "mode": "speed",
+ "source": "Production build of a throwaway copy, fresh headless Brave profiles. Generated audio only, analysed by the app and stepped frame by frame.",
+ "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2)",
+ "base": "HEAD",
+ "speed": [
+  {
+   "size": "1600 × 900",
+   "quality": "standard",
+   "state": "rest",
+   "new": {
+    "gpuMedian": 3.35,
+    "gpu95": 3.86,
+    "cpuMedian": 0.9,
+    "frames": 60
+   },
+   "base": {
+    "gpuMedian": 1.79,
+    "gpu95": 2.02,
+    "cpuMedian": 0.3,
+    "frames": 60
+   },
+   "timesBase": 1.87,
+   "story": {
+    "at": 90,
+    "distance": 75.99999999999989,
+    "charge": 0,
+    "open": 0,
+    "torn": 0,
+    "burn": 0,
+    "front": 999924,
+    "up": false
+   }
+  },
+  {
+   "size": "1600 × 900",
+   "quality": "standard",
+   "state": "build",
+   "new": {
+    "gpuMedian": 3.01,
+    "gpu95": 3.23,
+    "cpuMedian": 0.9,
+    "frames": 60
+   },
+   "base": {
+    "gpuMedian": 1.53,
+    "gpu95": 1.73,
+    "cpuMedian": 0.2,
+    "frames": 60
+   },
+   "timesBase": 1.97,
+   "story": {
+    "at": 906,
+    "distance": 402.3999999999973,
+    "charge": 0.5918353776321629,
+    "open": 0,
+    "torn": 0,
+    "burn": 0.11353696055793973,
+    "front": 999597.6,
+    "up": false
+   }
+  },
+  {
+   "size": "1600 × 900",
+   "quality": "standard",
+   "state": "drop",
+   "new": {
+    "gpuMedian": 3.47,
+    "gpu95": 3.85,
+    "cpuMedian": 1,
+    "frames": 60
+   },
+   "base": {
+    "gpuMedian": 1.55,
+    "gpu95": 1.73,
+    "cpuMedian": 0.2,
+    "frames": 60
+   },
+   "timesBase": 2.2,
+   "story": {
+    "at": 1086,
+    "distance": 474.3999999999958,
+    "charge": 0,
+    "open": 1,
+    "torn": 1,
+    "burn": 1,
+    "front": -1000474.4,
+    "up": true
+   }
+  },
+  {
+   "size": "1600 × 900",
+   "quality": "standard",
+   "state": "open",
+   "new": {
+    "gpuMedian": 3.76,
+    "gpu95": 4.18,
+    "cpuMedian": 1,
+    "frames": 60
+   },
+   "base": {
+    "gpuMedian": 1.54,
+    "gpu95": 1.73,
+    "cpuMedian": 0.2,
+    "frames": 60
+   },
+   "timesBase": 2.43,
+   "story": {
+    "at": 1242,
+    "distance": 536.7999999999943,
+    "charge": 0,
+    "open": 1,
+    "torn": 1,
+    "burn": 1,
+    "front": -1000536.8,
+    "up": true
+   }
+  },
+  {
+   "size": "1600 × 900",
+   "quality": "standard",
+   "state": "open, playing alone",
+   "frames": 90,
+   "lateFrames": {
+    "new": 0,
+    "base": 0
+   }
+  },
+  {
+   "size": "1600 × 900",
+   "quality": "low",
+   "state": "rest",
+   "new": {
+    "gpuMedian": 1.87,
+    "gpu95": 8.63,
+    "cpuMedian": 0.8,
+    "frames": 60
+   },
+   "base": {
+    "gpuMedian": 1.09,
+    "gpu95": 2.2,
+    "cpuMedian": 0.2,
+    "frames": 60
+   },
+   "timesBase": 1.71,
+   "story": {
+    "at": 90,
+    "distance": 75.99999999999989,
+    "charge": 0,
+    "open": 0,
+    "torn": 0,
+    "burn": 0,
+    "front": 999924,
+    "up": false
+   }
+  },
+  {
+   "size": "1600 × 900",
+   "quality": "low",
+   "state": "build",
+   "new": {
+    "gpuMedian": 1.67,
+    "gpu95": 1.91,
+    "cpuMedian": 0.7,
+    "frames": 60
+   },
+   "base": {
+    "gpuMedian": 0.94,
+    "gpu95": 0.94,
+    "cpuMedian": 0.2,
+    "frames": 60
+   },
+   "timesBase": 1.78,
+   "story": {
+    "at": 906,
+    "distance": 402.3999999999973,
+    "charge": 0.5918353776321629,
+    "open": 0,
+    "torn": 0,
+    "burn": 0.11353696055793973,
+    "front": 999597.6,
+    "up": false
+   }
+  },
+  {
+   "size": "1600 × 900",
+   "quality": "low",
+   "state": "drop",
+   "new": {
+    "gpuMedian": 2.02,
+    "gpu95": 2.29,
+    "cpuMedian": 0.8,
+    "frames": 60
+   },
+   "base": {
+    "gpuMedian": 0.94,
+    "gpu95": 0.96,
+    "cpuMedian": 0.2,
+    "frames": 60
+   },
+   "timesBase": 2.14,
+   "story": {
+    "at": 1086,
+    "distance": 474.3999999999958,
+    "charge": 0,
+    "open": 1,
+    "torn": 1,
+    "burn": 1,
+    "front": -1000474.4,
+    "up": true
+   }
+  },
+  {
+   "size": "1600 × 900",
+   "quality": "low",
+   "state": "open",
+   "new": {
+    "gpuMedian": 2.23,
+    "gpu95": 2.43,
+    "cpuMedian": 0.9,
+    "frames": 60
+   },
+   "base": {
+    "gpuMedian": 0.94,
+    "gpu95": 0.98,
+    "cpuMedian": 0.2,
+    "frames": 60
+   },
+   "timesBase": 2.37,
+   "story": {
+    "at": 1242,
+    "distance": 536.7999999999943,
+    "charge": 0,
+    "open": 1,
+    "torn": 1,
+    "burn": 1,
+    "front": -1000536.8,
+    "up": true
+   }
+  },
+  {
+   "size": "1600 × 900",
+   "quality": "low",
+   "state": "open, playing alone",
+   "frames": 90,
+   "lateFrames": {
+    "new": 0,
+    "base": 0
+   }
+  },
+  {
+   "size": "1600 × 900",
+   "quality": "high",
+   "state": "rest",
+   "new": {
+    "gpuMedian": 3.56,
+    "gpu95": 3.66,
+    "cpuMedian": 0.8,
+    "frames": 60
+   },
+   "base": {
+    "gpuMedian": 1.77,
+    "gpu95": 1.82,
+    "cpuMedian": 0.2,
+    "frames": 60
+   },
+   "timesBase": 2.01,
+   "story": {
+    "at": 90,
+    "distance": 75.99999999999989,
+    "charge": 0,
+    "open": 0,
+    "torn": 0,
+    "burn": 0,
+    "front": 999924,
+    "up": false
+   }
+  },
+  {
+   "size": "1600 × 900",
+   "quality": "high",
+   "state": "build",
+   "new": {
+    "gpuMedian": 3.03,
+    "gpu95": 3.21,
+    "cpuMedian": 0.8,
+    "frames": 60
+   },
+   "base": {
+    "gpuMedian": 1.53,
+    "gpu95": 1.69,
+    "cpuMedian": 0.2,
+    "frames": 60
+   },
+   "timesBase": 1.97,
+   "story": {
+    "at": 906,
+    "distance": 402.3999999999973,
+    "charge": 0.5918353776321629,
+    "open": 0,
+    "torn": 0,
+    "burn": 0.11353696055793973,
+    "front": 999597.6,
+    "up": false
+   }
+  },
+  {
+   "size": "1600 × 900",
+   "quality": "high",
+   "state": "drop",
+   "new": {
+    "gpuMedian": 3.49,
+    "gpu95": 4.07,
+    "cpuMedian": 1,
+    "frames": 60
+   },
+   "base": {
+    "gpuMedian": 1.55,
+    "gpu95": 1.93,
+    "cpuMedian": 0.3,
+    "frames": 60
+   },
+   "timesBase": 2.24,
+   "story": {
+    "at": 1086,
+    "distance": 474.3999999999958,
+    "charge": 0,
+    "open": 1,
+    "torn": 1,
+    "burn": 1,
+    "front": -1000474.4,
+    "up": true
+   }
+  },
+  {
+   "size": "1600 × 900",
+   "quality": "high",
+   "state": "open",
+   "new": {
+    "gpuMedian": 3.84,
+    "gpu95": 4.69,
+    "cpuMedian": 0.9,
+    "frames": 60
+   },
+   "base": {
+    "gpuMedian": 1.54,
+    "gpu95": 1.96,
+    "cpuMedian": 0.2,
+    "frames": 60
+   },
+   "timesBase": 2.46,
+   "story": {
+    "at": 1242,
+    "distance": 536.7999999999943,
+    "charge": 0,
+    "open": 1,
+    "torn": 1,
+    "burn": 1,
+    "front": -1000536.8,
+    "up": true
+   }
+  },
+  {
+   "size": "1600 × 900",
+   "quality": "high",
+   "state": "open, playing alone",
+   "frames": 90,
+   "lateFrames": {
+    "new": 0,
+    "base": 0
+   }
+  },
+  {
+   "size": "1920 × 1080",
+   "quality": "standard",
+   "state": "rest",
+   "new": {
+    "gpuMedian": 3.74,
+    "gpu95": 4.22,
+    "cpuMedian": 0.8,
+    "frames": 60
+   },
+   "base": {
+    "gpuMedian": 2.11,
+    "gpu95": 2.47,
+    "cpuMedian": 0.2,
+    "frames": 60
+   },
+   "timesBase": 1.77,
+   "story": {
+    "at": 90,
+    "distance": 75.99999999999989,
+    "charge": 0,
+    "open": 0,
+    "torn": 0,
+    "burn": 0,
+    "front": 999924,
+    "up": false
+   }
+  },
+  {
+   "size": "1920 × 1080",
+   "quality": "standard",
+   "state": "build",
+   "new": {
+    "gpuMedian": 4.02,
+    "gpu95": 6.82,
+    "cpuMedian": 1.1,
+    "frames": 60
+   },
+   "base": {
+    "gpuMedian": 2.11,
+    "gpu95": 3.41,
+    "cpuMedian": 0.2,
+    "frames": 60
+   },
+   "timesBase": 1.82,
+   "story": {
+    "at": 906,
+    "distance": 402.3999999999973,
+    "charge": 0.5918353776321629,
+    "open": 0,
+    "torn": 0,
+    "burn": 0.11353696055793973,
+    "front": 999597.6,
+    "up": false
+   }
+  },
+  {
+   "size": "1920 × 1080",
+   "quality": "standard",
+   "state": "drop",
+   "new": {
+    "gpuMedian": 4.59,
+    "gpu95": 5.73,
+    "cpuMedian": 1.2,
+    "frames": 60
+   },
+   "base": {
+    "gpuMedian": 2.13,
+    "gpu95": 3.12,
+    "cpuMedian": 0.2,
+    "frames": 60
+   },
+   "timesBase": 2.09,
+   "story": {
+    "at": 1086,
+    "distance": 474.3999999999958,
+    "charge": 0,
+    "open": 1,
+    "torn": 1,
+    "burn": 1,
+    "front": -1000474.4,
+    "up": true
+   }
+  },
+  {
+   "size": "1920 × 1080",
+   "quality": "standard",
+   "state": "open",
+   "new": {
+    "gpuMedian": 4.65,
+    "gpu95": 4.77,
+    "cpuMedian": 1.1,
+    "frames": 60
+   },
+   "base": {
+    "gpuMedian": 2.13,
+    "gpu95": 2.36,
+    "cpuMedian": 0.2,
+    "frames": 60
+   },
+   "timesBase": 2.18,
+   "story": {
+    "at": 1242,
+    "distance": 536.7999999999943,
+    "charge": 0,
+    "open": 1,
+    "torn": 1,
+    "burn": 1,
+    "front": -1000536.8,
+    "up": true
+   }
+  },
+  {
+   "size": "1920 × 1080",
+   "quality": "standard",
+   "state": "open, playing alone",
+   "frames": 90,
+   "lateFrames": {
+    "new": 0,
+    "base": 0
+   }
+  }
+ ],
+ "tookSeconds": 47,
+ "checks": [
+  "pass  drawn by the graphics card (ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2))",
+  "pass  1600 × 900 standard rest was timed (60 and 60 frames)",
+  "pass  1600 × 900 standard rest leaves room for 60 frames a second (GPU 3.35 ms, slowest 5% 3.86 ms; before 1.79 and 2.02 ms; 1.87 times as long)",
+  "pass  1600 × 900 standard build was timed (60 and 60 frames)",
+  "pass  1600 × 900 standard build leaves room for 60 frames a second (GPU 3.01 ms, slowest 5% 3.23 ms; before 1.53 and 1.73 ms; 1.97 times as long)",
+  "pass  1600 × 900 standard drop was timed (60 and 60 frames)",
+  "pass  1600 × 900 standard drop leaves room for 60 frames a second (GPU 3.47 ms, slowest 5% 3.85 ms; before 1.55 and 1.73 ms; 2.2 times as long)",
+  "pass  1600 × 900 standard open was timed (60 and 60 frames)",
+  "pass  1600 × 900 standard open leaves room for 60 frames a second (GPU 3.76 ms, slowest 5% 4.18 ms; before 1.54 and 1.73 ms; 2.43 times as long)",
+  "pass  1600 × 900 standard keeps up at 60 frames a second (0 of 90 frames late, 0 before)",
+  "pass  1600 × 900 low rest was timed (60 and 60 frames)",
+  "pass  1600 × 900 low rest leaves room for 60 frames a second (GPU 1.87 ms, slowest 5% 8.63 ms; before 1.09 and 2.2 ms; 1.71 times as long)",
+  "pass  1600 × 900 low build was timed (60 and 60 frames)",
+  "pass  1600 × 900 low build leaves room for 60 frames a second (GPU 1.67 ms, slowest 5% 1.91 ms; before 0.94 and 0.94 ms; 1.78 times as long)",
+  "pass  1600 × 900 low drop was timed (60 and 60 frames)",
+  "pass  1600 × 900 low drop leaves room for 60 frames a second (GPU 2.02 ms, slowest 5% 2.29 ms; before 0.94 and 0.96 ms; 2.14 times as long)",
+  "pass  1600 × 900 low open was timed (60 and 60 frames)",
+  "pass  1600 × 900 low open leaves room for 60 frames a second (GPU 2.23 ms, slowest 5% 2.43 ms; before 0.94 and 0.98 ms; 2.37 times as long)",
+  "pass  1600 × 900 low keeps up at 60 frames a second (0 of 90 frames late, 0 before)",
+  "pass  1600 × 900 high rest was timed (60 and 60 frames)",
+  "pass  1600 × 900 high rest leaves room for 60 frames a second (GPU 3.56 ms, slowest 5% 3.66 ms; before 1.77 and 1.82 ms; 2.01 times as long)",
+  "pass  1600 × 900 high build was timed (60 and 60 frames)",
+  "pass  1600 × 900 high build leaves room for 60 frames a second (GPU 3.03 ms, slowest 5% 3.21 ms; before 1.53 and 1.69 ms; 1.97 times as long)",
+  "pass  1600 × 900 high drop was timed (60 and 60 frames)",
+  "pass  1600 × 900 high drop leaves room for 60 frames a second (GPU 3.49 ms, slowest 5% 4.07 ms; before 1.55 and 1.93 ms; 2.24 times as long)",
+  "pass  1600 × 900 high open was timed (60 and 60 frames)",
+  "pass  1600 × 900 high open leaves room for 60 frames a second (GPU 3.84 ms, slowest 5% 4.69 ms; before 1.54 and 1.96 ms; 2.46 times as long)",
+  "pass  1600 × 900 high keeps up at 60 frames a second (0 of 90 frames late, 0 before)",
+  "pass  1920 × 1080 standard rest was timed (60 and 60 frames)",
+  "pass  1920 × 1080 standard rest leaves room for 60 frames a second (GPU 3.74 ms, slowest 5% 4.22 ms; before 2.11 and 2.47 ms; 1.77 times as long)",
+  "pass  1920 × 1080 standard build was timed (60 and 60 frames)",
+  "pass  1920 × 1080 standard build leaves room for 60 frames a second (GPU 4.02 ms, slowest 5% 6.82 ms; before 2.11 and 3.41 ms; 1.82 times as long)",
+  "pass  1920 × 1080 standard drop was timed (60 and 60 frames)",
+  "pass  1920 × 1080 standard drop leaves room for 60 frames a second (GPU 4.59 ms, slowest 5% 5.73 ms; before 2.13 and 3.12 ms; 2.09 times as long)",
+  "pass  1920 × 1080 standard open was timed (60 and 60 frames)",
+  "pass  1920 × 1080 standard open leaves room for 60 frames a second (GPU 4.65 ms, slowest 5% 4.77 ms; before 2.13 and 2.36 ms; 2.18 times as long)",
+  "pass  1920 × 1080 standard keeps up at 60 frames a second (0 of 90 frames late, 0 before)"
+ ],
+ "problems": []
+}

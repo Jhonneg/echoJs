@@ -1581,3 +1581,15 @@ The flying dragon is a separate file from the city, so the city appears first an
 The owner skipped the clip and chose to build the planet, tide and wave directly in Delirium, without the large storm from the second stills and without a separate page.
 
 Many songs cut the bass before a drop and show no build-up in the analysis, as Nocturne's dragon found. So a stretch without bass also draws the tide out, and a song without drops still gets a slow visit from the planet. Waves are kept rare so they stay special.
+
+## 2026-12-27 — Crimson Horizon's ground breaks apart, straight in the app
+
+The owner approved the clip and skipped the separate development page. The landscape keeps its name, card and key 4, but its valley, sky and drawing steps are new.
+
+- **Light enough to run live:** the clip's rock had far too many triangles. The floor now repeats every 134.4 m, so 91 slabs broken once in Blender cover any journey. They draw together, and the rock's fine detail comes from a baked stone texture and precomputed noise.
+- **Whole until it breaks:** each slab has an exact shape for closed ground and a broken one for when its sides show. The outlines differ by up to 1.4 m at the deepest notches. Stills of the ground closing showed no visible change.
+- **Songs without a drop:** a long loud section opens the ground slowly for up to a minute, as with Delirium's planet.
+- **Rare on purpose:** the owner tried it and said the ground exploded too often. Drops can be detected every 6 s, and each one opened it. It now rests for 60 s after closing, or 30 s when a clear build leads to the drop.
+- **Reduced motion** keeps the ground whole and the flight still. Only the sun warms, over several seconds.
+
+The owner then approved deleting the old valley's code, tests and scripts, as with Nocturne's alley. They remain in Git at `53ec472`. The music code in `musicPilot.ts` stays because Lavender Peaks and Redline use it.

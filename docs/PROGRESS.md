@@ -4,9 +4,41 @@ Owner workflow from 2026-12-17 onward — commit each completed task locally. Pu
 
 On 2026-12-24 the 39 unpushed commits were regrouped into 13 with identical final files, and the hashes in these docs were updated to match. For checks made before that, a hash names the commit that now holds the version that was tested. Several smaller commits may be folded into it, so its test count can differ from the one recorded.
 
-On 2026-12-27 the 21 unpushed commits were regrouped into 5 the same way, with the same files and updated hashes.
+On 2026-12-27 the 21 unpushed commits were regrouped into 5 the same way, with the same files and updated hashes. Later that day the next 16 became 6.
 
-## Crimson Horizon · CH02 clip, the ground opens and closes — AWAITING OWNER REVIEW — 2026-12-27
+## Crimson Horizon · The ground breaks apart, live in the app — AWAITING OWNER REVIEW — 2026-12-27
+
+[Video, 17 s with sound](evidence/crimson-horizon/ground/live/valley.mp4) · [Through the song](evidence/crimson-horizon/ground/live/song.jpg) · [In the app, playing a file](evidence/crimson-horizon/ground/live/app.jpg) · [Sizes and quality settings](evidence/crimson-horizon/ground/live/sizes.jpg)
+
+The owner approved the clip with "yes, build the live version straight into the app". Crimson Horizon now is that valley ([what responds to what](MOTION.md#crimson-horizon--the-ground-breaks-apart-2026-12-27)). The sun pulse, constellations, mouse movement, palette and 24 m/s straight flight carry over.
+
+**Fixed while finishing it**
+
+- **Slabs in the flight path:** slabs that hang above the path passed through the view if the ground opened or closed as they came near. They now wait until they have passed, and a test flies ten songs to check it.
+- **Flashing:** the first live version reached 54% of a 10° view, against a limit of 25%. Rock close to the view is now dimmer and rosier. The test song reaches 18.2% for brightness and 17.0% for saturated red, and a harsh 174 bpm case 3.9% and 7.9% ([figures](evidence/crimson-horizon/ground/live/flash.json)).
+
+**After the owner's first try:** "ground exploding too often". Every detected drop opened the ground, up to 29 times in four minutes in a simulation with a drop every 8 s. It now rests for 60 s after closing, or 30 s before a drop with a clear build, and opens 3 to 6 times in the same simulations ([rules](MOTION.md#crimson-horizon--the-ground-breaks-apart-2026-12-27)). Rechecked: tests, stills and flashing. The video shows the earlier timing, where a second drop reopened the ground at once. Not heard yet with the owner's music.
+
+**GPU time on the GTX 1660 SUPER** is about twice the old valley's, with no late frames ([all sizes](evidence/crimson-horizon/ground/live/speed.json)):
+
+| With the ground open | Before | Now |
+| --- | --- | --- |
+| 1600 × 900 Low | 0.94 ms | 2.23 ms |
+| 1600 × 900 Standard | 1.54 ms | 3.76 ms |
+| 1600 × 900 High | 1.54 ms | 3.84 ms |
+| 1920 × 1080 Standard | 2.13 ms | 4.65 ms |
+
+**Files:** the new scene is in `src/scenes/crimson-horizon/`, with the slabs and stone texture (2.7 MB) in `public/models/crimson-horizon/`. New: `scripts/crimson-slabs.ts` and `.py`, `scripts/verify-crimson-valley.ts` and `tests/crimsonGroundBreaks.test.ts`. Also changed: Options help, README, the picker picture and the audio lab's Crimson preview. The owner approved deleting the old valley's unused code: 4 modules, the comparison page, 21 scripts and 4 test files.
+
+**Passed:** typecheck, lint, build, `npm test` (483 passed, plus the two known VC01 and VC01b misses), every mode of the new script, `verify-dropouts.ts` on Standard and Low, `verify-landscape-cards.ts`, and the production build playing the generated song (1,313 frames, none late, no page errors).
+
+**Failed:** `verify-audio-lab.ts` stops on a typing error inside the script (line 130). The commit before this one fails the same way. The lab's Crimson preview was checked separately and opens and closes without errors.
+
+**Not run:** the owner's own music, tab sharing, a normal browser window, real phones and a weaker graphics card.
+
+Next action is the owner's review.
+
+## Crimson Horizon · CH02 clip, the ground opens and closes — APPROVED BY OWNER — 2026-12-27
 
 [Clip, 28 s with sound](evidence/crimson-horizon/ground/clip/clip.mp4) · [Six moments](evidence/crimson-horizon/ground/clip/moments.jpg)
 
@@ -28,7 +60,7 @@ The owner found the second still confusing and asked for the video, which approv
 
 Not checked: real music, real-time speed, GPU time, Low quality, portrait, reduced motion. The clip was drawn frame by frame, so it says nothing about live speed. The live version needs much lighter pieces.
 
-Next action is the owner's review. The live version (CH03) is not approved.
+The owner approved the clip and asked for the live version, above.
 
 ## Crimson Horizon · CH01 stills, the ground breaks apart — REVIEWED BY OWNER — 2026-12-27
 

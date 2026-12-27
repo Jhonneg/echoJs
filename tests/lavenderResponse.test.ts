@@ -157,7 +157,7 @@ test('Lavender retains its MI input alongside the migrated Bloom and existing Cr
     assert.doesNotMatch(source,/AudioSignal|signal\.(fast|slow|transient|flux|intensity|sixBands)|signal=\{/)
   }
   assert.match(app,/<BloomScene[^>]*musicFeatures=\{analysis.musicFeatures!\}/)
-  assert.match(app,/<CrimsonHorizonScene.*signal=\{analysis.signal\}/)
+  assert.match(app,/<CrimsonHorizonScene[^>]*musicFeatures=\{analysis.musicFeatures!\}/)
 })
 
 test('the Lavender pulse keeps the Redline sun rhythm on rapid kicks, held bass and release', () => {

@@ -8,14 +8,14 @@ export function updateViewMotion(view: ReturnType<typeof createViewMotion>, targ
   view.y = reducedMotion ? 0 : view.y + (clamp(target.y) * VIEW_LIMITS.y - view.y) * mix
 }
 
-// One gentle cycle per 12 seconds of steady travel. Logical distance stays
-// continuous when the terrain rebases, and bass only changes the radius.
-export const SUN_HEIGHT = 11
-export function hoveringSunY(distance: number, reducedMotion: boolean) {
-  return reducedMotion ? SUN_HEIGHT : SUN_HEIGHT + .38 * Math.sin(2 * Math.PI * (distance % 288) / 288)
+// One gentle cycle per 12 seconds of steady travel. Bass only changes the sun's size.
+const SUN_LIFT = 6.6 * Math.PI / 180, HOVER = .25 * Math.PI / 180
+export function hoverAngle(distance: number, reducedMotion: boolean) {
+  return reducedMotion ? SUN_LIFT : SUN_LIFT + HOVER * Math.sin(2 * Math.PI * (distance % 288) / 288)
 }
 
-export function haloY(sunY: number, cameraY: number) {
-  // The halo is 99 units away and the sun is 88. Project along the same ray.
-  return sunY + (sunY - cameraY) / 8
+/** 42 degrees tall, and taller on narrow screens so the whole sun still fits. */
+export function fieldOfView(aspect: number) {
+  const narrowest = Math.tan(14.5 * Math.PI / 180)
+  return Math.max(42, 2 * Math.atan(narrowest / Math.max(.2, aspect)) * 180 / Math.PI)
 }

@@ -1,3 +1,4 @@
+import { air } from './rock.ts'
 // Both passes use the same circular clock and smooth noise. Sample direction
 // vectors around the limb so there is no discontinuity at the polar seam.
 export const solarNoise = `
@@ -23,6 +24,9 @@ float field(vec2 p) {
 }
 `
 
+// The disc's half width in the sky, in radians, and how far away it is drawn.
+export const SUN_SIZE = 10.5 * Math.PI / 180, SUN_AWAY = 420
+
 const solar = solarNoise + `
 uniform float phase;
 uniform float ignition;
@@ -30,7 +34,8 @@ uniform float pulse;
 varying vec3 vLocal;
 `
 
-export const sunFragment = solar + `
+export const sunFragment = solar + air + `
+varying vec3 vWorld;
 uniform float activity;
 vec2 vortex(vec2 p, vec2 center, float spin) {
   vec2 offset=p-center;
@@ -42,7 +47,7 @@ void main() {
   vec3 n=normalize(vLocal);
   vec2 p=n.xy;
   // The visible tangent lies slightly ahead of the sphere's equator.
-  float edge=max(0.,n.z-.105);
+  float edge=max(0.,n.z-${Math.sin(SUN_SIZE).toFixed(3)});
   float rim=exp(-18.*edge);
   vec3 color=vec3(.006,.0006,.004)+vec3(.12,.001,.015)*exp(-5.*edge);
   if(ignition>.001) {
@@ -70,6 +75,10 @@ void main() {
     color=mix(color,plasma*(.84+.3*activity+.18*pulse),reveal);
   }
   color+=vec3(1.,.095,.23)*rim;
+  color*=mix(vec3(1.),vec3(1.6,1.75,1.),ignition);
+  // Its foot sinks into the haze on the horizon.
+  vec3 ray=normalize(vWorld-cameraPosition);
+  color=mix(color,airColour(ray),ray.y>0. ? .85*exp(-34.*ray.y) : mix(.85,1.,min(1.,-60.*ray.y)));
   gl_FragColor=vec4(color,1.);
   #include <colorspace_fragment>
 }`
@@ -122,7 +131,7 @@ void main() {
   float light=halo+flame+loops+rim+bead*2.;
   float white=clamp(.7*rim+.13*loops+bead*2.2+.025*flame,0.,1.);
   vec3 color=mix(vec3(.54,.0006,.036),vec3(1.,.012,.09),min(1.,flame+loops+rim));
-  color=mix(color,vec3(1.,.84,.91),white);
+  color=mix(color,vec3(1.,.84,.91),white)*(1.+.15*ignition);
   gl_FragColor=vec4(color,min(1.,light)*(1.-smoothstep(1.28,2.,d)));
   #include <colorspace_fragment>
 }`

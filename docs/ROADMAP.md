@@ -271,7 +271,7 @@ Stop for owner review after each step:
 
 ## Crimson Horizon — The Sun Pulls the Ground Apart
 
-Saved at the owner's request on 2026-12-27. CH01 and CH02 were approved the same day and are made. The clip awaits review. CH03 and CH04 are not approved.
+Saved at the owner's request on 2026-12-27. The owner approved the stills, the clip and then building it straight into the app, all on the same day. It is live and awaits their review.
 
 **Idea:** the eclipse stays and the valley becomes the event. On a drop the dark sun catches fire, and huge slabs of the valley floor tear loose along the glowing veins and rise towards it.
 
@@ -304,8 +304,7 @@ Stop for owner review after each step:
 
 - **CH01 Stills.** The calm valley and the moment after the drop, from the same viewpoint. Made: [calm](evidence/crimson-horizon/ground/calm.jpg), [after the drop](evidence/crimson-horizon/ground/drop.jpg).
 - **CH02 Clip.** One build-up, drop and settling, with generated music. Made: [clip](evidence/crimson-horizon/ground/clip/clip.mp4).
-- **CH03 Live.** On a development page, with today's Crimson Horizon untouched. Compare GPU time with today's on the same machine and measure flashing.
-- **CH04 Switch over** in the app, with help text, landscape card, Low quality, portrait and reduced motion.
+- **CH03 and CH04 Live in the app.** The owner skipped the development page, so both became one step. Made: [video](evidence/crimson-horizon/ground/live/valley.mp4), [how it responds](MOTION.md#crimson-horizon--the-ground-breaks-apart-2026-12-27).
 
 ## Nocturne — Industrial Crossing
 
