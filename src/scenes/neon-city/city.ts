@@ -6,7 +6,7 @@ import { CAR_LENGTH, FLIGHTS, MAX_GROUPS, TRAINS, breath, playLevel, restLevel, 
 import { glowOf, rollRadius, ROLL_SECONDS, type CityMusic } from './music'
 import { DOES, cityUniforms, facadeMaterial, neonMaterial, rainMaterial, roofShader, skyMaterial, structureMaterial, trafficMaterial, trainMaterial } from './materials'
 import { rainStreaks, RAIN_COUNT } from './rain'
-import { EYE_HEIGHT, viewFor } from './view'
+import { leanFrom, viewFor } from './view'
 
 const behaviour = (group: string) => group.startsWith('STRIP') ? DOES.edge : group.startsWith('HALO') ? DOES.halo : group === 'RING' ? DOES.comet : group === 'ZZZ' ? DOES.sleep : group === 'TWK' ? DOES.mast : group === 'DRAGON' ? DOES.dragon : DOES.plain
 const mix = (a: number, b: number, k: number) => a + (b - a) * k
@@ -66,15 +66,15 @@ export function createCity(model: Object3D, person: Object3D, quality: GraphicsQ
   const reflect = roof.onBeforeRender
   roof.onBeforeRender = (...pass) => { const raining = rain.visible; rain.visible = false; reflect.apply(roof, pass); rain.visible = raining }
 
-  let drawn: { width: number, height: number, camera: PerspectiveCamera | null } = { width: 0, height: 0, camera: null }
+  let drawn: { width: number, height: number, camera: PerspectiveCamera | null } = { width: 0, height: 0, camera: null }, facing = viewFor(16 / 9)
   return {
     group,
     /** Fit the view to the window. Sizes are in drawn pixels. */
     fit(camera: PerspectiveCamera, width: number, height: number) {
       if (width === drawn.width && height === drawn.height && camera === drawn.camera) return
       drawn = { width, height, camera }
-      const aspect = width / height, view = viewFor(aspect), rad = Math.PI / 180
-      camera.position.set(0, EYE_HEIGHT, 0); camera.rotation.set(view.pitch * rad, -view.yaw * rad, 0, 'YXZ'); camera.fov = view.fov; camera.aspect = aspect; camera.zoom = 1; camera.near = .3; camera.far = 3000; camera.updateProjectionMatrix()
+      const aspect = width / height, view = facing = viewFor(aspect), rad = Math.PI / 180
+      camera.fov = view.fov; camera.aspect = aspect; camera.zoom = 1; camera.near = .3; camera.far = 3000; camera.updateProjectionMatrix()
       figure.position.set(view.figureX, 0, view.figureZ)
       const { scale, most } = REFLECTION[quality], k = Math.min(scale, most / Math.max(width, height)), w = Math.max(64, Math.round(width * k)), h = Math.max(64, Math.round(height * k))
       mirror.setSize(w, h); wet.uniforms.texel.value.set(1 / w, 1 / h)
@@ -82,6 +82,10 @@ export function createCity(model: Object3D, person: Object3D, quality: GraphicsQ
       const tall = Math.tan(view.fov / 2 * rad)
       rainLook.uniforms.spread.value = tall * aspect * 1.15; rainLook.uniforms.turn.value = view.yaw * rad
       rainLook.uniforms.screen.value.set(2 * tall / height, 0, 1 / width, 1 / height)
+    },
+    /** Stand where the mouse leads; `at` runs from -1 to 1 each way. */
+    lean(camera: PerspectiveCamera, at: { x: number, y: number }) {
+      const spot = leanFrom(facing, at); camera.position.set(spot.x, spot.y, spot.z); camera.rotation.set(spot.pitch, spot.turn, 0, 'YXZ')
     },
     /** Move everything that moves without music. `still` holds it all, without rain. `glow` is the last frame's blurred picture. */
     rest(seconds: number, still: boolean, glow: Texture) {

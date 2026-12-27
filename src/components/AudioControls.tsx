@@ -1,9 +1,4 @@
 import { paints } from "../scenes/redline/paint";
-import { NocturneLightingControls } from "./NocturneLightingControls";
-import type {
-  NocturneLighting,
-  NocturneLightingMode,
-} from "../scenes/nocturne/lighting";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { createAnalysis } from "../audio/analysis";
 import type { CaptureState } from "../audio/tabCapture";
@@ -23,10 +18,6 @@ type Props = {
   onBloomFloating(value: boolean): void;
   paint: string;
   onPaint: (paint: string) => void;
-  nocturneLightingMode: NocturneLightingMode;
-  onNocturneLightingMode(value: NocturneLightingMode): void;
-  nocturneLighting: NocturneLighting;
-  onNocturneLighting(value: NocturneLighting): void;
   source: "tab" | "file";
   capture: CaptureState;
   local: LocalFileState;
@@ -376,14 +367,6 @@ export function AudioControls(props: Props) {
                     </div>
                   ))}
                 </dl>
-                {props.scene === "nocturne" && (
-                  <NocturneLightingControls
-                    mode={props.nocturneLightingMode}
-                    onMode={props.onNocturneLightingMode}
-                    lighting={props.nocturneLighting}
-                    onChange={props.onNocturneLighting}
-                  />
-                )}
                 {props.scene === "redline" && (
                   <fieldset className="redline-paints">
                     <legend>Body paint</legend>

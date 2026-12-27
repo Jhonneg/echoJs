@@ -22,7 +22,7 @@ Over longer notes, [light spreads through the clouds](docs/evidence/delirium/atm
 | | |
 |---|---|
 | ![Bloom](docs/images/bloom.jpg) | ![Nocturne](docs/images/nocturne.jpg) |
-| **Bloom.** A cracked monolith with a glowing seam floats over a mirror-still lake. Snow-capped ranges rise behind it under green and pink aurora, with glowing rivers in the valleys. Bass fills the sky with aurora light and low hits ripple the lake. A build-up quickens the aurora, darkens the sky and lifts the mist, and the drop breaks into an aurora storm over the land and the lake. The bigger the song gets, the higher, lower and faster the monolith hovers. | **Nocturne.** A rainy industrial crossing at night under a railway bridge, with distant towers. Magenta, cyan and violet lights each answer to a different part of the music. A figure waits by the station, whose warm light grows with the song. Bass hits run down the LAIN sign, and the ring on the BIDU sign spins faster in a build-up. Builds light the street toward you, drops call an express train across the bridge, and the towers slowly fill with light over a whole section. |
+| **Bloom.** A cracked monolith with a glowing seam floats over a mirror-still lake. Snow-capped ranges rise behind it under green and pink aurora, with glowing rivers in the valleys. Bass fills the sky with aurora light and low hits ripple the lake. A build-up quickens the aurora, darkens the sky and lifts the mist, and the drop breaks into an aurora storm over the land and the lake. The bigger the song gets, the higher, lower and faster the monolith hovers. | **Nocturne.** A neon city in the rain, seen from a rooftop where someone waits under an umbrella. Kicks run light up the towers and down the LAIN sign. Snares change the billboards, which advertise ECHO's other landscapes and a cola. Hats turn the rooftop rings and light single rooms, and the melody moves whole floors of windows. A build-up climbs every tower. On a drop a ring of light rolls out to the horizon and the billboards burst into life. Through it all, a neon dragon sleeps on the tallest tower. |
 | ![Lavender Peaks](docs/images/enchanted-lavender.jpg) | ![Crimson Horizon](docs/images/crimson-horizon.jpg) |
 | **Lavender Peaks.** Even in calm songs, soft moonlight filters through the clouds and grows as the music fills out, and a build-up widens the glow behind them. A drop parts the clouds and draws the view into the valley. Mist rolls beneath a rippling aurora as amber fireflies rise in groups. Moonlight sweeps from the snowy peaks into the lavender. Thin clouds cross the steady moon, with silver wisps flowing around its rim. | **Crimson Horizon.** An eclipsed sun hovers above the valley, drifting slowly as it pulses with the bass. Loud sections hold it partly open and light the valley. Plasma curls inward during a build-up while the landscape stays dark. Bass hits light branching veins along the valley floor. Treble accents lift glowing embers above the banks. On a drop the sun ignites and the clouds turn crimson. A red glow lingers on the ridges as the sun settles, and the eclipse returns when the music calms. Four bass beats trace a constellation. It shines for four more, then scatters into stardust as the next one appears. |
 | **Starsector.** The view from an interceptor's cockpit, flying between four destinations: Aurelia, Vesper, Glacialis and The Abyss. Fast rhythms send debris and star trails rushing past, and the dashboard meters follow the music. A build-up charges the hyperdrive, and a big enough drop launches a jump through a tunnel in the colours of the places at each end. Bass hits set off lightning on Aurelia, flashes in Vesper’s nebula, arcs between Glacialis’s crystals and flares around the black hole. In calm music you may catch a rare sight: a passing freighter, a newborn star, a comet breaking apart or a wreck falling into the black hole. | **Redline.** A chase view behind a wedge-shaped sports car on an endless drive at sunset, through golden plains, sandstone mesas, a lake causeway and a pine pass. The car speeds up with the intensity of the music. Bass lights the horizon and expands the sun, kicks dip the car and fire the exhausts, and a drop kicks in turbo, a rear wing and taillight trails. Over a long song the sun sinks into dusk and the headlights come on. You can choose the car's paint. |
@@ -53,15 +53,14 @@ ECHO is a companion to your music, not a player or a streaming service. It does 
 - **Landscape picker** opens picture cards for Nocturne, Bloom, Lavender Peaks, Crimson Horizon, Starsector, Redline, Delirium and Dead Air. Use ‹ › or the ← / → keys to step between landscapes. Keys 1–8 jump straight to one in card order and also work in fullscreen.
 - **Share a tab:** in the browser's picker, choose a tab and turn on *Share tab audio*. Keep playing in that tab. The browser also asks for video; ECHO does not read or show it.
 - **Open audio file:** pick a local file. A small player appears on the scene with Play/Pause/Replay, the elapsed and total time, a position bar to jump within the track (drag it, or focus it and use ← / → for 5 seconds and Home / End) and a volume slider, which changes only what you hear. Space plays and pauses the file, also in fullscreen, unless a button or field has focus.
-- **Colours** change with the landscape. The controls use Bloom's pink, Lavender's periwinkle, Crimson's rose, Nocturne's window cyan, Starsector's HUD cyan, Redline's sunset coral, Delirium's violet and Dead Air's tube green.
+- **Colours** change with the landscape. The controls use Bloom's pink, Lavender's periwinkle, Crimson's rose, Nocturne's neon cyan, Starsector's HUD cyan, Redline's sunset coral, Delirium's violet and Dead Air's tube green.
 - **Status:** above the controls, a dot and a word show what is happening: *Playing*, *Paused*, *Receiving* from a tab, *Waiting for sound* and so on. The dot is filled while sound is flowing. Hover over it, or open Options, for the full sentence. With no source connected nothing is shown. Problems, such as a file that cannot be played or a tab without audio, appear in full with a button to recover. Most can be closed with ×; a problem with the audio analysis itself stays until it is fixed, because the landscape has stopped responding.
-- **Options:** status and *Disconnect* / *Cancel sharing* at the top; then the landscape, whose *how it reacts* heading opens a short list of what each part of the music does, with Nocturne lighting or Redline paint below it; then *Display* with graphics quality. On short screens, such as a phone held sideways, Options opens along the right edge in place of the player and the other controls move beside it:
-  - *High (Nocturne only)* renders Nocturne at up to twice the resolution on high-density screens, with richer rain, reflections and steam. Other landscapes have no High setting yet and use Standard, which Options points out; your choice is kept for when you return to Nocturne.
+- **Options:** status and *Disconnect* / *Cancel sharing* at the top; then the landscape, whose *how it reacts* heading opens a short list of what each part of the music does, with Redline paint below it; then *Display* with graphics quality. On short screens, such as a phone held sideways, Options opens along the right edge in place of the player and the other controls move beside it:
+  - *High (Nocturne only)* renders Nocturne at up to twice the resolution on high-density screens, with more rain, sharper reflections and sharper billboards. Other landscapes have no High setting yet and use Standard, which Options points out; your choice is kept for when you return to Nocturne.
   - *Standard* is the default.
   - *Low* is softer and renders fewer pixels for slower machines.
 - **Landscape options:**
   - *Bloom:* pause or resume the monolith's floating while sharing a tab.
-  - *Nocturne:* switch the lighting from *Audio* to *Manual preview* and set each light group yourself.
   - *Redline:* pick a body paint or a custom colour.
 - In most landscapes, moving the mouse shifts the view slightly.
 - Everything works from the keyboard. Reduced-motion preferences are respected, and silence is handled gracefully (the scenes settle rather than freezing or flashing).
@@ -78,7 +77,7 @@ Built and tested on **desktop Chrome on Linux**. Tab-audio sharing needs a Chrom
 | UI | [React](https://react.dev/) 19 |
 | Graphics | [three.js](https://threejs.org/) with [React Three Fiber](https://r3f.docs.pmnd.rs/), plus custom GLSL shaders |
 | Audio | Web Audio API for analysis, with local analysis code for bands, onsets, music context and song structure (build-ups and drops) |
-| 3D models | [Blender](https://www.blender.org/) 5.3 for Nocturne's street, Starsector's cockpit hull, Redline's car body and wing, Delirium's [coast and skyline](references/delirium/Coast.blend), and Dead Air's room and its light |
+| 3D models | [Blender](https://www.blender.org/) 5.3 for Nocturne's city, Starsector's cockpit hull, Redline's car body and wing, Delirium's [coast and skyline](references/delirium/Coast.blend), and Dead Air's room and its light |
 | Build | [Vite](https://vite.dev/) 8 |
 | Lint / tests | [oxlint](https://oxc.rs/docs/guide/usage/linter), Node's built-in test runner |
 
@@ -110,7 +109,7 @@ Open the address Vite prints (normally <http://127.0.0.1:5173/>), choose a lands
 | `npm test` | Run the unit tests |
 | `npm run fixture` | Generate a synthetic test WAV (add `-- --long` for 45 seconds) |
 
-While the dev server runs, a development-only audio lab is at `/audio-lab.html`. It plays generated test signals through the analysis and shows its values, including an experimental estimate of whether a voice is singing. The lab is not part of the production build. `/neon-city.html` shows the city planned to replace Nocturne's alley, with a generated test song and buttons for your own file or a shared tab.
+While the dev server runs, a development-only audio lab is at `/audio-lab.html`. It plays generated test signals through the analysis and shows its values, including an experimental estimate of whether a voice is singing. The lab is not part of the production build. `/neon-city.html` shows Nocturne alone, with a generated test song and buttons for your own file or a shared tab. The browser checks use it.
 
 ## Project layout
 
@@ -121,7 +120,7 @@ src/
   engine/          shared canvas, camera tilt, quality and performance
   components/      toolbar, player, status and settings UI
   scenes/
-    bloom/  nocturne/  lavender-peaks/  crimson-horizon/  starsector/  redline/  delirium/  dead-air/
+    bloom/  neon-city/ (Nocturne)  lavender-peaks/  crimson-horizon/  starsector/  redline/  delirium/  dead-air/
   dev/             development-only audio lab
 public/models/     3D models exported from Blender
 tests/             unit tests for audio maths and scene logic

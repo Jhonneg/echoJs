@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { BREATH_SECONDS, CAR_LENGTH, MAX_GROUPS, TRAINS, breath, playLevel, restLevel, trainAt } from '../src/scenes/neon-city/idle.ts'
 import { RAIN_COUNT, rainStreaks } from '../src/scenes/neon-city/rain.ts'
-import { viewFor } from '../src/scenes/neon-city/view.ts'
+import { EYE_HEIGHT, LEAN, followMouse, leanFrom, viewFor } from '../src/scenes/neon-city/view.ts'
 import { ADS, PACE, adMoment, createCityMusic, glowOf, updateCityMusic } from '../src/scenes/neon-city/music.ts'
 import { createMusicFeatureStore, type OnsetBand, type OnsetEvent } from '../src/audio/musicFeatures.ts'
 import { createStructure } from '../src/audio/music/structure.ts'
@@ -189,4 +189,21 @@ test("Neon City ads: the TV waits on its colour bars and changes channel calmly 
   let last = p.music.channel, frames = 99
   for (let i = 0; i < 1200; i++) { p.step(.2, i % 8 === 0 ? ['mid'] : []); frames++; if (p.music.channel !== last) { assert.equal(p.music.channel, last + 1); assert.ok(frames / 60 >= PACE.channelEvery - .001); last = p.music.channel; frames = 0 } }
   assert.ok(last > 20)
+})
+
+test('Neon City mouse: near things slide against far ones, within bounds, and the view comes back to the centre', () => {
+  // Degrees right of the picture's middle, for something straight ahead at this distance.
+  const shift = (x: number, away: number) => { const c = leanFrom(viewFor(16 / 9), { x, y: 0 }); return (Math.atan2(-c.x, away) + c.turn) * 180 / Math.PI }
+  assert.ok(shift(1, 22) < -1.5 && shift(1, 160) > .5 && Math.abs(shift(1, LEAN.facing)) < 1e-9 && Math.abs(shift(-1, 22) + shift(1, 22)) < 1e-9)
+  for (const aspect of [16 / 9, 390 / 844]) {
+    const view = viewFor(aspect), rest = leanFrom(view, { x: 0, y: 0 }), side = leanFrom(view, { x: 1, y: 1 })
+    assert.deepEqual([rest.x, rest.y, rest.z].map(Math.abs), [0, EYE_HEIGHT, 0]); assert.ok(Math.abs(rest.pitch - view.pitch * Math.PI / 180) < 1e-9 && Math.abs(rest.turn + view.yaw * Math.PI / 180) < 1e-9)
+    assert.ok(Math.abs(Math.hypot(side.x, side.z) - LEAN.across) < 1e-9 && side.pitch < rest.pitch)
+  }
+  // The same easing at any frame rate, and nothing past the edge of the window.
+  const after = (fps: number) => { const lean = { x: 0, y: 0 }; for (let i = 0; i < fps / 2; i++) followMouse(lean, { x: 5, y: -5 }, 1 / fps); return lean }
+  assert.ok(Math.abs(after(30).x - after(120).x) < 1e-9 && after(60).x < 1 && after(60).y > -1)
+  const lean = { x: 1, y: -1 }; followMouse(lean, { x: NaN, y: NaN }, NaN); assert.deepEqual(lean, { x: 1, y: -1 })
+  for (let i = 0; i < 300; i++) followMouse(lean, { x: 0, y: 0 }, 1 / 60)
+  assert.ok(Math.abs(lean.x) < 1e-6 && Math.abs(lean.y) < 1e-6)
 })

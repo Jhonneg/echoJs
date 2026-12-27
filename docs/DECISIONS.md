@@ -1557,3 +1557,15 @@ The mid band also reports melody notes and kick clicks. Only hits at least half 
 The first version showed the ads as saved pictures, which lost the demo's animation. Each board now has its own small canvas, drawn about 30 times a second with the demo's own shapes, and keeps its old picture only while the next one slides over it. Video files would add downloads and couldn't follow the music.
 
 The canvases are uploaded without a colour space, and the shader converts the colours. Marked as sRGB, the same uploads raised the city's GPU median from about 1.8 ms to 8 ms. Without the mark it is about 2.8 ms.
+
+## 2026-12-27 — Delirium rework direction
+
+The owner likes the idea that the water shows a planet the sky doesn't, until the drop reveals it. Keep the bay, arc, palms, palette and meteors. No flamingos. Lavender Peaks already parts its clouds for the moon, so here the planet shows through them. Agree on stills and a clip before building anything live.
+
+After seeing the stills, the owner chose the original's flatter arc over the more curved one, for a sense of immense scale, and asked for a bolder drop.
+
+## 2026-12-27 — The city replaces Nocturne's alley
+
+The owner approved the switch. The landscape keeps its name, its place in the picker and key 1, but it is a new scene (`src/scenes/neon-city/`), so nothing of the alley's lighting code carries over. The manual lighting mode goes with it, because its sliders named alley lights and the city has no matching groups. The view no longer follows the mouse: the city model leaves out every surface that can't be seen from the roof.
+
+The owner then approved deleting the alley's code, models, tests and scripts (142 files) rather than keeping them unused, as with the older Lavender renderer. They remain in Git at `c4856e9`, and their evidence stays in `docs/evidence/nocturne/`.

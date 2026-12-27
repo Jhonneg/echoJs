@@ -4,7 +4,49 @@ Owner workflow from 2026-12-17 onward — commit each completed task locally. Pu
 
 On 2026-12-24 the 39 unpushed commits were regrouped into 13 with identical final files, and the hashes in these docs were updated to match. For checks made before that, a hash names the commit that now holds the version that was tested. Several smaller commits may be folded into it, so its test count can differ from the one recorded.
 
-## Nocturne · NC02 live billboards — BUILT, AWAITING OWNER REVIEW — 2026-12-27
+## Nocturne · NC03 the city in the app — BUILT, AWAITING OWNER REVIEW — 2026-12-27
+
+[Desktop](evidence/nocturne/neon-city/app/desktop.jpg) · [Options](evidence/nocturne/neon-city/app/options.jpg) · [Portrait with the menu](evidence/nocturne/neon-city/app/portrait.jpg) · [Measurements](evidence/nocturne/neon-city/app/app.json)
+
+The owner approved replacing the alley with the city and asked for several agents. Choosing Nocturne in ECHO, or pressing 1, now shows the city.
+
+- The manual lighting mode and its sliders are gone. They named alley lights.
+- "How it reacts", the menu colours, the picker picture, the README and the guides now describe the city.
+- The view first stopped following the mouse. The owner asked for it back the same day; see below.
+- If the city failed to download, Restart kept failing until the page was reloaded, because the loader remembers errors. Nocturne now forgets a failed download. Dead Air, Delirium, Lavender Peaks and Starsector load their files the same way and may share the fault. That was not tested.
+
+The owner then approved deleting the alley's 142 files: scene code, five models, 23 tests and 70 scripts, 4.1 MB. They remain in Git at `c4856e9`. `generate-nocturne-matrix-review.ts` stays, because Bloom checks use it.
+
+Passed in a production build in headless Brave: choosing Nocturne by key and picker, Low, Standard and High, a generated song moving lights and billboards, switching through all eight landscapes while it played, a blocked download and Restart. Also typecheck, lint, build, `npm test` (471 passed, plus the two known VC01 and VC01b misses; the 136 fewer are the alley's), `life`, `shots` and `music-flash`, all rerun after the deletion. `music-live` passed before it.
+
+GPU median without music is 3.0 ms at 1600 × 900 Standard, 2.0 ms Low, 3.0 ms High and 3.3 ms at 1920 × 1080 Standard, all at 60 fps ([timings](evidence/nocturne/neon-city/app/speed.json)). Each is below the alley's last figure.
+
+**Mouse motion, added 2026-12-27 at the owner's request.** The camera moves up to 1.2 m sideways and 0.5 m up or down with the mouse, so the roof slides against the far towers ([details](MOTION.md#nocturne--the-neon-city-2026-12-27)). The rain now stays in place instead of moving with the camera. Passed: typecheck, lint, `npm test` (472 passed, plus the two known misses), and `shots` and `app` in headless Brave. They cover the view following the mouse and returning, reduced motion ignoring it, and the person staying clear of the desktop menu wherever the mouse is. Not run: `speed`, `life` and `music` after this change, and a real mouse in a normal window.
+
+Known limits: on a phone held upright (390 × 844) the menu covers the person with the umbrella until it fades, 3 seconds into playback. With reduced motion, 0.15% of pixels changed over a second of music, probably the lit windows slowly following loudness.
+
+Not run: the owner's own music, tab sharing, a normal browser window, real phones, speed while music plays.
+
+Next action is the owner's review with their own music. NC04, the dragon's flight, is not approved.
+
+## Delirium · Planet in the water, three stills — REVIEWED, PAUSED BY OWNER — 2026-12-27
+
+[Calm](evidence/delirium/planet/calm.jpg) · [Build](evidence/delirium/planet/build.jpg) · [Drop](evidence/delirium/planet/drop.jpg)
+
+The owner likes the rework concept, wants no flamingos and wants the original's meteors kept. The arc is the rim of a huge planet. The tide goes out during a build and the wet sand shows the planet. On the drop a glowing wave comes in and the planet appears in the sky.
+
+These are posed stills at 1600 × 900, rendered by Delirium's own scene with changed shaders. Nothing moves or hears music yet, and the app still shows today's Delirium. The changes are in [source.patch](evidence/delirium/planet/source.patch), made against `c4856e9`. It is concept code: it fixes the scene to one of three poses.
+
+Not checked: motion, music, GPU time, portrait, Low quality, reduced motion.
+
+The owner reviewed the stills and paused the work here, to continue later. Two changes for the next round:
+
+- **Flatter arc:** go back towards the original's flatter sweep, so the planet feels immense. The stills curve it too much. In the patch this is `centre` and `radius` in the sky shader: a larger radius with the centre lower.
+- **Bolder drop:** the planet should be stronger and clearer when it appears. The wave also needs more foam and spray; that one is our own note, not the owner's.
+
+Next action, when the owner returns to it: redo the drop still, and the other two with the flatter arc, for review. After that, a short clip of the build and drop with generated music. Neither the clip nor a live version is approved.
+
+## Nocturne · NC02 live billboards — APPROVED BY CONTINUING TO NC03 — 2026-12-27
 
 [Test song with sound](evidence/nocturne/neon-city/music/test-song.mp4) · [Every ad after a drop, demo left and live right](evidence/nocturne/neon-city/ads/demo-and-live.jpg) · [The city](evidence/nocturne/neon-city/ads/city.jpg)
 
@@ -40,7 +82,7 @@ Star, mountain and ridge shapes differ from the demo because they are random. Le
 
 Not run: the owner's own music, tab sharing, a normal browser window, phones, speed while music plays.
 
-Next action is the owner's review with their own music. NC03, the switch-over in the app, is not approved.
+The owner then approved NC03. See above.
 
 ## Nocturne · NC02 city follows the music — BUILT, REVISED ABOVE — 2026-12-27
 

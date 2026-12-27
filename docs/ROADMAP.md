@@ -233,7 +233,7 @@ Owner explicitly approved forward travel during music, a sun driven by the numbe
 
 ## Nocturne — Neon City
 
-Proposed 2026-12-27. NC01 is built and accepted. NC02 is approved and built, awaiting owner review with their own music. NC03 and NC04 are not approved. The owner chose the [city with the dragon](evidence/nocturne/dragon/city-ads.mp4) to replace the alley. Stop for owner review after each step. No new dependencies or spending.
+Proposed 2026-12-27. NC01 and NC02 are built and accepted. The owner approved NC03 on 2026-12-27; its status is in [PROGRESS](PROGRESS.md). NC04 is not approved. The owner chose the [city with the dragon](evidence/nocturne/dragon/city-ads.mp4) to replace the alley. Stop for owner review after each step. No new dependencies or spending.
 
 - **NC01 Still city.** Build the skyline, billboards, sleeping dragon, wet roof, rain and umbrella figure live on a development page, with the current Nocturne untouched. Acceptance: side by side with the concept frame at 1600 × 900, a portrait view, download size, and GPU time compared with today's Nocturne on the same machine.
 - **NC02 Music.** Connect the lights to the existing analysis: kicks to LAIN and the tower edges, snares to the billboards, hats to rooftop rings and single windows, melody to window bars, build and drop to the climb and the outward roll. Acceptance: unit tests, a flash check, generated test music, then the owner's own music.

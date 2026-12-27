@@ -2,12 +2,12 @@
 
 Two pieces share one small ambient occlusion map: `figure-body` stands on the origin facing down the
 street (negative Z), and `figure-umbrella` is authored around the hand that holds it, so the scene
-can sway it (Figure.tsx places it at HAND). Modelled from scratch for a view of about 60 px.
+can sway it around HAND. Modelled from scratch for a view of about 60 px.
 
 Preview from the app camera, five metres away (Workbench, no bake or export):
   ALSOFT_DRIVERS=null blender -b -noaudio --factory-startup -P scripts/nocturne-figure.py -- --preview /tmp/figure.png
 Bake and export from the repo:
-  ALSOFT_DRIVERS=null blender -b -noaudio --factory-startup -P scripts/nocturne-figure.py -- --out public/models/nocturne
+  ALSOFT_DRIVERS=null blender -b -noaudio --factory-startup -P scripts/nocturne-figure.py -- --out public/models/nocturne-city
 
 Everything is in three.js metres (Y up).
 """
@@ -26,7 +26,7 @@ PREVIEW = Path(ARGS[ARGS.index('--preview') + 1]) if '--preview' in ARGS else No
 
 COAT, BELT, HAIR, SKIN, BOOT, TROUSER = 0x141a22, 0x0c1016, 0x0b0d12, 0x4a3a34, 0x0a0d11, 0x10151b
 CLOTH, LINING, METAL = 0x17141f, 0x0e0d14, 0x3a434c
-HAND = Vector((.15, 1.16, -.24))  # the grip on the umbrella; Figure.tsx FIGURE.hand
+HAND = Vector((.15, 1.16, -.24))  # the grip on the umbrella
 SIDES = 20
 
 

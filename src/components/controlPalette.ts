@@ -33,10 +33,10 @@ export const controlPalettes: Record<SceneId, ControlPalette> = {
     text: '#f4c6d8', body: '#f6e4ec', label: '#e2c3d0', soft: '#dcbccb', faint: '#b897a8', accent: '#e0607f',
     onAccent: '#1a0710', border: '#8e5a6f', surface: '#2e1622', line: '#6a3a4e', divider: '#4a2636', panel: '#170a12',
   },
-  // Cool grey title, cyan window light, wet blue-grey steel.
+  // Moonlit lilac title, BIDU's neon cyan, indigo night.
   nocturne: {
-    text: '#d2d8dc', body: '#e6ecef', label: '#c3ccd2', soft: '#bcc6cc', faint: '#96a3ab', accent: '#4fd3e0',
-    onAccent: '#061317', border: '#5f7480', surface: '#1b2430', line: '#3e505c', divider: '#2c3a44', panel: '#0b1118',
+    text: '#dcdcff', body: '#e9e9ff', label: '#ccccf0', soft: '#c2c3ea', faint: '#a2a3d2', accent: '#4fe0f5',
+    onAccent: '#04121c', border: '#7674b8', surface: '#1e1d48', line: '#4b4a8c', divider: '#33326a', panel: '#0c0b26',
   },
   // Ice title, HUD cyan, deep space navy.
   starsector: {

@@ -87,7 +87,21 @@ Crimson mountain layers (2026-11-27): owner chose pronounced layering. The neare
 
 Crimson song-peak stars (2026-12-14): owner chose the existing pink sky specks over a fuller night sky. Three times as many, still confined to the band above the ridges, faint at rest; they brighten as a build rises and flare at a drop with the rims and halo. Four small original constellations draw faint lines between their stars, one line per kick or bass hit, figure after figure over four bars; the drop completes them, each beat brightens them briefly, and they fade after a few quiet seconds. No galactic band or clouds.
 
+## Nocturne — the neon city (2026-12-27)
+
+The owner chose this city to replace the alley. The approved look is the [concept film](evidence/nocturne/dragon/city-ads.mp4), kept in the [live scene](evidence/nocturne/neon-city/ads/city.jpg).
+
+- **View:** a wet rooftop at night in light rain. Towers rise on both sides, a full moon sits left of centre and the dragon's tower stands right of centre. Narrow windows turn towards that tower.
+- **Colour:** indigo and violet haze, with cyan, magenta and purple neon and warm windows. The dragon is red and gold.
+- **Signs:** LAIN, BIDU Softworks, the sleeping dragon above NOCTURNE, and five billboards. Seven ads are for ECHO's other landscapes and one is for BIDU Cola.
+- **Person:** one figure under an umbrella at the railing, dark against the lights and clear of the menu.
+- **Lights:** they sit darker while music plays than at rest, so each hit shows.
+
+No nightclub theme here; the owner keeps that for a future landscape.
+
 ## Nocturne — Industrial Crossing N01
+
+> Retired 2026-12-27: the N01 to N05 notes below describe the alley that Nocturne's city replaced. Its code remains in Git at `c4856e9`. See [Nocturne's city](#nocturne--the-neon-city-2026-12-27) for the current scene.
 
 Owner-supplied Industrial Crossing board guides a genuine 3D narrow industrial alley with a stationary perspective view. N01 uses a 6 m alley, 52 m depth, 14–22 m building masses, camera height 1.6 m/FOV 50°, crossing underside clearance 4.5 m. Dim neutral fill is an approved temporary composition aid. Compare bridge prominence, converging walls, foreground road and distant gate before detail or reactive lighting. Later phases introduce magenta fixtures, cyan windows, violet accents, corresponding wet-floor reflections and atmospheric depth. No camera travel, pointer motion or bass roll.
 

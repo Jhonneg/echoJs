@@ -234,9 +234,10 @@ export function rainMaterial(clock: IUniform<number>, behind: IUniform<Texture |
     uniforms: { clock, behind, spread: { value: 1 }, turn: { value: 0 }, screen: { value: new Vector4(1, 1, 0, 0) } },
     vertexShader: /* glsl */`attribute vec4 streak; uniform float clock, spread, turn; uniform vec4 screen; varying vec2 vQuad; varying float vStrength;
       void main() {
-        float away = streak.z, top = cameraPosition.y + away * 1.1, span = top + 1.;
+        float away = streak.z, top = ${EYE_HEIGHT} + away * 1.1, span = top + 1.;
         float y = top - mod(streak.y * span + clock * 10.5 * (.9 + .2 * streak.w), span), size = .30 + .006 * away;
-        float side = streak.x * away * spread;
+        // Streaks stay put as the camera leans; one that leaves the view comes back in on the other side.
+        float reach = away * spread, side = mod(streak.x * reach - cos(turn) * cameraPosition.x - sin(turn) * cameraPosition.z + reach, 2. * reach) - reach;
         vec3 head = vec3(cos(turn) * side + sin(turn) * away, y, sin(turn) * side - cos(turn) * away) + vec3(cameraPosition.x, 0., cameraPosition.z);
         float wide = max(.0035, away * screen.x);
         vec3 right = vec3(cos(turn), 0., sin(turn));

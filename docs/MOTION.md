@@ -116,7 +116,27 @@ Crimson strong-bass sun pulse (2026-11-16): owner requested pulsation when stron
 
 Crimson travel-speed increase (2026-11-16): owner requested faster movement. Double the full energy-speed curve to 0.4 + 15.6 × RMS-energy^1.7, up to 16 world units/s at full Reactivity. Preserve the slow/fast ratio, smoothing, loaded-terrain limit and all sun/pointer behavior.
 
+## Nocturne — the neon city (2026-12-27)
+
+| Music | Response |
+| --- | --- |
+| Kicks | Light runs up the tower edges and through LAIN letter by letter. Kicks closer than 0.3 s shine half as bright. Every other kick can send a glint along the dragon |
+| Snares | One billboard slides to its next ad in 0.2 s, at most every 0.42 s, or 0.24 s in a build. Dead Air's ad changes channel at most every 0.3 s |
+| Hats | The rooftop rings turn and single rooms and antenna lamps light, at most every 0.11 s |
+| Melody | Lit floors rise and fall, one of six frequency bands per column |
+| Build-up | Light climbs every tower and BIDU's ring speeds up |
+| Drop | A ring of light rolls from the roof to the horizon in 4 s, and the ads play their own bursts |
+| Louder sections | More windows stay lit |
+
+Every hit takes 35 ms to reach full light, then fades. Mid-range hits count as snares only when they are at least half as strong as the strongest recent one.
+
+Without music the dragon breathes every 3.2 s, trains and aircraft pass, BIDU's ring turns, rain falls and most ads keep moving gently. Silence, pause and Reactivity 0 return the city to this state. Reduced motion shows one still picture without rain, takes no hits and ignores the mouse.
+
+The mouse moves the camera up to 1.2 m sideways and 0.5 m up or down, easing over 0.3 s, while it keeps facing a point 60 m away. The roof and the person slide one way and the far towers and moon the other. Rain stays in place, so near drops pass faster. The view returns to the centre when the mouse leaves the window or the window loses focus. Touch does not move it, and Reactivity does not change it.
+
 ## Nocturne — mouse camera (2026-11-16)
+
+> Retired 2026-12-27: this and the other older Nocturne sections describe the alley that Nocturne's city replaced. Its code remains in Git at `c4856e9`. See [Nocturne's city](#nocturne--the-neon-city-2026-12-27) for the current scene.
 
 Reuse Crimson's existing pure view-motion helper: ±1.6 m horizontal and ±0.85 m vertical offsets, exponential 180 ms response and 50 ms delta cap. Start at (0,1.6,5), keep Z fixed, and look toward (0, 1.6 + tan(0.055) × 57, −52) to retain neutral framing. Leave/blur reset targets, touch is ignored, reduced motion immediately centers the view. No bass roll or forward travel; Reactivity remains disabled. Continuous rendering replaces N01 demand rendering to support smoothing.
 

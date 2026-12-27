@@ -18,3 +18,20 @@ export function viewFor(aspect: number) {
   const cap = 2 * Math.atan(Math.tan(MAX_ACROSS / 2 * radians) / shape) * degrees
   return { yaw, pitch, fov: Math.min(cap, mix(WIDE.fov, TALL.fov, tall)), figureX: FIGURE.distance * Math.tan((yaw + FIGURE.aside) * radians), figureZ: -FIGURE.distance }
 }
+
+// The mouse steps the camera sideways and up while it keeps facing a point down the street, so the
+// roof slides one way and the far towers the other.
+export const LEAN = { across: 1.2, up: .5, facing: 60, follow: .3 } // metres, metres, metres, seconds
+const within = (v: number) => Number.isFinite(v) ? Math.min(1, Math.max(-1, v)) : 0
+
+/** Ease `lean` towards the mouse; both run from -1 to 1, right and up. */
+export function followMouse(lean: { x: number, y: number }, mouse: { x: number, y: number }, delta: number) {
+  const k = 1 - Math.exp(-(Number.isFinite(delta) ? Math.min(.1, Math.max(0, delta)) : 0) / LEAN.follow)
+  lean.x += (within(mouse.x) - lean.x) * k; lean.y += (within(mouse.y) - lean.y) * k
+}
+
+/** Where the camera stands and faces (radians, for a YXZ rotation) at this lean. */
+export function leanFrom(view: { yaw: number, pitch: number }, lean: { x: number, y: number }) {
+  const yaw = view.yaw * radians, across = LEAN.across * lean.x, up = LEAN.up * lean.y
+  return { x: across * Math.cos(yaw), y: EYE_HEIGHT + up, z: across * Math.sin(yaw), pitch: view.pitch * radians - Math.atan(up / LEAN.facing), turn: Math.atan(across / LEAN.facing) - yaw }
+}

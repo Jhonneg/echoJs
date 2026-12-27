@@ -124,7 +124,22 @@ Lavender Peaks shared-response refinement (2026-11-16): ridge motion reads exist
 
 Lavender high/low refinement: shared ridge drive now multiplies overall intensity by a power-weighted six-band brightness factor (0.25–1). Every mountain receives the same factor; no individual spectral assignment returns. Existing normalized analysis is reused without changes.
 
+## Nocturne — the neon city (2026-12-27)
+
+The current Nocturne lives in `src/scenes/neon-city/` and replaces the alley described in the older Nocturne sections.
+
+- **`NeonCityScene.tsx`** hosts the scene in `LandscapeCanvas`, with a perspective camera and no camera tilt. One `useFrame` at priority 1 reads `MusicFeatureReader` once, updates the state, lights the city and draws the picture. No frame data goes through React state.
+- **`music.ts`** is the whole music response as one plain state without three.js, so tests can step it. It counts hits, eases levels, follows builds and drops through the shared `audio/music/structure.ts`, and picks each billboard's ad.
+- **`city.ts`** builds the scene from `city.glb` and `figure.glb` and passes the state to the shaders through shared uniforms. `materials.ts` calculates windows, haze, sky, neon and rain. The wet roof is a three.js `Reflector` with its own shader.
+- **`billboards.ts`** gives each of the five boards two small canvases: the current ad and the one it slides over. `adArt.ts` draws the eight ads, about 30 times a second. The canvases have no colour space because sRGB uploads are slow; the shader converts the colours.
+- **`frame.ts`** draws the scene into a 16-bit target, blurs its bright parts at seven sizes, adds them back as glow and applies the final colour curve.
+- **`view.ts`** sets the camera for the window's shape. The model leaves out surfaces that can't be seen from the roof, so a moving camera needs a new export from `scripts/nocturne-city.py`.
+
+Quality changes the pixel ratio, the number of raindrops (700, 1,500 or 2,200), the size of the roof's reflection and the size of the billboard pictures. Low uses 2× antialiasing instead of 4×.
+
 ## Nocturne N03 lighting preview
+
+> Retired 2026-12-27: this section and N04 and N05 below describe the alley that Nocturne's city replaced. Its code remains in Git at `c4856e9`. See [Nocturne's city](#nocturne--the-neon-city-2026-12-27) for the current scene.
 
 App holds an in-memory NocturneLighting value (magenta/cyan/violet, each 0–1) independently of audio Reactivity. Nocturne-only chooser controls change it, with All off/All on presets; switching scenes retains the values. The existing instanced surface batches use independent emissive materials, paired with six local point lights. Other scene/render/audio contracts remain unchanged. Manual preview levels are not audio features; N05 will separately integrate the existing audio contract.
 
@@ -182,6 +197,8 @@ Current Crimson travel override (2026-11-22): the single journey integrator adva
 Crimson terrain resource ownership (VP05,2026-11-22): TerrainChunk memoizes a BufferGeometry with the original position/normal/feature/fold attributes, attaches it as a primitive and explicitly disposes it on cleanup. Keep attributes attached until disposal: R3F JSX attribute removal before deferred geometry cleanup otherwise prevents Three releasing their GPU buffers. No authored geometry/rendering/DSP change. Production rolling-chunk verification counts actual live GPU buffers in addition to geometry counts.
 
 ## Nocturne NT02 — Music Intelligence only
+
+> Retired 2026-12-27: the NT02 to NT13 sections describe the alley that Nocturne's city replaced. Its code remains in Git at `c4856e9`. See [Nocturne's city](#nocturne--the-neon-city-2026-12-27) for the current scene.
 
 Supersedes the historical N05 legacy bridge above for Nocturne. App passes the existing MusicFeatureReader into NocturneScene/LightingDriver; the scene no longer accepts AudioSignal. `reactivity.ts` consumes calibrated broad energy, discrete matching onset events and context intensity. `cyanPanel.ts` retains the independent high-mid curve/qualified event and now samples scalar history once per feature frame. Both consume suppressed events during Manual/zero/reduced states; sessions skip retained events. Numeric visual state stays outside React.
 

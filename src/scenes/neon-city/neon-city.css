@@ -1,2 +1,3 @@
 .neon-city-stage { position: absolute; inset: 0; background: #0b0a1c; }
-.neon-city-fallback { position: absolute; inset: 40% 10% auto; color: #d2d8dc; text-align: center; }
+.neon-city-fallback { position: absolute; inset: 40% 10% auto; color: #dcdcff; text-align: center; }
+.neon-city-brand { position: absolute; top: max(var(--scene-gutter), env(safe-area-inset-top)); left: max(var(--scene-gutter), env(safe-area-inset-left)); color: #dcdcff; text-shadow: 0 1px 5px #0b0a1c; font-size: 1.05rem; letter-spacing: .4em; pointer-events: none; }

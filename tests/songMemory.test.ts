@@ -5,7 +5,7 @@ import type { MusicFeatureReader } from '../src/audio/musicFeatures.ts'
 import type { Structure } from '../src/audio/music/structure.ts'
 import { createBloomMusic, updateBloomMusic } from '../src/scenes/bloom/music.ts'
 import * as crimson from '../src/scenes/crimson-horizon/songShape.ts'
-import * as nocturne from '../src/scenes/nocturne/songShape.ts'
+import { createCityMusic, updateCityMusic } from '../src/scenes/neon-city/music.ts'
 import { createLavenderResponse, updateLavenderResponse } from '../src/scenes/lavender-peaks/response.ts'
 import { createFlight, updateFlight } from '../src/scenes/starsector/flight.ts'
 import { createLighting, updateLighting } from '../src/scenes/redline/music.ts'
@@ -23,8 +23,8 @@ const landscapes: Record<string, () => Landscape> = {
     return { song: s.structure, update: (r, now, dt, gain = 1) => { crimson.updateSongShape(s, r.read(), dt, now, gain, false, true) } }
   },
   nocturne() {
-    const s = nocturne.createSongShape()
-    return { song: s.structure, update: (r, now, dt, gain = 1) => { nocturne.updateSongShape(s, r.read(), dt, now, gain, false, false) } }
+    const s = createCityMusic()
+    return { song: s.song, update: (r, now, dt, gain = 1) => { updateCityMusic(s, r.read(), now, dt, gain, false) } }
   },
   lavender() {
     const s = createLavenderResponse()

@@ -2,10 +2,9 @@ import type DeadAirSceneType from './scenes/dead-air/DeadAirScene'
 import type DeliriumSceneType from './scenes/delirium/DeliriumScene'
 import type RedlineSceneType from './scenes/redline/RedlineScene'
 import { paints } from './scenes/redline/paint'
-import { NOCTURNE_ALL_ON, type NocturneLightingMode } from './scenes/nocturne/lighting'
 // Bloom is the first landscape, so it stays in the main bundle; the others load on demand.
 import BloomScene from './scenes/bloom/BloomScene'
-import type NocturneSceneType from './scenes/nocturne/NocturneScene'
+import type NeonCitySceneType from './scenes/neon-city/NeonCityScene'
 import type LavenderPeaksSceneType from './scenes/lavender-peaks/LavenderPeaksScene'
 import type CrimsonHorizonSceneType from './scenes/crimson-horizon/CrimsonHorizonScene'
 import type StarsectorSceneType from './scenes/starsector/StarsectorScene'
@@ -22,7 +21,7 @@ import { renderedQuality, type GraphicsQuality } from './engine/quality'
 
 type LoadedScenes = {
   bloom: typeof BloomScene
-  nocturne?: typeof NocturneSceneType
+  nocturne?: typeof NeonCitySceneType
   'lavender-peaks'?: typeof LavenderPeaksSceneType
   'crimson-horizon'?: typeof CrimsonHorizonSceneType
   delirium?: typeof DeliriumSceneType
@@ -32,7 +31,7 @@ type LoadedScenes = {
 }
 type DeferredScene = Exclude<SceneId, 'bloom'>
 const sceneLoaders: { [K in DeferredScene]: () => Promise<{ default: NonNullable<LoadedScenes[K]> }> } = {
-  nocturne: () => import('./scenes/nocturne/NocturneScene'),
+  nocturne: () => import('./scenes/neon-city/NeonCityScene'),
   'lavender-peaks': () => import('./scenes/lavender-peaks/LavenderPeaksScene'),
   'crimson-horizon': () => import('./scenes/crimson-horizon/CrimsonHorizonScene'),
   delirium: () => import('./scenes/delirium/DeliriumScene'),
@@ -50,8 +49,6 @@ export default function App() {
   const [bloomFloating, setBloomFloating] = useState(true)
   const reactivity = 1
   const [selectedQuality, setQuality] = useState<GraphicsQuality>('standard')
-  const [nocturneLightingMode, setNocturneLightingMode] = useState<NocturneLightingMode>('audio')
-  const [nocturneLighting, setNocturneLighting] = useState(NOCTURNE_ALL_ON)
   const [paint, setPaint] = useState<string>(paints[0][1])
   const [scene, setScene] = useState<SceneId>('bloom')
   const [loaded, setLoaded] = useState<LoadedScenes>({ bloom: BloomScene })
@@ -185,7 +182,7 @@ export default function App() {
 
   // The selection is kept across landscapes; Options says when this one renders Standard instead.
   const quality = renderedQuality(selectedQuality, supportsHighQuality(scene))
-  const { nocturne: NocturneScene, 'lavender-peaks': LavenderPeaksScene, 'crimson-horizon': CrimsonHorizonScene, starsector: StarsectorScene, redline: RedlineScene, delirium: DeliriumScene, 'dead-air': DeadAirScene } = loaded
+  const { nocturne: NeonCityScene, 'lavender-peaks': LavenderPeaksScene, 'crimson-horizon': CrimsonHorizonScene, starsector: StarsectorScene, redline: RedlineScene, delirium: DeliriumScene, 'dead-air': DeadAirScene } = loaded
 
   return (
     <>
@@ -205,7 +202,7 @@ export default function App() {
             : scene === 'starsector'
               ? StarsectorScene && <StarsectorScene musicFeatures={analysis.musicFeatures!} quality={quality} reactivity={reactivity} />
               : scene === 'nocturne'
-                ? NocturneScene && <NocturneScene musicFeatures={analysis.musicFeatures!} quality={quality} lighting={nocturneLighting} lightingMode={nocturneLightingMode} reactivity={reactivity} />
+                ? NeonCityScene && <NeonCityScene musicFeatures={analysis.musicFeatures!} quality={quality} reactivity={reactivity} />
                 : CrimsonHorizonScene && <CrimsonHorizonScene pilot={analysis.musicFeatures ? { reader: analysis.musicFeatures, profile: 'candidate' } : undefined} quality={quality} signal={analysis.signal} reactivity={reactivity} />}
         </LandscapeBoundary>
         <SceneStatus pending={pending && { name: sceneNames[pending.id], status: pending.status }}
@@ -215,8 +212,6 @@ export default function App() {
           onRestart={() => setAttempt((n) => n + 1)} />
         <AudioControls paint={paint} onPaint={setPaint} bloomFloating={bloomFloating} onBloomFloating={setBloomFloating} source={source} capture={capture} local={local} analysis={analysis}
           scene={scene} requestedScene={pending?.id ?? null} onScene={requestScene}
-          nocturneLightingMode={nocturneLightingMode} onNocturneLightingMode={setNocturneLightingMode}
-          nocturneLighting={nocturneLighting} onNocturneLighting={setNocturneLighting}
           volume={volume}
           notice={notice} onCloseNotice={() => setNotice(null)}
           quality={selectedQuality} onQuality={setQuality}
