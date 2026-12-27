@@ -1,0 +1,112 @@
+{
+ "mode": "music-flash",
+ "source": "Vite dev server, fresh headless Brave profile. Generated audio only.",
+ "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2)",
+ "flashes": {
+  "groove, build and drop": {
+   "general": {
+    "frames": 599,
+    "meanLuminance": 0.10034021335283819,
+    "mostFlashes": 13.5,
+    "worstShare": 0.2053921568627451,
+    "worstShareOfPage": 0.035942925347222224,
+    "everOver": 0.07527669270833333,
+    "worstAt": 9.783333333333333,
+    "worstPlace": [
+     0.404296875,
+     0.5208333333333334
+    ],
+    "wcagPixelsShare": 0.29312638580931266
+   },
+   "red": {
+    "frames": 599,
+    "meanLuminance": 0.10034021335283819,
+    "mostFlashes": 3.5,
+    "worstShare": 0.00024509803921568627,
+    "worstShareOfPage": 0.00002712673611111111,
+    "everOver": 0.00002712673611111111,
+    "worstAt": 9.8,
+    "worstPlace": [
+     0.166015625,
+     0.3125
+    ],
+    "wcagPixelsShare": 0.0004434589800443459
+   }
+  },
+  "second, harder drop": {
+   "general": {
+    "frames": 209,
+    "meanLuminance": 0.11663072776767598,
+    "mostFlashes": 15,
+    "worstShare": 0.2252450980392157,
+    "worstShareOfPage": 0.049506293402777776,
+    "everOver": 0.072509765625,
+    "worstAt": 3.066666666666667,
+    "worstPlace": [
+     0.412109375,
+     0.5138888888888888
+    ],
+    "wcagPixelsShare": 0.30199556541019956
+   },
+   "red": {
+    "frames": 209,
+    "meanLuminance": 0.11663072776767598,
+    "mostFlashes": 4,
+    "worstShare": 0.0007352941176470588,
+    "worstShareOfPage": 0.00013563368055555556,
+    "everOver": 0.00016276041666666666,
+    "worstAt": 3.4166666666666665,
+    "worstPlace": [
+     0.322265625,
+     0.3194444444444444
+    ],
+    "wcagPixelsShare": 0.0008869179600886918
+   }
+  },
+  "174 beats a minute, hits as fast as they come": {
+   "general": {
+    "frames": 359,
+    "meanLuminance": 0.09949329932591881,
+    "mostFlashes": 13.5,
+    "worstShare": 0.07990196078431372,
+    "worstShareOfPage": 0.024766710069444444,
+    "everOver": 0.042182074652777776,
+    "worstAt": 2.15,
+    "worstPlace": [
+     0.822265625,
+     0.5763888888888888
+    ],
+    "wcagPixelsShare": 0.10776053215077605
+   },
+   "red": {
+    "frames": 359,
+    "meanLuminance": 0.09949329932591881,
+    "mostFlashes": 3.5,
+    "worstShare": 0.00024509803921568627,
+    "worstShareOfPage": 0.00002712673611111111,
+    "everOver": 0.00002712673611111111,
+    "worstAt": 4.933333333333334,
+    "worstPlace": [
+     0.166015625,
+     0.19444444444444445
+    ],
+    "wcagPixelsShare": 0.0004434589800443459
+   }
+  }
+ },
+ "note": "WCAG 2.3.1. A flash is two opposing changes of at least 10% of full white in relative luminance, the darker below 0.80 (red: the same for saturated red). More than three in a second over 25% of any 10° view fails. The 10° view is taken as 341 × 256 of a 1024 × 768 page, slid over the whole picture (worstShare). wcagPixelsShare uses 341 × 256 of a 1600 × 900 page, which is smaller and stricter. Drawn frame by frame at 60 fps and 1024 × 576, averaged over 4 × 4 blocks. This is an automated estimate, not a certified photosensitivity test.",
+ "notes": [
+  "pass  drawn by the NVIDIA card (ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2))",
+  "pass  the meter catches a 5 Hz flicker and passes a 3 Hz one",
+  "pass  the meter saw the city: groove, build and drop (mean luminance 0.100, up to 13.5 flashes in a second at one spot)",
+  "pass  general flashes: groove, build and drop (at most 20.5% of a 10° view flashes over 3 times in a second, 3.6% of the page, worst 16.8 s at 0.40 0.52)",
+  "pass  red flashes: groove, build and drop (at most 0.0% of a 10° view flashes over 3 times in a second, 0.0% of the page, worst 16.8 s at 0.17 0.31)",
+  "pass  the meter saw the city: second, harder drop (mean luminance 0.117, up to 15 flashes in a second at one spot)",
+  "pass  general flashes: second, harder drop (at most 22.5% of a 10° view flashes over 3 times in a second, 5.0% of the page, worst 29.1 s at 0.41 0.51)",
+  "pass  red flashes: second, harder drop (at most 0.1% of a 10° view flashes over 3 times in a second, 0.0% of the page, worst 29.4 s at 0.32 0.32)",
+  "pass  the meter saw the city: 174 beats a minute, hits as fast as they come (mean luminance 0.099, up to 13.5 flashes in a second at one spot)",
+  "pass  general flashes: 174 beats a minute, hits as fast as they come (at most 8.0% of a 10° view flashes over 3 times in a second, 2.5% of the page, worst 3.1 s at 0.82 0.58)",
+  "pass  red flashes: 174 beats a minute, hits as fast as they come (at most 0.0% of a 10° view flashes over 3 times in a second, 0.0% of the page, worst 5.9 s at 0.17 0.19)"
+ ],
+ "problems": []
+}

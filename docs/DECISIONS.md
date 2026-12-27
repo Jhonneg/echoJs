@@ -1569,3 +1569,9 @@ After seeing the stills, the owner chose the original's flatter arc over the mor
 The owner approved the switch. The landscape keeps its name, its place in the picker and key 1, but it is a new scene (`src/scenes/neon-city/`), so nothing of the alley's lighting code carries over. The manual lighting mode goes with it, because its sliders named alley lights and the city has no matching groups. The view no longer follows the mouse: the city model leaves out every surface that can't be seen from the roof.
 
 The owner then approved deleting the alley's code, models, tests and scripts (142 files) rather than keeping them unused, as with the older Lavender renderer. They remain in Git at `c4856e9`, and their evidence stays in `docs/evidence/nocturne/`.
+
+## 2026-12-27 — Nocturne's dragon is glass and neon in flight
+
+The preview's solid scales flashed too much as they rushed past. Softer shading brought a solid dragon to about 20%. The owner then asked for neon, which is brighter and needed its own fix: only details that cross the body flicker, so those fade with speed and closeness, and the tubes along the body stay lit. Removing the crest also passed, but the dragon then looked like a cable, so the crest cools to crimson instead.
+
+The flying dragon is a separate file from the city, so the city appears first and still works if the dragon fails to load.

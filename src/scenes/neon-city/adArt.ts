@@ -1,5 +1,6 @@
 // The billboard ads, one for each of ECHO's landscapes plus the cola, drawn live. Each answers the
-// music the way its landscape does. Distances are in hundredths of the picture's height. No three.js.
+// music the way its landscape does. Their text is Japanese, in signs.woff2, which only holds the characters used
+// here: run scripts/nocturne-signs.py after changing any. Distances are in hundredths of the picture's height. No three.js.
 import type { Ad } from './music.ts'
 
 type Context = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
@@ -27,9 +28,10 @@ const seeded = (seed: number) => {
 
 // `middle` is how far the middle of a line of text sits above its baseline, for a letter size of 1.
 interface Face { readonly style: string, readonly family: string, readonly middle: number }
-const SANS: Face = { style: 'bold', family: `'Liberation Sans', Arial, Helvetica, sans-serif`, middle: .3465 }
-const SLANTED: Face = { ...SANS, style: 'italic bold' }
-const MONO: Face = { style: 'bold', family: `'JetBrains Mono', 'JetBrainsMono Nerd Font', ui-monospace, Menlo, Consolas, monospace`, middle: .36 }
+const SIGN: Face = { style: '900', family: `'Nocturne Signs', 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', sans-serif`, middle: .38 }
+const SLANTED: Face = { ...SIGN, style: 'italic 900' }
+/** Resolves once the signs' font is in, or has failed and a system font stands in. Draw no ad before it. */
+export const signsReady = (file: string) => new FontFace('Nocturne Signs', `url(${file})`, { weight: '900' }).load().then(font => { document.fonts.add(font); widths.clear() }).catch(() => console.warn('Nocturne: the billboards use a system font, theirs did not load'))
 const widths = new Map<string, number>()
 
 class Pen {
@@ -59,8 +61,8 @@ class Pen {
     for (let left = amount; left > .004; left--) { ctx.globalAlpha = Math.min(1, left); shapes() }
     this.glowing = false; ctx.restore()
   }
-  /** One line of text around `x`, made smaller if it is wider than `wide` of the picture. */
-  text(words: string, y: number, size: number, colour: string, { x = this.cx, face = SANS, track = 0, shadow, wide = .9 }: { x?: number, face?: Face, track?: number, shadow?: string, wide?: number } = {}) {
+  /** One line of text around `x`, made smaller if it is wider than `wide` of the picture. `neon` is the colour it glows in. */
+  text(words: string, y: number, size: number, colour: string, { x = this.cx, face = SIGN, track = 0, shadow, neon, wide = .9 }: { x?: number, face?: Face, track?: number, shadow?: string, neon?: string, wide?: number } = {}) {
     const { ctx } = this, letters = [...words], sizes = letters.map(c => {
       const key = face.style + face.family + c; let width = widths.get(key)
       if (width === undefined) { ctx.font = `${face.style} 100px ${face.family}`; widths.set(key, width = ctx.measureText(c).width / 100) }
@@ -70,6 +72,7 @@ class Pen {
     ctx.font = `${face.style} ${fit}px ${face.family}`
     const write = (off: number, ink: string) => { let at = x - long * fit / 2 + off; ctx.fillStyle = ink; letters.forEach((c, i) => { ctx.fillText(c, at, y + off + face.middle * fit); at += (sizes[i] + track) * fit }) }
     if (shadow) write(.045 * fit, shadow)
+    if (neon) { ctx.shadowColor = neon; ctx.shadowBlur = .55 * fit * this.k; write(0, neon); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent' }
     write(0, colour)
   }
 }
@@ -91,7 +94,7 @@ const starsector: Draw = (ctx, width, height, { jump, vesper, stars }) => {
   })
   rings(0, Math.PI)
   if (jump > .05) a.rect(0, 68, a.wide, 100, '#101a58')
-  a.text('STARSECTOR', 79, 17, '#8ff2ff', { face: MONO }); a.text(`NEXT STOP: ${vesper ? 'VESPER' : 'AURELIA'}`, 93, 8.5, '#ffffff', { face: MONO })
+  a.text('スターセクター', 79, 17, '#dcfbff', { neon: '#1cc8ff' }); a.text(`次は ${vesper ? 'ヴェスパー' : 'アウレリア'}`, 93, 8.5, '#ffffff')
 }
 
 const redline: Draw = (ctx, width, height, { kick, hot, road }) => {
@@ -111,7 +114,7 @@ const redline: Draw = (ctx, width, height, { kick, hot, road }) => {
   for (const q of sides) a.rect(cx + q * 13.5 - 4.6, b + 11.8, cx + q * 13.5 + 4.6, b + 15.2, kick + hot > .35 ? '#ff8a80' : '#ff3a3a', .6)
   a.rect(cx - 5.5, b + 16.4, cx + 5.5, b + 20, '#fff2c0', .5); a.text('JONEE', b + 18.3, 3.4, '#301020')
   for (const q of sides) for (const x of [10, 14]) a.disc(cx + q * x, b + 20.5, 1.5, kick > .4 ? '#ffd070' : '#908090')
-  a.text('REDLINE', 13, 20, '#ffffff', { face: SLANTED, shadow: '#c01848' })
+  a.text('レッドライン', 13, 19, '#ffffff', { face: SLANTED, shadow: '#c01848', neon: '#ff2a78' })
 }
 
 const bloom: Draw = (ctx, width, height, { t, kick, hot, aurora }) => {
@@ -127,7 +130,7 @@ const bloom: Draw = (ctx, width, height, { t, kick, hot, aurora }) => {
   a.glow(() => a.rect(cx - 2.4, 18 + y, cx + .4, 56 + y, '#ffe8ff'), 2.4, .6 + 1.2 * kick); a.rect(cx - 1.7, 18 + y, cx - .3, 56 + y, '#ffffff')
   a.rect(cx - 7, 67 - y, cx + 7, 78, '#241c44')
   for (let i = 0; i < 3; i++) { const h = 68 + i * 4 + Math.sin(t * 3 + i); a.line([[cx - 16 - 4 * i, h], [cx + 16 + 4 * i, h]], '#a98ad0', .7) }
-  a.text('BLOOM', 88, 19, '#ffffff', { track: .34 })
+  a.text('ブルーム', 88, 18, '#fff0fc', { track: .2, neon: '#ff5cd0' })
 }
 
 const lavender: Draw = (ctx, width, height, m) => {
@@ -141,7 +144,7 @@ const lavender: Draw = (ctx, width, height, m) => {
       return [x, foot + 5 - tall * 1.5 * peak * lift] as const
     }), [a.wide + 4, 101]], c)
   })
-  a.rect(0, 77, a.wide, 101, '#5b4792'); a.text('LAVENDER PEAKS', 88, 15, '#fff2e2', { wide: .94 })
+  a.rect(0, 77, a.wide, 101, '#5b4792'); a.text('ラベンダーピークス', 88, 15, '#fff2e2', { wide: .94, neon: '#c48cff' })
 }
 
 const crimson: Draw = (ctx, width, height, m) => {
@@ -157,7 +160,7 @@ const crimson: Draw = (ctx, width, height, m) => {
   }
   const lava = `rgb(${150 + 105 * kick | 0} ${20 + 90 * kick | 0} ${50 + 80 * kick | 0})`
   for (const dx of [-34, -4, 28]) a.line([[cx, 64], [cx + dx * .3, 72], [cx + dx * .55, 79], [cx + dx, 101]], lava, 1.6)
-  a.rect(0, 77, wide, 100, '#1a0310'); a.text('CRIMSON HORIZON', 88, 14, '#ff9ab4', { wide: .92 })
+  a.rect(0, 77, wide, 100, '#1a0310'); a.text('紅の地平線', 88, 16, '#ffd6de', { track: .08, wide: .92, neon: '#ff2048' })
 }
 
 const TOWERS = [6.9, 6.2, 12.3, 6.4, 12.4, 17, 6.4, 21.2, 8.3, 7.4, 10, 13, 7.8] // the bay's skyline
@@ -177,7 +180,7 @@ const delirium: Draw = (ctx, width, height, { t, kick, mel, hot }) => {
     const c = Math.cos(an / 360 * TAU), s = Math.sin(an / 360 * TAU), sway = 1.2 * Math.sin(t * 2 + an)
     a.poly([[px, 35], [px + c * 10, 33 + s * 7], [px + c * 21, 41 + s * 6 + sway], [px + c * 11, 37 + s * 6]], '#140626')
   }
-  a.rect(0, 76, wide, 100, '#1e0848'); a.text('DELIRIUM', 84.5, 14, '#ff9ae0', { track: .12 }); a.text('WISH YOU WERE HERE', 95, 7, '#ffffff')
+  a.rect(0, 76, wide, 100, '#1e0848'); a.text('デリリウム', 84, 14, '#ffd8f4', { track: .06, neon: '#ff3cc0' }); a.text('あなたがここにいてほしい', 95.2, 6.8, '#ffffff')
 }
 
 const deadair: Draw = (ctx, width, height, { t, kick, mel, hot, channel }) => {
@@ -194,14 +197,14 @@ const deadair: Draw = (ctx, width, height, { t, kick, mel, hot, channel }) => {
     a.rect(cx - 24, 15, cx + 24, 53, '#6a2ac0', 4); a.disc(cx, 27, 9.4, '#2a1420', 9.8); a.rect(cx - 9.4, 27, cx + 9.4, 38, '#2a1420', 2); a.disc(cx, 28, 6.2, '#ffc89a', 7)
     a.poly([[cx - 6.4, 27], [cx - 3, 20], [cx + 6.4, 21], [cx + 6.4, 25]], '#2a1420'); for (const q of sides) a.disc(cx + q * 2.5, 28.5, .9, '#2a1420')
     a.disc(cx, 32, 1.8, '#d83050', 1 + mel); a.poly([[cx - 12, 46], [cx - 7, 35], [cx + 7, 35], [cx + 12, 46]], '#ffd23a')
-    a.rect(cx - 25, 43, cx + 25, 53, '#ffffff', 1); a.text('CAT: NO COMMENT', 48.2, 5.4, '#c01840', { x: cx, wide: .44 })
+    a.rect(cx - 25, 43, cx + 25, 53, '#ffffff', 1); a.text('猫「ノーコメント」', 48.2, 5.4, '#c01840', { x: cx, wide: .44 })
   } else ['#ffffff', '#ffe23a', '#3affe8', '#3aff5a', '#ff4af0', '#ff3a3a', '#3a4aff'].forEach((c, i) => a.rect(cx - 24 + i * 6.9, 16, cx - 24 + (i + 1) * 6.9, 53, c))
   // The cat watches, tail swinging.
   const x = cx + 40, tail = 5 * Math.sin(TAU * t), fur = '#ff9a4a'
   a.line([[x + 5, 73], [x + 12, 74], [x + 15, 66 + tail * .4], [x + 13 + tail * .6, 60]], fur, 2.6); a.disc(x, 66, 8, fur, 11); a.disc(x, 51, 6.6, fur)
   for (const q of sides) a.poly([[x + q * 6.3, 50], [x + q * 5.6, 40.5], [x + q, 46]], fur)
   for (const y of [59, 64, 69]) a.line([[x - 4, y], [x + 4, y]], '#b85a20', 1.4)
-  a.text('DEAD AIR', 85, 16, '#ffffff', { track: .06 }); a.text('ONLY ON ECHO TV', 96, 6.6, '#ffe23a')
+  a.text('デッドエア', 83.8, 15.5, '#eaffff', { track: .04, neon: '#22d8f0' }); a.text('放送事故、毎晩生放送', 95.6, 6.8, '#ffe23a')
 }
 
 const cola: Draw = (ctx, width, height, { t, kick, snare, hot }) => {
@@ -215,9 +218,9 @@ const cola: Draw = (ctx, width, height, { t, kick, snare, hot }) => {
   part([[-12, -29], [-9, -33], [9, -33], [12, -29], [12, 29], [9, 33], [-9, 33], [-12, 29]], '#2c22b4'); part([[-9, -33], [9, -33], [12, -29], [-12, -29]], '#d8e0f0'); part([[-12, 18], [12, 12], [12, 29], [9, 33], [-9, 33], [-12, 29]], '#ff2a44')
   ;[...'BIDU'].forEach((letter, i) => { const [lx, ly] = tilt([0, -20 + i * 11.5]); a.text(letter, ly, 12.5, '#ffffff', { x: lx }) })
   a.line(spread(0, Math.PI, 24).map(on), '#7af4ff', 2.4); a.disc(...on(-t * 5 - 4 * hot), 2.6, '#ffffff')
-  a.text('BIDU', 25, 21, '#ffffff', { x: X, shadow: '#2c22b4', wide: .42 }); a.text('COLA', 45, 18, '#fff2a0', { x: X, shadow: '#2c22b4', wide: .4 })
+  a.text('ビドゥ', 25, 19, '#ffffff', { x: X, shadow: '#2c22b4', wide: .44 }); a.text('コーラ', 46, 18, '#fff2a0', { x: X, shadow: '#2c22b4', wide: .42 })
   const g = 14 * (1 + .1 * snare)
-  a.poly(Array.from({ length: 28 }, (_, i) => { const r = i % 2 ? g : g * .8; return [X + r * Math.cos(i * TAU / 28), 74 + r * Math.sin(i * TAU / 28)] as const }), '#22d8f0'); a.text('99¢', 74.5, 13, '#1c1270', { x: X })
+  a.poly(Array.from({ length: 28 }, (_, i) => { const r = i % 2 ? g : g * .8; return [X + r * Math.cos(i * TAU / 28), 74 + r * Math.sin(i * TAU / 28)] as const }), '#22d8f0'); a.text('120円', 74.3, 8.4, '#1c1270', { x: X })
 }
 
 const ART: Record<Ad, Draw> = { cola, bloom, starsector, deadair, crimson, redline, lavender, delirium }

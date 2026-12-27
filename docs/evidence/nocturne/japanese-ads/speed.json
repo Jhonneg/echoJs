@@ -1,0 +1,92 @@
+{
+ "mode": "speed",
+ "source": "Vite dev server, fresh headless Brave profile. No audio is used.",
+ "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2)",
+ "note": "Headless and capped at the display rate, so the card may run below its full clock and the numbers move by up to a millisecond between runs. High equals Standard at one device pixel per CSS pixel unless the scene does more for it.",
+ "speed": [
+  {
+   "quality": "standard",
+   "size": "1600 × 900",
+   "frames": 202,
+   "gpuMedianMs": 2.84,
+   "gpuMostMs": 3.61,
+   "gpuP95Ms": 3.76,
+   "eachRunMedianMs": [
+    2.91,
+    2.79
+   ],
+   "intervalP50Ms": 16.7,
+   "intervalP95Ms": 16.7,
+   "scriptMedianMs": 1.3,
+   "drawCalls": 49,
+   "modelKB": 2527,
+   "disjointSkipped": 0
+  },
+  {
+   "quality": "low",
+   "size": "1600 × 900",
+   "frames": 202,
+   "gpuMedianMs": 2,
+   "gpuMostMs": 3.15,
+   "gpuP95Ms": 2.23,
+   "eachRunMedianMs": [
+    2.01,
+    1.97
+   ],
+   "intervalP50Ms": 16.7,
+   "intervalP95Ms": 16.8,
+   "scriptMedianMs": 1.2,
+   "drawCalls": 49,
+   "modelKB": 2527,
+   "disjointSkipped": 0
+  },
+  {
+   "quality": "high",
+   "size": "1600 × 900",
+   "frames": 202,
+   "gpuMedianMs": 2.98,
+   "gpuMostMs": 3.98,
+   "gpuP95Ms": 3.34,
+   "eachRunMedianMs": [
+    2.98,
+    2.98
+   ],
+   "intervalP50Ms": 16.7,
+   "intervalP95Ms": 16.8,
+   "scriptMedianMs": 1.3,
+   "drawCalls": 49,
+   "modelKB": 2527,
+   "disjointSkipped": 0
+  },
+  {
+   "quality": "standard",
+   "size": "1920 × 1080",
+   "frames": 203,
+   "gpuMedianMs": 3.54,
+   "gpuMostMs": 4.74,
+   "gpuP95Ms": 4.12,
+   "eachRunMedianMs": [
+    3.61,
+    3.49
+   ],
+   "intervalP50Ms": 16.7,
+   "intervalP95Ms": 16.7,
+   "scriptMedianMs": 1.3,
+   "drawCalls": 49,
+   "modelKB": 2527,
+   "disjointSkipped": 0
+  }
+ ],
+ "notes": [
+  "pass  drawn by the NVIDIA card (ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2))",
+  "pass  1600 × 900 standard holds 60 fps (a frame every 16.7 ms, 95% within 16.7 ms)",
+  "pass  1600 × 900 standard stays under its GPU limit (2.84 of 3.61 ms; p95 3.76; runs 2.91, 2.79; script 1.3 ms, 49 draws, models 2527 KB)",
+  "pass  1600 × 900 low holds 60 fps (a frame every 16.7 ms, 95% within 16.8 ms)",
+  "pass  1600 × 900 low stays under its GPU limit (2 of 3.15 ms; p95 2.23; runs 2.01, 1.97; script 1.2 ms, 49 draws, models 2527 KB)",
+  "pass  1600 × 900 high holds 60 fps (a frame every 16.7 ms, 95% within 16.8 ms)",
+  "pass  1600 × 900 high stays under its GPU limit (2.98 of 3.98 ms; p95 3.34; runs 2.98, 2.98; script 1.3 ms, 49 draws, models 2527 KB)",
+  "pass  1920 × 1080 standard holds 60 fps (a frame every 16.7 ms, 95% within 16.7 ms)",
+  "pass  1920 × 1080 standard stays under its GPU limit (3.54 of 4.74 ms; p95 4.12; runs 3.61, 3.49; script 1.3 ms, 49 draws, models 2527 KB)"
+ ],
+ "problems": []
+}

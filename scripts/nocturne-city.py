@@ -18,12 +18,26 @@ CONCEPT = os.path.join(REPO, 'docs/evidence/nocturne/dragon/source')
 OUT = os.path.join(REPO, 'public/models/nocturne-city')
 EYE, SWAY = np.array((0, 0, 3.6)), 2.5  # where the camera stands on the roof, and how far it may move
 ROOF_EDGE = 23.7
+SIGN_FONT = os.path.join(REPO, 'src/scenes/neon-city/signs.woff2')
+# Two of the concept's tower signs, in Japanese at the owner's request: Nocturne by its Japanese word and Lain by sound, which
+# also means "rain". BIDU SOFTWORKS keeps its letters. After changing a character, run scripts/nocturne-signs.py first; its font shapes them.
+SIGNS = (
+    ("text('NOCTURNE', (SX, F - 2.2, SZ - SH / 2 - 3.6), 4.0,", "text('夜想曲', (SX, F - 2.2, SZ - SH / 2 - 4.), 5.2,"),
+    ("enumerate('LAIN'): text(ch, (LX, LY - 1.1, LZ + 9.6 - i * 6.4), 7.4,", "enumerate('レイン'): text(ch, (LX, LY - 1.1, LZ + 8.6 - i * 8.6), 5.9,"),
+    ("c.size = size;", "c.size = size; c.font = sign_font() if body[0] > 'z' else c.font;"),
+    ("c.offset = bold * size;", "c.offset = 0. if body[0] > 'z' else bold * size;"),
+)
 
 
 def build_city():
+    import bpy
     source = open(f'{CONCEPT}/city_music.py').read().split('# ---- render')[0]
+    for old, new in (*SIGNS, ('models/nocturne/figure.glb', 'models/nocturne-city/figure.glb')):  # the figure has moved
+        assert source.count(old) == 1, old
+        source = source.replace(old, new)
     sys.argv = ['city', '--', 'train', '64', '1']
     scope = {'__file__': f'{CONCEPT}/city_music.py', '__name__': 'city'}
+    scope['sign_font'] = lambda: bpy.data.fonts.load(SIGN_FONT, check_existing=True)
     exec(compile(source, 'city_music.py', 'exec'), scope)
     return scope
 
@@ -187,9 +201,9 @@ class Glb:
         g.nodes.append(dict(name=name, mesh=len(g.meshes) - 1, **(dict(translation=low.tolist(), scale=[scale] * 3) if packed else {}), **({'extras': extras} if extras else {})))
         print(f'MESH {name}: {len(T)} triangles, {count} vertices, {(len(g.bin) - start) / 1024:.0f} KB', extras or '')
 
-    def save(g, path):
+    def save(g, path, generator='scripts/nocturne-city.py'):
         g.bin += b'\0' * (-len(g.bin) % 4)
-        j = json.dumps(dict(asset=dict(version='2.0', generator='scripts/nocturne-city.py'), extensionsUsed=['KHR_mesh_quantization'], extensionsRequired=['KHR_mesh_quantization'],
+        j = json.dumps(dict(asset=dict(version='2.0', generator=generator), extensionsUsed=['KHR_mesh_quantization'], extensionsRequired=['KHR_mesh_quantization'],
                             scene=0, scenes=[dict(nodes=list(range(len(g.nodes))))], nodes=g.nodes, meshes=g.meshes, materials=g.materials,
                             accessors=g.accessors, bufferViews=g.views, buffers=[dict(byteLength=len(g.bin))]), separators=(',', ':')).encode()
         j += b' ' * (-len(j) % 4)
@@ -285,5 +299,6 @@ def export():
     g.save(f'{OUT}/city.glb')
 
 
-os.makedirs(OUT, exist_ok=True)
-export()
+if __name__ == '__main__':  # nocturne-dragon.py borrows the writer
+    os.makedirs(OUT, exist_ok=True)
+    export()

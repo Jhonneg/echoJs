@@ -1,0 +1,205 @@
+{
+ "note": "Both versions measured in turn on 2026-12-27 while the owner's own browser was busy.",
+ "runs": [
+  {
+   "order": 1,
+   "version": "before the dragon (0cebd44)",
+   "speed": [
+    {
+     "size": "1600 \u00d7 900",
+     "quality": "standard",
+     "gpuMedianMs": 4.04,
+     "gpuMostMs": 3.61,
+     "eachRunMedianMs": [
+      4.07,
+      3.97
+     ],
+     "intervalP95Ms": 16.8
+    },
+    {
+     "size": "1600 \u00d7 900",
+     "quality": "low",
+     "gpuMedianMs": 2.9,
+     "gpuMostMs": 3.15,
+     "eachRunMedianMs": [
+      2.99,
+      2.87
+     ],
+     "intervalP95Ms": 16.7
+    },
+    {
+     "size": "1600 \u00d7 900",
+     "quality": "high",
+     "gpuMedianMs": 3.9,
+     "gpuMostMs": 3.98,
+     "eachRunMedianMs": [
+      3.59,
+      4.02
+     ],
+     "intervalP95Ms": 16.7
+    },
+    {
+     "size": "1920 \u00d7 1080",
+     "quality": "standard",
+     "gpuMedianMs": 4.57,
+     "gpuMostMs": 4.74,
+     "eachRunMedianMs": [
+      4.53,
+      4.84
+     ],
+     "intervalP95Ms": 16.7
+    }
+   ]
+  },
+  {
+   "order": 2,
+   "version": "with the dragon asleep",
+   "speed": [
+    {
+     "size": "1600 \u00d7 900",
+     "quality": "standard",
+     "gpuMedianMs": 4.17,
+     "gpuMostMs": 3.61,
+     "eachRunMedianMs": [
+      4.08,
+      4.41
+     ],
+     "intervalP95Ms": 16.8
+    },
+    {
+     "size": "1600 \u00d7 900",
+     "quality": "low",
+     "gpuMedianMs": 3.02,
+     "gpuMostMs": 3.15,
+     "eachRunMedianMs": [
+      3.14,
+      2.96
+     ],
+     "intervalP95Ms": 16.8
+    },
+    {
+     "size": "1600 \u00d7 900",
+     "quality": "high",
+     "gpuMedianMs": 3.93,
+     "gpuMostMs": 3.98,
+     "eachRunMedianMs": [
+      3.94,
+      3.62
+     ],
+     "intervalP95Ms": 16.7
+    },
+    {
+     "size": "1920 \u00d7 1080",
+     "quality": "standard",
+     "gpuMedianMs": 4.46,
+     "gpuMostMs": 4.74,
+     "eachRunMedianMs": [
+      4.46,
+      4.44
+     ],
+     "intervalP95Ms": 16.7
+    }
+   ]
+  },
+  {
+   "order": 3,
+   "version": "before the dragon (0cebd44)",
+   "speed": [
+    {
+     "size": "1600 \u00d7 900",
+     "quality": "standard",
+     "gpuMedianMs": 4.12,
+     "gpuMostMs": 3.61,
+     "eachRunMedianMs": [
+      4.08,
+      4.27
+     ],
+     "intervalP95Ms": 16.7
+    },
+    {
+     "size": "1600 \u00d7 900",
+     "quality": "low",
+     "gpuMedianMs": 4.32,
+     "gpuMostMs": 3.15,
+     "eachRunMedianMs": [
+      4.35,
+      2.88
+     ],
+     "intervalP95Ms": 16.8
+    },
+    {
+     "size": "1600 \u00d7 900",
+     "quality": "high",
+     "gpuMedianMs": 4.63,
+     "gpuMostMs": 3.98,
+     "eachRunMedianMs": [
+      4.36,
+      4.75
+     ],
+     "intervalP95Ms": 16.8
+    },
+    {
+     "size": "1920 \u00d7 1080",
+     "quality": "standard",
+     "gpuMedianMs": 5.19,
+     "gpuMostMs": 4.74,
+     "eachRunMedianMs": [
+      4.76,
+      5.4
+     ],
+     "intervalP95Ms": 16.8
+    }
+   ]
+  },
+  {
+   "order": 4,
+   "version": "with the dragon asleep",
+   "speed": [
+    {
+     "size": "1600 \u00d7 900",
+     "quality": "standard",
+     "gpuMedianMs": 4.62,
+     "gpuMostMs": 3.61,
+     "eachRunMedianMs": [
+      4.77,
+      4.43
+     ],
+     "intervalP95Ms": 16.7
+    },
+    {
+     "size": "1600 \u00d7 900",
+     "quality": "low",
+     "gpuMedianMs": 4.7,
+     "gpuMostMs": 3.15,
+     "eachRunMedianMs": [
+      4.76,
+      4.56
+     ],
+     "intervalP95Ms": 16.8
+    },
+    {
+     "size": "1600 \u00d7 900",
+     "quality": "high",
+     "gpuMedianMs": 4.39,
+     "gpuMostMs": 3.98,
+     "eachRunMedianMs": [
+      4.39,
+      4.38
+     ],
+     "intervalP95Ms": 16.8
+    },
+    {
+     "size": "1920 \u00d7 1080",
+     "quality": "standard",
+     "gpuMedianMs": 5.08,
+     "gpuMostMs": 4.74,
+     "eachRunMedianMs": [
+      5.28,
+      4.69
+     ],
+     "intervalP95Ms": 16.8
+    }
+   ]
+  }
+ ]
+}

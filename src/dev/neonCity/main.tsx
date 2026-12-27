@@ -21,9 +21,11 @@ const sources = at === undefined && !stepping ? createSources() : undefined
 const row = (m: CityMusic) => ({ songAt: sources?.position() ?? null, kicks: m.kicks, snares: m.snares, hats: m.hats, kick: m.kick, snare: m.snare, hat: m.hat, build: m.build, section: m.section, drops: m.drops, rollAge: m.rollAge, melody: Array.from(m.melody) })
 const page = { ready: false, music: undefined as CityMusic | undefined, record: null as ReturnType<typeof row>[] | null, stepping }
 Object.assign(window, { __neonCity: page })
-const drawn = () => { page.ready = true }
+// Ready once the city is drawn and its dragon, which loads after it, can fly.
+let seen = false, awake = false
+const drawn = () => { seen = true; page.ready = awake }, dragon = () => { awake = true; page.ready = seen }
 const heard = (music: CityMusic) => { page.music = music; page.record?.push(row(music)) }
 
 createRoot(document.getElementById('root')!).render(<StrictMode><Suspense fallback={null}>
-  <Stage quality={quality} at={at} onDrawn={drawn} musicFeatures={stepping?.reader ?? sources?.reader} clock={stepping?.clock} onMusic={heard} sources={asked.has('bare') ? undefined : sources} />
+  <Stage quality={quality} at={at} onDrawn={drawn} onDragon={dragon} musicFeatures={stepping?.reader ?? sources?.reader} clock={stepping?.clock} onMusic={heard} sources={asked.has('bare') ? undefined : sources} />
 </Suspense></StrictMode>)

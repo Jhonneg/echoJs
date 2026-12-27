@@ -233,12 +233,41 @@ Owner explicitly approved forward travel during music, a sun driven by the numbe
 
 ## Nocturne — Neon City
 
-Proposed 2026-12-27. NC01 and NC02 are built and accepted. The owner approved NC03 on 2026-12-27; its status is in [PROGRESS](PROGRESS.md). NC04 is not approved. The owner chose the [city with the dragon](evidence/nocturne/dragon/city-ads.mp4) to replace the alley. Stop for owner review after each step. No new dependencies or spending.
+Proposed 2026-12-27. NC01 and NC02 are built and accepted. The owner approved NC03 on 2026-12-27; then NC04 the same day; their status is in [PROGRESS](PROGRESS.md). The owner chose the [city with the dragon](evidence/nocturne/dragon/city-ads.mp4) to replace the alley. Stop for owner review after each step. No new dependencies or spending.
 
 - **NC01 Still city.** Build the skyline, billboards, sleeping dragon, wet roof, rain and umbrella figure live on a development page, with the current Nocturne untouched. Acceptance: side by side with the concept frame at 1600 × 900, a portrait view, download size, and GPU time compared with today's Nocturne on the same machine.
 - **NC02 Music.** Connect the lights to the existing analysis: kicks to LAIN and the tower edges, snares to the billboards, hats to rooftop rings and single windows, melody to window bars, build and drop to the climb and the outward roll. Acceptance: unit tests, a flash check, generated test music, then the owner's own music.
 - **NC03 Switch over.** Replace the alley in the app. Update the help text, landscape card and controls. Remove the manual lighting sliders, which name alley lights, and retire the alley's code, models and tests. Check Low, Standard and High, portrait, reduced motion and landscape switching.
-- **NC04 Dragon flight.** On a song's drop the dragon leaves its sign, flies through the city and returns. Show a short preview for approval before building it live.
+- **NC04 Dragon flight.** On a song's drop the dragon leaves its sign, flies through the city and returns. Show a short preview for approval before building it live. The [preview](evidence/nocturne/dragon-flight/dragon-flight.mp4) was approved on 2026-12-27 on condition that the build meets the flash limit. Built the same day, in neon at the owner's request; awaiting review.
+
+## Starsector — Inside the Places
+
+Proposed and saved for later at the owner's request on 2026-12-27. Nothing is built and no step is approved.
+
+**Idea:** calm music keeps today's views from outside. A jump comes out inside the next place, and the ship stays there while the song is loud. When it settles, the ship drifts back out. A long loud section without a drop also enters the current place, so songs that never jump get there too.
+
+**Why:** the four places look good but stay outside the window, so a chorus plays over the same view as a verse. Songs without a sharp drop in a very loud section never jump. The dashboard fills nearly a third of the screen.
+
+| Place | Inside |
+|---|---|
+| Aurelia | Skimming just above the rings, ice and rock streaming below, the planet filling half the sky |
+| Vesper | A canyon of glowing clouds, new stars lighting up in its walls |
+| Glacialis | In a comet's tail, between crystals the size of buildings |
+| The Abyss | Low over the burning disc, the starry sky bent into a ring around the ship |
+
+**Music:** kicks keep today's lightning, flashes, arcs and flares, but all around the ship. Snares and hats light single stars, crystals and ring fragments. A build charges the drive and closes in on the place. A drop jumps under today's rules (FIELD at 80%).
+
+**Keep:** all four places, the cockpit, the route map, the jump and the earlier owner choices: steady forward flight without banking, no star bursts, no expanding rings. Lower the dashboard a little and cut the floating readouts.
+
+**Open question for the owner:** an astronaut bobblehead on the dashboard that nods to the beat and is pinned back during jumps. Not decided.
+
+Stop for owner review after each step:
+
+- **SI01 Stills.** Aurelia from outside and inside, and The Abyss inside.
+- **SI02 Clip.** One jump that comes out inside Aurelia's rings, with generated music.
+- **SI03 Aurelia live.** On a development page, with today's Starsector untouched. Compare GPU time with today's on the same machine.
+- **SI04 The other places,** one at a time: The Abyss, Glacialis, then Vesper. Vesper is the likeliest to be too slow, because it flies through clouds.
+- **SI05 Switch over** in the app, with help text, landscape card, Low quality, portrait and reduced motion.
 
 ## Nocturne — Industrial Crossing
 

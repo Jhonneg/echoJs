@@ -1,0 +1,318 @@
+diff -ruN a/src/scenes/neon-city/city.ts b/src/scenes/neon-city/city.ts
+--- a/src/scenes/neon-city/city.ts	2026-12-27 08:53:17.000000000 -0300
++++ b/src/scenes/neon-city/city.ts	2026-12-27 09:04:18.231319795 -0300
+@@ -2,9 +2,10 @@
+ import { Reflector } from 'three/addons/objects/Reflector.js'
+ import type { GraphicsQuality } from '../../engine/quality'
+ import { createBillboards } from './billboards'
++import { beast, createDragon } from './dragon'
+ import { CAR_LENGTH, FLIGHTS, MAX_GROUPS, TRAINS, breath, playLevel, restLevel, trainAt } from './idle'
+ import { glowOf, rollRadius, ROLL_SECONDS, type CityMusic } from './music'
+-import { DOES, cityUniforms, facadeMaterial, neonMaterial, rainMaterial, roofShader, skyMaterial, structureMaterial, trafficMaterial, trainMaterial } from './materials'
++import { DOES, cityUniforms, facadeMaterial, neonMaterial, rainMaterial, roofShader, signLit, skyMaterial, structureMaterial, trafficMaterial, trainMaterial } from './materials'
+ import { rainStreaks, RAIN_COUNT } from './rain'
+ import { EYE_HEIGHT, viewFor } from './view'
+ 
+@@ -15,7 +16,7 @@
+ const REFLECTION: Record<GraphicsQuality, { scale: number, most: number }> = { low: { scale: .4, most: 640 }, standard: { scale: .6, most: 1280 }, high: { scale: .8, most: 1920 } }
+ 
+ /** Builds the live city from its model file. The loader keeps the files; dispose() frees what this made. */
+-export function createCity(model: Object3D, person: Object3D, quality: GraphicsQuality) {
++export function createCity(model: Object3D, person: Object3D, bytes: ArrayBuffer, quality: GraphicsQuality) {
+   const group = new Group(), clock = { value: 0 }, behind: IUniform<Texture | null> = { value: null }, shared = cityUniforms(), { mist } = shared
+   const materials: ShaderMaterial[] = [], geometries: BufferGeometry[] = []
+   const source = (name: string) => { const mesh = model.getObjectByName(name); if (!(mesh instanceof Mesh)) throw new Error(`The city model has no ${name}`); return mesh as Mesh<BufferGeometry> }
+@@ -39,6 +40,8 @@
+   const rear = new Vector2()
+   show(source('trains'), trainMaterial(mist, rear, new Vector2(TRAINS[0].cars * CAR_LENGTH, TRAINS[1].cars * CAR_LENGTH)))
+ 
++  const beastly = createDragon(bytes, mist, clock); group.add(beastly.group)
++
+   // The person under the umbrella.
+   const coat = structureMaterial(mist, [.012, .013, .02], .5), figure = person.clone()
+   materials.push(coat); figure.traverse(part => { if (part instanceof Mesh) part.material = coat }); group.add(figure)
+@@ -61,6 +64,7 @@
+   const slab = new PlaneGeometry(ROOF.width, ROOF.front + ROOF.back), roof = new Reflector(slab, { shader: roofShader, textureWidth: 1, textureHeight: 1, multisample: quality === 'low' ? 0 : 2, clipBias: .003 })
+   roof.name = 'city-roof'; roof.rotation.x = -Math.PI / 2; roof.position.z = (ROOF.front - ROOF.back) / 2; roof.renderOrder = 4; geometries.push(slab); group.add(roof)
+   const wet = roof.material as ShaderMaterial, mirror = roof.getRenderTarget()
++  wet.uniforms.beast = beast; wet.uniforms.signLit = signLit
+   // Rough concrete reads smaller copies of the mirror picture.
+   mirror.texture.generateMipmaps = true; mirror.texture.minFilter = LinearMipmapLinearFilter
+   const reflect = roof.onBeforeRender
+@@ -91,16 +95,19 @@
+     },
+     /** Light the city for this moment of the music. A song at rest leaves it exactly as `rest` alone does. */
+     play(m: CityMusic, seconds: number, still: boolean) {
+-      const { playing, build, drop, section } = m, roll = m.rollPower * glowOf(m.rollAge, .5), loud = section * .28 + drop * .3
++      const { playing, build, drop, section } = m, sign = beastly.fly(m.drops ? m.rollAge : -1, m.build, shared.kicks.value, seconds), roll = m.rollPower * glowOf(m.rollAge, .5), loud = section * .28 + drop * .3
+       const kick = (age: number, fade: number) => Math.max(m.kickPowers[0] * glowOf(m.kickAges[0] - age, fade), m.kickPowers[1] * glowOf(m.kickAges[1] - age, fade))
+       for (const { names, levels } of groups) names.forEach((n, i) => {
+         let level = mix(restLevel(n), playLevel(n), playing)
+         if (/^LAIN\d$/.test(n)) level += 1.7 * kick(Number(n[4]) * .065, .17) + .5 * roll
+         else if (n === 'LAINF') level += .8 * kick(0, .25)
+         else if (n === 'BIDU') level += .35 * build + .5 * roll
+-        else if (n === 'DRAGON') level *= breath(seconds)
++        else if (n === 'DRAGON') level *= breath(seconds) * sign.sign * (1 + .5 * build)
++        else if (n === 'ZZZ') level *= sign.asleep
++        else if (n === 'FRAME') level *= sign.sign < .5 ? .45 + .4 * Math.exp(-m.rollAge / .2) * (Math.sin(m.rollAge * 70) > 0 ? 2 : 0) : 1
+         levels[i] = level
+       })
++      signLit.value = sign.sign
+       mist.value = wet.uniforms.mist.value = 1 - .2 * build + .2 * drop
+       shared.wake.value = (.62 + loud) * (1 - .45 * build); shared.wide.value = (.47 + loud) * (1 - .35 * build)
+       shared.playing.value = playing; shared.loud.value = section; shared.melody.value.set(m.melody)
+@@ -113,6 +120,6 @@
+       shared.roll.value.set(radius, 13 + .07 * radius, age < ROLL_SECONDS ? 2.3 * m.rollPower * (1 - age / ROLL_SECONDS) : 0)
+       billboards.draw(m, seconds, still)
+     },
+-    dispose() { roof.dispose(); billboards.dispose(); materials.forEach(m => m.dispose()); geometries.forEach(g => g.dispose()) },
++    dispose() { roof.dispose(); beastly.dispose(); billboards.dispose(); materials.forEach(m => m.dispose()); geometries.forEach(g => g.dispose()) },
+   }
+ }
+diff -ruN a/src/scenes/neon-city/dragon.ts b/src/scenes/neon-city/dragon.ts
+--- a/src/scenes/neon-city/dragon.ts	1969-12-31 21:00:00.000000000 -0300
++++ b/src/scenes/neon-city/dragon.ts	2026-12-27 09:04:18.231452655 -0300
+@@ -0,0 +1,140 @@
++// PROTOTYPE for the NC04 preview: the dragon leaves its sign on a drop, flies a loop and returns.
++import { AdditiveBlending, BufferAttribute, BufferGeometry, ClampToEdgeWrapping, DataTexture, DoubleSide, FloatType, Group, InterleavedBuffer, InterleavedBufferAttribute, LinearFilter, Mesh, RGBAFormat, ShaderMaterial, Vector3, Vector4, type IUniform } from 'three'
++import { haze, pack } from './glsl'
++
++export const beast: IUniform<Vector4[]> = { value: Array.from({ length: 8 }, () => new Vector4(0, 0, -9999, 0)) }
++
++const K_SIGN = .54, K_FLY = .86, SX = 41, SZ = 53, FACE = 157.1
++// Waypoints in metres: across, away from us, up.
++const ROUTE: [number, number, number][] = [
++  [35.5, 153, 54], [27, 142, 53], [14, 124, 48], [-3, 106, 40], [-20, 90, 29], [-29, 74, 19], [-24, 61, 12.5], [-9, 54, 11], [9, 54, 13], [26, 61, 19], [41, 75, 30],
++  [52, 92, 46], [61, 113, 67], [68, 137, 88], [71, 164, 98], [66, 192, 103], [48, 211, 106], [27, 211, 104], [9, 196, 98], [3, 175, 90], [6, 157, 80], [12, 149, 68], [20, 149, 56], [27, 153.5, 48],
++]
++type V3 = [number, number, number]
++const catmull = (P: V3[], per: number): V3[] => {
++  const ends = (a: V3, b: V3): V3 => [2 * a[0] - b[0], 2 * a[1] - b[1], 2 * a[2] - b[2]], Q = [ends(P[0], P[1]), ...P, ends(P[P.length - 1], P[P.length - 2])], out: V3[] = []
++  for (let i = 1; i < Q.length - 2; i++) for (let j = 0; j < per; j++) { const t = j / per; out.push([0, 1, 2].map(a => { const [p, q, r, s] = [Q[i - 1][a], Q[i][a], Q[i + 1][a], Q[i + 2][a]]; return .5 * (2 * q + (r - p) * t + (2 * p - 5 * q + 4 * r - s) * t * t + (3 * q - p - 3 * r + s) * t ** 3) }) as V3) }
++  return [...out, P[P.length - 1]]
++}
++const smooth = (a: number, b: number, v: number) => { const k = Math.min(1, Math.max(0, (v - a) / (b - a))); return k * k * (3 - 2 * k) }
++
++const ROWS = 2048
++/** The whole loop as a texture: row 0 holds position and size, row 1 the direction of the dragon's back and its depth. */
++function createPath(coil: V3[]) {
++  const sign = coil.map(([x, , z]): V3 => [SX + (x - SX) * K_SIGN, FACE, SZ + (z - 41) * K_SIGN]), inward = [...sign].reverse()
++  const raw = [...inward, ...catmull([sign[0], ...ROUTE, inward[0]], 24).slice(1), ...inward.slice(1)].map(([x, y, z]) => new Vector3(x, z, -y))
++  const at = [0]; for (let i = 1; i < raw.length; i++) at.push(at[i - 1] + raw[i].distanceTo(raw[i - 1]))
++  const total = at[at.length - 1]; let coiled = 0; for (let i = 1; i < sign.length; i++) coiled += Math.hypot(sign[i][0] - sign[i - 1][0], sign[i][2] - sign[i - 1][2])
++  const step = total / (ROWS - 1), points: Vector3[] = []; let j = 0
++  for (let i = 0; i < ROWS; i++) { const d = Math.min(total, i * step); while (j < at.length - 2 && at[j + 1] < d) j++; points.push(raw[j].clone().lerp(raw[j + 1], (d - at[j]) / Math.max(1e-6, at[j + 1] - at[j]))) }
++  // Round off the corners where the coil meets the route.
++  for (let pass = 0; pass < 40; pass++) for (let i = 1; i < ROWS - 1; i++) { const d = i * step, near = Math.max(smooth(16, 4, Math.abs(d - coiled)), smooth(16, 4, Math.abs(d - total + coiled))); if (near > 0) points[i].lerp(points[i - 1].clone().add(points[i + 1]).multiplyScalar(.5), near) }
++  const ahead = points.map((_, i) => points[Math.min(ROWS - 1, i + 1)].clone().sub(points[Math.max(0, i - 1)]).normalize()), out = (d: number) => smooth(coiled - 2, coiled + 26, d) * smooth(total - coiled + 2, total - coiled - 26, d)
++  let backs = points.map((_, i) => {
++    const flat = new Vector3(0, 0, 1).cross(ahead[i].clone().negate()), up = new Vector3(0, 1, 0)
++    // Bank into the turns.
++    const bend = ahead[Math.min(ROWS - 1, i + 12)].clone().sub(ahead[Math.max(0, i - 12)]); up.addScaledVector(bend, 1.1)
++    return flat.multiplyScalar(1 - out(i * step)).addScaledVector(up, out(i * step) + 1e-3)
++  })
++  for (let pass = 0; pass < 60; pass++) backs = backs.map((b, i) => { const o = out(i * step); return o > .01 ? b.clone().add(backs[Math.max(0, i - 1)]).add(backs[Math.min(ROWS - 1, i + 1)]).divideScalar(3) : b })
++  const data = new Float32Array(ROWS * 2 * 4)
++  points.forEach((p, i) => {
++    const b = backs[i].addScaledVector(ahead[i], -backs[i].dot(ahead[i])).normalize(), o = out(i * step)
++    data.set([p.x, p.y, p.z, K_SIGN + (K_FLY - K_SIGN) * o], i * 4); data.set([b.x, b.y, b.z, .3 + .7 * o], (ROWS + i) * 4)
++  })
++  const texture = new DataTexture(data, ROWS, 2, RGBAFormat, FloatType); texture.minFilter = texture.magFilter = LinearFilter; texture.wrapS = texture.wrapT = ClampToEdgeWrapping; texture.needsUpdate = true
++  return { texture, total, coiled, points, at: (d: number) => points[Math.min(ROWS - 1, Math.max(0, Math.round(d / step)))] }
++}
++
++// How far the head has come, in shares of the route, at seconds after the drop.
++const TIMES = [[0, 0], [.35, .012], [1.2, .11], [2.4, .27], [3.6, .425], [4.6, .55], [5.8, .69], [7.2, .845], [8.4, .955], [9.6, 1]]
++export const FLIGHT_SECONDS = 9.6
++function travelled(t: number) {
++  if (t <= 0) return 0
++  for (let i = 0; i < TIMES.length - 1; i++) if (t < TIMES[i + 1][0]) {
++    const slope = (a: number) => a <= 0 || a >= TIMES.length - 1 ? 0 : (TIMES[a + 1][1] - TIMES[a - 1][1]) / (TIMES[a + 1][0] - TIMES[a - 1][0])
++    const [t0, v0] = TIMES[i], [t1, v1] = TIMES[i + 1], w = t1 - t0, u = (t - t0) / w
++    return v0 * (1 + 2 * u) * (1 - u) ** 2 + v1 * u * u * (3 - 2 * u) + slope(i) * w * u * (1 - u) ** 2 - slope(i + 1) * w * u * u * (1 - u)
++  }
++  return 1
++}
++
++const bend = /* glsl */`
++  uniform sampler2D path; uniform float total, head, size, sway, clock;
++  void row(float d, out vec4 a, out vec4 b) { float u = (clamp(d / total, 0., 1.) * ${ROWS - 1}. + .5) / ${ROWS}.; a = texture2D(path, vec2(u, .25)); b = texture2D(path, vec2(u, .75)); }
++  void bent(vec3 p, vec3 n, out vec3 spot, out vec3 normal, out float along) {
++    float s = -p.x * size, d = head - max(s, 0.); vec4 a, b, a1, b1; row(d, a, b); row(d + .9, a1, b1); vec4 a0, b0; row(d - .9, a0, b0);
++    vec3 fore = normalize(a1.xyz - a0.xyz + 1e-5), back = normalize(b.xyz - fore * dot(b.xyz, fore)), side = cross(-fore, back);
++    float big = min(size, a.w), deep = b.w, loose = smoothstep(.35, 1., deep) * sway * smoothstep(2., 34., s);
++    spot = a.xyz + fore * max(-s, 0.) * big / size + back * p.z * big + side * p.y * big * deep
++      + side * sin(s * .13 - clock * 5.2) * 2.1 * loose + back * cos(s * .10 - clock * 4.1) * 1.1 * loose;
++    normal = normalize(-fore * -n.x + back * n.z + side * n.y); along = s / (${(161.08).toFixed(2)} * size);
++  }`
++
++export function createDragon(bytes: ArrayBuffer, mist: IUniform<number>, clock: IUniform<number>) {
++  const view = new DataView(bytes), size = view.getUint32(0, true), info = JSON.parse(new TextDecoder().decode(new Uint8Array(bytes, 4, size))) as { coil: V3[], length: number, parts: Record<'shell' | 'neon', { at: number, vertices: number, index: number, count: number }> }
++  const path = createPath(info.coil), group = new Group(), made: { dispose(): void }[] = [path.texture]
++  const shared = { mist, clock, path: { value: path.texture }, total: { value: path.total }, head: { value: path.coiled }, size: { value: K_SIGN }, sway: { value: 0 }, light: { value: 1 }, pulse: { value: new Vector4(99, 0, 99, 0) } }
++  for (const name of ['shell', 'neon'] as const) {
++    const part = info.parts[name], buffer = new InterleavedBuffer(new Float32Array(bytes.slice(4 + size + part.at, 4 + size + part.at + part.vertices * 36)), 9), geometry = new BufferGeometry(), shell = name === 'shell'
++    geometry.setAttribute('position', new InterleavedBufferAttribute(buffer, 3, 0)); geometry.setAttribute('normal', new InterleavedBufferAttribute(buffer, 3, 3)); geometry.setAttribute('tint', new InterleavedBufferAttribute(buffer, 3, 6))
++    // A triangle too long to bend would cut straight across the curves.
++    const raw = new Uint32Array(bytes.slice(4 + size + part.index, 4 + size + part.index + part.count * 4)), kept: number[] = []
++    for (let i = 0; i < raw.length; i += 3) { const x = [0, 1, 2].map(c => buffer.array[raw[i + c] * 9]); if (Math.max(...x) - Math.min(...x) < 5) kept.push(raw[i], raw[i + 1], raw[i + 2]) }
++    geometry.setIndex(new BufferAttribute(new Uint32Array(kept), 1))
++    const material = new ShaderMaterial({ name: `dragon-${name}`, side: DoubleSide, uniforms: shared,
++      vertexShader: `attribute vec3 tint; varying vec3 vWorld, vNormal, vTint; varying float vAlong; ${bend}
++        void main() { vec3 spot; bent(position, normal, spot, vNormal, vAlong); vWorld = spot; vTint = tint; gl_Position = projectionMatrix * viewMatrix * vec4(spot, 1.); }`,
++      fragmentShader: `uniform float light; uniform vec4 pulse; varying vec3 vWorld, vNormal, vTint; varying float vAlong; ${haze}
++        float glint(float age, float power) { float off = (vAlong - age / .8) / .07; return power * exp(-off * off); }
++        void main() { vec3 ray = vWorld - cameraPosition; float far = length(ray);
++          float k = light * (1. + 1.1 * (glint(pulse.x, pulse.y) + glint(pulse.z, pulse.w)));
++          ${shell ? 'k *= mix(.5, 1.25, 1. - pow(abs(dot(normalize(vNormal), ray / far)), .7));' : 'k *= .82;'}
++          gl_FragColor = vec4(haze(vTint * k, ray, far), 1.); }` })
++    const mesh = new Mesh(geometry, material); mesh.frustumCulled = false; group.add(mesh); made.push(geometry, material)
++  }
++
++  // Sparks from the torn brackets.
++  let seed = 7; const rnd = () => { seed = Math.imul(seed ^ seed >>> 15, 0x2c1b3c6d) + 0x9e3779b9 | 0; return ((seed ^ seed >>> 13) >>> 0) / 4294967296 }
++  const N = 260, from = new Float32Array(N * 12), speed = new Float32Array(N * 16), corner = new Float32Array(N * 8), index: number[] = []
++  for (let i = 0; i < N; i++) {
++    const [x, y] = [[28.5, 69], [53.5, 69], [28.5, 37], [53.5, 37], [41, 53]][i % 5], a = rnd() * 6.283, v = 4 + 15 * rnd() ** 2, late = i % 5 === 4 ? rnd() * .25 : rnd() * .9
++    for (let c = 0; c < 4; c++) { from.set([x + rnd() * 1, y + rnd() * 1, -154], (i * 4 + c) * 3); speed.set([Math.cos(a) * v, Math.sin(a) * v + 5, 3 + 9 * rnd(), late], (i * 4 + c) * 4); corner.set([c & 1 ? 1 : 0, c > 1 ? 1 : -1], (i * 4 + c) * 2) }
++    index.push(i * 4, i * 4 + 1, i * 4 + 3, i * 4, i * 4 + 3, i * 4 + 2)
++  }
++  const sparks = new BufferGeometry(); sparks.setAttribute('position', new BufferAttribute(from, 3)); sparks.setAttribute('speed', new BufferAttribute(speed, 4)); sparks.setAttribute('corner', new BufferAttribute(corner, 2)); sparks.setIndex(index)
++  const since = { value: 99 }, sparkLook = new ShaderMaterial({ transparent: true, depthWrite: false, blending: AdditiveBlending, side: DoubleSide, uniforms: { since },
++    vertexShader: `attribute vec4 speed; attribute vec2 corner; uniform float since; varying float vHot;
++      void main() { float age = since - speed.w, life = clamp(1. - age / 1.5, 0., 1.); vec3 fall = vec3(0., -13., 0.);
++        vec3 a = position + speed.xyz * age + fall * age * age * .5, go = speed.xyz + fall * age, side = normalize(cross(go, a - cameraPosition));
++        vHot = age > 0. ? life : 0.; a += go * .05 * corner.x + side * .11 * corner.y; gl_Position = vHot > 0. ? projectionMatrix * viewMatrix * vec4(a, 1.) : vec4(2.); }`,
++    fragmentShader: `${pack} varying float vHot; void main() { gl_FragColor = vec4(pack(vec3(1., .55, .2) * 9. * vHot), vHot); }` })
++  const burst = new Mesh(sparks, sparkLook); burst.frustumCulled = false; burst.renderOrder = 6; group.add(burst); made.push(sparks, sparkLook)
++
++  // "!" beside the sleeping head, as a build peaks.
++  const mark = new BufferGeometry(), quad: number[] = [], tri: number[] = []
++  const poly = (points: number[][]) => { const a = quad.length / 3; for (const [x, y] of points) quad.push(x, y, 0); for (let i = 1; i < points.length - 1; i++) tri.push(a, a + i, a + i + 1) }
++  poly([[-.34, 1.5], [.34, 1.5], [.62, 5.4], [-.62, 5.4]]); poly(Array.from({ length: 16 }, (_, i) => [.52 * Math.cos(i / 16 * 6.283), .52 + .52 * Math.sin(i / 16 * 6.283)]))
++  mark.setAttribute('position', new BufferAttribute(new Float32Array(quad), 3)); mark.setIndex(tri)
++  const alarm = { value: 0 }, markLook = new ShaderMaterial({ side: DoubleSide, uniforms: { mist, alarm }, vertexShader: `uniform float alarm; varying vec3 vWorld; void main() { vWorld = vec3(38.6, 56.6, -152.) + position * 1.5 * alarm; gl_Position = projectionMatrix * viewMatrix * vec4(vWorld, 1.); }`,
++    fragmentShader: `varying vec3 vWorld; ${haze} void main() { vec3 ray = vWorld - cameraPosition; gl_FragColor = vec4(haze(vec3(1., .74, .40) * 3.4, ray, length(ray)), 1.); }` })
++  const shout = new Mesh(mark, markLook); shout.frustumCulled = false; group.add(shout); made.push(mark, markLook)
++
++  return {
++    group, path,
++    /** `age` is seconds since the drop, `build` 0–1. Returns how much of the sign's own dragon and Zs show. */
++    fly(age: number, build: number, kicks: Vector4, seconds: number) {
++      const flying = age >= 0 && age < FLIGHT_SECONDS, back = smooth(FLIGHT_SECONDS - .5, FLIGHT_SECONDS, age), shift = travelled(age) * (path.total - path.coiled)
++      const body = group.children.slice(0, 2); body.forEach(m => { m.visible = flying })
++      shared.head.value = path.coiled + shift; shared.size.value = K_SIGN + (K_FLY - K_SIGN) * smooth(.3, 2.2, age) * smooth(FLIGHT_SECONDS - .4, FLIGHT_SECONDS - 2.4, age)
++      shared.sway.value = smooth(.8, 2, age) * smooth(FLIGHT_SECONDS - .6, FLIGHT_SECONDS - 2, age)
++      shared.light.value = (1.05 + .5 * Math.exp(-Math.max(0, age) / .35)) * (1 - .35 * back); shared.pulse.value.copy(kicks)
++      since.value = age >= 0 && age < 3 ? age : age > FLIGHT_SECONDS - .15 && age < FLIGHT_SECONDS + 1.6 ? age - FLIGHT_SECONDS + .15 : 99; burst.visible = since.value < 3
++      const long = info.length * shared.size.value
++      beast.value.forEach((lamp, i) => { const p = path.at(shared.head.value - long * (i + .4) / 8 * .9); lamp.set(p.x, p.y, p.z, flying ? smooth(0, .5, age) * (1 - back) * (i === 0 ? 1.3 : 1 - .07 * i) : 0) })
++      alarm.value = flying || age >= 0 && age < FLIGHT_SECONDS + 2 ? 0 : smooth(.52, .62, build) * (1 + .12 * Math.sin(seconds * 26)); shout.visible = alarm.value > .01
++      return { sign: flying ? .05 + .95 * back : 1, asleep: flying ? 0 : smooth(1.2, 2.4, age < 0 ? 99 : age - FLIGHT_SECONDS) * smooth(.4, .2, build) }
++    },
++    dispose() { made.forEach(m => m.dispose()) },
++  }
++}
+diff -ruN a/src/scenes/neon-city/glsl.ts b/src/scenes/neon-city/glsl.ts
+--- a/src/scenes/neon-city/glsl.ts	2026-12-27 08:53:17.000000000 -0300
++++ b/src/scenes/neon-city/glsl.ts	2026-12-27 09:04:18.231262027 -0300
+@@ -46,14 +46,19 @@
+   vec3 to = at - p; float d2 = dot(to, to) + 25.; to /= sqrt(d2);
+   return power * max(dot(n, to), 0.) * max(-dot(aim, to), 0.) / (9.87 * d2);
+ }
++uniform float signLit; uniform vec4 beast[8]; // the flying dragon's light: where eight parts of it are, and how bright
++vec3 beastly(vec3 p, vec3 n) {
++  float sum = 0.; for (int i = 0; i < 8; i++) { vec3 to = beast[i].xyz - p; float d2 = dot(to, to) + 60.; sum += beast[i].w * max(dot(n, to) / sqrt(d2) * .75 + .25, 0.) / d2; }
++  return vec3(1., .13, .06) * sum;
++}
+ vec3 light(vec3 p, vec3 n) {
+   vec3 e = mix(vec3(.05, .05, .16), vec3(.055, .042, .17), n.y * .5 + .5) * .7;
+   e += vec3(.5, .62, 1.) * .15 * max(dot(n, vec3(-.436, .533, .726)), 0.);
+-  if (p.z > -30.) return e * vec3(.16, .15, .13) + lamp(vec3(69., 27., -104.), vec3(.893, -.158, -.42), vec3(1.1, .16, .95) * 9000., p, n) * step(.9, n.y); // the roof itself hides the streets
++  if (p.z > -30.) return e * vec3(.16, .15, .13) + lamp(vec3(69., 27., -104.), vec3(.893, -.158, -.42), vec3(1.1, .16, .95) * 9000., p, n) * step(.9, n.y) + beastly(p, n) * 260.; // the roof itself hides the streets
+   e += lamp(vec3(0., -75., -110.), vec3(0., .98, -.196), vec3(.16, .36, 1.) * 260000., p, n);
+   e += lamp(vec3(-10., -70., -270.), vec3(.14, .98, -.14), vec3(.55, .16, 1.) * 800000., p, n);
+   e += lamp(vec3(69., 27., -104.), vec3(.893, -.158, -.42), vec3(1.1, .16, .95) * 13000., p, n);
+   e += lamp(vec3(-62., 10., -92.), vec3(-.083, -.164, -.983), vec3(.1, .95, 1.4) * 10000., p, n);
+   vec3 sign = vec3(41., 53., -154.) - p; float d2 = dot(sign, sign) + 90.;
+-  return e + vec3(1., .13, .06) * 150. / d2 * max(dot(n, sign) / sqrt(d2) * .5 + .5, 0.);
++  return e + beastly(p, n) * 420. + vec3(1., .13, .06) * 150. * signLit / d2 * max(dot(n, sign) / sqrt(d2) * .5 + .5, 0.);
+ }`
+diff -ruN a/src/scenes/neon-city/materials.ts b/src/scenes/neon-city/materials.ts
+--- a/src/scenes/neon-city/materials.ts	2026-12-27 08:53:17.000000000 -0300
++++ b/src/scenes/neon-city/materials.ts	2026-12-27 09:04:18.231400748 -0300
+@@ -1,5 +1,7 @@
+ import { AdditiveBlending, DoubleSide, ShaderMaterial, Vector2, Vector3, Vector4, type IUniform, type Texture } from 'three'
++import { beast } from './dragon'
+ import { haze, lighting, noise, sky } from './glsl'
++export const signLit: IUniform<number> = { value: 1 }
+ import { MAX_GROUPS } from './idle'
+ import { PACE } from './music'
+ import { EYE_HEIGHT } from './view'
+@@ -23,7 +25,7 @@
+ /** Tower walls: every window is computed from metres of wall, so it stays sharp at any size. */
+ export function facadeMaterial(music: CityUniforms) {
+   return new ShaderMaterial({
+-    name: 'city-facade', uniforms: { ...music },
++    name: 'city-facade', uniforms: { ...music, beast, signLit },
+     vertexShader: /* glsl */`
+       attribute vec3 _cell; attribute float _seed; attribute vec3 _accent; attribute vec4 _info;
+       ${world} varying vec2 vWall; varying vec3 vNormal;
+@@ -66,6 +68,9 @@
+         c += glow * roll.z * (ahead > 0. ? exp(-ahead / 1.9) : exp(-ahead * ahead / .2025)) * (vAccent * .75 + .25);
+         // Each hat wakes a few single rooms.
+         c += glow * hatPower * step(abs(mod(room * 46. - hatRoom + 46., 46.) - .5), .5) * step(far01, .5) * vec3(1., .95, .9);
++        // Rooms light up as the dragon passes their windows.
++        float near = 0.; for (int i = 0; i < 8; i++) { vec3 to = beast[i].xyz - vWorld; near = max(near, beast[i].w * exp(-dot(to, to) / 420.)); }
++        c += glow * near * 2.2 * (1. - smoothstep(.88, .95, room)) * mix(vec3(1., .42, .10), vec3(1., .16, .10), tone);
+         vec3 n = normalize(vNormal), look = ray / far; if (dot(n, look) > 0.) n = -n;
+         float facing = 1. - abs(dot(n, look)), mirror = .04 + .96 * pow(facing, 5.);
+         vec3 bounced = reflect(look, n);
+@@ -78,7 +83,7 @@
+ /** Everything unlit: ledges, roofs, railings, tracks, and the figure. */
+ export function structureMaterial(mist: IUniform<number>, colour: [number, number, number], shine: number, metal = 0) {
+   return new ShaderMaterial({
+-    name: 'city-structure', side: DoubleSide, uniforms: { mist, colour: { value: colour }, shine: { value: shine }, metal: { value: metal } },
++    name: 'city-structure', side: DoubleSide, uniforms: { beast, signLit, mist, colour: { value: colour }, shine: { value: shine }, metal: { value: metal } },
+     vertexShader: `${world} void main() { ${place} }`,
+     fragmentShader: /* glsl */`uniform vec3 colour; uniform float shine, metal; ${world} ${haze} ${sky} ${lighting}
+       void main() { ${seen} ${flatNormal}
+@@ -194,7 +199,7 @@
+ /** The wet roof: a mirror picture of the city, sharp in the puddles and smeared on rough concrete. */
+ export const roofShader = {
+   name: 'city-roof',
+-  uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, clock: { value: 0 }, wet: { value: 1 }, mist: { value: 1 }, texel: { value: new Vector2() } },
++  uniforms: { beast, signLit, color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, clock: { value: 0 }, wet: { value: 1 }, mist: { value: 1 }, texel: { value: new Vector2() } },
+   vertexShader: /* glsl */`uniform mat4 textureMatrix; varying vec4 vMirror; ${world} void main() { vMirror = textureMatrix * vec4(position, 1.); ${place} }`,
+   fragmentShader: /* glsl */`uniform sampler2D tDiffuse; uniform float clock, wet; uniform vec2 texel; varying vec4 vMirror; ${world}
+     ${noise} ${haze} ${lighting}
+diff -ruN a/src/scenes/neon-city/NeonCityScene.tsx b/src/scenes/neon-city/NeonCityScene.tsx
+--- a/src/scenes/neon-city/NeonCityScene.tsx	2026-12-27 08:53:17.000000000 -0300
++++ b/src/scenes/neon-city/NeonCityScene.tsx	2026-12-27 09:04:18.231436134 -0300
+@@ -1,6 +1,6 @@
+ import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
+ import { useFrame, useLoader, useThree } from '@react-three/fiber'
+-import { PerspectiveCamera } from 'three'
++import { FileLoader, Loader, PerspectiveCamera } from 'three'
+ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+ import { LandscapeCanvas } from '../../engine/LandscapeCanvas'
+ import type { MusicFeatureReader } from '../../audio/musicFeatures'
+@@ -13,6 +13,7 @@
+ const motion = matchMedia('(prefers-reduced-motion: reduce)')
+ const subscribe = (change: () => void) => { motion.addEventListener('change', change); return () => motion.removeEventListener('change', change) }
+ const files = ['city', 'figure'].map(name => `${import.meta.env.BASE_URL}models/nocturne-city/${name}.glb`)
++class Bytes extends Loader<ArrayBuffer> { load(url: string, ok: (d: ArrayBuffer) => void, on?: (e: ProgressEvent) => void, bad?: (e: unknown) => void) { new FileLoader(this.manager).setResponseType('arraybuffer').load(url, d => ok(d as ArrayBuffer), on, bad) } }
+ const STILL_AT = 2.1 // the moment shown with reduced motion
+ 
+ interface CityProps {
+@@ -26,8 +27,9 @@
+ }
+ function City({ quality, still, at, musicFeatures, reactivity = 1, clock, onDrawn, onMusic, onLoaded }: CityProps) {
+   const [model, person] = useLoader(GLTFLoader, files)
++  const bytes = useLoader(Bytes, '/models/dragon.bin')
+   const invalidate = useThree(state => state.invalidate)
+-  const city = useMemo(() => createCity(model.scene, person.scene, quality), [model, person, quality])
++  const city = useMemo(() => createCity(model.scene, person.scene, bytes, quality), [model, person, bytes, quality])
+   const frame = useMemo(() => createFrame(quality), [quality])
+   useEffect(() => () => city.dispose(), [city])
+   useEffect(() => onLoaded?.(), [onLoaded])

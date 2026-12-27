@@ -1,6 +1,7 @@
 // UI11: the landscape card pictures. Renders each landscape at rest, with no audio, in a fresh
 // headless Brave on the production build, hides the controls and title, and saves a 640 × 360
 // WebP to src/assets/landscapes/. Rerun after a landscape's look changes, then rebuild.
+// Name landscapes to redo only those: node scripts/capture-landscape-cards.ts nocturne
 import {spawn} from 'node:child_process'
 import {mkdir,mkdtemp,rm,writeFile} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
@@ -29,7 +30,7 @@ try{
  await send('Page.navigate',{url:`http://127.0.0.1:${httpPort}/`});await wait('!!document.querySelector(".landscape-picker")')
  // Only the landscape: no controls, title or loading message.
  await evaluate(`(()=>{const s=document.createElement('style');s.textContent='.experience-controls,.scene-status,[class$="-brand"],.starsector-stage>div:last-child{visibility:hidden!important}';document.head.appendChild(s);return true})()`)
- for(const scene of sceneOrder){
+ const only=process.argv.slice(2);for(const scene of sceneOrder.filter(s=>!only.length||only.includes(s))){
   await evaluate(`(()=>{document.querySelector('.landscape-card[data-scene=${scene}]').click();return true})()`)
   await wait(`document.querySelector('main h1')?.textContent.startsWith(${JSON.stringify(sceneNames[scene])})&&!!document.querySelector('main canvas')`)
   await pause(6000) // let textures, fog and idle motion settle

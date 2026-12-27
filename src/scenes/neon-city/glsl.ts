@@ -40,20 +40,34 @@ vec3 skyColour(float h) {
   return mix(c, vec3(.008, .012, .05), clamp((h - .38) / .37, 0., 1.)) * .8;
 }`
 
+/** Points along the flying dragon's body that throw light. */
+export const DRAGON_LIGHTS = 6
+
 // Light that reaches walls: the sky, the moon, the streets' glow from below, and the big signs.
 export const lighting = /* glsl */`
 vec3 lamp(vec3 at, vec3 aim, vec3 power, vec3 p, vec3 n) {
   vec3 to = at - p; float d2 = dot(to, to) + 25.; to /= sqrt(d2);
   return power * max(dot(n, to), 0.) * max(-dot(aim, to), 0.) / (9.87 * d2);
 }
+// The flying dragon: points along its body and how brightly each shines (0 while it sleeps).
+uniform vec4 dragonLights[${DRAGON_LIGHTS}]; uniform float signLit;
+float dragonNear = 0.; // set by dragonGlow: 1 right beside the body, 0 some 40 m away
+vec3 dragonGlow(vec3 p, vec3 n) {
+  float sum = 0.;
+  if (dragonLights[0].w > 0.) for (int i = 0; i < ${DRAGON_LIGHTS}; i++) {
+    vec3 to = dragonLights[i].xyz - p; float d2 = dot(to, to) + 60., w = dragonLights[i].w;
+    sum += w * max(dot(n, to) * inversesqrt(d2) * .75 + .25, 0.) / d2; dragonNear = max(dragonNear, w * exp(d2 * -.0022));
+  }
+  return vec3(1., .13, .06) * sum * ${(8 / 6).toFixed(3)};
+}
 vec3 light(vec3 p, vec3 n) {
   vec3 e = mix(vec3(.05, .05, .16), vec3(.055, .042, .17), n.y * .5 + .5) * .7;
   e += vec3(.5, .62, 1.) * .15 * max(dot(n, vec3(-.436, .533, .726)), 0.);
-  if (p.z > -30.) return e * vec3(.16, .15, .13) + lamp(vec3(69., 27., -104.), vec3(.893, -.158, -.42), vec3(1.1, .16, .95) * 9000., p, n) * step(.9, n.y); // the roof itself hides the streets
+  if (p.z > -30.) return e * vec3(.16, .15, .13) + lamp(vec3(69., 27., -104.), vec3(.893, -.158, -.42), vec3(1.1, .16, .95) * 9000., p, n) * step(.9, n.y) + dragonGlow(p, n) * 260.; // the roof itself hides the streets
   e += lamp(vec3(0., -75., -110.), vec3(0., .98, -.196), vec3(.16, .36, 1.) * 260000., p, n);
   e += lamp(vec3(-10., -70., -270.), vec3(.14, .98, -.14), vec3(.55, .16, 1.) * 800000., p, n);
   e += lamp(vec3(69., 27., -104.), vec3(.893, -.158, -.42), vec3(1.1, .16, .95) * 13000., p, n);
   e += lamp(vec3(-62., 10., -92.), vec3(-.083, -.164, -.983), vec3(.1, .95, 1.4) * 10000., p, n);
   vec3 sign = vec3(41., 53., -154.) - p; float d2 = dot(sign, sign) + 90.;
-  return e + vec3(1., .13, .06) * 150. / d2 * max(dot(n, sign) / sqrt(d2) * .5 + .5, 0.);
+  return e + dragonGlow(p, n) * 300. + vec3(1., .13, .06) * 150. * signLit / d2 * max(dot(n, sign) / sqrt(d2) * .5 + .5, 0.);
 }`

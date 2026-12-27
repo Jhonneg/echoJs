@@ -125,10 +125,14 @@ Crimson travel-speed increase (2026-11-16): owner requested faster movement. Dou
 | Hats | The rooftop rings turn and single rooms and antenna lamps light, at most every 0.11 s |
 | Melody | Lit floors rise and fall, one of six frequency bands per column |
 | Build-up | Light climbs every tower and BIDU's ring speeds up |
-| Drop | A ring of light rolls from the roof to the horizon in 4 s, and the ads play their own bursts |
+| Drop | A ring of light rolls from the roof to the horizon in 4 s, and the ads play their own bursts. Now and then the dragon also flies |
 | Louder sections | More windows stay lit |
 
 Every hit takes 35 ms to reach full light, then fades. Mid-range hits count as snares only when they are at least half as strong as the strongest recent one.
+
+**The dragon's flight** takes 9.6 s. If the song builds up clearly, a neon "!" replaces its Zs. On the drop it leaves in sparks, turns past BIDU, crosses behind the person, climbs past LAIN, circles behind its tower and winds back into the sign. Windows near it light up gold and red, kicks send glints along it, and the roof reflects it. It grows a little in the open and moves along waves that hang still in the air, like a snake. It is meant to be rare: a drop wakes it, and it then rests for at least 60 s, snoring through build-ups without the "!". A drop in the first 20 s is usually the beat coming in, so it only counts after a clear build-up. In a song without drops, a kick in a loud part wakes it after 100 s without a flight. Pausing for more than a moment starts the song's clock again. If the music stops, it still flies home. With reduced motion it stays asleep.
+
+To keep flashing under the limit, whatever crosses its body fades while it rushes past close by: rings, scales and claws. The crest cools from gold to crimson. The long tubes slide along themselves, so they stay bright.
 
 Without music the dragon breathes every 3.2 s, trains and aircraft pass, BIDU's ring turns, rain falls and most ads keep moving gently. Silence, pause and Reactivity 0 return the city to this state. Reduced motion shows one still picture without rain, takes no hits and ignores the mouse.
 

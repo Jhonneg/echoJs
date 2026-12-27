@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { BREATH_SECONDS, CAR_LENGTH, MAX_GROUPS, TRAINS, breath, playLevel, restLevel, trainAt } from '../src/scenes/neon-city/idle.ts'
+import { createPath, PATH_STEPS } from '../src/scenes/neon-city/dragonPath.ts'
+import { FLIGHT_SECONDS, NAP_SECONDS, flightMoment, travelled } from '../src/scenes/neon-city/flight.ts'
 import { RAIN_COUNT, rainStreaks } from '../src/scenes/neon-city/rain.ts'
 import { EYE_HEIGHT, LEAN, followMouse, leanFrom, viewFor } from '../src/scenes/neon-city/view.ts'
 import { ADS, PACE, adMoment, createCityMusic, glowOf, updateCityMusic } from '../src/scenes/neon-city/music.ts'
@@ -206,4 +208,67 @@ test('Neon City mouse: near things slide against far ones, within bounds, and th
   const lean = { x: 1, y: -1 }; followMouse(lean, { x: NaN, y: NaN }, NaN); assert.deepEqual(lean, { x: 1, y: -1 })
   for (let i = 0; i < 300; i++) followMouse(lean, { x: 0, y: 0 }, 1 / 60)
   assert.ok(Math.abs(lean.x) < 1e-6 && Math.abs(lean.y) < 1e-6)
+})
+
+// A model file's description and its triangles' corners, in metres.
+function glb(name: string) {
+  const bytes = readFileSync(`public/models/nocturne-city/${name}.glb`), length = bytes.readUInt32LE(12), json = JSON.parse(bytes.subarray(20, 20 + length).toString()), data = bytes.subarray(28 + length)
+  const corners = (part: string) => {
+    const node = json.nodes.find((n: { name: string }) => n.name === part), { attributes, indices } = json.meshes[node.mesh].primitives[0], at = json.accessors[attributes.POSITION], ix = json.accessors[indices]
+    const view = json.bufferViews[at.bufferView], order = json.bufferViews[ix.bufferView], float = at.componentType === 5126, stride = view.byteStride ?? (float ? 12 : 6), start = (view.byteOffset ?? 0) + (at.byteOffset ?? 0)
+    return Array.from({ length: ix.count }, (_, i) => {
+      const v = ix.componentType === 5123 ? data.readUInt16LE(order.byteOffset + i * 2) : data.readUInt32LE(order.byteOffset + i * 4)
+      return [0, 1, 2].map(k => float ? data.readFloatLE(start + v * stride + k * 4) : data.readUInt16LE(start + v * stride + k * 2) / 65535 * node.scale[k] + node.translation[k])
+    })
+  }
+  return { json, bytes: bytes.length, corners }
+}
+
+test('Neon City dragon: its route starts and ends in the sign and clears every building', () => {
+  const { json, bytes } = glb('dragon'), { coil, length } = json.meshes[0].extras, path = createPath(coil), city = glb('city')
+  assert.ok(bytes < 1.6e6 && length > 150 && json.meshes.length === 2, `${bytes} bytes`)
+  assert.ok(path.data.every(Number.isFinite) && path.at(path.total).distanceTo(path.at(path.coiled)) < 1.5)
+  // The body is 2 m thick each way and sways 2.1 m to the side. Distances are to each triangle's box, so never too long.
+  const walls = ['facades', 'trim'].flatMap(part => { const c = city.corners(part); return Array.from({ length: c.length / 3 }, (_, i) => [0, 1, 2].map(k => { const v = [c[i * 3][k], c[i * 3 + 1][k], c[i * 3 + 2][k]]; return [Math.min(...v), Math.max(...v)] })) })
+  let nearest = Infinity, open = 0
+  for (let i = 0; i < PATH_STEPS; i += 8) {
+    if (path.open[i] < .99) continue
+    open++; const p = path.points[i].toArray()
+    for (const box of walls) nearest = Math.min(nearest, Math.hypot(...box.map(([low, high], k) => Math.max(low - p[k], 0, p[k] - high))))
+  }
+  assert.ok(open > 100 && nearest > 5, `${nearest} m`)
+})
+
+test('Neon City dragon: the flight runs forwards without a jump, and it sleeps before and after', () => {
+  let last = 0
+  for (let i = 0; i <= FLIGHT_SECONDS * 60; i++) { const now = travelled(i / 60); assert.ok(now >= last - 1e-9 && now - last < .0035, `${i / 60} s: ${now - last}`); last = now }
+  assert.deepEqual([travelled(-1), travelled(NaN), travelled(FLIGHT_SECONDS), travelled(Infinity)], [0, 0, 1, 1])
+  const asleep = flightMoment(Infinity, 0)
+  assert.deepEqual([asleep.flying, asleep.sign, asleep.asleep, asleep.cast, asleep.alarm, asleep.sparks], [false, 1, 1, 0, 0, -1])
+  const out = flightMoment(4, 0); assert.ok(out.flying && out.sign < .1 && out.asleep === 0 && out.cast === 1 && out.grown === 1)
+  assert.equal(flightMoment(Infinity, .8).alarm, 1); assert.equal(flightMoment(FLIGHT_SECONDS + 1, .8).alarm, 0); assert.equal(flightMoment(4, .8).alarm, 0)
+})
+
+test('Neon City dragon: drops wake it, but rarely, a song without drops still gets it, and it always comes home', () => {
+  // Quiet, then a riser or nothing, then the bass. `since` is how long ago it last took off.
+  const song = (quiet: number, riser: boolean, since = Infinity) => {
+    const q = player(); q.run(quiet, .05, { low: .5, high: .25 })
+    if (riser) for (let i = 0; i < 360; i++) q.step(.05 + .08 * i / 360, i % 15 ? [] : ['high'])
+    q.step(0)
+    for (let i = 0; i < 120 && !q.music.drops; i++) { q.music.flight = since; q.step(.7, i % 30 ? [] : ['low']) }
+    assert.equal(q.music.drops, 1); return q
+  }
+  assert.equal(song(12, false).music.flight, Infinity, 'the beat coming in'); assert.ok(song(12, true).music.flight < .1); assert.ok(song(25, false).music.flight < .1)
+  assert.ok(NAP_SECONDS >= 60)
+  for (const [since, leaves] of [[5, false], [FLIGHT_SECONDS + NAP_SECONDS - .5, false], [FLIGHT_SECONDS + NAP_SECONDS + .5, true]] as const)
+    assert.equal(song(25, false, since).music.flight < .1, leaves, `${since} s after take-off`)
+  const steady = player(); steady.run(95, .5, { low: .5 }); assert.deepEqual([steady.music.drops, steady.music.flight], [0, Infinity])
+  steady.run(10, .5, { low: .5 }); assert.ok(steady.music.drops === 0 && steady.music.flight < 10); steady.run(80, .5, { low: .5 }); assert.ok(steady.music.flight > 80)
+  // While it rests, a build-up doesn't stir it.
+  const resting = flightMoment(FLIGHT_SECONDS + 10, 1); assert.deepEqual([resting.asleep, resting.alarm], [1, 0])
+  const p = song(25, false); p.run(5, .7, { low: .5 }); assert.ok(p.music.flight > 4.9)
+  // The music stops half way: the clock runs on until it is back.
+  for (let i = 0; i < 400; i++) p.step(0, [], { fresh: false })
+  assert.ok(p.music.flight > FLIGHT_SECONDS && !flightMoment(p.music.flight, p.music.build).flying)
+  const still = player(1, true); still.run(13, .05, { low: .5 }); still.run(4, .7, { low: .5 }); assert.equal(still.music.flight, Infinity)
 })

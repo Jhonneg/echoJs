@@ -4,6 +4,62 @@ Owner workflow from 2026-12-17 onward — commit each completed task locally. Pu
 
 On 2026-12-24 the 39 unpushed commits were regrouped into 13 with identical final files, and the hashes in these docs were updated to match. For checks made before that, a hash names the commit that now holds the version that was tested. Several smaller commits may be folded into it, so its test count can differ from the one recorded.
 
+On 2026-12-27 the 21 unpushed commits were regrouped into 5 the same way, with the same files and updated hashes.
+
+## Nocturne · NC04 the neon dragon flies in the app — BUILT, AWAITING OWNER REVIEW — 2026-12-27
+
+[Video of the live scene, 15 s with sound](evidence/nocturne/dragon-flight/live/dragon-flight.mp4) · [The close pass](evidence/nocturne/dragon-flight/live/close-pass.jpg) · [Portrait](evidence/nocturne/dragon-flight/live/portrait.jpg) · [Flight measurements](evidence/nocturne/dragon-flight/live/dragon.json)
+
+The owner approved the build with a fix for the flashing, then asked for a dragon made of neon. On a drop it now leaves its sign and flies the preview's route in 9.6 s ([details](MOTION.md#nocturne--the-neon-city-2026-12-27)). In the open it is dark glass with glowing tubes, and the city shows through it.
+
+- **The flash fix:** whatever crosses the body fades while it rushes past close by. The crest cools from gold to crimson, and the long tubes along the body stay bright. At most 21.3% of a 10° view now flashes more than three times in a second, and 0.2% in saturated red. The limit is 25%; the preview reached 55% and 25.5%.
+- The highest figure in any flash run is 22.5%, on the test song's second, harder drop.
+- `dragon.glb` adds 1.2 MB and loads after the city. If it fails, the dragon stays asleep in its sign. Reduced motion never loads it.
+
+Passed in headless Brave: `dragon` (flash count over the whole flight, GPU time of the close pass at five sizes, a live take-off without a late frame, a missing model), `app` on a production build, `shots`, `life`, `music-flash` and `music-live`. Also typecheck, lint, build and `npm test` (475 passed, plus the two known VC01 and VC01b misses).
+
+**Failed: `speed`, the GPU time without music.** 1600 × 900 Standard read 4.1 to 4.6 ms against a limit of 3.61 ms, and the other sizes passed in some runs and failed in others. The version before the dragon, measured in turn with this one, also read 4.0 to 4.1 ms; it read 3.0 ms earlier the same day. The owner's own browser was busy during these runs, which probably explains it. Both versions cost about the same within that noise, and every size held 60 fps ([both versions](evidence/nocturne/dragon-flight/live/speed-before-after.json)). Run `speed` again on a quiet machine. The close pass stayed within its limits, but only just at 1920 × 1080 (4.64 of 4.74 ms).
+
+Not run: the owner's own music, tab sharing, a normal browser window and real phones.
+
+**Rarer flights, 2026-12-27.** The owner found the dragon flying too often. Any drop woke it, including bass that just comes back after a break, and it rested only 2 s. Now only a drop that ends a build-up wakes it, and it then rests at least 60 s ([details](MOTION.md#nocturne--the-neon-city-2026-12-27)). On three generated songs run through the real analysis, it went from 4 flights to 2 (club, 3 min), 5 to 2 (pop, 2 min) and 5 to 0 (breaks without build-ups). Drops after a build-up read 0.46 to 0.93 on the build measure and the others 0.00; the threshold is 0.35. Passed: typecheck, lint, `npm test` (475 passed, plus the two known misses), `dragon`, `app` and `music-flash`.
+
+**The dragon stayed away, fixed 2026-12-27.** With that rule the owner tried two songs and never saw it. Many songs cut the bass before a drop, so their build-up reads 0 to 0.29 even though the drop itself is found. A build-up is no longer needed. Any drop wakes the dragon, at most once a minute; one in the first 20 s still needs a clear build-up; and a song without drops gets a flight after 100 s ([details](MOTION.md#nocturne--the-neon-city-2026-12-27)). On ten generated songs, 32 s to 4 min long and five of them shaped like radio pop, trap, rock, house and EDM, it flew once or twice in each. It also flew in a production build playing a file. Passed: typecheck, lint, build, `npm test`, `dragon`, `app` and `music-flash` (22.6% at most, limit 25%). Not tried: the owner's two songs.
+
+**Japanese ads, 2026-12-27.** The owner asked for Japanese ads, for a neon Tokyo feel. All eight now have Japanese text, and most titles glow like neon ([all eight](evidence/nocturne/japanese-ads/ads.jpg), [in the city](evidence/nocturne/japanese-ads/city.jpg)). The picker and README pictures are new. A native speaker has not checked the wording.
+
+| Ad | Text | Meaning |
+| --- | --- | --- |
+| BIDU Cola | ビドゥ コーラ, 120円 | Bidu Cola, 120 yen |
+| Bloom, Starsector, Redline, Lavender Peaks | ブルーム, スターセクター, レッドライン, ラベンダーピークス | Their names by sound |
+| Starsector | 次は ヴェスパー / アウレリア | Next: Vesper / Aurelia, as in a train announcement |
+| Crimson Horizon | 紅の地平線 | Crimson horizon |
+| Delirium | デリリウム, あなたがここにいてほしい | Delirium, wish you were here |
+| Dead Air | デッドエア, 放送事故、毎晩生放送 | Dead Air: broadcast accidents, live every night |
+| Dead Air's news | 猫「ノーコメント」 | Cat: "No comment" |
+
+Passed: typecheck, lint, build, `npm test`, `shots`, `life`, `app` and `music-flash`. `speed` again went over its limit at 1600 × 900 Standard (4.15 ms) and High (4.17 ms), as it did before this change; see below. Not checked: what shows if the font fails to load.
+
+**Japanese tower signs, 2026-12-27.** The owner then asked for the three tower signs in Japanese, and after seeing them asked for BIDU SOFTWORKS back. LAIN is now レイン, which also means "rain", and NOCTURNE is 夜想曲, the Japanese word for a nocturne. Only the sign lettering in `city.glb` changed. Its export script had stopped working because it looked for the deleted alley's figure; it now finds the figure's new place.
+
+Passed on the final model: typecheck, lint, build, `npm test`, `shots`, `life`, `app`, `music-flash`, `dragon` and `speed`. On a quieter machine `speed` is within every limit again: 2.84 ms at 1600 × 900 Standard, 2.00 Low, 2.98 High and 3.54 at 1920 × 1080 ([timings](evidence/nocturne/japanese-ads/speed.json)). So the earlier misses came from other work on the computer.
+
+Next action is the owner's review with their own music. No further Nocturne step is approved.
+
+## Nocturne · NC04 dragon flight preview — APPROVED FOR BUILDING — 2026-12-27
+
+[Video, 15 s with sound](evidence/nocturne/dragon-flight/dragon-flight.mp4) · [The close pass](evidence/nocturne/dragon-flight/close-pass.jpg) · [Changes to the city](evidence/nocturne/dragon-flight/source/flight.patch) · [Dragon export](evidence/nocturne/dragon-flight/source/export.py)
+
+The owner approved a short preview, not the build. It was filmed frame by frame at 1280 × 720 in a scratch copy of the live city, to the generated test song. The app is unchanged.
+
+As a build-up peaks, a neon "!" replaces the dragon's Zs. On the drop it leaves its sign in sparks, turns past BIDU, crosses behind the person with the umbrella, climbs past LAIN, circles behind its tower and winds back into the sign. The flight takes 9.6 s. Windows near it light up gold and red, and the wet roof reflects it. The flying dragon has about 86,000 triangles in 2.7 MB before compression.
+
+**Must be fixed in a build:** it fails the flash limit. At 17.1 s, as the bright scales slide past, 55% of a 10° view flashes more than three times in a second; the limit is 25%. Saturated red reaches 25.5%. Dimming or smoothing the scale outlines while it flies fast is the first thing to try.
+
+Not checked: GPU cost, portrait, Low quality, a second drop during a flight, a flight cut short by pause or seeking, and reduced motion, where the dragon should stay in its sign.
+
+The owner then approved building it. See above.
+
 ## Nocturne · NC03 the city in the app — BUILT, AWAITING OWNER REVIEW — 2026-12-27
 
 [Desktop](evidence/nocturne/neon-city/app/desktop.jpg) · [Options](evidence/nocturne/neon-city/app/options.jpg) · [Portrait with the menu](evidence/nocturne/neon-city/app/portrait.jpg) · [Measurements](evidence/nocturne/neon-city/app/app.json)
@@ -27,7 +83,7 @@ Known limits: on a phone held upright (390 × 844) the menu covers the person wi
 
 Not run: the owner's own music, tab sharing, a normal browser window, real phones, speed while music plays.
 
-Next action is the owner's review with their own music. NC04, the dragon's flight, is not approved.
+The dragon's flight came next; see NC04 above.
 
 ## Delirium · Planet in the water, three stills — REVIEWED, PAUSED BY OWNER — 2026-12-27
 

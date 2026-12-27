@@ -1,5 +1,5 @@
 import { AdditiveBlending, DoubleSide, ShaderMaterial, Vector2, Vector3, Vector4, type IUniform, type Texture } from 'three'
-import { haze, lighting, noise, sky } from './glsl'
+import { DRAGON_LIGHTS, haze, lighting, noise, sky } from './glsl'
 import { MAX_GROUPS } from './idle'
 import { PACE } from './music'
 import { EYE_HEIGHT } from './view'
@@ -11,6 +11,7 @@ export function cityUniforms() {
     mist: one(1), wake: one(.62), wide: one(.47), playing: one(0), loud: one(0), melody: { value: new Float32Array(6) },
     climb: one(0), climbPower: one(0), hatRoom: one(0), hatPower: one(0), hatMast: one(0), roll: { value: new Vector3(0, 1, 0) },
     kicks: { value: new Vector4(99, 0, 99, 0) }, shimmer: { value: new Vector2(99, 0) }, comet: one(0), ringStep: one(0),
+    signLit: one(1), dragonLights: { value: Array.from({ length: DRAGON_LIGHTS }, () => new Vector4()) },
   }
 }
 export type CityUniforms = ReturnType<typeof cityUniforms>
@@ -70,15 +71,17 @@ export function facadeMaterial(music: CityUniforms) {
         float facing = 1. - abs(dot(n, look)), mirror = .04 + .96 * pow(facing, 5.);
         vec3 bounced = reflect(look, n);
         c += vec3(.016, .02, .042) * light(vWorld, n) + skyColour(max(bounced.y, 0.)) * mirror * mix(.25, .8, pane);
+        // Rooms wake as the dragon passes their windows.
+        c += glow * dragonNear * 2. * (1. - smoothstep(.88, .95, room)) * mix(vec3(1., .42, .10), vec3(1., .16, .10), tone);
         gl_FragColor = vec4(haze(c, ray, far), 1.);
       }`,
   })
 }
 
 /** Everything unlit: ledges, roofs, railings, tracks, and the figure. */
-export function structureMaterial(mist: IUniform<number>, colour: [number, number, number], shine: number, metal = 0) {
+export function structureMaterial({ mist, signLit, dragonLights }: CityUniforms, colour: [number, number, number], shine: number, metal = 0) {
   return new ShaderMaterial({
-    name: 'city-structure', side: DoubleSide, uniforms: { mist, colour: { value: colour }, shine: { value: shine }, metal: { value: metal } },
+    name: 'city-structure', side: DoubleSide, uniforms: { mist, signLit, dragonLights, colour: { value: colour }, shine: { value: shine }, metal: { value: metal } },
     vertexShader: `${world} void main() { ${place} }`,
     fragmentShader: /* glsl */`uniform vec3 colour; uniform float shine, metal; ${world} ${haze} ${sky} ${lighting}
       void main() { ${seen} ${flatNormal}

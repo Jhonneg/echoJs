@@ -1,0 +1,97 @@
+{
+ "mode": "dragon",
+ "source": "Vite dev server, fresh headless Brave profile. Generated audio only.",
+ "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2)",
+ "flashes": {
+  "general": {
+   "frames": 665,
+   "meanLuminance": 0.10099302309109337,
+   "mostFlashes": 16,
+   "worstShare": 0.21323529411764705,
+   "worstShareOfPage": 0.044135199652777776,
+   "everOver": 0.08940972222222222,
+   "worstAt": 3.2666666666666666,
+   "worstPlace": [
+    0.404296875,
+    0.5277777777777778
+   ],
+   "wcagPixelsShare": 0.3042128603104213
+  },
+  "red": {
+   "frames": 665,
+   "meanLuminance": 0.10099302309109337,
+   "mostFlashes": 5.5,
+   "worstShare": 0.001715686274509804,
+   "worstShareOfPage": 0.00018988715277777778,
+   "everOver": 0.00048828125,
+   "worstAt": 5.1,
+   "worstPlace": [
+    0.666015625,
+    0.2638888888888889
+   ],
+   "wcagPixelsShare": 0.0026607538802660754
+  }
+ },
+ "closePass": [
+  {
+   "size": "1600 × 900",
+   "quality": "standard",
+   "gpuMedianMs": 3.29,
+   "gpuMostMs": 3.61,
+   "frames": 119,
+   "drawCalls": 53
+  },
+  {
+   "size": "1600 × 900",
+   "quality": "low",
+   "gpuMedianMs": 2.17,
+   "gpuMostMs": 3.15,
+   "frames": 119,
+   "drawCalls": 53
+  },
+  {
+   "size": "1600 × 900",
+   "quality": "high",
+   "gpuMedianMs": 3.3,
+   "gpuMostMs": 3.98,
+   "frames": 119,
+   "drawCalls": 53
+  },
+  {
+   "size": "1920 × 1080",
+   "quality": "standard",
+   "gpuMedianMs": 4.64,
+   "gpuMostMs": 4.74,
+   "frames": 119,
+   "drawCalls": 53
+  },
+  {
+   "size": "390 × 844",
+   "quality": "standard",
+   "gpuMedianMs": 2.56,
+   "gpuMostMs": 3.61,
+   "frames": 119,
+   "drawCalls": 53
+  }
+ ],
+ "live": {
+  "frames": 299,
+  "intervalP50Ms": 16.69999999999891,
+  "intervalP95Ms": 16.700000000000728,
+  "longestMs": 16.80000000000291,
+  "late": 0
+ },
+ "notes": [
+  "pass  drawn by the NVIDIA card (ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2))",
+  "pass  general flashes over the whole flight (at most 21.3% of a 10° view flashes over 3 times in a second; the limit is 25%)",
+  "pass  red flashes over the whole flight (at most 0.2% of a 10° view flashes over 3 times in a second; the limit is 25%)",
+  "pass  the close pass at 1600 × 900 standard stays under the GPU limit (3.29 of 3.61 ms)",
+  "pass  the close pass at 1600 × 900 low stays under the GPU limit (2.17 of 3.15 ms)",
+  "pass  the close pass at 1600 × 900 high stays under the GPU limit (3.3 of 3.98 ms)",
+  "pass  the close pass at 1920 × 1080 standard stays under the GPU limit (4.64 of 4.74 ms)",
+  "pass  the close pass at 390 × 844 standard stays under the GPU limit (2.56 of 3.61 ms)",
+  "pass  taking off does not stutter (299 frames, 95% within 16.7 ms, longest 16.8 ms, 0 over 25 ms)",
+  "pass  without its model the dragon stays in the sign (the sign's red is 110 against 52 while it is out; 1 messages)"
+ ],
+ "problems": []
+}

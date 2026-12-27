@@ -6,6 +6,8 @@
 //   node scripts/verify-neon-city.ts life <dir>    resizing, a lost graphics context, reloads
 //   node scripts/verify-neon-city.ts music <dir>   the generated song heard live, and a flash count, about
 //     a minute; music-live and music-flash run one half each
+//   node scripts/verify-neon-city.ts dragon <dir>  its flight: flash count, stills, GPU time, a live take-off and a
+//     missing model, about a minute; run it on its own
 // Each writes <dir>/<mode>.json. Timings are headless; they don't replace a check in a normal window.
 import { spawn } from 'node:child_process'
 import { createServer } from 'node:net'
@@ -18,7 +20,7 @@ import { sceneNames, sceneOrder } from '../src/scenes/scene.ts'
 import { leanFrom, viewFor } from '../src/scenes/neon-city/view.ts'
 
 const [mode, out] = process.argv.slice(2)
-if (!['app', 'shots', 'speed', 'life', 'music', 'music-live', 'music-flash'].includes(mode) || !out) throw Error('usage: verify-neon-city.ts <app|shots|speed|life|music> <output-dir>')
+if (!['app', 'shots', 'speed', 'life', 'music', 'music-live', 'music-flash', 'dragon'].includes(mode) || !out) throw Error('usage: verify-neon-city.ts <app|shots|speed|life|music|dragon> <output-dir>')
 
 if (mode === 'music') {
   // The halves don't depend on each other: one plays in real time, the other draws frame by frame.
@@ -93,6 +95,7 @@ const pause = (ms: number) => new Promise(r => setTimeout(r, ms))
 const port = () => new Promise<number>(r => { const s = createServer(); s.listen(0, '127.0.0.1', () => { const n = (s.address() as { port: number }).port; s.close(() => r(n)) }) })
 await mkdir(out, { recursive: true })
 const [http, debug] = await Promise.all([port(), port()]), profile = await mkdtemp(join(tmpdir(), 'echo-neon-city-'))
+const heard = mode.startsWith('music') || mode === 'dragon'
 const vite = 'node_modules/vite/bin/vite.js', dist = join(profile, 'dist'), app = mode === 'app'
 if (app) {
   const code = await new Promise(r => spawn(process.execPath, [vite, 'build', '--outDir', dist, '--logLevel', 'error'], { stdio: 'inherit' }).once('exit', r))
@@ -102,7 +105,7 @@ const server = spawn(process.execPath, [vite, ...app ? ['preview', '--outDir', d
 const browser = spawn(process.env.ECHO_BROWSER || 'brave', ['--headless', '--enable-gpu', '--use-angle=gl', '--mute-audio', '--no-sandbox', '--disable-dev-shm-usage', ...app ? ['--autoplay-policy=no-user-gesture-required'] : [],
   `--user-data-dir=${profile}`, `--remote-debugging-port=${debug}`, 'about:blank'], { stdio: 'ignore' })
 const closed = new Promise(r => browser.once('exit', r))
-const report: Record<string, unknown> = { mode, source: `${app ? 'Production build' : 'Vite dev server'}, fresh headless Brave profile. ${app || mode.startsWith('music') ? 'Generated audio only.' : 'No audio is used.'}` }
+const report: Record<string, unknown> = { mode, source: `${app ? 'Production build' : 'Vite dev server'}, fresh headless Brave profile. ${app || heard ? 'Generated audio only.' : 'No audio is used.'}` }
 const problems: string[] = [], notes: string[] = []
 const check = (what: string, passed: boolean, detail = '') => {
   notes.push(`${passed ? 'pass' : 'FAIL'}  ${what}${detail && ` (${detail})`}`)
@@ -156,7 +159,7 @@ try {
     await send('Page.navigate', { url: 'about:blank' })
     await until('location.href === "about:blank"', 'the blank page')
     transfers = new Map()
-    await send('Page.navigate', { url: `${page}?${query}${mode.startsWith('music') ? '' : '&bare=1'}` })
+    await send('Page.navigate', { url: `${page}?${query}${heard ? '' : '&bare=1'}` })
     await until('window.__neonCity?.ready === true && !!window.__probe.gl()', `the page to be ready (${query})`)
     await pause(400)
   }
@@ -221,7 +224,7 @@ try {
     report.models = models
     check('key 1 shows the city', /neon city/i.test(byKey.label ?? ''), byKey.label)
     check('its name is on the picture', byKey.name === 'Nocturne' && byKey.seen)
-    check('only the city and the figure are downloaded', JSON.stringify([...new Set(models)]) === '["/models/nocturne-city/city.glb","/models/nocturne-city/figure.glb"]', models.join(', '))
+    check('only the city, its dragon and the figure are downloaded', JSON.stringify([...new Set(models)]) === '["/models/nocturne-city/city.glb","/models/nocturne-city/dragon.glb","/models/nocturne-city/figure.glb"]', models.join(', '))
     await key('2')
     await shows('Bloom')
     await press('.landscape-picker')
@@ -437,6 +440,66 @@ try {
     }
     report.note = 'Headless and capped at the display rate, so the card may run below its full clock and the numbers move by up to a millisecond between runs. High equals Standard at one device pixel per CSS pixel unless the scene does more for it.'
     report.speed = rows
+  } else if (mode === 'dragon') {
+    // The test song drops at 14 s; the dragon is out from about 14.1 to 23.7 s.
+    const step = 'window.__neonCity.stepping', to = async (seconds: number) => { while (await run(`${step}.seconds`) < seconds - .01) await run(`${step}.step(Math.min(240, Math.max(1, Math.round((${seconds} - ${step}.seconds) * 60))))`) }
+    const middle = (v: number[], q = .5) => [...v].sort((a, b) => a - b)[Math.min(v.length - 1, Math.floor(v.length * q))]
+    await size(1024, 576)
+    await open('step=song&from=13')
+    await run(`${step}.step(30)`)
+    await run(`${step}.measure()`)
+    await to(24.6)
+    const flashes = report.flashes = await run(`${step}.flashes()`) as Record<'general' | 'red', FlashReport>
+    for (const kind of ['general', 'red'] as const) check(`${kind} flashes over the whole flight`, flashes[kind].frames > 600 && flashes[kind].worstShare < .25, `at most ${(flashes[kind].worstShare * 100).toFixed(1)}% of a 10° view flashes over 3 times in a second; the limit is 25%`)
+
+    // The same moment of the close pass on each quality, held still while the card is timed. The limits are those of `speed`.
+    const signRed = (png: string) => run(`(async () => { ${pixels}
+      const { data, width } = await pixels('${png}'); let sum = 0; for (let y = 210; y < 340; y++) for (let x = 975; x < 1085; x++) sum += data[(y * width + x) * 4]; return sum / 130 / 110 })()`) as Promise<number>
+    const rows: Record<string, unknown>[] = []
+    let away = 0
+    for (const [width, height, quality, most] of [[1600, 900, 'standard', 3.61], [1600, 900, 'low', 3.15], [1600, 900, 'high', 3.98], [1920, 1080, 'standard', 4.74], [390, 844, 'standard', 3.61]] as const) {
+      await size(width, height)
+      await open(`step=song&from=13&quality=${quality}`)
+      await to(17.1)
+      await pause(500)
+      await run('__probe.start()')
+      await pause(2000)
+      await run('__probe.stop()')
+      const samples = await run('__probe.samples') as Sample[], gpuMs = +middle(samples.map(s => s.gpu)).toFixed(2), png = await shoot()
+      await save(`pass-${width}-${quality}.png`, png)
+      rows.push({ size: `${width} × ${height}`, quality, gpuMedianMs: gpuMs, gpuMostMs: most, frames: samples.length, drawCalls: middle(samples.map(s => s.draws)) })
+      check(`the close pass at ${width} × ${height} ${quality} stays under the GPU limit`, samples.length > 60 && gpuMs <= most, `${gpuMs} of ${most} ms`)
+      if (width === 1600 && quality === 'standard') away = await signRed(png)
+      if (width === 390) for (const at of [18.4, 22.6]) { await to(at); await save(`portrait-${at}.png`, await shoot()) }
+    }
+    report.closePass = rows
+
+    // Live, at full speed, from just before the drop to well into the flight.
+    await size(1600, 900)
+    await open('')
+    await run('window.__neonCity.record = []')
+    if (!await run(`(() => { const b = [...document.querySelectorAll('.neon-controls button')].find(b => b.textContent === 'Play test song'); b?.click(); return !!b })()`)) throw Error('No test song to play')
+    await until('(window.__neonCity.record.at(-1)?.songAt ?? 0) >= 13.2', 'the build to end', 20000)
+    await run('__probe.start()')
+    await until('window.__neonCity.music.flight > 4 && window.__neonCity.music.flight < 9', 'the dragon to be out', 12000)
+    await run('__probe.stop()')
+    const gaps = (await run('__probe.samples') as Sample[]).flatMap(s => s.interval ?? []), late = gaps.filter(g => g > 25).length
+    report.live = { frames: gaps.length, intervalP50Ms: middle(gaps), intervalP95Ms: middle(gaps, .95), longestMs: Math.max(...gaps), late }
+    check('taking off does not stutter', gaps.length > 200 && middle(gaps) <= 17.5 && Math.max(...gaps) < 50, `${gaps.length} frames, 95% within ${middle(gaps, .95).toFixed(1)} ms, longest ${Math.max(...gaps).toFixed(1)} ms, ${late} over 25 ms`)
+
+    // Without its model the city has to work, with the dragon asleep through the drop.
+    const known = problems.length
+    await send('Network.setBlockedURLs', { urls: ['*dragon.glb*'] })
+    await send('Page.navigate', { url: 'about:blank' })
+    await until('location.href === "about:blank"', 'the blank page')
+    await send('Page.navigate', { url: `${page}?step=song&from=13` })
+    await until('!!window.__neonCity?.music && window.__probe.draws > 100', 'the city without its dragon')
+    await to(17.1)
+    const alone = await shoot(), home = await signRed(alone)
+    await save('no-dragon.png', alone)
+    const said = problems.splice(known)
+    check('without its model the dragon stays in the sign', home > away * 1.5 && said.length > 0 && said.every(p => /dragon/.test(p)), `the sign's red is ${home.toFixed(0)} against ${away.toFixed(0)} while it is out; ${said.length} messages`)
+    await send('Network.setBlockedURLs', { urls: [] })
   } else if (mode === 'music-live') {
     type Row = { songAt: number | null, kicks: number, snares: number, hats: number, kick: number, snare: number, hat: number, build: number, section: number, drops: number, rollAge: number | null, melody: number[] }
     const press = async (name: string) => { if (!await run(`(() => { const b = [...document.querySelectorAll('.neon-controls button')].find(b => b.textContent === '${name}' && !b.disabled); b?.click(); return !!b })()`)) throw Error(`No ${name} button to press`) }

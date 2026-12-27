@@ -1,19 +1,23 @@
-import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore, type RefObject } from 'react'
+import { use, useCallback, useEffect, useMemo, useRef, useSyncExternalStore, type RefObject } from 'react'
 import { useFrame, useLoader, useThree } from '@react-three/fiber'
 import { PerspectiveCamera } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { LandscapeCanvas } from '../../engine/LandscapeCanvas'
 import type { MusicFeatureReader } from '../../audio/musicFeatures'
 import type { GraphicsQuality } from '../../engine/quality'
+import { signsReady } from './adArt'
 import { createCity } from './city'
 import { createFrame } from './frame'
 import { createCityMusic, updateCityMusic, type CityMusic } from './music'
 import { followMouse } from './view'
+import signsFile from './signs.woff2'
 import './neon-city.css'
 
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
 const subscribe = (change: () => void) => { motion.addEventListener('change', change); return () => motion.removeEventListener('change', change) }
 const files = ['city', 'figure'].map(name => `${import.meta.env.BASE_URL}models/nocturne-city/${name}.glb`)
+const dragonFile = `${import.meta.env.BASE_URL}models/nocturne-city/dragon.glb`
+let signs: Promise<void> | undefined
 const STILL_AT = 2.1 // the moment shown with reduced motion
 
 interface CityProps {
@@ -24,14 +28,25 @@ interface CityProps {
   clock?: () => { now: number, delta: number }
   onMusic?: (music: CityMusic) => void
   onLoaded?: () => void
+  /** The dragon can fly, or never will with reduced motion. */
+  onDragon?: () => void
 }
-function City({ quality, still, mouse, at, musicFeatures, reactivity = 1, clock, onDrawn, onMusic, onLoaded }: CityProps) {
+function City({ quality, still, mouse, at, musicFeatures, reactivity = 1, clock, onDrawn, onMusic, onLoaded, onDragon }: CityProps) {
+  signs ??= signsReady(signsFile)
   const [model, person] = useLoader(GLTFLoader, files)
+  use(signs)
   const invalidate = useThree(state => state.invalidate)
   const city = useMemo(() => createCity(model.scene, person.scene, quality), [model, person, quality])
   const frame = useMemo(() => createFrame(quality), [quality])
   useEffect(() => () => city.dispose(), [city])
   useEffect(() => onLoaded?.(), [onLoaded])
+  // The dragon comes after the city, so nobody waits for it. Without it the city still works.
+  useEffect(() => {
+    if (still) { onDragon?.(); return }
+    let left = false
+    new GLTFLoader().loadAsync(dragonFile).then(file => { if (!left) { city.welcome(file.scene); onDragon?.() } }).catch(() => { if (!left) console.warn('Nocturne: the dragon stays asleep, its model did not load') })
+    return () => { left = true }
+  }, [city, still, onDragon])
   useEffect(() => () => frame.dispose(), [frame])
   const time = useRef(STILL_AT), drawn = useRef(0), music = useRef<CityMusic>(null), lean = useRef({ x: 0, y: 0 })
   useEffect(() => invalidate(), [city, frame, still, invalidate])

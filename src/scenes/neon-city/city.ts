@@ -2,6 +2,7 @@ import { BufferGeometry, Float32BufferAttribute, Group, InstancedBufferAttribute
 import { Reflector } from 'three/addons/objects/Reflector.js'
 import type { GraphicsQuality } from '../../engine/quality'
 import { createBillboards } from './billboards'
+import { createDragon } from './dragon'
 import { CAR_LENGTH, FLIGHTS, MAX_GROUPS, TRAINS, breath, playLevel, restLevel, trainAt } from './idle'
 import { glowOf, rollRadius, ROLL_SECONDS, type CityMusic } from './music'
 import { DOES, cityUniforms, facadeMaterial, neonMaterial, rainMaterial, roofShader, skyMaterial, structureMaterial, trafficMaterial, trainMaterial } from './materials'
@@ -25,8 +26,8 @@ export function createCity(model: Object3D, person: Object3D, quality: GraphicsQ
   const show = (from: Mesh<BufferGeometry>, material: ShaderMaterial) => { put(from, new Mesh(from.geometry, material)); materials.push(material) }
 
   show(source('facades'), facadeMaterial(shared))
-  show(source('trim'), structureMaterial(mist, [.022, .026, .05], .6))
-  show(source('props'), structureMaterial(mist, [.012, .013, .02], .8, 1))
+  show(source('trim'), structureMaterial(shared, [.022, .026, .05], .6))
+  show(source('props'), structureMaterial(shared, [.012, .013, .02], .8, 1))
   const lights = (name: string, shell = false) => {
     const mesh = source(name), names = (mesh.userData.groups ?? mesh.geometry.userData.groups) as string[], levels = new Float32Array(MAX_GROUPS), does = new Float32Array(MAX_GROUPS)
     names.forEach((n, i) => { levels[i] = restLevel(n); does[i] = behaviour(n) })
@@ -40,7 +41,7 @@ export function createCity(model: Object3D, person: Object3D, quality: GraphicsQ
   show(source('trains'), trainMaterial(mist, rear, new Vector2(TRAINS[0].cars * CAR_LENGTH, TRAINS[1].cars * CAR_LENGTH)))
 
   // The person under the umbrella.
-  const coat = structureMaterial(mist, [.012, .013, .02], .5), figure = person.clone()
+  const coat = structureMaterial(shared, [.012, .013, .02], .5), figure = person.clone()
   materials.push(coat); figure.traverse(part => { if (part instanceof Mesh) part.material = coat }); group.add(figure)
 
   const sky = skyMaterial(mist), whole = new BufferGeometry()
@@ -61,14 +62,18 @@ export function createCity(model: Object3D, person: Object3D, quality: GraphicsQ
   const slab = new PlaneGeometry(ROOF.width, ROOF.front + ROOF.back), roof = new Reflector(slab, { shader: roofShader, textureWidth: 1, textureHeight: 1, multisample: quality === 'low' ? 0 : 2, clipBias: .003 })
   roof.name = 'city-roof'; roof.rotation.x = -Math.PI / 2; roof.position.z = (ROOF.front - ROOF.back) / 2; roof.renderOrder = 4; geometries.push(slab); group.add(roof)
   const wet = roof.material as ShaderMaterial, mirror = roof.getRenderTarget()
+  wet.uniforms.dragonLights = shared.dragonLights; wet.uniforms.signLit = shared.signLit
   // Rough concrete reads smaller copies of the mirror picture.
   mirror.texture.generateMipmaps = true; mirror.texture.minFilter = LinearMipmapLinearFilter
   const reflect = roof.onBeforeRender
   roof.onBeforeRender = (...pass) => { const raining = rain.visible; rain.visible = false; reflect.apply(roof, pass); rain.visible = raining }
 
   let drawn: { width: number, height: number, camera: PerspectiveCamera | null } = { width: 0, height: 0, camera: null }, facing = viewFor(16 / 9)
+  let dragon: ReturnType<typeof createDragon> | undefined
   return {
     group,
+    /** Give the city its flying dragon (dragon.glb). Until then the one in the sign sleeps through every drop. */
+    welcome(model: Object3D) { dragon ??= createDragon(model, shared); group.add(dragon.group) },
     /** Fit the view to the window. Sizes are in drawn pixels. */
     fit(camera: PerspectiveCamera, width: number, height: number) {
       if (width === drawn.width && height === drawn.height && camera === drawn.camera) return
@@ -95,6 +100,7 @@ export function createCity(model: Object3D, person: Object3D, quality: GraphicsQ
     },
     /** Light the city for this moment of the music. A song at rest leaves it exactly as `rest` alone does. */
     play(m: CityMusic, seconds: number, still: boolean) {
+      const flight = dragon?.fly(still ? Infinity : m.flight, still ? 0 : m.build, seconds), empty = !!flight?.flying, sign = flight?.sign ?? 1
       const { playing, build, drop, section } = m, roll = m.rollPower * glowOf(m.rollAge, .5), loud = section * .28 + drop * .3
       const kick = (age: number, fade: number) => Math.max(m.kickPowers[0] * glowOf(m.kickAges[0] - age, fade), m.kickPowers[1] * glowOf(m.kickAges[1] - age, fade))
       for (const { names, levels } of groups) names.forEach((n, i) => {
@@ -102,9 +108,13 @@ export function createCity(model: Object3D, person: Object3D, quality: GraphicsQ
         if (/^LAIN\d$/.test(n)) level += 1.7 * kick(Number(n[4]) * .065, .17) + .5 * roll
         else if (n === 'LAINF') level += .8 * kick(0, .25)
         else if (n === 'BIDU') level += .35 * build + .5 * roll
-        else if (n === 'DRAGON') level *= breath(seconds)
+        else if (n === 'DRAGON') level *= breath(seconds) * sign
+        else if (n === 'ZZZ') level *= flight?.asleep ?? 1
+        // The empty frame dims, after a short stutter as the dragon tears loose.
+        else if (n === 'FRAME' && empty && sign < .5) level *= .45 + (m.flight < .5 && Math.sin(m.flight * 40) > 0 ? .5 : 0)
         levels[i] = level
       })
+      shared.signLit.value = sign
       mist.value = wet.uniforms.mist.value = 1 - .2 * build + .2 * drop
       shared.wake.value = (.62 + loud) * (1 - .45 * build); shared.wide.value = (.47 + loud) * (1 - .35 * build)
       shared.playing.value = playing; shared.loud.value = section; shared.melody.value.set(m.melody)
@@ -117,6 +127,6 @@ export function createCity(model: Object3D, person: Object3D, quality: GraphicsQ
       shared.roll.value.set(radius, 13 + .07 * radius, age < ROLL_SECONDS ? 2.3 * m.rollPower * (1 - age / ROLL_SECONDS) : 0)
       billboards.draw(m, seconds, still)
     },
-    dispose() { roof.dispose(); billboards.dispose(); materials.forEach(m => m.dispose()); geometries.forEach(g => g.dispose()) },
+    dispose() { dragon?.dispose(); roof.dispose(); billboards.dispose(); materials.forEach(m => m.dispose()); geometries.forEach(g => g.dispose()) },
   }
 }

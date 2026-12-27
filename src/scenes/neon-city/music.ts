@@ -5,6 +5,7 @@
 import { createStructure, resetStructure, updateStructure } from '../../audio/music/structure.ts'
 import { musicFeaturesFresh, type MusicFeaturesV1 } from '../../audio/musicFeatures.ts'
 import type { AdMoment } from './adArt.ts'
+import { wakes } from './flight.ts'
 
 /** The billboard ads. Each belongs to one of ECHO's landscapes, apart from the cola. */
 export const ADS = ['cola', 'bloom', 'starsector', 'deadair', 'crimson', 'redline', 'lavender', 'delirium'] as const
@@ -53,6 +54,7 @@ export function createCityMusic() {
     melody: [0, 0, 0, 0, 0, 0], peaks: [0, 0, 0, 0, 0, 0],
     build: 0, climb: 0, section: 0,
     drops: 0, rollAge: Infinity, rollPower: 0, drop: 0,
+    flight: Infinity,                 // seconds since the dragon last left its sign
     comet: 0,                         // extra turns of BIDU's ring
     channel: 2, sinceChannel: Infinity, // Dead Air's ad rests on the colour bars
     road: 0, aurora: 0, stars: 0,     // how much further than usual the music has carried these ads
@@ -91,7 +93,7 @@ export function updateCityMusic(m: CityMusic, view: MusicFeaturesV1, now: number
     m.session = view.session; m.sequence = view.sequence; m.seenDrops = 0; m.snarePeak = 0
   }
   m.kickAges[0] += dt; m.kickAges[1] += dt
-  m.snareAge += dt; m.hatAge += dt; m.shimmerAge += dt; m.sinceSwap += dt; m.sinceChannel += dt; m.rollAge += dt
+  m.snareAge += dt; m.hatAge += dt; m.shimmerAge += dt; m.sinceSwap += dt; m.sinceChannel += dt; m.rollAge += dt; m.flight += dt
   for (const board of m.boards) board.age += dt
 
   m.snarePeak *= Math.exp(-dt / 12)
@@ -128,7 +130,7 @@ export function updateCityMusic(m: CityMusic, view: MusicFeaturesV1, now: number
   m.ringStep = ease(m.ringStep, m.hats, dt, .04)
 
   // The shape of the song.
-  const six = view.energy.six, raw = [six.subBass, six.bass, six.lowMids, six.highMids, six.presence, six.air], song = m.song
+  const six = view.energy.six, raw = [six.subBass, six.bass, six.lowMids, six.highMids, six.presence, six.air], song = m.song, built = song.build
   updateStructure(song, knee(Math.max(raw[0], raw[1])), knee((raw[2] + raw[3]) / 2), knee((raw[4] + raw[5]) / 2), live, dt, now)
   const dropped = song.drops !== m.seenDrops
   m.seenDrops = song.drops
@@ -139,6 +141,7 @@ export function updateCityMusic(m: CityMusic, view: MusicFeaturesV1, now: number
     m.drops++; m.rollAge = 0; m.rollPower = gain
     m.shimmerAge = 0; m.shimmerPower = gain * 1.6
   }
+  if (live && !reduced && wakes({ dropped, kicked: m.kickAges[0] === 0, build: built, section: song.section, playedFor: song.since }, m.flight)) m.flight = 0
   m.drop = ease(m.drop, live && !reduced ? song.drop * gain : 0, dt, .25, .5)
   m.build = ease(m.build, live && !reduced && m.rollAge > 5 ? clamp(song.build * 1.25) * gain : 0, dt, .3, m.rollAge < 1 ? .12 : .5)
   m.climb = m.build ** 1.2

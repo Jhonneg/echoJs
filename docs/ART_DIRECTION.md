@@ -92,8 +92,8 @@ Crimson song-peak stars (2026-12-14): owner chose the existing pink sky specks o
 The owner chose this city to replace the alley. The approved look is the [concept film](evidence/nocturne/dragon/city-ads.mp4), kept in the [live scene](evidence/nocturne/neon-city/ads/city.jpg).
 
 - **View:** a wet rooftop at night in light rain. Towers rise on both sides, a full moon sits left of centre and the dragon's tower stands right of centre. Narrow windows turn towards that tower.
-- **Colour:** indigo and violet haze, with cyan, magenta and purple neon and warm windows. The dragon is red and gold.
-- **Signs:** LAIN, BIDU Softworks, the sleeping dragon above NOCTURNE, and five billboards. Seven ads are for ECHO's other landscapes and one is for BIDU Cola.
+- **Colour:** indigo and violet haze, with cyan, magenta and purple neon and warm windows. The dragon is red and gold. In flight it is dark glass with glowing neon tubes, so the city stays visible through it.
+- **Signs:** レイン (Lain, also "rain"), BIDU SOFTWORKS, the sleeping dragon above 夜想曲 (nocturne), and five billboards. Seven ads are for ECHO's other landscapes and one is for BIDU Cola. Since 2026-12-27 their text is Japanese with a neon glow, for a neon Tokyo feel ([all eight](evidence/nocturne/japanese-ads/ads.jpg)). Of the tower signs, only BIDU SOFTWORKS keeps Latin letters, at the owner's request.
 - **Person:** one figure under an umbrella at the railing, dark against the lights and clear of the menu.
 - **Lights:** they sit darker while music plays than at rest, so each hit shows.
 

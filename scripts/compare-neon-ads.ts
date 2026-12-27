@@ -4,7 +4,7 @@
 // Writes <state>-<aspect>.png (each pair: demo on the left, live on the right) and ads.json with the mean
 // absolute difference (0-255) and the share of pixels that change in half a second at rest, live and in the
 // demo. Stars, ridges and skylines are random and don't repeat Python's shapes, so the difference is a
-// guide: look at the sheets.
+// guide: look at the sheets. The live ads are in Japanese since 2026-12-27 and the demo's are not.
 import { spawn } from 'node:child_process'
 import { createServer } from 'node:net'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
