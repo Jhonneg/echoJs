@@ -6,6 +6,46 @@ On 2026-12-24 the 39 unpushed commits were regrouped into 13 with identical fina
 
 On 2026-12-27 the 21 unpushed commits were regrouped into 5 the same way, with the same files and updated hashes.
 
+## Crimson Horizon · CH02 clip, the ground opens and closes — AWAITING OWNER REVIEW — 2026-12-27
+
+[Clip, 28 s with sound](evidence/crimson-horizon/ground/clip/clip.mp4) · [Six moments](evidence/crimson-horizon/ground/clip/moments.jpg)
+
+The owner found the second still confusing and asked for the video, which approved CH02. The clip is one continuous forward flight at today's 24 m/s, driven by the app's own analysis of the generated test song. The song's quiet middle now leads back into its opening instead of a second drop.
+
+**Changed after the owner's first look:** they did not want the sun splitting in two, so there is no moon any more. The dark sun catches fire from its rim inward and cools the same way. The first clip also left out today's sun pulse; it is back, using the app's own code. They then asked why the view swerved: the valley had gentle curves that the camera followed. The valley and the flight are now straight, as in today's version.
+
+| Clip time | What happens |
+| --- | --- |
+| 0–7 s | Calm. The dark sun beats with the bass, and each kick sends light along the cracks towards it |
+| 7–11 s | The sky darkens, cracks widen, pebbles lift, then larger stones |
+| 11 s | The sun catches fire from its rim inward, light races down the valley and the pieces rise as it reaches them |
+| 12–20 s | The view flies between the pieces. They dip on kicks, and mids light their undersides in three groups |
+| 20–25 s | The pieces sink back, the cracks cool and the sun burns out to its dark disc |
+
+- **No collisions:** pieces on the flight path stay low or pass well overhead. A check on every frame found none in the way.
+- **Flashing:** at most 21.1% of a 10° view for brightness and 16.9% for saturated red, against a limit of 25% ([figures](evidence/crimson-horizon/ground/clip/flash.json)). The brightness peak is the molten undersides passing close on the right at 19 s; it was 14.2% with the curved flight. A stricter reading, with the 10° view fixed at 341 × 256 pixels, gives 32.9% for brightness and 23.5% for red. The live version should fade the undersides as they pass close, and be measured again.
+- **Source:** [source.patch](evidence/crimson-horizon/ground/clip/source.patch) adds new files to a copy of `src`. The stone texture comes from the [CH01 source](evidence/crimson-horizon/ground/source.patch). The app is unchanged.
+
+Not checked: real music, real-time speed, GPU time, Low quality, portrait, reduced motion. The clip was drawn frame by frame, so it says nothing about live speed. The live version needs much lighter pieces.
+
+Next action is the owner's review. The live version (CH03) is not approved.
+
+## Crimson Horizon · CH01 stills, the ground breaks apart — REVIEWED BY OWNER — 2026-12-27
+
+[Calm](evidence/crimson-horizon/ground/calm.jpg) · [After the drop](evidence/crimson-horizon/ground/drop.jpg) · [Today above, new calm below](evidence/crimson-horizon/ground/today-and-new.jpg)
+
+The owner approved step 1 of [the plan](ROADMAP.md#crimson-horizon--the-sun-pulls-the-ground-apart). Both stills are drawn in the browser at 1600 × 900 from the same viewpoint, with today's sky, plasma and corona shaders.
+
+- **Kept from the plan:** the wider, lower sun behind real peaks, darker and sharper mountains, veins that follow the lines the ground breaks along, and the moon moved aside to leave a thick crescent.
+- **Added while making them:** the valley is about four times as wide, and the camera sits at 6 m instead of 3.5 m, or the floor could not be read. The drop also has light shafts, a soft glow and long shadows.
+- **Blender:** the slabs' broken sides and the cracked stone texture are made in Blender from the exact outlines used at rest.
+
+The sources are in [source.patch](evidence/crimson-horizon/ground/source.patch), all new files for a copy of `src` at `3d9262f`. It is concept code: two fixed poses. The app is unchanged.
+
+Not checked: motion, music, flashing, GPU time, Low quality, portrait, reduced motion. The drop still has 1.76 million triangles, far too many for the live scene, so the slabs need simpler shapes with baked detail.
+
+The owner then asked for the clip, above.
+
 ## Delirium · Planet in the water, live build-up and drop — APPROVED BY OWNER — 2026-12-27
 
 [Video, 17 s with sound](evidence/delirium/planet/live/planet.mp4) · [Through the song](evidence/delirium/planet/live/song.jpg) · [In the app, playing a file](evidence/delirium/planet/live/app.jpg) · [Sizes and quality settings](evidence/delirium/planet/live/sizes.jpg)

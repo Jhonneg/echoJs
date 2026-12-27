@@ -1,0 +1,721 @@
+diff --git c/blend/slabs.py i/blend/slabs.py
+new file mode 100644
+index 0000000..971f72b
+--- /dev/null
++++ i/blend/slabs.py
+@@ -0,0 +1,73 @@
++# Breaks the valley floor's slabs and bakes the stone texture for the Crimson Horizon stills.
++#   node cells.ts                                      writes blend/cells.json, the exact outlines
++#   blender -b --factory-startup -P blend/slabs.py     writes public/slabs.f32, slabs.json and stone.f32
++import bpy, json, numpy as np, os
++from mathutils.kdtree import KDTree
++HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '..', 'public'); os.makedirs(OUT, exist_ok=True)
++cells = json.load(open(os.path.join(HERE, 'cells.json')))
++scene = bpy.data.scenes.new('Crimson slabs'); layer = scene.view_layers[0]
++
++def near(p, q):
++    """The nearest q for every p: its index and distance."""
++    q = np.c_[q, np.zeros(len(q))] if q.shape[1] == 2 else q; p = np.c_[p, np.zeros(len(p))] if p.shape[1] == 2 else p
++    tree = KDTree(len(q))
++    for i, v in enumerate(q.tolist()): tree.insert(v, i)
++    tree.balance(); a = np.array([tree.find(v)[1:] for v in p.tolist()]); return a[:, 0].astype(int), a[:, 1]
++
++def broken(p, rng, size, lift, tilt, lo, hi):
++    """Offsets that leave flat faces meeting in sharp creases."""
++    n = max(8, int(np.prod((hi - lo) / size) * 1.1)); q = rng.uniform(lo, hi, (n, 3)); i, _ = near(p * [1, 1, 1.35], q * [1, 1, 1.35])
++    t = rng.normal(0, tilt, (n, 3)); return rng.uniform(-lift, lift, n)[i] + ((p - q[i]) * t[i]).sum(1)
++
++def sculpt(c, voxel, faces):
++    rng = np.random.default_rng(1000 + c['i']); n = len(c['outline'])
++    b = np.array(c['position'], float).reshape(-1, 3); b = np.c_[b[:, 0], -b[:, 2], b[:, 1]]  # z up
++    base = bpy.data.meshes.new('base'); base.from_pydata(b.tolist(), [], np.array(c['index']).reshape(-1, 3).tolist()); base.validate()
++    ob = bpy.data.objects.new(f"slab_{c['i']:03d}", base); scene.collection.objects.link(ob)
++    r = ob.modifiers.new('r', 'REMESH'); r.mode = 'VOXEL'; r.voxel_size = voxel
++    layer.update(); m = bpy.data.meshes.new_from_object(ob.evaluated_get(layer.depsgraph)); ob.modifiers.clear(); ob.data = m
++    p = np.empty(len(m.vertices) * 3); m.vertices.foreach_get('co', p); p = p.reshape(-1, 3); nr = np.empty(p.size); m.vertices.foreach_get('normal', nr); nr = nr.reshape(-1, 3)
++    top = b[:n * 10:2]; i, _ = near(p[:, :2], top[:, :2]); depth = top[i, 2] - p[:, 2]; _, rim = near(p[:, :2], b[n * 9:n * 10, :2])
++    k = np.clip(depth / c['thick'], 0, 1); side = np.clip((depth - .12) / .35, 0, 1); lo, hi = p.min(0) - .3, p.max(0) + .3
++    # Ledges: each bed of rock stands out or sits back by its own amount.
++    cut = np.sort(rng.uniform(0, 1, 7)); step = rng.uniform(-.34, .22, 9)[np.searchsorted(cut, k + .05 * np.sin(p[:, 0] * .9 + c['i']) + .04 * np.sin(p[:, 1] * 1.3))]
++    flat = nr * [1, 1, .25]; flat /= np.linalg.norm(flat, axis=1)[:, None] + 1e-6
++    p = p + flat * ((step * (1 - np.clip((k - .6) / .3, 0, 1)) + broken(p, rng, 1.5, .24, .225, lo, hi) + broken(p, rng, .55, .0525, .13, lo, hi)) * side)[:, None]
++    # Blocks hanging from the underside, cut off flat.
++    under = np.clip((k - .45) / .4, 0, 1) * np.clip((-nr[:, 2] + .1) / .5, 0, 1); q = rng.uniform(lo, hi, (max(10, int(c['radius'] ** 2 * 1.6)), 3))
++    j, _ = near(p[:, :2], q[:, :2]); p[:, 2] -= under * (rng.random(len(q)) ** 2.2 * 1.9)[j]
++    # Chips out of the upper edge.
++    p[:, 2] -= np.clip(1 - rim / .55, 0, 1) * (1 - side) * np.clip(broken(p, rng, .7, .16, .09, lo, hi), 0, .3)
++    m.vertices.foreach_set('co', p.ravel()); m.update()
++    d = ob.modifiers.new('d', 'DECIMATE'); d.ratio = min(1, faces / (len(m.polygons) * 2)); d.use_collapse_triangulate = True
++    layer.update(); done = bpy.data.meshes.new_from_object(ob.evaluated_get(layer.depsgraph)); ob.modifiers.clear(); ob.data = done; return done
++
++out, table, at = [], [], 0
++for c in cells:
++    z = c['z']; m = sculpt(c, .13 if z < 32 else .17 if z < 60 else .24, 9000 if z < 32 else 6000 if z < 60 else 2600)
++    m.shade_smooth(); m.set_sharp_from_angle(angle=.45); m.calc_loop_triangles(); n = len(c['outline'])
++    v = np.empty(len(m.vertices) * 3); m.vertices.foreach_get('co', v); v = v.reshape(-1, 3)
++    b = np.array(c['position'], float).reshape(-1, 3); top = np.c_[b[:n * 10, 0], -b[:n * 10, 2], b[:n * 10, 1]]
++    i, _ = near(v[:, :2], top[:, :2]); depth = top[i, 2] - v[:, 2]; _, rim = near(v[:, :2], top[n * 9:, :2]); part = np.where(depth < .13, 0, np.clip(depth / c['thick'], .03, 1.25))
++    L = np.empty(len(m.loop_triangles) * 3, int); m.loop_triangles.foreach_get('loops', L); W = np.empty(len(m.loops), int); m.loops.foreach_get('vertex_index', W)
++    C = np.empty(len(m.loops) * 3); m.corner_normals.foreach_get('vector', C); C = C.reshape(-1, 3)[L]; w = W[L]; p = v[w]
++    out.append(np.c_[p[:, 0], p[:, 2], -p[:, 1], C[:, 0], C[:, 2], -C[:, 1], part[w], rim[w]].astype(np.float32)); table.append([c['i'], at, len(L)]); at += len(L)
++np.concatenate(out).tofile(os.path.join(OUT, 'slabs.f32')); json.dump(table, open(os.path.join(OUT, 'slabs.json'), 'w')); print(len(table), 'slabs', at // 3, 'triangles')
++
++# Seamless stone. A spectrum of noise wraps by itself, and the cracks measure distance around the edges.
++N = 1024; rng = np.random.default_rng(7); fx = np.fft.fftfreq(N) * N; k = np.hypot(*np.meshgrid(fx, fx)); k[0, 0] = 1
++def noise(beta, lo=0, hi=1e9):
++    a = np.where((k >= lo) & (k <= hi), k ** -beta, 0); a[0, 0] = 0; h = np.fft.ifft2(a * np.exp(2j * np.pi * rng.random((N, N)))).real; return h / h.std()
++def plates(count):
++    s = N // count; gx, gy = np.meshgrid(np.arange(count), np.arange(count)); q = (np.stack([gx, gy], -1) + rng.random((count, count, 2))) * s; tone = rng.random((count, count))
++    y, x = np.mgrid[:N, :N].astype(float); x = x + noise(1.6, 1, 60) * s * .09; y = y + noise(1.6, 1, 60) * s * .09
++    cx, cy = np.floor(x / s).astype(int), np.floor(y / s).astype(int); a = np.full((N, N), 1e9); b = a.copy(); pick = np.zeros((N, N))
++    for j in range(-2, 3):
++        for i in range(-2, 3):
++            X, Y = cx + i, cy + j; p = q[Y % count, X % count]; d = np.hypot(p[..., 0] + (X - X % count) * s - x, p[..., 1] + (Y - Y % count) * s - y); closer = d < a
++            b = np.where(closer, a, np.minimum(b, d)); pick = np.where(closer, tone[Y % count, X % count], pick); a = np.where(closer, d, a)
++    return (b - a) / s, pick
++e1, t1 = plates(7); e2, t2 = plates(26); worn = noise(1.9, 1, 200) * 2.2; worn = np.floor(worn) + np.clip((worn - np.floor(worn)) / .35, 0, 1)
++h = .34 * worn / 2.2 + .55 * (t1 - .5) + .22 * (t2 - .5) + .10 * noise(1.1, 20, 500) - .55 * np.exp(-(e1 / .05) ** 1.1) - .22 * np.exp(-(e2 / .10) ** 1.1) * (noise(1.5, 1, 8) > -.2)
++h = (h - h.mean()) / h.std(); low = np.fft.ifft2(np.fft.fft2(h) * np.exp(-(k / 22) ** 2)).real
++np.stack([np.clip(.5 + (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * .55, 0, 1), np.clip(.5 + (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * .55, 0, 1), np.clip(.5 + h * .17, 0, 1), np.clip(.62 + .42 * (h - low), 0, 1)], -1).astype(np.float32).tofile(os.path.join(OUT, 'stone.f32'))
+diff --git c/cells.ts i/cells.ts
+new file mode 100644
+index 0000000..020c681
+--- /dev/null
++++ i/cells.ts
+@@ -0,0 +1,6 @@
++import { writeFile } from 'node:fs/promises'
++;(globalThis as any).location = { search: '' }
++const { slabs, centre } = await import('./src/ground.ts')
++const cells = slabs().map((c: any, i: number) => ({ i, x: c.x, z: c.z, y: c.y, radius: c.radius, thick: c.thick, outer: c.outer, outline: c.outline, position: Array.from(c.geometry.getAttribute('position').array as Float32Array, (v: number) => +v.toFixed(4)), index: Array.from(c.geometry.getIndex().array) }))
++const seen = cells.filter((c: any) => c.z > 0 && c.z < 135 && !(c.outer && Math.abs(c.x - centre(c.z)) > 27))
++await writeFile('blend/cells.json', JSON.stringify(seen)); console.log(cells.length, 'slabs,', seen.length, 'in view,', seen.filter((c: any) => !c.outer).length, 'can rise; radius', Math.min(...seen.map((c: any) => c.radius)).toFixed(1), 'to', Math.max(...seen.map((c: any) => c.radius)).toFixed(1))
+diff --git c/crimson.html i/crimson.html
+new file mode 100644
+index 0000000..5a56126
+--- /dev/null
++++ i/crimson.html
+@@ -0,0 +1 @@
++<!doctype html><html lang="en"><head><meta charset="UTF-8"><title>Crimson concept</title><link rel="icon" href="data:,"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{display:block}</style></head><body><script type="module" src="/src/concept.ts"></script></body></html>
+diff --git c/shot.mjs i/shot.mjs
+new file mode 100644
+index 0000000..53f617c
+--- /dev/null
++++ i/shot.mjs
+@@ -0,0 +1,20 @@
++import { spawn } from 'node:child_process'; import { mkdtemp, rm, writeFile } from 'node:fs/promises'; import { join } from 'node:path'; import { createServer } from 'vite'
++const here = import.meta.dirname, out = process.argv[2], shots = process.argv.slice(3).map(a => a.split('=')).map(([n, ...q]) => [n, q.join('=')]), wait = ms => new Promise(r => setTimeout(r, ms))
++const server = await createServer({ root: here, configFile: false, cacheDir: join(here, '.vite'), logLevel: 'error', server: { port: 5471, strictPort: true, host: '127.0.0.1', hmr: false, fs: { strict: false } } }); await server.listen()
++const profile = await mkdtemp(join(here, 'prof-')), brave = spawn('brave', ['--headless', '--enable-gpu', '--use-angle=gl', '--mute-audio', '--no-sandbox', '--disable-dev-shm-usage', `--user-data-dir=${profile}`, '--remote-debugging-port=9471', 'about:blank'], { stdio: 'ignore' }), gone = new Promise(r => brave.once('exit', r))
++try {
++  let t; for (let i = 0; i < 150 && !t; i++) { try { t = (await (await fetch('http://127.0.0.1:9471/json')).json()).find(p => p.type === 'page')?.webSocketDebuggerUrl } catch {} if (!t) await wait(100) }
++  const ws = new WebSocket(t); await new Promise(r => ws.onopen = r); let id = 0; const p = new Map()
++  ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id) { p.get(m.id)(m); p.delete(m.id) } else if (m.method === 'Runtime.exceptionThrown' || (m.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(m.params.type))) console.log('PAGE', (m.params.exceptionDetails?.exception?.description ?? m.params.args.map(a => a.value ?? a.description).join(' ')).slice(0, 1800)) }
++  const send = (method, params = {}) => new Promise(r => { p.set(++id, r); ws.send(JSON.stringify({ id, method, params })) }), run = async e => (await send('Runtime.evaluate', { expression: e, returnByValue: true })).result?.result?.value
++  await send('Runtime.enable'); await send('Page.enable')
++  for (const [name, query] of shots) {
++    const [, w, h] = /size:(\d+)x(\d+)/.exec(query) ?? [0, 1600, 900]
++    await send('Emulation.setDeviceMetricsOverride', { width: +w, height: +h, deviceScaleFactor: 1, mobile: false })
++    await send('Page.navigate', { url: `http://127.0.0.1:5471/crimson.html?${query}` }); const began = Date.now(); await wait(300)
++    let done; while (!(done = await run('window.__done')) && Date.now() - began < 25000) await wait(100)
++    await wait(150); const s = await send('Page.captureScreenshot', { format: 'png' }); await writeFile(join(out, name + '.png'), Buffer.from(s.result.data, 'base64')); console.log(name, JSON.stringify(done), Date.now() - began, 'ms')
++  }
++  ws.close()
++} finally { brave.kill(); await gone; await server.close(); await rm(profile, { recursive: true, force: true, maxRetries: 5 }) }
++process.exit(0)
+diff --git c/src/concept.ts i/src/concept.ts
+new file mode 100644
+index 0000000..09739e2
+--- /dev/null
++++ i/src/concept.ts
+@@ -0,0 +1,122 @@
++import * as THREE from 'three'
++import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
++import { sunFragment, glowFragment } from './scenes/crimson-horizon/solarShaders'
++import { skyFragment, sunVertex, figures } from './scenes/crimson-horizon/skyParts'
++import { boulder, centre, height, inside, mountains, PIT, random, slabs } from './ground'
++import { air, depthFragment, depthVertex, finishFragment, gritFragment, gritVertex, rockFragment, rockVertex, screenVertex, shaftFragment } from './rock'
++
++const ask = new URLSearchParams(location.search), drop = ask.get('pose') === 'drop', num = (k: string, v: number) => Number(ask.get(k) ?? v)
++const W = innerWidth, H = innerHeight, open = drop ? 1 : 0
++const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true }); renderer.setPixelRatio(1); renderer.setSize(W, H); document.body.append(renderer.domElement)
++renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.autoClear = true
++const camera = new THREE.PerspectiveCamera(42, W / H, .3, 1200), rad = Math.PI / 180
++camera.position.set(0, num('y', 6), 0); camera.lookAt(0, camera.position.y + Math.tan(num('up', 1.2) * rad) * 100, -100); camera.updateMatrixWorld()
++const size = num('sun', 10.5) * rad, rise = num('rise', 6.6) * rad, away = 420
++const sunDir = new THREE.Vector3(0, Math.sin(rise), -Math.cos(rise)), sunAt = camera.position.clone().addScaledVector(sunDir, away)
++const lightDir = new THREE.Vector3(0, Math.sin(11 * rad), -Math.cos(11 * rad))
++const scene = new THREE.Scene(), shader = (o: THREE.ShaderMaterialParameters) => new THREE.ShaderMaterial({ toneMapped: false, ...o })
++
++// Today's sky, plasma and corona shaders. Only the numbers that depend on the sun's size change.
++const phase = num('phase', drop ? 2.2 : 1.1), strength = (text: string, by: string) => text.replace(/gl_FragColor\s*=\s*vec4\(color,/, `color *= ${by}; gl_FragColor=vec4(color,`)
++scene.add(new THREE.Mesh(new THREE.SphereGeometry(900, 48, 32), shader({ side: THREE.BackSide, depthWrite: false, vertexShader: sunVertex, fragmentShader: skyFragment, uniforms: {
++  phase: { value: phase }, ignition: { value: open * .9 }, atmosphereDensity: { value: .3 }, atmosphereWarmth: { value: open * .5 }, airAccent: { value: 0 }, songPeak: { value: open * .6 }, detailDensity: { value: .03 },
++  figureIndex: { value: num('figure', 0) }, figureAspect: { value: W / H }, constellationStars: { value: figures.stars }, constellationLines: { value: figures.lines },
++  constellationDrawn: { value: drop ? 9 : 5 }, constellationLeaving: { value: 0 }, constellationLevel: { value: 1 }, constellationPulse: { value: 0 } } })))
++scene.children[0].position.copy(camera.position); scene.children[0].renderOrder = -9
++const sunR = Math.sin(size) * away, scale = Math.tan(size) * away / 10.35
++const glow = new THREE.Mesh(new THREE.PlaneGeometry(64, 64), shader({ transparent: true, depthWrite: false, vertexShader: sunVertex, fragmentShader: strength(glowFragment, drop ? '1.15' : '1.'), uniforms: {
++  phase: { value: phase }, ignition: { value: open }, airAccent: { value: 0 }, corona: { value: drop ? .9 : .12 }, coronaRadius: { value: 10.35 }, glowActivity: { value: drop ? .8 : .1 }, pulse: { value: 0 } } }))
++glow.position.copy(sunAt); glow.scale.setScalar(scale); glow.lookAt(camera.position); glow.renderOrder = -8; scene.add(glow)
++const sun = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), shader({ vertexShader: sunVertex, fragmentShader: strength(sunFragment, drop ? 'vec3(1.6,1.75,1.)' : '1.').replace('.105', Math.sin(size).toFixed(3)).replace('varying vec3 vLocal;', 'varying vec3 vLocal, vWorld;' + air).replace('gl_FragColor=', `color = mix(color, airColour(normalize(vWorld-cameraPosition)), .7*exp(-max(normalize(vWorld-cameraPosition).y,0.)*34.)); gl_FragColor=`), uniforms: { sunDir: { value: sunDir }, open: { value: open }, phase: { value: phase }, ignition: { value: open }, activity: { value: open * .8 }, pulse: { value: 0 } } }))
++sun.position.copy(sunAt); sun.scale.setScalar(sunR); sun.renderOrder = -7; scene.add(sun)
++if (drop) { // the moon has slid up and aside
++  const slide = num('slide', .74) * size, turn = num('turn', 163) * rad
++  const right = new THREE.Vector3(1, 0, 0), up = new THREE.Vector3().crossVectors(right, sunDir)
++  const dir = sunDir.clone().addScaledVector(right, Math.tan(slide) * Math.cos(turn)).addScaledVector(up, Math.tan(slide) * Math.sin(turn)).normalize()
++  const moon = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), shader({ vertexShader: `varying vec3 vN, vP; void main() { vN = normal; vec4 w = modelMatrix*vec4(position,1.); vP = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`,
++    fragmentShader: air + `uniform vec3 toSun; varying vec3 vN, vP; void main() { vec3 n = normalize(vN), v = normalize(cameraPosition-vP); float e = pow(1.-max(dot(n,v),0.),5.); float side = smoothstep(-.4,1.,dot(n,toSun));
++      gl_FragColor = vec4(vec3(.007,.002,.006)+vec3(1.,.09,.15)*e*side*1.3+vec3(.10,.004,.018)*pow(1.-max(dot(n,v),0.),2.)*side,1.); gl_FragColor.rgb = mix(gl_FragColor.rgb, airColour(-v), .85*exp(-max(-v.y,0.)*17.)); }`, uniforms: { sunDir: { value: sunDir }, open: { value: open }, toSun: { value: sunDir.clone().sub(dir).normalize() } } }))
++  moon.position.copy(camera.position).addScaledVector(dir, 400); moon.scale.setScalar(Math.sin(size * 1.005) * 400); moon.renderOrder = -6; scene.add(moon)
++}
++
++// Ground
++// The broken slabs and the stone were made in Blender (blend/), to the same outlines.
++const bytes = async (name: string) => (await fetch(name)).arrayBuffer()
++const [sculpted, table, stoneRaw] = await Promise.all([bytes('/slabs.f32').then(b => new Float32Array(b)), fetch('/slabs.json').then(r => r.json() as Promise<[number, number, number][]>), bytes('/stone.f32').then(b => new Float32Array(b))])
++const stone = new THREE.DataTexture(Uint8Array.from(stoneRaw, v => Math.round(v * 255)), 1024, 1024, THREE.RGBAFormat); stone.wrapS = stone.wrapT = THREE.RepeatWrapping; stone.generateMipmaps = true; stone.minFilter = THREE.LinearMipmapLinearFilter; stone.magFilter = THREE.LinearFilter; stone.anisotropy = 8; stone.needsUpdate = true
++const broken = (i: number) => {
++  const row = table.find(t => t[0] === i); if (!row) return null
++  const g = new THREE.BufferGeometry(), b = new THREE.InterleavedBuffer(sculpted.subarray(row[1] * 8, (row[1] + row[2]) * 8), 8)
++  g.setAttribute('position', new THREE.InterleavedBufferAttribute(b, 3, 0)); g.setAttribute('normal', new THREE.InterleavedBufferAttribute(b, 3, 3)); g.setAttribute('part', new THREE.InterleavedBufferAttribute(b, 1, 6)); g.setAttribute('edge', new THREE.InterleavedBufferAttribute(b, 1, 7)); return g
++}
++const shadowMap = new THREE.WebGLRenderTarget(4096, 2048, { type: THREE.FloatType, format: THREE.RedFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter })
++const shadowMatrix = new THREE.Matrix4()
++const rock = (home: THREE.Vector3, torn: number, seed: number) => shader({ vertexShader: rockVertex, fragmentShader: rockFragment, side: THREE.DoubleSide, uniforms: { home: { value: home }, shadowMatrix: { value: shadowMatrix }, sunDir: { value: sunDir }, lightDir: { value: lightDir }, open: { value: open }, shadowMap: { value: shadowMap.texture }, stoneMap: { value: stone }, torn: { value: torn }, debugBad: { value: num('bad', 0) }, pitGlow: { value: open }, seed: { value: seed } } })
++const cells = slabs(), solid: THREE.Object3D[] = []
++const add = (o: THREE.Object3D) => { scene.add(o); solid.push(o) }
++const under = (x: number, z: number) => {
++  for (const c of cells) if (Math.hypot(x - c.x, z - c.z) < c.radius * 2 && inside(c.outline, x, z)) {
++    // Keep a margin under the outermost slabs, so their edges cover the drop.
++    return cells.some(o => !o.outer && Math.hypot(x - o.x, z - o.z) < o.radius * 1.7 + 1.2) || !c.outer
++  }
++  return false
++}
++// Nothing is open while the ground is whole. Close the slivers left in the cracks between slabs.
++const inPit = (x: number, z: number) => drop && (under(x, z) || [.4, .9].some(d => (under(x - d, z) && under(x + d, z)) || (under(x, z - d) && under(x, z + d))))
++add(new THREE.Mesh(mountains(inPit), rock(new THREE.Vector3(), open, 0)))
++const s = (a: number, b: number, v: number) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t) }
++let risen = 0; const facing: unknown[] = []
++const holes: { x: number, z: number, r: number, top: number }[] = []
++for (const c of cells) {
++  const mesh = new THREE.Mesh((drop && broken(cells.indexOf(c))) || c.geometry, rock(new THREE.Vector3(c.x, c.y, -c.z), open, c.pick[5] * 9)), off = c.x - centre(c.z), [a, b, d, e, f] = c.pick.map((v, i) => (v + num('mix', 1) * (.137 + i * .071)) % 1)
++  mesh.position.set(c.x, c.y, -c.z)
++  { const nn = c.geometry.getAttribute('normal'); let down = 0; const n = c.outline.length; for (let i = n; i < n * 9; i++) if (nn.getY(i) < 0) down++; if (down) facing.push([Math.round(c.x), Math.round(c.z), down, n * 8]) }
++  if (drop && !c.outer) {
++    const side = s(2, 11, Math.abs(off)), stays = d < .3
++    const lift = stays ? 0 : (1 - side) * (b - .35) * 1.6 + side * (.8 + 19 * a ** 1.7) * s(6, 34, c.z) + s(62, 84, c.z) * (c.pick[Math.floor(num('pick', 1))] > num('far', .8) ? 6 + 20 * c.pick[3] : 0)
++    mesh.position.y += lift; mesh.position.z -= lift * .25; mesh.position.x += Math.sign(off) * lift * .12
++    const tip = Math.min(1, lift / 4)
++    mesh.rotation.set((e - .38) * .8 * tip, (a - .5) * .5 * tip, (Math.sign(off) * .12 + (f - .5) * .75) * tip)
++    mesh.scale.setScalar(stays ? .995 : .965)
++    if (lift > 1.5) { risen++; holes.push({ x: c.x, z: c.z, r: c.radius, top: lift }) }
++  }
++  add(mesh)
++}
++if (drop) {
++  const r = random(99), kinds = [1, 2, 3, 4].map(k => new THREE.InstancedMesh(boulder(k * 7919), rock(new THREE.Vector3(), 1, k), 190)), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler()
++  for (const kind of kinds) { for (let i = 0; i < 190; i++) {
++    const h = holes[Math.floor(r() * holes.length)], a = r() * 6.283, d = Math.sqrt(r()) * h.r * 1.5, k = .05 + .75 * r() ** 6 + .12 * r()
++    m.compose(new THREE.Vector3(h.x + Math.cos(a) * d, -1.5 + r() ** 1.4 * (h.top + 9), -h.z - Math.sin(a) * d - 1), q.setFromEuler(e.set(r() * 6, r() * 6, r() * 6)), new THREE.Vector3(k, k * (.6 + .4 * r()), k)); kind.setMatrixAt(i, m) }
++    kind.frustumCulled = false; add(kind) }
++}
++{ // grit and sparks that leave the ground
++  const r = random(311), count = drop ? 5200 : 40, p = new Float32Array(count * 3), g = new Float32Array(count * 3)
++  for (let i = 0; i < count; i++) {
++    const z = 4 + 95 * r() ** 1.3, x = centre(z) + (r() - .5) * 38; p.set([x, height(x, z) + (drop ? 20 : 3) * r() ** 2.2, -z], i * 3); g.set([.012 + .04 * r() ** 4, r(), (drop ? .9 : .35) * (.3 + .7 * r())], i * 3)
++  }
++  const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.BufferAttribute(p, 3)); b.setAttribute('grit', new THREE.BufferAttribute(g, 3))
++  const points = new THREE.Points(b, shader({ vertexShader: gritVertex, fragmentShader: gritFragment, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { pixels: { value: H / 2 / Math.tan(21 * rad) } } })); points.renderOrder = 5; points.frustumCulled = false; scene.add(points)
++}
++// The sun's own view of the ground gives the long shadows.
++const light = new THREE.OrthographicCamera(-80, 80, 46, -14, 1, 170); light.position.set(0, 0, -62).addScaledVector(lightDir, 85); light.lookAt(0, 0, -62); light.updateMatrixWorld()
++shadowMatrix.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(light.projectionMatrix).multiply(light.matrixWorldInverse)
++const others = scene.children.filter(o => !solid.includes(o)); others.forEach(o => { o.visible = false })
++scene.overrideMaterial = shader({ vertexShader: depthVertex, fragmentShader: depthFragment, side: THREE.DoubleSide }); renderer.setClearColor(0xffffff, 1)
++renderer.setRenderTarget(shadowMap); renderer.clear(); renderer.render(scene, light)
++scene.overrideMaterial = null; others.forEach(o => { o.visible = true }); renderer.setClearColor(0, 1)
++
++// Picture, light shafts, bloom
++const picture = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(W, H) }), shafts = new THREE.WebGLRenderTarget(W / 2, H / 2, { type: THREE.HalfFloatType })
++renderer.setRenderTarget(picture); renderer.render(scene, camera); const drawn = { ...renderer.info.render }
++const flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), sheet = new THREE.Scene(); quad.frustumCulled = false; sheet.add(quad)
++const run = (m: THREE.ShaderMaterial, to: THREE.WebGLRenderTarget | null) => { quad.material = m as never; renderer.setRenderTarget(to); renderer.render(sheet, flat) }
++const at = sunAt.clone().project(camera)
++run(shader({ vertexShader: screenVertex, fragmentShader: shaftFragment, uniforms: { picture: { value: picture.texture }, depthMap: { value: picture.depthTexture }, at: { value: new THREE.Vector2(at.x * .5 + .5, at.y * .5 + .5) }, aspect: { value: W / H } } }), shafts)
++const copy = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType }), empty = new THREE.DataTexture(new Uint8Array(4), 1, 1); empty.needsUpdate = true
++const finish = (from: THREE.Texture, bloom: THREE.Texture, level: number, to: THREE.WebGLRenderTarget | null) => run(shader({ vertexShader: screenVertex, fragmentShader: finishFragment, uniforms: { picture: { value: from }, shafts: { value: shafts.texture }, bloom: { value: bloom }, shaftLevel: { value: num('shafts', drop ? .34 : .12) }, bloomLevel: { value: level } } }), to)
++const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 1, .4, drop ? .7 : .35)
++run(shader({ vertexShader: screenVertex, fragmentShader: `uniform sampler2D picture; varying vec2 vUv; void main() { gl_FragColor = vec4(min(texture2D(picture,vUv).rgb,vec3(6.)),1.); }`, uniforms: { picture: { value: picture.texture } } }), copy)
++const before = new THREE.WebGLRenderTarget(1, 1); bloom.render(renderer, before as never, copy as never, 0, false)
++finish(picture.texture, (bloom as unknown as { renderTargetsHorizontal: THREE.WebGLRenderTarget[] }).renderTargetsHorizontal[0].texture, num('bloom', drop ? .36 : .28), null)
++void air; void PIT
++Object.assign(window, { __done: { triangles: drawn.triangles, calls: drawn.calls, slabs: cells.length, risen, facing, gl: renderer.getContext().getError() } })
+diff --git c/src/ground.ts i/src/ground.ts
+new file mode 100644
+index 0000000..b0d3a4c
+--- /dev/null
++++ i/src/ground.ts
+@@ -0,0 +1,141 @@
++// The concept's ground: sharp mountains, and a valley floor cut into slabs that fit together exactly.
++import { BufferAttribute, BufferGeometry, IcosahedronGeometry, Vector3 } from 'three'
++import { gradientNoise as noise } from './scenes/crimson-horizon/noise.ts'
++const smooth = (a: number, b: number, v: number) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t) }
++export const random = (seed: number) => () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296 }
++// z is metres ahead of the camera.
++export const centre = (z: number) => 5 * noise(z * .011 + 3.3, 8.3, 71) * smooth(10, 60, z) * (1 - smooth(110, 170, z))
++const half = (z: number) => 21 + 3 * noise(z * .02, 3.1, 97) - 8 * smooth(100, 170, z)
++function ridges(x: number, z: number, seed: number) {
++  let weight = 1, amplitude = 1, sum = 0, total = 0
++  for (let o = 0; o < 7; o++) {
++    let r = 1 - Math.abs(noise(x, z, seed + o * 1013))
++    r = r * r * weight
++    sum += r * amplitude; total += amplitude
++    weight = Math.max(0, Math.min(1, r * 2.1))
++    amplitude *= .5; const nx = x * 1.72 + z * 1.06; z = z * 1.72 - x * 1.06; x = nx
++  }
++  return sum / total
++}
++export function floorHeight(x: number, z: number) { return .45 * noise(x * .06, z * .045, 41) + .16 * noise(x * .21, z * .17, 43) }
++export function height(x: number, z: number) {
++  const off = x - centre(z), d = Math.abs(off), h = half(z), seed = off < 0 ? 3157 : 9283
++  const bank = smooth(h + 2, h + 36, d)
++  const wx = x + 5 * noise(x * .03, z * .03, seed + 11), wz = z + 6 * noise(x * .027 + 8, z * .027, seed + 29)
++  const SHIFT = Number(new URLSearchParams(location.search).get('land') ?? 52), crest = ridges(SHIFT + wx * .016 + 2.7, wz * .019 + 7.2, seed)
++  const tall = (9 + 19 * smooth(0, 60, d - h) + 7 * noise(z * .024, off < 0 ? 1.7 : 9.3, seed + 37)) * (.5 + .5 * smooth(15, 95, z))
++  // A low far range closes the valley under the sun.
++  const far = smooth(165, 200, z) * (2 + 15 * ridges(x * .017 + 4.4, z * .02 + 1.3, 555) ** 1.4)
++  const talus = 1.5 * smooth(h + 1, h + 12, d) * (1 + noise(x * .2, z * .2, 88))
++  return floorHeight(x, z) + talus + Math.max(bank * crest ** 1.35 * tall * 1.95, far)
++}
++export const FAR = 235, PIT = -11
++export function mountains(inPit: (x: number, z: number) => boolean) {
++  const columns = 520, rows = 640, width = columns + 1
++  const xs: number[] = [], zs: number[] = []
++  for (let i = 0; i <= columns; i++) { const t = i / columns * 2 - 1; xs.push(Math.sign(t) * (52 * Math.abs(t) + 98 * Math.abs(t) ** 3)) }
++  for (let j = 0; j <= rows; j++) { const t = j / rows; zs.push(-4 + 60 * t + (FAR - 56) * t ** 2) }
++  const p = new Float32Array(width * (rows + 1) * 3), index: number[] = []
++  for (let j = 0; j <= rows; j++) for (let i = 0; i <= columns; i++) {
++    const k = (j * width + i) * 3, x = xs[i], z = zs[j]
++    p[k] = x; p[k + 1] = inPit(x, z) ? PIT : height(x, z) - .06; p[k + 2] = -z
++    if (i < columns && j < rows) { const a = j * width + i, b = a + 1, c = a + width, d = c + 1; if ((i + j) % 2) index.push(a, b, d, a, d, c); else index.push(a, b, c, b, d, c) }
++  }
++  const g = new BufferGeometry()
++  g.setAttribute('position', new BufferAttribute(p, 3)); g.setIndex(index); g.computeVertexNormals()
++  const n = p.length / 3
++  g.setAttribute('part', new BufferAttribute(new Float32Array(n).fill(-1), 1)); g.setAttribute('edge', new BufferAttribute(new Float32Array(n).fill(9), 1))
++  return g
++}
++export type Cell = { x: number, z: number, y: number, radius: number, thick: number, outer: boolean, pick: number[], outline: [number, number][], geometry: BufferGeometry }
++type P = [number, number]
++// Moving a point by noise that depends only on where it is keeps shared edges identical.
++const tear = ([x, z]: P): P => [
++  x + 1.5 * noise(x * .22, z * .22, 5) + .55 * noise(x * .8, z * .8, 6) + .2 * noise(x * 2.4, z * 2.4, 7),
++  z + 1.5 * noise(x * .22 + 9, z * .22, 8) + .55 * noise(x * .8 + 9, z * .8, 9) + .2 * noise(x * 2.4 + 9, z * 2.4, 10)]
++export function inside(poly: P[], x: number, z: number) {
++  let yes = false
++  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) if ((poly[i][1] > z) !== (poly[j][1] > z) && x < (poly[j][0] - poly[i][0]) * (z - poly[i][1]) / (poly[j][1] - poly[i][1]) + poly[i][0]) yes = !yes
++  return yes
++}
++export function slabs() {
++  const r = random(4127), seeds: { p: P, outer: boolean }[] = [], sx = 6.6, sz = 8.4
++  for (let j = -2; j < 17; j++) for (let i = -6; i <= 6; i++) {
++    const z = (j + .5 + .75 * (r() - .5)) * sz, x = centre(Math.max(0, z)) + (i + (j % 2 ? .25 : -.25) + .75 * (r() - .5)) * sx
++    if (r() < .16) continue // merges into its neighbours, for a few much larger slabs
++    seeds.push({ p: [x, z], outer: Math.abs(i) >= 4 || j < 0 || j > 14 })
++  }
++  const cells: Cell[] = []
++  for (const s of seeds) {
++    if (Math.abs(s.p[0] - centre(Math.max(0, s.p[1]))) > 31) continue
++    let poly: P[] = [[s.p[0] - 16, s.p[1] - 18], [s.p[0] + 16, s.p[1] - 18], [s.p[0] + 16, s.p[1] + 18], [s.p[0] - 16, s.p[1] + 18]]
++    for (const o of seeds) {
++      if (o === s) continue
++      const mx = (s.p[0] + o.p[0]) / 2, mz = (s.p[1] + o.p[1]) / 2, nx = o.p[0] - s.p[0], nz = o.p[1] - s.p[1], next: P[] = []
++      const side = (q: P) => (q[0] - mx) * nx + (q[1] - mz) * nz
++      for (let i = 0; i < poly.length; i++) {
++        const a = poly[i], b = poly[(i + 1) % poly.length], da = side(a), db = side(b)
++        if (da <= 0) next.push(a)
++        if (da * db < 0) { const t = da / (da - db); next.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]) }
++      }
++      poly = next
++      if (!poly.length) break
++    }
++    if (poly.length < 3) continue
++    const line: P[] = []
++    for (let i = 0; i < poly.length; i++) {
++      const a = poly[i], b = poly[(i + 1) % poly.length], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / .4))
++      for (let k = 0; k < n; k++) line.push(tear([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]))
++    }
++    const x = line.reduce((v, q) => v + q[0], 0) / line.length, z = line.reduce((v, q) => v + q[1], 0) / line.length
++    const radius = line.reduce((v, q) => v + Math.hypot(q[0] - x, q[1] - z), 0) / line.length
++    const thick = 1.5 + radius * .3 + r() * 1.1
++    cells.push({ x, z, y: height(x, z), radius, thick, outer: s.outer, pick: [r(), r(), r(), r(), r(), r()], outline: line, geometry: slab(line, x, z, radius, thick) })
++  }
++  return cells
++}
++function slab(line: P[], cx: number, cz: number, radius: number, thick: number) {
++  const n = line.length, position: number[] = [], part: number[] = [], edge: number[] = [], index: number[] = [], y0 = height(cx, cz)
++  const ring = (scale: number, drop: number, p: number, rough: number) => {
++    for (const [x, z] of line) {
++      const dx = x - cx, dz = z - cz, px = cx + dx * scale, pz = cz + dz * scale
++      const facet = Math.abs(noise(px * .5 + drop * .25, pz * .5 + drop * .6, 31)) * 2.2 - .7, lump = rough * (facet + .45 * noise(px * 1.4, pz * 1.4 + drop * 1.3, 32) + .2 * noise(px * 3.6 + drop, pz * 3.6, 33))
++      const k = scale * (1 + lump * .11 * (p > 0 ? 1 : 0))
++      position.push(dx * k, height(px, pz) - y0 - drop - lump * .75, -dz * k)
++      part.push(p); edge.push(Math.hypot(dx, dz) * (1 - scale))
++    }
++  }
++  const top = 9
++  for (let i = 0; i <= top; i++) { const t = (i / top) ** .8; ring(Math.min(.993, t * .993), 0, 0, 0) }
++  ring(1, .07, 0, 0) // a worn lip
++  // Broken sides, then an underside that hangs lower towards the middle.
++  const side: [number, number][] = [[1, 0], [.99, .05], [.985, .16], [.965, .28], [.97, .4], [.93, .5], [.9, .6], [.86, .68], [.76, .76], [.64, .82], [.5, .88], [.34, .95], [.17, .99], [.0, 1]]
++  for (const [s, d] of side) ring(s, Math.max(.07, d * thick), Math.max(.02, d), smooth(.03, .5, d))
++  const rings = position.length / 3 / n
++  for (let j = 0; j < rings - 1; j++) for (let i = 0; i < n; i++) { const a = j * n + i, b = j * n + (i + 1) % n, c = a + n, d = b + n; index.push(a, b, c, b, d, c) }
++  const g = new BufferGeometry()
++  g.setAttribute('position', new BufferAttribute(new Float32Array(position), 3)); g.setAttribute('part', new BufferAttribute(new Float32Array(part), 1)); g.setAttribute('edge', new BufferAttribute(new Float32Array(edge), 1))
++  g.setIndex(index); g.computeVertexNormals()
++  // Turn the whole slab over if most of its top faces down.
++  const facesDown = () => { const v = g.getAttribute('normal'); let down = 0; for (let i = n; i < n * top; i++) if (v.getY(i) < 0) down++; return down > n * (top - 1) / 2 }
++  if (facesDown()) { for (let i = 0; i < index.length; i += 3) [index[i], index[i + 1]] = [index[i + 1], index[i]]; g.setIndex(index); g.computeVertexNormals() }
++  // The first and last rings are single points, so their triangles give no normal.
++  const up = g.getAttribute('normal'); for (let i = 0; i < n; i++) { up.setXYZ(i, 0, 1, 0); up.setXYZ((rings - 1) * n + i, 0, -1, 0) }
++  // The top follows the ground, so it takes the ground's own slope. Neighbouring slabs then match.
++  for (let i = 0; i < n * (top + 1); i++) { const x = cx + position[i * 3], z = cz - position[i * 3 + 2], v = new Vector3((height(x - .3, z) - height(x + .3, z)) / .6, 1, (height(x, z + .3) - height(x, z - .3)) / .6).normalize(); up.setXYZ(i, v.x, v.y, v.z) }
++  return g
++}
++export function boulder(seed: number) {
++  const g = new IcosahedronGeometry(1, 5), p = g.getAttribute('position'), v = new Vector3()
++  for (let i = 0; i < p.count; i++) {
++    v.fromBufferAttribute(p, i)
++    // Planes cut through a ball give flat broken faces.
++    let k = 1
++    const r = random(seed)
++    for (let c = 0; c < 15; c++) { const a = r() * 6.283, y = r() * 2 - 1, q = Math.sqrt(1 - y * y), d = v.x * q * Math.cos(a) + v.y * y + v.z * q * Math.sin(a), cut = .55 + .3 * r(); if (d > cut) k = Math.min(k, cut / d) }
++    p.setXYZ(i, v.x * k, v.y * k * .72, v.z * k)
++  }
++  g.computeVertexNormals()
++  g.setAttribute('part', new BufferAttribute(new Float32Array(p.count).fill(.3), 1)); g.setAttribute('edge', new BufferAttribute(new Float32Array(p.count).fill(1), 1))
++  return g
++}
+diff --git c/src/rock.ts i/src/rock.ts
+new file mode 100644
+index 0000000..03de67b
+--- /dev/null
++++ i/src/rock.ts
+@@ -0,0 +1,174 @@
++import { solarNoise } from './scenes/crimson-horizon/solarShaders'
++export const rockVertex = `
++attribute float part; attribute float edge;
++uniform vec3 home; uniform mat4 shadowMatrix;
++varying vec3 vWorld, vRest, vNormal; varying float vPart, vEdge; varying vec4 vShadow;
++void main() {
++  mat4 m = modelMatrix;
++  #ifdef USE_INSTANCING
++  m = modelMatrix * instanceMatrix;
++  vRest = position*2. + instanceMatrix[3].xyz;
++  #else
++  vRest = position + home;
++  #endif
++  vec4 w = m * vec4(position,1.);
++  vWorld = w.xyz; vNormal = normalize(mat3(m)*normal); vPart = part; vEdge = edge;
++  vShadow = shadowMatrix * vec4(w.xyz + vNormal*.12, 1.);
++  gl_Position = projectionMatrix * viewMatrix * w;
++}`
++export const air = `
++uniform vec3 sunDir, lightDir; uniform float open;
++// The same air for ground and floating rock: cool and dark away from the sun, crimson towards it.
++vec3 airColour(vec3 ray) {
++  float to = max(dot(ray,sunDir),0.);
++  vec3 cool = mix(vec3(.0065,.0030,.0105), vec3(.017,.006,.020), open);
++  return cool + mix(vec3(.018,.0008,.0045), vec3(.15,.018,.040), open) * pow(to, 14.)
++              + mix(vec3(.026,.0008,.005), vec3(.34,.085,.075), open) * pow(to, 70.);
++}
++float airAmount(float depth, float y) {
++  float low = exp(-max(y,0.)*.16);
++  return 1. - exp(-pow(depth*.0068,1.45)*(1.-.6*smoothstep(4.,20.,y)) - depth*.0022*low);
++}`
++export const rockFragment = solarNoise + air + `
++uniform sampler2D shadowMap; uniform float debugBad, torn; uniform float pitGlow; uniform float seed;
++varying vec3 vWorld, vRest, vNormal; varying float vPart, vEdge; varying vec4 vShadow;
++float n3(vec3 p) { // value noise from two slices, enough for stone
++  float k = floor(p.y), f = fract(p.y); f = f*f*(3.-2.*f);
++  return mix(noiseSolar(p.xz + k*vec2(17.3,9.1)), noiseSolar(p.xz + (k+1.)*vec2(17.3,9.1)), f);
++}
++float rough(vec3 p) { return .5*n3(p)+.25*n3(p*2.1+3.)+.13*n3(p*4.3+7.)+.07*n3(p*8.9+1.)+.05*n3(p*18.+5.); }
++// Baked stone, projected from three sides. x and y are its slope, z its height, w its shade.
++uniform sampler2D stoneMap;
++void stoneAt(vec3 p, vec3 n, float scale, inout vec3 slope, inout float high, inout float shade, float amount) {
++  vec3 w = pow(abs(n),vec3(4.)); w /= w.x+w.y+w.z;
++  vec4 a = texture2D(stoneMap,p.zy*scale), b = texture2D(stoneMap,p.xz*scale), c = texture2D(stoneMap,p.xy*scale);
++  slope += amount*(w.x*vec3(0.,a.y-.5,a.x-.5) + w.y*vec3(b.x-.5,0.,b.y-.5) + w.z*vec3(c.x-.5,c.y-.5,0.));
++  high += amount*(dot(w,vec3(a.z,b.z,c.z))-.5); shade *= mix(1.,dot(w,vec3(a.w,b.w,c.w))*1.45,min(1.,amount));
++}
++float lit() {
++  vec3 q = vShadow.xyz/vShadow.w;
++  if (q.x<.001||q.x>.999||q.y<.001||q.y>.999||q.z>1.) return 1.;
++  float turn = hashSolar(gl_FragCoord.xy)*6.283, sum = 0.;
++  for (int i=0;i<20;i++) {
++    float a = turn+float(i)*2.39996, r = sqrt((float(i)+.5)/20.);
++    sum += step(q.z-.0008, texture2D(shadowMap, q.xy + vec2(cos(a),sin(a))*r*vec2(.0026,.0052)).r);
++  }
++  return sum/20.;
++}
++// The stone's relief, and its slope from three nearby samples. Detail finer than a pixel is left out.
++float relief(vec3 p, float px, float steep) {
++  float bed = p.y*.8 + .34*p.x + .2*p.z + 2.6*n3(p*vec3(.23,.3,.23)) + .7*n3(p*.9), layer = fract(bed);
++  float ledge = smoothstep(0.,.25,layer)*(1.-smoothstep(.6,1.,layer))*(1.-smoothstep(.15,.6,px));
++  return .85*n3(p*vec3(.6,.9,.6)) + .30*n3(p*1.7+3.)*(1.-smoothstep(.15,.5,px)) + .13*n3(p*4.3+7.)*(1.-smoothstep(.06,.2,px))
++    + .085*n3(p*10.+1.)*(1.-smoothstep(.025,.08,px)) + .042*n3(p*24.+5.)*(1.-smoothstep(.01,.035,px)) + .24*ledge*steep*smoothstep(.35,.6,n3(p*.35+9.)) + steep*1.5*abs(n3(p*vec3(.21,.09,.21)+4.)-.5);
++}
++vec3 bump(vec3 n, vec3 p, float px, float steep, float amount) {
++  float e = max(.012, px*.8), h = relief(p,px,steep);
++  vec3 g = vec3(relief(p+vec3(e,0.,0.),px,steep), relief(p+vec3(0.,e,0.),px,steep), relief(p+vec3(0.,0.,e),px,steep)) - h;
++  g /= e; g -= n*dot(g,n);
++  return normalize(n - amount*g);
++}
++void main() {
++  // Edge pixels can reach just past a triangle, where the distance would turn negative.
++  float rim = max(vEdge,0.);
++  vec3 eye = vWorld - cameraPosition; float depth = length(eye); vec3 ray = eye/depth;
++  vec3 n = normalize(vNormal);
++  float slab = step(0.,vPart), broken = smoothstep(.0,.03,vPart)*slab;
++  float steep = 1.-smoothstep(.55,.9,abs(n.y));
++  float detail = 1.-smoothstep(45.,150.,depth);
++  float px = depth*.00085/max(.12, sqrt(max(abs(dot(n,ray)),.0001)));
++  float r = rough(vRest*vec3(.55,.9,.55));
++  float fine = mix(.5, rough(vRest*2.7), 1.-smoothstep(.05,.25,px));
++  // Beds of rock across every steep or broken face.
++  float bed = vRest.y*.8 + .34*vRest.x + .2*vRest.z + 2.6*n3(vRest*vec3(.23,.3,.23)) + .7*n3(vRest*.9), layer = fract(bed), ledge = smoothstep(0.,.2,layer)*(1.-smoothstep(.7,1.,layer));
++  if (slab < .5) n = bump(n, vRest, px, steep, mix(.25,.8,steep));
++  vec3 slope = vec3(0.); float high = 0., pitted = 1., nearby = 1.-smoothstep(60.,150.,depth);
++  stoneAt(vRest, normalize(vNormal), .092, slope, high, pitted, 1.*nearby);
++  stoneAt(vRest+3.7, normalize(vNormal), .37, slope, high, pitted, .55*nearby*(1.-smoothstep(25.,70.,depth)));
++  slope -= n*dot(slope,n); n = normalize(n - slope*mix(1.5,1.1,broken));
++  vec3 stone = mix(vec3(.045,.022,.034), vec3(.105,.052,.066), smoothstep(.3,.7,r)) * (.55+.9*fine);
++  stone *= mix(1., .62+.5*ledge, steep*.45*(1.-slab)); stone *= pitted*(1.+.8*high);
++  float shade = debugBad > 1.5 ? 1. : lit();
++  float face = dot(n,lightDir);
++  vec3 h = normalize(lightDir-ray);
++  float graze = pow(1.-max(dot(n,-ray),0.),4.);
++  vec3 sunLight = mix(vec3(.85,.018,.075)*.17, vec3(1.,.31,.235)*3.7, open);
++  vec3 colour = stone * sunLight * (max(face,0.)*3. + .10*smoothstep(-.6,.6,face)) * mix(.10,1.,shade);
++  colour += sunLight * (pow(max(dot(n,h),0.),16.)*.45+pow(max(dot(n,h),0.),5.)*.22) * (.05+.75*graze) * shade * (.35+.9*fine) * pitted;
++  // Backlit crests keep a crimson edge even when the moon covers the sun.
++  colour += mix(vec3(.55,.008,.045), vec3(1.,.15,.14), open) * pow(1.-max(dot(normalize(vNormal),-ray),0.),7.) * smoothstep(-.15,.5,face) * (1.-slab) * mix(1.1,.8,open);
++  colour += stone * mix(vec3(.12,.06,.17), vec3(.13,.05,.13), open) * (.55+.45*n.y);
++
++  // Light from below, for everything that hangs over the open ground.
++  float over = exp(-max(vWorld.y+4.,0.)*.12) * torn;
++  colour += stone * vec3(1.,.07,.10) * (max(dot(n,vec3(0.,-.94,.34)),0.)*1.5+.03*broken) * over * 2.3;
++  // A cool light from behind the viewer shapes the broken faces.
++  colour += stone * vec3(.50,.27,.62) * pow(max(dot(n,normalize(vec3(-.55,.42,.72))),0.),1.5) * mix(.10,.62,open) * (.45+.55*broken);
++  // Rock between the viewer and the sun gets a gold edge.
++  colour += sunLight * slab * pow(1.-abs(dot(n,ray)),3.) * pow(max(dot(ray,sunDir),0.),6.) * smoothstep(-.5,.3,n.y) * mix(.055,.11,broken) * mix(.55,1.,shade) * open;
++  float vein = 1.-abs(2.*rough(vRest*vec3(.62,.5,.62)+seed)-.92);
++  float seam = smoothstep(.86,1.,vein);
++  float heat = broken * smoothstep(.50,1.12,vPart + .5*(r-.5)) * torn;
++  vec3 ember = mix(vec3(.80,.006,.055), vec3(1.,.30,.24), smoothstep(.35,1.1,seam*heat+.2*heat));
++  colour += ember * heat * (.16 + 2.0*seam*seam);
++
++  if (slab > .5 && vPart < .02) {
++    // Veins follow the lines the ground will break along.
++    float w = max(.05, .9*fwidth(rim));
++    float pick = smoothstep(.34,.60,noiseSolar(vRest.xz*.11+3.));
++    float line = (1.-smoothstep(0.,w*1.6,rim))*(.05/w) + .16*exp(-rim*3.);
++    colour += mix(vec3(.72,.007,.055)*(.03+1.1*pick*pick), vec3(1.,.07,.10)*.9*pick*pick, torn) * line * exp(-depth*.012);
++  }
++  if (slab < .5) {
++    // The open ground: a crust of dark plates over glowing rock.
++    float deep = (1.-smoothstep(-10.,-3.,vWorld.y))*smoothstep(.75,.95,normalize(vNormal).y);
++    if (deep > 0.) {
++      vec2 q = vWorld.xz*.23; q += 1.3*(vec2(field(q),field(q+7.))-.5);
++      float flow = 1.-abs(2.*field(q*1.7)-1.), hot = smoothstep(.72,.98,flow);
++      vec3 melt = mix(vec3(.30,.004,.016), vec3(1.,.27,.19)*1.9, hot*hot) + vec3(.9,.05,.04)*.5*flow;
++      colour = mix(colour, melt*pitGlow, deep);
++    }
++  }
++  float fog = airAmount(depth, vWorld.y);
++  colour = mix(colour, airColour(ray), fog);
++  // Heat haze rising from the breaks.
++  colour += vec3(.55,.035,.04)*torn*.022*exp(-max(vWorld.y+1.,0.)*.35)*smoothstep(10.,60.,depth);
++  if (debugBad > .5 && !(colour.r+colour.g+colour.b < 50. && colour.r > -1.)) colour = vec3(0.,40.,0.);
++  gl_FragColor = vec4(colour,1.);
++}`
++export const depthFragment = `void main() { gl_FragColor = vec4(gl_FragCoord.z,0.,0.,1.); }`
++export const depthVertex = `void main() {
++  mat4 m = modelMatrix;
++  #ifdef USE_INSTANCING
++  m = modelMatrix * instanceMatrix;
++  #endif
++  gl_Position = projectionMatrix * viewMatrix * m * vec4(position,1.); }`
++export const gritVertex = `attribute vec3 grit; uniform float pixels; varying float heat, power;
++void main() { vec4 e = viewMatrix * vec4(position,1.); gl_Position = projectionMatrix*e; heat = grit.y; power = grit.z;
++  gl_PointSize = clamp(pixels*grit.x/-e.z, 2., 26.); power *= smoothstep(1.,4.,-e.z)*min(1.,pixels*grit.x/-e.z/1.6); }`
++export const gritFragment = `varying float heat, power;
++void main() { vec2 d = gl_PointCoord-.5; float r = dot(d,d); if (r>.25) discard;
++  gl_FragColor = vec4(mix(vec3(1.,.04,.09),vec3(1.,.34,.22),heat*heat)*power*(exp(-r*70.)*3.2+exp(-r*18.)*.3),1.); }`
++export const screenVertex = `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy,0.,1.); }`
++export const shaftFragment = solarNoise + `
++uniform sampler2D picture, depthMap; uniform vec2 at; uniform float aspect; varying vec2 vUv;
++void main() {
++  vec2 step1 = (at-vUv)/72.; vec2 p = vUv + step1*hashSolar(gl_FragCoord.xy); vec3 sum = vec3(0.); float w = 1.;
++  for (int i=0;i<72;i++) {
++    float far = step(.9991, texture2D(depthMap,p).r);
++    vec2 d = (p-at)*vec2(aspect,1.);
++    sum += min(texture2D(picture,p).rgb,vec3(2.5))*far*w*(1.-smoothstep(.12,.42,length(d)));
++    p += step1; w *= .972;
++  }
++  gl_FragColor = vec4(sum/72.,1.);
++}`
++export const finishFragment = solarNoise + `
++uniform sampler2D picture, shafts, bloom; uniform float shaftLevel, bloomLevel; varying vec2 vUv;
++void main() {
++  vec3 c = texture2D(picture,vUv).rgb + texture2D(shafts,vUv).rgb*shaftLevel*vec3(1.,.50,.46) + texture2D(bloom,vUv).rgb*bloomLevel;
++  vec2 d = vUv-.5; c *= 1.-.55*smoothstep(.12,.55,dot(d,d));
++  // Straight through the darks and mid tones, with a soft shoulder for the hot parts.
++  vec3 k = max(c-.55,0.); c = min(c,.55) + .45*(1.-exp(-k/.45));
++  c = mix(c*12.92, 1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055, step(.0031308,c));
++  gl_FragColor = vec4(c + (hashSolar(gl_FragCoord.xy+.5)-.5)/255.,1.);
++}`
+diff --git c/src/scenes/crimson-horizon/skyParts.ts i/src/scenes/crimson-horizon/skyParts.ts
+new file mode 100644
+index 0000000..d409467
+--- /dev/null
++++ i/src/scenes/crimson-horizon/skyParts.ts
+@@ -0,0 +1,136 @@
++import { solarNoise } from './solarShaders'
++import { nightshade } from './material'
++import { CONSTELLATIONS, LINES_PER_FIGURE, STARS_PER_FIGURE, packConstellations } from './constellations'
++export const sunVertex = `varying vec3 vLocal;
++varying vec3 vWorld;
++void main() { vLocal = position; vec4 world = modelMatrix * vec4(position, 1.0); vWorld = world.xyz;
++  gl_Position = projectionMatrix * viewMatrix * world; }`
++// The sky dithers its output (three.js's built-in dithering), so the dark gradient doesn't band.
++// A single figure draws over four bass hits, then dissolves into the cloud layer.
++export const figures = packConstellations()
++export const skyFragment = solarNoise + `uniform float ignition;
++uniform float phase;
++uniform float atmosphereDensity;
++uniform float atmosphereWarmth;
++uniform float airAccent;
++uniform float songPeak;
++uniform int figureIndex;
++uniform float figureAspect;
++uniform vec4 constellationStars[${figures.starCount}];
++uniform vec4 constellationLines[${figures.lineCount}];
++uniform float constellationDrawn;
++uniform float constellationLeaving;
++uniform float constellationLevel;
++uniform float constellationPulse;
++uniform float detailDensity;
++varying vec3 vLocal;
++#include <common>
++${nightshade}
++#include <dithering_pars_fragment>
++// Project each figure as a unit so a narrow screen keeps its proportions.
++vec3 drawFigure(vec2 q, float px, int index, float reach, float fade, float pulse) {
++  int first = index * ${STARS_PER_FIGURE};
++  vec2 centre = constellationStars[first + 2].xy;
++  // Reserve horizontal room for camera sway at the edges of the 42° view.
++  float limit = max(0., .32*figureAspect-.145);
++  // Fit figures over the floating corona into the upper sky. Leave the
++  // silhouettes of the outer groups alone while they have room at the sides.
++  float pivot = clamp(centre.x,-limit,limit);
++  float aboveSun = 1. - smoothstep(.14,.24,abs(pivot));
++  q.y = .31 + (q.y - mix(.31,.335,aboveSun)) / mix(1.,.54,aboveSun);
++  q.x -= pivot;
++  q.x = centre.x + q.x/min(1.,max(.45,figureAspect*1.95));
++  if (abs(q.x-centre.x) > .17 || abs(q.y-centre.y) > .145) return vec3(0.);
++
++  float light = 0., haze = 0., dust = 0., thread = 0.;
++  for (int i = 0; i < ${STARS_PER_FIGURE}; i++) {
++    vec4 star = constellationStars[first+i];
++    float arrival = smoothstep(star.w-.3, star.w+.12, reach);
++    vec2 d = q-star.xy;
++    float r2 = dot(d,d);
++    float radius = max(.65*px, .0011+.00145*star.z);
++    float power = star.z * arrival * (.75+.45*pulse+.35*songPeak);
++    light += power * exp(-r2/(radius*radius));
++    haze += power * (.20*exp(-r2/.000026)+.035*exp(-r2/.00022));
++    if (star.z > .9) {
++      vec2 crossRay = abs(d)/max(px,.001);
++      light += power*.24*exp(-min(crossRay.x,crossRay.y)*2.-length(crossRay)*.19);
++    }
++  }
++  for (int i = 0; i < ${LINES_PER_FIGURE}; i++) {
++    float progress = clamp(reach-float(i),0.,1.);
++    if (progress <= 0.) break;
++    vec4 ends = constellationLines[index * ${LINES_PER_FIGURE} + i];
++    vec2 ab = ends.zw - ends.xy;
++    float span = length(ab);
++    vec2 axis = ab/span;
++    vec2 d = q-ends.xy;
++    float t = clamp(dot(d,axis)/span,0.,1.);
++    float arch = 4.*t*(1.-t);
++    float side = dot(d,vec2(-axis.y,axis.x)) - .055*span*arch;
++    float edge = smoothstep(0.,.12,t) * (1.-smoothstep(progress-.12,progress,t));
++    float ink = exp(-abs(side)/max(.00052,.45*px));
++    thread = max(thread,edge*ink*(.52+.48*arch));
++    // Grain positions stay anchored to the arc as the thread breaks apart.
++    float lane = t*span*425.;
++    float seed = hashSolar(vec2(floor(lane),float(first+i)));
++    float drift = (seed-.5)*(.005+.033*fade);
++    vec2 grain = vec2((fract(lane)-.5)/425.,side-drift);
++    float pin = exp(-dot(grain,grain)/max(.00000055,.31*px*px));
++    dust += edge * pin * seed * (.09+.42*fade);
++  }
++  vec3 rose = vec3(1.,.29,.43);
++  return (1.-fade)*(vec3(1.,.72,.66)*light + rose*haze
++    + vec3(1.,.42,.61)*(dust + thread*(.083+.035*pulse)*(1.-smoothstep(0.,.6,fade))));
++}
++
++void main() {
++  vec3 ray = normalize(vLocal);
++  vec2 coordinate = ray.xy * 95.0;
++  vec2 cell = floor(coordinate);
++  float pick = hashSolar(cell);
++  vec2 jitter = vec2(hashSolar(cell+3.),hashSolar(cell-6.));
++  vec2 offset = fract(coordinate) - .5 - .52*(jitter-.5);
++  // Measure from the star in screen space. Sky rays bunch up towards the edges of the view, which
++  // used to draw round stars there as ovals.
++  vec2 across = dFdx(coordinate), down = dFdy(coordinate);
++  vec2 pixels = vec2(offset.x*down.y-offset.y*down.x, offset.y*across.x-offset.x*across.y)
++    / max(1e-6, across.x*down.y-across.y*down.x);
++  float pitch = max(1e-6, abs(dFdy(ray.y/max(.05,-ray.z))));
++  float radius = max(.8, mix(.0015,.00092,jitter.x)/pitch);
++  float speck = exp(-dot(pixels,pixels)/(radius*radius));
++  float band = smoothstep(-.02, .04, ray.y) * (1.0 - smoothstep(.29, .4, ray.y));
++  float starLevel = .026 + airAccent * 2.5 + songPeak * .6;
++  vec3 stars = vec3(.82,.41,.59)*speck*step(1.-detailDensity,pick)*starLevel*band;
++  float pixel = length(fwidth(ray.xy))*.7071;
++  vec3 figures = vec3(0.);
++  if (constellationLevel > 0. && ray.y > .14) {
++    figures = drawFigure(ray.xy,pixel,figureIndex,constellationDrawn,0.,constellationPulse);
++    if (constellationLeaving > 0.) {
++      int previous = figureIndex == 0 ? ${CONSTELLATIONS.length - 1} : figureIndex-1;
++      figures += drawFigure(ray.xy,pixel,previous,${LINES_PER_FIGURE}.0,1.-constellationLeaving,0.);
++    }
++  }
++  // Soft wind-swept vapour along the horizon leaves the upper sky clear.
++  vec2 wind = vec2(cos(phase),sin(phase));
++  vec2 uv = vec2(ray.x*3.6, ray.y*17.-1.3*abs(ray.x));
++  float veil = field(uv+.42*wind);
++  float wisp = field(uv*vec2(1.6,2.3)+1.7*veil+.36*wind.yx);
++  float horizon = 1.-smoothstep(.035,.37,ray.y);
++  float spill = exp(-4.*abs(ray.x)) * horizon;
++  // Backlit edges move across a slower bank of cloud.
++  float cloud = smoothstep(.32,.72,.55*veil+.45*wisp);
++  float streak = noiseSolar(uv*vec2(2.7,5.2)+vec2(.9*wind.x,3.1*veil+.55*wind.y));
++  float fringe = smoothstep(.4,.78,wisp+.19*(streak-.5))*(1.-smoothstep(.48,.68,veil));
++  vec3 night = atmosphericNight(ray, atmosphereDensity, atmosphereWarmth);
++  night *= mix(vec3(.63,.45,.84),vec3(1.,.62,.95),ignition);
++  night += vec3(.042,.001,.009)*horizon*(.18+.82*cloud);
++  night += vec3(.35,.008,.038)*spill*(.15+.85*ignition)*(.23+cloud);
++  night += vec3(.09,.002,.02)*ignition*horizon*cloud;
++  night += vec3(.21,.009,.038)*fringe*horizon*(.14+.86*ignition);
++  float visibility = 1.-.78*smoothstep(.35,.94,cloud);
++  gl_FragColor = vec4(night + visibility*(stars + figures*constellationLevel), 1.0);
++  #include <colorspace_fragment>
++  #include <dithering_fragment>
++}`
++

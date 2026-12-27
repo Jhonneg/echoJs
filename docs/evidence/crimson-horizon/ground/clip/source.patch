@@ -1,0 +1,883 @@
+diff --git c/blend/slabs.py i/blend/slabs.py
+new file mode 100644
+index 0000000..3826174
+--- /dev/null
++++ i/blend/slabs.py
+@@ -0,0 +1,59 @@
++# Breaks the valley floor's slabs and bakes the stone texture for the Crimson Horizon stills.
++#   node cells.ts                                      writes blend/cells.json, the exact outlines
++#   blender -b --factory-startup -P blend/slabs.py     -- 0 3   (then 1 3 and 2 3) writes public/slabs0.f32 and so on
++import bpy, json, numpy as np, os
++from mathutils.kdtree import KDTree
++HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '..', 'public'); os.makedirs(OUT, exist_ok=True)
++import sys
++part_no, parts = [int(v) for v in sys.argv[sys.argv.index('--') + 1:]]
++cells = json.load(open(os.path.join(HERE, 'cells.json')))[part_no::parts]
++scene = bpy.data.scenes.new('Crimson slabs'); layer = scene.view_layers[0]
++
++def near(p, q):
++    """The nearest q for every p: its index and distance."""
++    q = np.c_[q, np.zeros(len(q))] if q.shape[1] == 2 else q; p = np.c_[p, np.zeros(len(p))] if p.shape[1] == 2 else p
++    tree = KDTree(len(q))
++    for i, v in enumerate(q.tolist()): tree.insert(v, i)
++    tree.balance(); a = np.array([tree.find(v)[1:] for v in p.tolist()]); return a[:, 0].astype(int), a[:, 1]
++
++def broken(p, rng, size, lift, tilt, lo, hi):
++    """Offsets that leave flat faces meeting in sharp creases."""
++    n = max(8, int(np.prod((hi - lo) / size) * 1.1)); q = rng.uniform(lo, hi, (n, 3)); i, _ = near(p * [1, 1, 1.35], q * [1, 1, 1.35])
++    t = rng.normal(0, tilt, (n, 3)); return rng.uniform(-lift, lift, n)[i] + ((p - q[i]) * t[i]).sum(1)
++
++def sculpt(c, voxel, faces):
++    rng = np.random.default_rng(1000 + c['i']); n = len(c['outline'])
++    b = np.array(c['position'], float).reshape(-1, 3); b = np.c_[b[:, 0], -b[:, 2], b[:, 1]]  # z up
++    base = bpy.data.meshes.new('base'); base.from_pydata(b.tolist(), [], np.array(c['index']).reshape(-1, 3).tolist()); base.validate()
++    ob = bpy.data.objects.new(f"slab_{c['i']:03d}", base); scene.collection.objects.link(ob)
++    r = ob.modifiers.new('r', 'REMESH'); r.mode = 'VOXEL'; r.voxel_size = voxel
++    layer.update(); m = bpy.data.meshes.new_from_object(ob.evaluated_get(layer.depsgraph)); ob.modifiers.clear(); ob.data = m
++    p = np.empty(len(m.vertices) * 3); m.vertices.foreach_get('co', p); p = p.reshape(-1, 3); nr = np.empty(p.size); m.vertices.foreach_get('normal', nr); nr = nr.reshape(-1, 3)
++    top = b[:n * 10:2]; i, _ = near(p[:, :2], top[:, :2]); depth = top[i, 2] - p[:, 2]; _, rim = near(p[:, :2], b[n * 9:n * 10, :2])
++    k = np.clip(depth / c['thick'], 0, 1); side = np.clip((depth - .12) / .35, 0, 1); lo, hi = p.min(0) - .3, p.max(0) + .3
++    # Ledges: each bed of rock stands out or sits back by its own amount.
++    cut = np.sort(rng.uniform(0, 1, 7)); step = rng.uniform(-.34, .22, 9)[np.searchsorted(cut, k + .05 * np.sin(p[:, 0] * .9 + c['i']) + .04 * np.sin(p[:, 1] * 1.3))]
++    flat = nr * [1, 1, .25]; flat /= np.linalg.norm(flat, axis=1)[:, None] + 1e-6
++    p = p + flat * ((step * (1 - np.clip((k - .6) / .3, 0, 1)) + broken(p, rng, 1.5, .24, .225, lo, hi) + broken(p, rng, .55, .0525, .13, lo, hi)) * side)[:, None]
++    # Blocks hanging from the underside, cut off flat.
++    under = np.clip((k - .45) / .4, 0, 1) * np.clip((-nr[:, 2] + .1) / .5, 0, 1); q = rng.uniform(lo, hi, (max(10, int(c['radius'] ** 2 * 1.6)), 3))
++    j, _ = near(p[:, :2], q[:, :2]); p[:, 2] -= under * (rng.random(len(q)) ** 2.2 * 1.9)[j]
++    # Chips out of the upper edge.
++    p[:, 2] -= np.clip(1 - rim / .55, 0, 1) * (1 - side) * np.clip(broken(p, rng, .7, .16, .09, lo, hi), 0, .3)
++    m.vertices.foreach_set('co', p.ravel()); m.update()
++    d = ob.modifiers.new('d', 'DECIMATE'); d.ratio = min(1, faces / (len(m.polygons) * 2)); d.use_collapse_triangulate = True
++    layer.update(); done = bpy.data.meshes.new_from_object(ob.evaluated_get(layer.depsgraph)); ob.modifiers.clear(); ob.data = done; return done
++
++out, table, at = [], [], 0
++for c in cells:
++    m = sculpt(c, .2 if c['outer'] else .145, 2400 if c['outer'] else 5600)
++    m.shade_smooth(); m.set_sharp_from_angle(angle=.45); m.calc_loop_triangles(); n = len(c['outline'])
++    v = np.empty(len(m.vertices) * 3); m.vertices.foreach_get('co', v); v = v.reshape(-1, 3)
++    b = np.array(c['position'], float).reshape(-1, 3); top = np.c_[b[:n * 10, 0], -b[:n * 10, 2], b[:n * 10, 1]]
++    i, _ = near(v[:, :2], top[:, :2]); depth = top[i, 2] - v[:, 2]; _, rim = near(v[:, :2], top[n * 9:, :2]); part = np.where(depth < .13, 0, np.clip(depth / c['thick'], .03, 1.25))
++    L = np.empty(len(m.loop_triangles) * 3, int); m.loop_triangles.foreach_get('loops', L); W = np.empty(len(m.loops), int); m.loops.foreach_get('vertex_index', W)
++    C = np.empty(len(m.loops) * 3); m.corner_normals.foreach_get('vector', C); C = C.reshape(-1, 3)[L]; w = W[L]; p = v[w]
++    out.append(np.c_[p[:, 0], p[:, 2], -p[:, 1], C[:, 0], C[:, 2], -C[:, 1], part[w], rim[w]].astype(np.float32)); table.append([c['i'], at, len(L)]); at += len(L)
++np.concatenate(out).tofile(os.path.join(OUT, f'slabs{part_no}.f32')); json.dump(table, open(os.path.join(OUT, f'slabs{part_no}.json'), 'w')); print(len(table), 'slabs', at // 3, 'triangles')
++
++
+diff --git c/cells.ts i/cells.ts
+new file mode 100644
+index 0000000..3cf4cfd
+--- /dev/null
++++ i/cells.ts
+@@ -0,0 +1,4 @@
++import { writeFile } from 'node:fs/promises'
++const { slabs, PERIOD } = await import('./src/ground.ts')
++const cells = slabs().map((c, i) => ({ i, x: c.x, z: c.z, y: c.y, radius: c.radius, thick: c.thick, outer: c.outer, outline: c.outline, position: Array.from(c.geometry.getAttribute('position').array as Float32Array, v => +v.toFixed(4)), index: Array.from(c.geometry.getIndex()!.array) }))
++await writeFile('blend/cells.json', JSON.stringify(cells)); console.log(cells.length, 'slabs every', PERIOD, 'm,', cells.filter(c => !c.outer).length, 'can rise')
+diff --git c/crimson.html i/crimson.html
+new file mode 100644
+index 0000000..909aef9
+--- /dev/null
++++ i/crimson.html
+@@ -0,0 +1 @@
++<!doctype html><html lang="en"><head><meta charset="UTF-8"><title>Crimson clip</title><link rel="icon" href="data:,"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{display:block}</style></head><body><script type="module" src="/src/clip.ts"></script></body></html>
+diff --git c/film.mjs i/film.mjs
+new file mode 100644
+index 0000000..101854f
+--- /dev/null
++++ i/film.mjs
+@@ -0,0 +1,26 @@
++import { spawn } from 'node:child_process'; import { mkdtemp, rm, writeFile } from 'node:fs/promises'; import { join } from 'node:path'; import { createServer } from 'vite'; import { createServer as createHttp } from 'node:http'
++const here = import.meta.dirname, out = process.argv[2], shots = process.argv.slice(3).map(a => a.split('=')).map(([n, ...q]) => [n, q.join('=')]), wait = ms => new Promise(r => setTimeout(r, ms))
++const server = await createServer({ root: here, configFile: false, cacheDir: join(here, '.vite'), logLevel: 'error', server: { port: 5471, strictPort: true, host: '127.0.0.1', hmr: false, fs: { strict: false } } }); await server.listen()
++const profile = await mkdtemp(join(here, 'prof-')), brave = spawn('brave', ['--headless', '--enable-gpu', '--use-angle=gl', '--mute-audio', '--no-sandbox', '--disable-dev-shm-usage', `--user-data-dir=${profile}`, '--remote-debugging-port=9471', 'about:blank'], { stdio: 'ignore' }), gone = new Promise(r => brave.once('exit', r))
++try {
++  let t; for (let i = 0; i < 150 && !t; i++) { try { t = (await (await fetch('http://127.0.0.1:9471/json')).json()).find(p => p.type === 'page')?.webSocketDebuggerUrl } catch {} if (!t) await wait(100) }
++  const ws = new WebSocket(t); await new Promise(r => ws.onopen = r); let id = 0; const p = new Map()
++  ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id) { p.get(m.id)(m); p.delete(m.id) } else if (m.method === 'Runtime.exceptionThrown' || (m.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(m.params.type))) console.log('PAGE', (m.params.exceptionDetails?.exception?.description ?? m.params.args.map(a => a.value ?? a.description).join(' ')).slice(0, 1800)) }
++  const send = (method, params = {}) => new Promise(r => { p.set(++id, r); ws.send(JSON.stringify({ id, method, params })) }), run = async e => (await send('Runtime.evaluate', { expression: e, returnByValue: true })).result?.result?.value
++  await send('Runtime.enable'); await send('Page.enable')
++  await send('Emulation.setDeviceMetricsOverride', { width: 1600, height: 900, deviceScaleFactor: 1, mobile: false })
++  const began = Date.now(); await send('Page.navigate', { url: 'http://127.0.0.1:5471/crimson.html' + (process.env.Q ?? '') }); await wait(300)
++  while (!(await run('window.__ready')) && Date.now() - began < 90000) await wait(200)
++  console.log('ready', Date.now() - began, 'ms', JSON.stringify(await run('window.__info')))
++  const { createFlashMeter } = await import('./src/dev/neonCity/flashMeter.ts'), { cut, RATE, FPS } = await import('./src/song.ts'), info = await run('window.__info')
++  const meter = createFlashMeter(1600, 900, 8, FPS), pcm = cut().subarray(info.first / FPS * RATE, info.last / FPS * RATE), wav = Buffer.alloc(pcm.length * 2); pcm.forEach((v, i) => wav.writeInt16LE(Math.round(Math.max(-1, Math.min(1, v)) * 32000), i * 2)); await writeFile(join(out, 'song.pcm'), wav)
++  const film = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', '1600x900', '-r', String(FPS), '-i', '-', '-f', 's16le', '-ar', String(RATE), '-ac', '1', '-i', join(out, 'song.pcm'), '-vf', 'vflip,scale=out_color_matrix=bt709', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:v', 'libx264', '-preset', 'medium', '-crf', '21', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', join(out, 'clip.mp4')], { stdio: ['pipe', 'inherit', 'inherit'] }), closed = new Promise(r => film.once('exit', r))
++  let next = info.first
++  const inbox = createHttp((q, a) => { a.setHeader('Access-Control-Allow-Origin', '*'); const parts = []; q.on('data', d => parts.push(d)); q.on('end', async () => { if (q.method !== 'POST') return a.end(); const px = Buffer.concat(parts), i = Number(q.url.slice(1)); if (i !== next || px.length !== 5760000) console.log('FRAME out of order', i, next, px.length); next = i + 1; if (!film.stdin.write(px)) await new Promise(r => film.stdin.once('drain', r)); a.end(); meter.add(new Uint8ClampedArray(px.buffer, px.byteOffset, px.length)); if (i % 150 === 0) console.log('frame', i) }) })
++  await new Promise(r => inbox.listen(5474, '127.0.0.1', r))
++  console.log('film', JSON.stringify((await send('Runtime.evaluate', { expression: `window.__film(${info.first}, ${info.last})`, awaitPromise: true, returnByValue: true })).result?.result?.value))
++  film.stdin.end(); await closed; inbox.close(); await writeFile(join(out, 'flash.json'), JSON.stringify(meter.reports, null, 1)); console.log(JSON.stringify(meter.reports))
++  ws.close()
++} finally { brave.kill(); await gone; await server.close(); await rm(profile, { recursive: true, force: true, maxRetries: 5 }) }
++process.exit(0)
++
+diff --git c/shot.mjs i/shot.mjs
+new file mode 100644
+index 0000000..c6e16ed
+--- /dev/null
++++ i/shot.mjs
+@@ -0,0 +1,19 @@
++import { spawn } from 'node:child_process'; import { mkdtemp, rm, writeFile } from 'node:fs/promises'; import { join } from 'node:path'; import { createServer } from 'vite'
++const here = import.meta.dirname, out = process.argv[2], shots = process.argv.slice(3).map(a => a.split('=')).map(([n, ...q]) => [n, q.join('=')]), wait = ms => new Promise(r => setTimeout(r, ms))
++const server = await createServer({ root: here, configFile: false, cacheDir: join(here, '.vite'), logLevel: 'error', server: { port: 5471, strictPort: true, host: '127.0.0.1', hmr: false, fs: { strict: false } } }); await server.listen()
++const profile = await mkdtemp(join(here, 'prof-')), brave = spawn('brave', ['--headless', '--enable-gpu', '--use-angle=gl', '--mute-audio', '--no-sandbox', '--disable-dev-shm-usage', `--user-data-dir=${profile}`, '--remote-debugging-port=9471', 'about:blank'], { stdio: 'ignore' }), gone = new Promise(r => brave.once('exit', r))
++try {
++  let t; for (let i = 0; i < 150 && !t; i++) { try { t = (await (await fetch('http://127.0.0.1:9471/json')).json()).find(p => p.type === 'page')?.webSocketDebuggerUrl } catch {} if (!t) await wait(100) }
++  const ws = new WebSocket(t); await new Promise(r => ws.onopen = r); let id = 0; const p = new Map()
++  ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id) { p.get(m.id)(m); p.delete(m.id) } else if (m.method === 'Runtime.exceptionThrown' || (m.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(m.params.type))) console.log('PAGE', (m.params.exceptionDetails?.exception?.description ?? m.params.args.map(a => a.value ?? a.description).join(' ')).slice(0, 1800)) }
++  const send = (method, params = {}) => new Promise(r => { p.set(++id, r); ws.send(JSON.stringify({ id, method, params })) }), run = async e => (await send('Runtime.evaluate', { expression: e, returnByValue: true })).result?.result?.value
++  await send('Runtime.enable'); await send('Page.enable')
++  await send('Emulation.setDeviceMetricsOverride', { width: 1600, height: 900, deviceScaleFactor: 1, mobile: false })
++  const began = Date.now(); await send('Page.navigate', { url: 'http://127.0.0.1:5471/crimson.html' }); await wait(300)
++  while (!(await run('window.__ready')) && Date.now() - began < 90000) await wait(200)
++  console.log('ready', Date.now() - began, 'ms', JSON.stringify(await run('window.__info')))
++  for (const [name, t] of shots) { const from = Date.now(), done = await run(`JSON.stringify(window.__still(${t}))`); const s = await send('Page.captureScreenshot', { format: 'jpeg', quality: 92 }); await writeFile(join(out, name + '.jpg'), Buffer.from(s.result.data, 'base64')); console.log(name, done, Date.now() - from, 'ms') }
++  ws.close()
++} finally { brave.kill(); await gone; await server.close(); await rm(profile, { recursive: true, force: true, maxRetries: 5 }) }
++process.exit(0)
++
+diff --git c/src/clip.ts i/src/clip.ts
+new file mode 100644
+index 0000000..04dc46a
+--- /dev/null
++++ i/src/clip.ts
+@@ -0,0 +1,158 @@
++import * as THREE from 'three'
++import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
++import { sunFragment, glowFragment } from './scenes/crimson-horizon/solarShaders'
++import { skyFragment, sunVertex, figures } from './scenes/crimson-horizon/skyParts'
++import { boulder, CHUNK, inside, PERIOD, random, rise, slabs, stretch } from './ground'
++import { air, depthFragment, depthVertex, finishFragment, gritFragment, gritVertex, rockFragment, rockVertex, screenVertex, shaftFragment } from './rock'
++import { ease, motion, released, type Frame } from './motion'
++import { FPS, TO } from './song'
++
++const ask = new URLSearchParams(location.search), num = (k: string, v: number) => Number(ask.get(k) ?? v)
++const W = innerWidth, H = innerHeight, rad = Math.PI / 180, lerp = (a: number, b: number, t: number) => a + (b - a) * t
++const { frames, dropAt, restAt } = motion()
++const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true }); renderer.setPixelRatio(1); renderer.setSize(W, H); document.body.append(renderer.domElement)
++renderer.outputColorSpace = THREE.LinearSRGBColorSpace
++const camera = new THREE.PerspectiveCamera(42, W / H, .3, 1200), scene = new THREE.Scene(), shader = (o: THREE.ShaderMaterialParameters) => new THREE.ShaderMaterial({ toneMapped: false, ...o })
++const size = 10.5 * rad, lift = 6.6 * rad, away = 420
++const sunDir = new THREE.Vector3(0, Math.sin(lift), -Math.cos(lift)), lightDir = new THREE.Vector3(0, Math.sin(11 * rad), -Math.cos(11 * rad))
++const u = { open: { value: 0 }, dark: { value: 0 }, torn: { value: 0 }, pitLevel: { value: 0 }, pitGlow: { value: 1 }, front: { value: 1e6 }, eyeZ: { value: 0 }, charge: { value: 0 }, mid: { value: 0 }, runs: { value: Array.from({ length: 6 }, () => new THREE.Vector2(-1e5, 0)) }, sunDir: { value: sunDir }, lightDir: { value: lightDir } }
++
++// Sky, plasma and corona: today's shaders.
++const phase = { value: 0 }, strength = (text: string, by: string) => text.replace(/gl_FragColor\s*=\s*vec4\(color,/, `color *= ${by}; gl_FragColor=vec4(color,`)
++const skyU = { phase, ignition: { value: 0 }, atmosphereDensity: { value: .3 }, atmosphereWarmth: { value: 0 }, airAccent: { value: 0 }, songPeak: { value: 0 }, detailDensity: { value: .03 }, dark: u.dark,
++  figureIndex: { value: 0 }, figureAspect: { value: W / H }, constellationStars: { value: figures.stars }, constellationLines: { value: figures.lines }, constellationDrawn: { value: 5 }, constellationLeaving: { value: 0 }, constellationLevel: { value: 1 }, constellationPulse: { value: 0 } }
++const sky = new THREE.Mesh(new THREE.SphereGeometry(900, 48, 32), shader({ side: THREE.BackSide, depthWrite: false, vertexShader: sunVertex, fragmentShader: skyFragment.replace('uniform float ignition;', 'uniform float ignition, dark;').replace('vec4(night +', 'vec4(night*(1.-.5*dark) +'), uniforms: skyU })); sky.renderOrder = -9; scene.add(sky)
++const glowU = { phase, ignition: { value: 0 }, airAccent: { value: 0 }, corona: { value: .12 }, coronaRadius: { value: 10.35 }, glowActivity: { value: .1 }, pulse: { value: 0 }, boost: { value: 1 } }
++const glow = new THREE.Mesh(new THREE.PlaneGeometry(64, 64), shader({ transparent: true, depthWrite: false, vertexShader: sunVertex, fragmentShader: strength(glowFragment, 'boost').replace('uniform float airAccent;', 'uniform float airAccent, boost;'), uniforms: glowU })); glow.scale.setScalar(Math.tan(size) * away / 10.35); glow.renderOrder = -8; scene.add(glow)
++const sunU = { ...u, phase, ignition: { value: 0 }, activity: { value: 0 }, pulse: { value: 0 } }
++const sun = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), shader({ vertexShader: sunVertex, fragmentShader: strength(sunFragment, 'mix(vec3(1.),vec3(1.6,1.75,1.),ignition)').replace('.105', Math.sin(size).toFixed(3)).replace('varying vec3 vLocal;', 'varying vec3 vLocal, vWorld;' + air).replace('gl_FragColor=', `color = mix(color, airColour(normalize(vWorld-cameraPosition)), .7*exp(-max(normalize(vWorld-cameraPosition).y,0.)*34.)); gl_FragColor=`), uniforms: sunU })); sun.scale.setScalar(Math.sin(size) * away); sun.renderOrder = -7; scene.add(sun)
++// Ground
++const bytes = async (name: string) => (await fetch(name)).arrayBuffer(), sculpted: Float32Array[] = [], table = new Map<number, [number, number, number]>()
++await Promise.all([0, 1, 2].map(async k => { sculpted[k] = new Float32Array(await bytes(`/slabs${k}.f32`)); for (const [i, from, count] of await (await fetch(`/slabs${k}.json`)).json() as [number, number, number][]) table.set(i, [k, from, count]) }))
++const stoneRaw = new Float32Array(await bytes('/stone.f32'))
++const stone = new THREE.DataTexture(Uint8Array.from(stoneRaw, v => Math.round(v * 255)), 1024, 1024, THREE.RGBAFormat); stone.wrapS = stone.wrapT = THREE.RepeatWrapping; stone.generateMipmaps = true; stone.minFilter = THREE.LinearMipmapLinearFilter; stone.magFilter = THREE.LinearFilter; stone.anisotropy = 8; stone.needsUpdate = true
++const shadowMap = new THREE.WebGLRenderTarget(4096, 2048, { type: THREE.FloatType, format: THREE.RedFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), shadowMatrix = new THREE.Matrix4()
++const nothing = { value: new THREE.Vector3() }
++type Solid = { mesh: THREE.Mesh, look: THREE.ShaderMaterial, cast: THREE.ShaderMaterial }
++const solid: Solid[] = []
++function add(mesh: THREE.Mesh, home: { value: THREE.Vector3 }, seed: number, defines: Record<string, string> = {}, glowUp = { value: 0 }, trace = { value: 1 }) {
++  const uniforms = { ...u, home, glowUp, trace, shadowMatrix: { value: shadowMatrix }, shadowMap: { value: shadowMap.texture }, stoneMap: { value: stone }, debugBad: { value: 0 }, seed: { value: seed } }
++  const look = shader({ vertexShader: rockVertex, fragmentShader: rockFragment, side: THREE.DoubleSide, uniforms, defines }), cast = shader({ vertexShader: depthVertex, fragmentShader: depthFragment, side: THREE.DoubleSide, uniforms, defines })
++  mesh.material = look; mesh.frustumCulled = false; scene.add(mesh); solid.push({ mesh, look, cast })
++}
++const cells = slabs(), reach = TO * 24 + 330, copies = Math.ceil(reach / PERIOD)
++const shapes = cells.map((_, i) => { const [k, from, count] = table.get(i)!, g = new THREE.BufferGeometry(), b = new THREE.InterleavedBuffer(sculpted[k].subarray(from * 8, (from + count) * 8), 8)
++  g.setAttribute('position', new THREE.InterleavedBufferAttribute(b, 3, 0)); g.setAttribute('normal', new THREE.InterleavedBufferAttribute(b, 3, 3)); g.setAttribute('part', new THREE.InterleavedBufferAttribute(b, 1, 6)); g.setAttribute('edge', new THREE.InterleavedBufferAttribute(b, 1, 7)); return g })
++// Where the ground can open: under every slab that can rise, on a quarter-metre grid that repeats with the slabs.
++const step = .25, gx = 280, gz = Math.round(PERIOD / step), open = new Uint8Array(gx * gz)
++for (const c of cells) if (!c.outer) for (const k of [-1, 0, 1]) { const r = c.radius * 1.9, z0 = c.z + k * PERIOD
++  for (let j = Math.max(0, Math.floor((z0 - r) / step)); j < Math.min(gz, (z0 + r) / step); j++) for (let i = Math.max(0, Math.floor((c.x - r) / step + gx / 2)); i < Math.min(gx, (c.x + r) / step + gx / 2); i++) if (!open[j * gx + i] && inside(c.outline, (i - gx / 2) * step, j * step - k * PERIOD)) open[j * gx + i] = 1 }
++const hole = (x: number, z: number) => { const i = Math.round(x / step + gx / 2), j = Math.round((((z % PERIOD) + PERIOD) % PERIOD) / step) % gz; if (i < 1 || i >= gx - 1) return false
++  // Close the slivers left between neighbours.
++  const at = (a: number, b: number) => open[((b + gz) % gz) * gx + a]; return !!at(i, j) || !!(at(i - 1, j) && at(i + 1, j)) || !!(at(i, j - 1) && at(i, j + 1)) }
++const from = num('from', 3), to = num('to', TO), first = Math.max(0, Math.floor(from * 24 / CHUNK) - 1), last = Math.ceil((to * 24 + 310) / CHUNK)
++const chunks: { mesh: THREE.Mesh, z: number, long: number }[] = []
++for (let k = first; k < last; k++) { const mesh = new THREE.Mesh(stretch(k, hole)); add(mesh, nothing, 0, { GROUND: '' }); chunks.push({ mesh, z: k * CHUNK, long: CHUNK }) }
++interface Loose { mesh: THREE.Mesh, whole: THREE.BufferGeometry, broken: THREE.BufferGeometry, z: number, x: number, y: number, top: number, turn: [number, number, number], side: number, stays: boolean, at: number, glowUp: { value: number }, trace: { value: number }, group: number, pick: number[], radius: number }
++const loose: Loose[] = []
++for (let k = Math.floor(from * 24 / PERIOD) - 1; k < copies; k++) {
++  if (k < 0) continue
++  const fixed: number[][] = [[], [], [], []], order: number[] = []
++  cells.forEach((c, i) => {
++    const r = random(i * 977 + k * 7919 + 5); for (let n = 0; n < 6; n++) r()
++    if (c.outer) {
++      const g = c.geometry, p = g.getAttribute('position'), n = g.getAttribute('normal'), a = g.getAttribute('part'), e = g.getAttribute('edge'), start = fixed[2].length; for (const v of g.getIndex()!.array) order.push(start + v)
++      for (let v = 0; v < p.count; v++) { const x = c.x + p.getX(v), z = -(c.z + k * PERIOD) + p.getZ(v); fixed[0].push(x, c.y + p.getY(v) + rise(x, -z), z); fixed[1].push(n.getX(v), n.getY(v), n.getZ(v)); fixed[2].push(a.getX(v)); fixed[3].push(e.getX(v)) }
++      return
++    }
++    const mesh = new THREE.Mesh(c.geometry), z = c.z + k * PERIOD, glowUp = { value: 0 }, trace = { value: 1 }, d = Math.abs(c.x), pick = [r(), r(), r(), r(), r(), r()], side = ease(c.radius + 1, c.radius + 6, d)
++    const over = pick[2] > .86, stays = !over && pick[3] < .22
++    // Pieces on the flight path stay low or pass well overhead. The rest rise as high as they like.
++    const top = stays ? 0 : over ? 16 + 9 * pick[0] : (1 - side) * (.25 + .8 * pick[1]) + side * (1 + 17 * pick[0] ** 1.6)
++    add(mesh, { value: new THREE.Vector3(c.x, c.y, -z) }, c.pick[5] * 9, {}, glowUp, trace)
++    loose.push({ mesh, whole: c.geometry, broken: shapes[i], z, x: c.x, y: c.y, top, turn: [(pick[4] - .38) * .8, (pick[0] - .5) * .5, Math.sign(c.x) * .12 + (pick[5] - .5) * .75], side: Math.sign(c.x), stays, at: released(z, dropAt), glowUp, trace, group: Math.floor(pick[1] * 2.999), pick, radius: c.radius })
++  })
++  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(fixed[0], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(fixed[1], 3)); g.setAttribute('part', new THREE.Float32BufferAttribute(fixed[2], 1)); g.setAttribute('edge', new THREE.Float32BufferAttribute(fixed[3], 1))
++  g.setIndex(order); const mesh = new THREE.Mesh(g); add(mesh, nothing, 3); chunks.push({ mesh, z: k * PERIOD, long: PERIOD })
++}
++// Stones: half buried at rest, pebbles lift first, then boulders.
++interface Stone { x: number, z: number, k: number, flat: number, hover: number, top: number, when: number, spin: [number, number, number], r: number }
++const kinds = [2, 2, 5, 5].map((fine, k) => { const g = boulder((k + 1) * 7919, fine) as THREE.BufferGeometry; const origin = new THREE.InstancedBufferAttribute(new Float32Array(900 * 3), 3); g.setAttribute('origin', origin); const mesh = new THREE.InstancedMesh(g, undefined, 900); add(mesh, nothing, k, { STONE: '' }); return { mesh, origin, stones: [] as Stone[] } })
++{ const r = random(99)
++  for (let i = 0; i < reach / 3 * 13; i++) {
++    const big = r() < .13, k = big ? .28 + .75 * r() ** 2.5 : .05 + .2 * r() ** 2, z = r() * reach; let x = (r() - .5) * 42, top = -1 + 17 * r() ** 1.5
++    if (Math.abs(x) < 3.5 + k && top > 1) top = Math.abs(x) < 1.2 ? 16 + top : top > 2.6 && top < 11 ? (r() < .5 ? 1.6 : 13) : top
++    kinds[(big ? 2 : 0) + i % 2].stones.push({ x, z, k, flat: .6 + .4 * r(), hover: big ? .35 + 1.3 * r() : .3 + 3.2 * r() ** 1.6, top: big ? top : top * 1.15, when: big ? .5 + .4 * r() : .06 + .55 * r(), spin: [r() * 6.28, r() * 6.28, r() * 6.28], r: r() })
++  }
++}
++const gritU = { ...u, pixels: { value: H / 2 / Math.tan(21 * rad) }, clock: { value: 0 }, dust: { value: 0 }, high: { value: 0 }, tall: { value: 3 } }
++{ const r = random(311), n = 7000, a = new Float32Array(n * 4); for (let i = 0; i < n; i++) a.set([(r() - .5) * 42, r(), r(), .012 + .04 * r() ** 4], i * 4)
++  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('a', new THREE.BufferAttribute(a, 4))
++  const points = new THREE.Points(g, shader({ vertexShader: gritVertex, fragmentShader: gritFragment, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: gritU })); points.renderOrder = 5; points.frustumCulled = false; scene.add(points) }
++const others = scene.children.filter(o => !solid.some(s => s.mesh === o)), light = new THREE.OrthographicCamera(-80, 80, 46, -14, 1, 170)
++
++// Passes
++const picture = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(W, H) }), shafts = new THREE.WebGLRenderTarget(W / 2, H / 2, { type: THREE.HalfFloatType }), copy = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType }), before = new THREE.WebGLRenderTarget(1, 1)
++const flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), sheet = new THREE.Scene(); quad.frustumCulled = false; sheet.add(quad)
++const run = (m: THREE.ShaderMaterial, target: THREE.WebGLRenderTarget | null) => { quad.material = m as never; renderer.setRenderTarget(target); renderer.render(sheet, flat) }
++const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 1, .4, .35)
++const shaftM = shader({ vertexShader: screenVertex, fragmentShader: shaftFragment, uniforms: { picture: { value: picture.texture }, depthMap: { value: picture.depthTexture }, at: { value: new THREE.Vector2() }, aspect: { value: W / H } } })
++const copyM = shader({ vertexShader: screenVertex, fragmentShader: `uniform sampler2D picture; varying vec2 vUv; void main() { gl_FragColor = vec4(min(texture2D(picture,vUv).rgb,vec3(6.)),1.); }`, uniforms: { picture: { value: picture.texture } } })
++const finishM = shader({ vertexShader: screenVertex, fragmentShader: finishFragment, uniforms: { picture: { value: picture.texture }, shafts: { value: shafts.texture }, bloom: { value: (bloom as unknown as { renderTargetsHorizontal: THREE.WebGLRenderTarget[] }).renderTargetsHorizontal[0].texture }, shaftLevel: { value: 0 }, bloomLevel: { value: 0 } } })
++
++/** A quick rise that swings a little past its height before it settles. */
++const spring = (t: number) => t <= 0 ? 0 : 1 - Math.exp(-3.1 * t) * (Math.cos(3.3 * t) + .94 * Math.sin(3.3 * t))
++const dip = (f: Frame, z: number) => { let v = 0; for (const k of f.kicks) { const t = f.t - k.t - Math.max(0, z - f.z) / 260; if (t > 0) v += k.power * Math.min(1, t / .05) * Math.exp(-t / .17) } return Math.min(1.2, v) }
++const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v3 = new THREE.Vector3(), s3 = new THREE.Vector3()
++let inWay = 0
++function draw(f: Frame) {
++  const n = (k: number) => Math.sin(f.t * k) + Math.sin(f.t * k * 1.73 + 2), o = f.open
++  camera.position.set(.05 * f.shake * n(41), 6 + .10 * f.shake * n(53) + .12 * Math.sin(f.t * .7), -f.z); camera.rotation.set(0, 0, 0)
++  camera.lookAt(camera.position.x, camera.position.y + Math.tan(1.2 * rad) * 100, camera.position.z - 100); camera.updateMatrixWorld()
++  u.open.value = o; u.dark.value = f.charge; u.torn.value = f.torn; u.pitLevel.value = f.pit; u.pitGlow.value = lerp(.25, 1, f.torn); u.front.value = f.front; u.eyeZ.value = f.z; u.charge.value = f.charge
++  // Each kick sends light along the veins towards the sun.
++  u.runs.value.forEach((r, i) => { const k = f.kicks[i]; if (!k) return r.set(-1e5, 0); const t = f.t - k.t; r.set(k.t * 24 + 4 + 150 * t, k.power * Math.min(1, t / .06) * Math.exp(-t / .55) * (1 - .6 * o)) })
++  const beat = dip(f, f.z)
++  phase.value = f.phase; skyU.ignition.value = o * .9; skyU.atmosphereWarmth.value = o * .5; skyU.songPeak.value = o * .6; skyU.constellationDrawn.value = f.figure
++  glowU.ignition.value = o; glowU.corona.value = Math.max(lerp(.12, .9, o), f.beat * (2 - f.swell)); glowU.coronaRadius.value = 10.35 * f.swell; sun.scale.setScalar(Math.sin(size) * away * f.swell); glowU.glowActivity.value = lerp(.1, .8, o); glowU.boost.value = lerp(1, 1.15, o); sunU.ignition.value = f.burn; sunU.activity.value = f.burn * .8; sunU.pulse.value = f.beat
++  sky.position.copy(camera.position); glow.position.copy(camera.position).addScaledVector(sunDir, away); glow.lookAt(camera.position); sun.position.copy(glow.position)
++  for (const c of chunks) c.mesh.visible = c.z < f.z + 300 && c.z + c.long > f.z - 12
++  for (const c of loose) {
++    const near = c.z - f.z; c.mesh.visible = near > -14 && near < 235; if (!c.mesh.visible) continue
++    const down = 1 - ease(0, 1, (f.settling - .2 - 1.1 * c.pick[4]) / 3.1), grown = spring(f.t - c.at - .12 * c.pick[2]) * down, l = c.top * grown, rattle = f.charge ** 2 * (.05 + .16 * c.pick[0]) * (.6 + .4 * Math.sin(f.t * (9 + 8 * c.pick[1]) + c.pick[2] * 9))
++    // The plain cut piece while the ground is whole, the sculpted one once its sides can show.
++    c.mesh.geometry = grown > .004 ? c.broken : c.whole
++    c.trace.value = f.settling < 0 ? 1 : grown > .004 ? 1 - ease(0, 1.5, f.settling) : ease(0, 1.3, f.settling - 3.3 - 1.1 * c.pick[4])
++    const tip = Math.min(1, c.top / 4) * grown, drift = Math.sin(f.t * .6 + c.pick[3] * 6.3), bob = Math.min(1, l / 3) * (.16 * drift - .55 * dip(f, c.z))
++    c.mesh.position.set(c.x + c.side * l * .12, c.y + l + rattle + bob, -c.z - l * .25)
++    c.mesh.rotation.set(c.turn[0] * tip + .03 * drift * tip + rattle * .08, c.turn[1] * tip, c.turn[2] * tip + rattle * .05 * c.side)
++    c.mesh.scale.setScalar(1 - .032 * Math.min(1, Math.max(0, grown)) - .012 * f.charge); c.glowUp.value = f.mids[c.group] * f.torn
++    if (Math.abs(near) < 3 && l > .5 && Math.abs(c.mesh.position.x) < c.radius * 1.15 && Math.abs(c.mesh.position.y - 6) < 3.2) inWay++
++  }
++  for (const kind of kinds) { let i = 0
++    for (const s of kind.stones) { const near = s.z - f.z; if (near < -4 || near > (s.k > .25 ? 170 : 75) || i >= 900) continue
++      const down = 1 - ease(0, 1, (f.settling - 1.4 * s.r) / 3), rest = s.k * .12, build = ease(s.when, s.when + .35, f.charge), out = spring((f.t - released(s.z, dropAt) - .1 * s.r) * 1.2) * down
++      const float = Math.max(build, out), y = rest + (f.since > 0 ? lerp(s.hover * down, s.top, out) * (f.since > 0 ? Math.max(down > 0 ? 1 : 0, 0) : 0) : s.hover * build) + float * (.12 * Math.sin(f.t * 1.4 + s.r * 9) - .25 * dip(f, s.z)), a = f.clock * (s.r - .5) * 1.1
++      // Turning starts and stops with the lift, so a stone at rest lies still.
++      m4.compose(v3.set(s.x, f.settling > 4.4 ? rest : y, -s.z), q.setFromEuler(e.set(s.spin[0] + a * float, s.spin[1] + a * .7 * float, s.spin[2])), s3.set(s.k, s.k * s.flat, s.k)); kind.mesh.setMatrixAt(i, m4); kind.origin.setXYZ(i, s.x, 0, -s.z); i++ }
++    kind.mesh.count = i; kind.mesh.instanceMatrix.needsUpdate = true; kind.origin.needsUpdate = true }
++  gritU.clock.value = f.clock; gritU.dust.value = f.dust * (.8 + .3 * f.treble); gritU.high.value = f.high; gritU.tall.value = lerp(3 + 8 * f.charge, 19, f.torn)
++  // The sun's view of the ground, moved in whole shadow pixels so edges don't crawl.
++  const z = Math.round((f.z + 62) / .16) * .16, x = Math.round(camera.position.x / (160 / 4096)) * 160 / 4096
++  light.position.set(x, 0, -z).addScaledVector(lightDir, 85); light.lookAt(x, 0, -z); light.updateMatrixWorld()
++  shadowMatrix.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(light.projectionMatrix).multiply(light.matrixWorldInverse)
++  others.forEach(p => { p.visible = false }); solid.forEach(s => { s.mesh.material = s.cast }); renderer.setClearColor(0xffffff, 1); renderer.setRenderTarget(shadowMap); renderer.clear(); renderer.render(scene, light)
++  others.forEach(p => { p.visible = true }); solid.forEach(s => { s.mesh.material = s.look }); renderer.setClearColor(0, 1)
++  renderer.setRenderTarget(picture); renderer.render(scene, camera)
++  const at = glow.position.clone().project(camera); shaftM.uniforms.at.value.set(at.x * .5 + .5, at.y * .5 + .5); run(shaftM, shafts); run(copyM, copy)
++  bloom.threshold = lerp(.35, .7, o); bloom.render(renderer, before as never, copy as never, 0, false)
++  finishM.uniforms.shaftLevel.value = lerp(.12, .34, o) + .03 * beat * o; finishM.uniforms.bloomLevel.value = lerp(.28, .36, o); run(finishM, null)
++}
++const gl = renderer.getContext(), pixels = new Uint8Array(W * H * 4)
++Object.assign(window, {
++  __info: { frames: frames.length, dropAt, restAt, slabs: loose.length, first: Math.round(from * FPS), last: Math.round(to * FPS) },
++  __still: (t: number) => { draw(frames[Math.min(frames.length - 1, Math.round(t * FPS) - 1)]); return { triangles: renderer.info.render.triangles, error: gl.getError(), inWay } },
++  // Send every frame to the local script that makes the film.
++  __film: async (a: number, b: number) => { const began = performance.now(); let sent: Promise<unknown> = Promise.resolve(); for (let i = a; i < b; i++) { draw(frames[i]); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, pixels); await sent; sent = fetch(`http://127.0.0.1:5474/${i}`, { method: 'POST', body: pixels.slice() }) } await sent; return { seconds: (performance.now() - began) / 1000, inWay, error: gl.getError() } },
++  __ready: true,
++})
+diff --git c/src/ground.ts i/src/ground.ts
+new file mode 100644
+index 0000000..92eb827
+--- /dev/null
++++ i/src/ground.ts
+@@ -0,0 +1,143 @@
++// The concept's ground: sharp mountains, and a valley floor cut into slabs that fit together exactly.
++import { BufferAttribute, BufferGeometry, IcosahedronGeometry, Vector3 } from 'three'
++import { gradientNoise as noise } from './scenes/crimson-horizon/noise.ts'
++const smooth = (a: number, b: number, v: number) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t) }
++export const random = (seed: number) => () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296 }
++// z is metres along the valley. The floor and its cracks repeat every PERIOD metres; the mountains never do.
++export const ROWS = 16, ROW = 8.4, PERIOD = ROWS * ROW
++const around = (z: number) => ((z % PERIOD) + PERIOD) % PERIOD
++// Noise that joins up with itself: the last 40 m fade into what comes before the start.
++const loop = (x: number, z: number, fx: number, fz: number, seed: number, ox = 0) => { const v = around(z), t = smooth(PERIOD - 40, PERIOD, v), a = noise(x * fx + ox, v * fz, seed); return t ? a * (1 - t) + noise(x * fx + ox, (v - PERIOD) * fz, seed) * t : a }
++const half = (z: number) => 28 + 3 * noise(z * .02, 3.1, 97)
++function ridges(x: number, z: number, seed: number) {
++  let weight = 1, amplitude = 1, sum = 0, total = 0
++  for (let o = 0; o < 7; o++) {
++    let r = 1 - Math.abs(noise(x, z, seed + o * 1013))
++    r = r * r * weight
++    sum += r * amplitude; total += amplitude
++    weight = Math.max(0, Math.min(1, r * 2.1))
++    amplitude *= .5; const nx = x * 1.72 + z * 1.06; z = z * 1.72 - x * 1.06; x = nx
++  }
++  return sum / total
++}
++export const floorHeight = (x: number, z: number) => .45 * loop(x, z, .06, .045, 41) + .16 * loop(x, z, .21, .17, 43)
++/** What the banks and mountains add to the floor. Nothing within 25 m of the middle. */
++export function rise(x: number, z: number) {
++  const d = Math.abs(x); if (d < 25) return 0
++  const h = half(z), seed = x < 0 ? 3157 : 9283, bank = smooth(h + 1, h + 34, d)
++  const talus = 1.5 * smooth(h - 3, h + 9, d) * (1 + noise(x * .2, z * .2, 88)); if (!bank) return talus
++  const wx = x + 5 * noise(x * .03, z * .03, seed + 11), wz = z + 6 * noise(x * .027 + 8, z * .027, seed + 29)
++  const tall = 9 + 19 * smooth(0, 60, d - h) + 8 * noise(z * .024, x < 0 ? 1.7 : 9.3, seed + 37)
++  return talus + bank * ridges(52 + wx * .016 + 2.7, wz * .019 + 7.2, seed) ** 1.35 * tall * 2.05
++}
++const height = floorHeight
++export const CHUNK = 48, PIT = -11
++/** One stretch of ground. `pit` holds how far each point drops once the slabs above it come loose. */
++export function stretch(index: number, hole: (x: number, z: number) => boolean) {
++  const columns = 440, rows = 116, width = columns + 1, n = width * (rows + 1), xs: number[] = []
++  for (let i = 0; i <= columns; i++) { const t = i / columns * 2 - 1; xs.push(Math.sign(t) * (62 * Math.abs(t) + 88 * Math.abs(t) ** 3)) }
++  const p = new Float32Array(n * 3), normal = new Float32Array(n * 3), pit = new Float32Array(n), order: number[] = [], pad = new Float64Array(width * (rows + 3)), dz = CHUNK / rows
++  for (let j = -1; j <= rows + 1; j++) for (let i = 0; i <= columns; i++) { const z = index * CHUNK + j * dz; pad[(j + 1) * width + i] = floorHeight(xs[i], z) + rise(xs[i], z) }
++  for (let j = 0; j <= rows; j++) for (let i = 0; i <= columns; i++) {
++    const k = j * width + i, at = (j + 1) * width + i, z = index * CHUNK + j * dz, l = Math.max(0, i - 1), r = Math.min(columns, i + 1)
++    p[k * 3] = xs[i]; p[k * 3 + 1] = pad[at] - .07; p[k * 3 + 2] = -z; pit[k] = hole(xs[i], z) ? 1 : 0
++    const sx = (pad[at - i + r] - pad[at - i + l]) / (xs[r] - xs[l]), sz = (pad[at + width] - pad[at - width]) / (2 * dz), len = Math.hypot(sx, 1, sz)
++    normal[k * 3] = -sx / len; normal[k * 3 + 1] = 1 / len; normal[k * 3 + 2] = sz / len
++    if (i < columns && j < rows) { const b = k + 1, c = k + width, d = c + 1; if ((i + j) % 2) order.push(k, b, d, k, d, c); else order.push(k, b, c, b, d, c) }
++  }
++  const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(p, 3)); g.setAttribute('normal', new BufferAttribute(normal, 3)); g.setAttribute('pit', new BufferAttribute(pit, 1)); g.setIndex(order)
++  g.setAttribute('part', new BufferAttribute(new Float32Array(n).fill(-1), 1)); g.setAttribute('edge', new BufferAttribute(new Float32Array(n).fill(9), 1)); return g
++}
++export type Cell = { x: number, z: number, y: number, radius: number, thick: number, outer: boolean, pick: number[], outline: [number, number][], geometry: BufferGeometry }
++type P = [number, number]
++// Moving a point by noise that depends only on where it is keeps shared edges identical.
++const tear = ([x, z]: P): P => [
++  x + 1.5 * loop(x, z, .22, .22, 5) + .55 * loop(x, z, .8, .8, 6) + .2 * loop(x, z, 2.4, 2.4, 7),
++  z + 1.5 * loop(x, z, .22, .22, 8, 9) + .55 * loop(x, z, .8, .8, 9, 9) + .2 * loop(x, z, 2.4, 2.4, 10, 9)]
++export function inside(poly: P[], x: number, z: number) {
++  let yes = false
++  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) if ((poly[i][1] > z) !== (poly[j][1] > z) && x < (poly[j][0] - poly[i][0]) * (z - poly[i][1]) / (poly[j][1] - poly[i][1]) + poly[i][0]) yes = !yes
++  return yes
++}
++export function slabs() {
++  const r = random(4127), seeds: { p: P, outer: boolean, copy: boolean }[] = [], sx = 6.6
++  for (let j = 0; j < ROWS; j++) for (let i = -6; i <= 6; i++) {
++    const z = (j + .5 + .75 * (r() - .5)) * ROW, x = (i + (j % 2 ? .25 : -.25) + .75 * (r() - .5)) * sx
++    if (r() < .16) continue // merges into its neighbours, for a few much larger slabs
++    seeds.push({ p: [x, z], outer: Math.abs(i) >= 4, copy: false })
++  }
++  for (const o of [...seeds]) for (const k of [-1, 1]) if (k < 0 ? o.p[1] > PERIOD - 40 : o.p[1] < 40) seeds.push({ p: [o.p[0], o.p[1] + k * PERIOD], outer: o.outer, copy: true })
++  const cells: Cell[] = []
++  for (const s of seeds) {
++    if (s.copy || Math.abs(s.p[0]) > 33) continue
++    let poly: P[] = [[s.p[0] - 16, s.p[1] - 18], [s.p[0] + 16, s.p[1] - 18], [s.p[0] + 16, s.p[1] + 18], [s.p[0] - 16, s.p[1] + 18]]
++    for (const o of seeds) {
++      if (o === s) continue
++      const mx = (s.p[0] + o.p[0]) / 2, mz = (s.p[1] + o.p[1]) / 2, nx = o.p[0] - s.p[0], nz = o.p[1] - s.p[1], next: P[] = []
++      const side = (q: P) => (q[0] - mx) * nx + (q[1] - mz) * nz
++      for (let i = 0; i < poly.length; i++) {
++        const a = poly[i], b = poly[(i + 1) % poly.length], da = side(a), db = side(b)
++        if (da <= 0) next.push(a)
++        if (da * db < 0) { const t = da / (da - db); next.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]) }
++      }
++      poly = next
++      if (!poly.length) break
++    }
++    if (poly.length < 3) continue
++    const line: P[] = []
++    for (let i = 0; i < poly.length; i++) {
++      const a = poly[i], b = poly[(i + 1) % poly.length], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / .4))
++      for (let k = 0; k < n; k++) line.push(tear([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]))
++    }
++    const x = line.reduce((v, q) => v + q[0], 0) / line.length, z = line.reduce((v, q) => v + q[1], 0) / line.length
++    const radius = line.reduce((v, q) => v + Math.hypot(q[0] - x, q[1] - z), 0) / line.length
++    const thick = 1.5 + radius * .3 + r() * 1.1
++    cells.push({ x, z, y: height(x, z), radius, thick, outer: s.outer, pick: [r(), r(), r(), r(), r(), r()], outline: line, geometry: slab(line, x, z, radius, thick) })
++  }
++  return cells
++}
++function slab(line: P[], cx: number, cz: number, radius: number, thick: number) {
++  const n = line.length, position: number[] = [], part: number[] = [], edge: number[] = [], index: number[] = [], y0 = height(cx, cz)
++  const ring = (scale: number, drop: number, p: number, rough: number) => {
++    for (const [x, z] of line) {
++      const dx = x - cx, dz = z - cz, px = cx + dx * scale, pz = cz + dz * scale
++      const facet = Math.abs(noise(px * .5 + drop * .25, pz * .5 + drop * .6, 31)) * 2.2 - .7, lump = rough * (facet + .45 * noise(px * 1.4, pz * 1.4 + drop * 1.3, 32) + .2 * noise(px * 3.6 + drop, pz * 3.6, 33))
++      const k = scale * (1 + lump * .11 * (p > 0 ? 1 : 0))
++      position.push(dx * k, height(px, pz) - y0 - drop - lump * .75, -dz * k)
++      part.push(p); edge.push(Math.hypot(dx, dz) * (1 - scale))
++    }
++  }
++  const top = 9
++  for (let i = 0; i <= top; i++) { const t = (i / top) ** .8; ring(Math.min(.993, t * .993), 0, 0, 0) }
++  ring(1, .07, 0, 0) // a worn lip
++  // Broken sides, then an underside that hangs lower towards the middle.
++  const side: [number, number][] = [[1, 0], [.99, .05], [.985, .16], [.965, .28], [.97, .4], [.93, .5], [.9, .6], [.86, .68], [.76, .76], [.64, .82], [.5, .88], [.34, .95], [.17, .99], [.0, 1]]
++  for (const [s, d] of side) ring(s, Math.max(.07, d * thick), Math.max(.02, d), smooth(.03, .5, d))
++  const rings = position.length / 3 / n
++  for (let j = 0; j < rings - 1; j++) for (let i = 0; i < n; i++) { const a = j * n + i, b = j * n + (i + 1) % n, c = a + n, d = b + n; index.push(a, b, c, b, d, c) }
++  const g = new BufferGeometry()
++  g.setAttribute('position', new BufferAttribute(new Float32Array(position), 3)); g.setAttribute('part', new BufferAttribute(new Float32Array(part), 1)); g.setAttribute('edge', new BufferAttribute(new Float32Array(edge), 1))
++  g.setIndex(index); g.computeVertexNormals()
++  // Turn the whole slab over if most of its top faces down.
++  const facesDown = () => { const v = g.getAttribute('normal'); let down = 0; for (let i = n; i < n * top; i++) if (v.getY(i) < 0) down++; return down > n * (top - 1) / 2 }
++  if (facesDown()) { for (let i = 0; i < index.length; i += 3) [index[i], index[i + 1]] = [index[i + 1], index[i]]; g.setIndex(index); g.computeVertexNormals() }
++  // The first and last rings are single points, so their triangles give no normal.
++  const up = g.getAttribute('normal'); for (let i = 0; i < n; i++) { up.setXYZ(i, 0, 1, 0); up.setXYZ((rings - 1) * n + i, 0, -1, 0) }
++  // The top follows the ground, so it takes the ground's own slope. Neighbouring slabs then match.
++  for (let i = 0; i < n * (top + 1); i++) { const x = cx + position[i * 3], z = cz - position[i * 3 + 2], v = new Vector3((height(x - .3, z) - height(x + .3, z)) / .6, 1, (height(x, z + .3) - height(x, z - .3)) / .6).normalize(); up.setXYZ(i, v.x, v.y, v.z) }
++  return g
++}
++export function boulder(seed: number, fine = 5) {
++  const g = new IcosahedronGeometry(1, fine), p = g.getAttribute('position'), v = new Vector3()
++  for (let i = 0; i < p.count; i++) {
++    v.fromBufferAttribute(p, i)
++    // Planes cut through a ball give flat broken faces.
++    let k = 1
++    const r = random(seed)
++    for (let c = 0; c < 15; c++) { const a = r() * 6.283, y = r() * 2 - 1, q = Math.sqrt(1 - y * y), d = v.x * q * Math.cos(a) + v.y * y + v.z * q * Math.sin(a), cut = .55 + .3 * r(); if (d > cut) k = Math.min(k, cut / d) }
++    p.setXYZ(i, v.x * k, v.y * k * .72, v.z * k)
++  }
++  g.computeVertexNormals()
++  g.setAttribute('part', new BufferAttribute(new Float32Array(p.count).fill(.3), 1)); g.setAttribute('edge', new BufferAttribute(new Float32Array(p.count).fill(1), 1))
++  return g
++}
+diff --git c/src/motion.ts i/src/motion.ts
+new file mode 100644
+index 0000000..1864622
+--- /dev/null
++++ i/src/motion.ts
+@@ -0,0 +1,38 @@
++// What the picture does at every frame, worked out once from the app's own reading of the song.
++import { analyse } from './dev/neonCity/offline.ts'
++import { createMusicPilot, updateMusicPilot } from './scenes/crimson-horizon/musicPilot.ts'
++import { cut, FPS, RATE } from './song.ts'
++const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v))
++export const ease = (a: number, b: number, v: number) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t) }
++export const SPEED = 24, SWEEP = 1.05, REACH = 190
++export interface Hit { t: number, power: number }
++export interface Frame { t: number, z: number, charge: number, open: number, swell: number, beat: number, burn: number, front: number, pit: number, torn: number, phase: number, clock: number, treble: number, dust: number, high: number, since: number, settling: number, kicks: Hit[], mids: [number, number, number], figure: number, shake: number }
++export function motion() {
++  const heard = analyse(cut(), RATE, FPS), out: Frame[] = [], kicks: Hit[] = [], mids: [number, number, number] = [0, 0, 0]
++  const pilot = createMusicPilot() // today's own sun pulse
++  let drops = 0, dropAt = Infinity, restAt = Infinity, quiet = 0, charge = 0, phase = 1.1, clock = 0, treble = 0, seen = 0, group = 0, figure = 3, high = 0
++  heard.forEach((f, i) => {
++    const t = (i + 1) / FPS, dt = 1 / FPS, song = f.song!, z = t * SPEED
++    if (song.drops > drops) { drops = song.drops; if (dropAt === Infinity) dropAt = t }
++    if (t > dropAt + 7 && restAt === Infinity) { quiet = song.bassFast < .62 * song.bassPeak ? quiet + dt : 0; if (quiet > .4) restAt = t }
++    updateMusicPilot(pilot, { read: () => f }, 'candidate', dt, t, 1, false)
++    for (const e of f.events) if (e.sequence > seen) { seen = e.sequence
++      if (e.band === 'low') { kicks.push({ t, power: e.strength }); figure = Math.min(9, figure + .22) }
++      if (e.band === 'mid') { mids[group] = Math.max(mids[group], .5 + .5 * e.strength); group = (group + 1) % 3 }
++      if (e.band === 'high') high = Math.max(high, .4 + .6 * e.strength) }
++    for (let k = 0; k < 3; k++) mids[k] *= Math.exp(-dt / .38)
++    high *= Math.exp(-dt / .14)
++    const since = t - dropAt, settling = t - restAt, want = since > 0 ? 0 : ease(.02, .5, song.build)
++    charge += (want - charge) * (1 - Math.exp(-dt / (want > charge ? .18 : .1)))
++    const open = since > 0 ? ease(-.05, 1.1, since) * (1 - ease(.6, 4.6, settling)) : 0
++    treble += ((f.energy.six.presence + f.energy.six.air) * 4 - treble) * (1 - Math.exp(-dt / .12))
++    phase += dt * (.10 + .30 * open + .12 * charge); clock += dt * (.35 + .9 * charge + .75 * open + .5 * Math.min(1, treble))
++    out.push({ t, z, charge, open, swell: 1 + pilot.weight * (pilot.body * .15 + pilot.low * .05), beat: pilot.low * pilot.weight, // The dark sun glows at its rim while the song builds, catches fire on the drop and cools again.
++      burn: since > 0 ? (.16 + .84 * ease(-.3, 1.15, since)) * (1 - ease(.2, 5, settling)) : .16 * charge * charge,
++      front: since < 0 ? 1e6 : since < SWEEP ? dropAt * SPEED + REACH - (REACH + 25) * since / SWEEP : -1e6,
++      pit: since < 0 ? 0 : 1 - ease(1.4, 4.7, settling), torn: since < 0 ? 0 : 1 - ease(.8, 5, settling), phase, clock, treble: Math.min(1, treble), dust: since < 0 ? .10 + .55 * charge : 1 - .88 * ease(0, 4, settling), high, since, settling, kicks: kicks.slice(-6), mids: [...mids], figure, shake: since > 0 ? Math.exp(-since / .35) : 0 })
++  })
++  return { frames: out, dropAt, restAt }
++}
++/** When the light front reaches a place, `z` metres along the valley. */
++export const released = (z: number, dropAt: number) => dropAt + SWEEP * clamp((dropAt * SPEED + REACH - z) / (REACH + 25))
+diff --git c/src/rock.ts i/src/rock.ts
+new file mode 100644
+index 0000000..8c9a91a
+--- /dev/null
++++ i/src/rock.ts
+@@ -0,0 +1,223 @@
++import { solarNoise } from './scenes/crimson-horizon/solarShaders'
++export const place = `
++uniform float front, pitLevel, eyeZ;
++// 0 before the light front has passed a place, 1 after. z is metres along the valley.
++float passed(float z) { return smoothstep(front-2., front+16., z); }
++`
++export const rockVertex = place + `
++attribute float part; attribute float edge;
++#ifdef GROUND
++attribute float pit;
++#endif
++#ifdef USE_INSTANCING
++attribute vec3 origin;
++#endif
++uniform vec3 home; uniform mat4 shadowMatrix;
++varying vec3 vWorld, vRest, vNormal; varying float vPart, vEdge, vPit; varying vec4 vShadow;
++void main() {
++  mat4 m = modelMatrix; vPit = 0.;
++  #ifdef USE_INSTANCING
++  m = modelMatrix * instanceMatrix;
++  vRest = position*2. + origin; vec4 w = m * vec4(position,1.);
++  #else
++  vRest = position + home; vec4 w = m * vec4(position,1.);
++  #endif
++  #ifdef GROUND
++  float drop = pit * pitLevel * smoothstep(front-1., front+3., -vRest.z);
++  w.y = mix(w.y, -11.+w.y*1.6, drop); vPit = pit;
++  // Far mountains rise out of the haze instead of appearing.
++  w.y -= max(w.y-1.,0.)*smoothstep(215.,300.,-vRest.z-eyeZ);
++  #endif
++  vWorld = w.xyz; vNormal = normalize(mat3(m)*normal); vPart = part; vEdge = edge;
++  vShadow = shadowMatrix * vec4(w.xyz + vNormal*.12, 1.);
++  gl_Position = projectionMatrix * viewMatrix * w;
++}`
++export const air = `
++uniform vec3 sunDir, lightDir; uniform float open, dark;
++// The same air for ground and floating rock: cool and dark away from the sun, crimson towards it.
++vec3 airColour(vec3 ray) {
++  float to = max(dot(ray,sunDir),0.);
++  vec3 cool = mix(vec3(.0065,.0030,.0105), vec3(.017,.006,.020), open);
++  return (1.-.5*dark)*(cool + mix(vec3(.018,.0008,.0045), vec3(.15,.018,.040), open) * pow(to, 14.)
++              + mix(vec3(.026,.0008,.005), vec3(.34,.085,.075), open) * pow(to, 70.));
++}
++float airAmount(float depth, float y) {
++  float low = exp(-max(y,0.)*.16), end = smoothstep(190.,290.,depth);
++  return mix(1. - exp(-pow(depth*.0068,1.45)*(1.-.6*smoothstep(4.,20.,y)) - depth*.0022*low), 1., end);
++}`
++export const rockFragment = solarNoise + place + air + `
++uniform float charge, glowUp, trace; uniform vec2 runs[6];
++uniform sampler2D shadowMap; uniform float debugBad, torn; uniform float pitGlow; uniform float seed;
++varying vec3 vWorld, vRest, vNormal; varying float vPart, vEdge, vPit; varying vec4 vShadow;
++float n3(vec3 p) { // value noise from two slices, enough for stone
++  float k = floor(p.y), f = fract(p.y); f = f*f*(3.-2.*f);
++  return mix(noiseSolar(p.xz + k*vec2(17.3,9.1)), noiseSolar(p.xz + (k+1.)*vec2(17.3,9.1)), f);
++}
++float rough(vec3 p) { return .5*n3(p)+.25*n3(p*2.1+3.)+.13*n3(p*4.3+7.)+.07*n3(p*8.9+1.)+.05*n3(p*18.+5.); }
++// Baked stone, projected from three sides. x and y are its slope, z its height, w its shade.
++uniform sampler2D stoneMap;
++void stoneAt(vec3 p, vec3 n, float scale, inout vec3 slope, inout float high, inout float shade, float amount) {
++  vec3 w = pow(abs(n),vec3(4.)); w /= w.x+w.y+w.z;
++  vec4 a = texture2D(stoneMap,p.zy*scale), b = texture2D(stoneMap,p.xz*scale), c = texture2D(stoneMap,p.xy*scale);
++  slope += amount*(w.x*vec3(0.,a.y-.5,a.x-.5) + w.y*vec3(b.x-.5,0.,b.y-.5) + w.z*vec3(c.x-.5,c.y-.5,0.));
++  high += amount*(dot(w,vec3(a.z,b.z,c.z))-.5); shade *= mix(1.,dot(w,vec3(a.w,b.w,c.w))*1.45,min(1.,amount));
++}
++float lit() {
++  vec3 q = vShadow.xyz/vShadow.w;
++  if (q.x<.001||q.x>.999||q.y<.001||q.y>.999||q.z>1.) return 1.;
++  float turn = hashSolar(gl_FragCoord.xy)*6.283, sum = 0.;
++  for (int i=0;i<20;i++) {
++    float a = turn+float(i)*2.39996, r = sqrt((float(i)+.5)/20.);
++    sum += step(q.z-.0008, texture2D(shadowMap, q.xy + vec2(cos(a),sin(a))*r*vec2(.0026,.0052)).r);
++  }
++  return sum/20.;
++}
++// The stone's relief, and its slope from three nearby samples. Detail finer than a pixel is left out.
++float relief(vec3 p, float px, float steep) {
++  float bed = p.y*.8 + .34*p.x + .2*p.z + 2.6*n3(p*vec3(.23,.3,.23)) + .7*n3(p*.9), layer = fract(bed);
++  float ledge = smoothstep(0.,.25,layer)*(1.-smoothstep(.6,1.,layer))*(1.-smoothstep(.15,.6,px));
++  return .85*n3(p*vec3(.6,.9,.6)) + .30*n3(p*1.7+3.)*(1.-smoothstep(.15,.5,px)) + .13*n3(p*4.3+7.)*(1.-smoothstep(.06,.2,px))
++    + .085*n3(p*10.+1.)*(1.-smoothstep(.025,.08,px)) + .042*n3(p*24.+5.)*(1.-smoothstep(.01,.035,px)) + .24*ledge*steep*smoothstep(.35,.6,n3(p*.35+9.)) + steep*1.5*abs(n3(p*vec3(.21,.09,.21)+4.)-.5);
++}
++vec3 bump(vec3 n, vec3 p, float px, float steep, float amount) {
++  float e = max(.012, px*.8), h = relief(p,px,steep);
++  vec3 g = vec3(relief(p+vec3(e,0.,0.),px,steep), relief(p+vec3(0.,e,0.),px,steep), relief(p+vec3(0.,0.,e),px,steep)) - h;
++  g /= e; g -= n*dot(g,n);
++  return normalize(n - amount*g);
++}
++void main() {
++  float along = -vRest.z, here = passed(along), openHere = open*here, tornHere = torn*here, crest = open*exp(-pow((along-front-6.)/13.,2.));
++  float run = 0.; for (int i=0;i<6;i++) { float d = (along-runs[i].x)/(along<runs[i].x ? 22. : 5.); run += runs[i].y*exp(-d*d); }
++  // Edge pixels can reach just past a triangle, where the distance would turn negative.
++  float rim = max(vEdge,0.);
++  vec3 eye = vWorld - cameraPosition; float depth = length(eye); vec3 ray = eye/depth;
++  vec3 n = normalize(vNormal);
++  vec3 rest = vRest, base = n;
++  // The walls of the open ground: their own direction, and stone that isn't stretched down them.
++  if (vPit > .02 && vPit < .98 && vWorld.y < vRest.y-.4) { vec3 c = cross(dFdx(vWorld),dFdy(vWorld)); if (dot(c,c) > 1e-14) { n = normalize(c); if (dot(n,ray)>0.) n = -n; } rest.y = vWorld.y; base = n; }
++  float slab = step(0.,vPart), broken = smoothstep(.0,.03,vPart)*slab;
++  float steep = 1.-smoothstep(.55,.9,abs(n.y));
++  float detail = 1.-smoothstep(45.,150.,depth);
++  float px = depth*.00085/max(.12, sqrt(max(abs(dot(n,ray)),.0001)));
++  float r = rough(rest*vec3(.55,.9,.55));
++  float fine = mix(.5, rough(rest*2.7), 1.-smoothstep(.05,.25,px));
++  // Beds of rock across every steep or broken face.
++  float bed = rest.y*.8 + .34*rest.x + .2*rest.z + 2.6*n3(rest*vec3(.23,.3,.23)) + .7*n3(rest*.9), layer = fract(bed), ledge = smoothstep(0.,.2,layer)*(1.-smoothstep(.7,1.,layer));
++  if (slab < .5) n = bump(n, rest, px, steep, mix(.25,.8,steep));
++  vec3 slope = vec3(0.); float high = 0., pitted = 1., nearby = 1.-smoothstep(60.,150.,depth);
++  stoneAt(rest, base, .092, slope, high, pitted, 1.*nearby);
++  stoneAt(rest+3.7, base, .37, slope, high, pitted, .55*nearby*(1.-smoothstep(25.,70.,depth)));
++  slope -= n*dot(slope,n); n = normalize(n - slope*mix(1.5,1.1,broken));
++  vec3 stone = mix(vec3(.045,.022,.034), vec3(.105,.052,.066), smoothstep(.3,.7,r)) * (.55+.9*fine);
++  stone *= mix(1., .62+.5*ledge, steep*.45*(1.-slab)); stone *= pitted*(1.+.8*high);
++  float shade = debugBad > 1.5 ? 1. : lit();
++  float face = dot(n,lightDir);
++  vec3 h = normalize(lightDir-ray);
++  float graze = pow(1.-max(dot(n,-ray),0.),4.);
++  vec3 sunLight = mix(vec3(.85,.018,.075)*.17, vec3(1.,.31,.235)*3.7, openHere);
++  vec3 colour = stone * sunLight * (max(face,0.)*3. + .10*smoothstep(-.6,.6,face)) * mix(.10,1.,shade) * (1.-.5*dark);
++  colour += stone*vec3(1.,.36,.26)*crest*2.8;
++  colour += sunLight * (pow(max(dot(n,h),0.),16.)*.45+pow(max(dot(n,h),0.),5.)*.22) * (.05+.75*graze) * shade * (.35+.9*fine) * pitted;
++  // Backlit crests keep a crimson edge even when the moon covers the sun.
++  colour += mix(vec3(.55,.008,.045), vec3(1.,.15,.14), openHere) * pow(1.-max(dot(base,-ray),0.),7.) * smoothstep(-.15,.5,face) * (1.-slab) * mix(1.1,.8,openHere);
++  colour += stone * mix(vec3(.12,.06,.17), vec3(.13,.05,.13), openHere) * (.55+.45*n.y);
++
++  // Light from below, for everything that hangs over the openHere ground.
++  float over = exp(-max(vWorld.y+4.,0.)*.12) * tornHere;
++  colour += stone * vec3(1.,.07,.10) * (max(dot(n,vec3(0.,-.94,.34)),0.)*1.5+.03*broken) * over * 2.3 * (.75+.9*glowUp);
++  // A cool light from behind the viewer shapes the broken faces.
++  colour += stone * vec3(.50,.27,.62) * pow(max(dot(n,normalize(vec3(-.55,.42,.72))),0.),1.5) * mix(.10,.62,openHere) * (.45+.55*broken);
++  // Rock between the viewer and the sun gets a gold edge.
++  colour += sunLight * slab * pow(1.-abs(dot(n,ray)),3.) * pow(max(dot(ray,sunDir),0.),6.) * smoothstep(-.5,.3,n.y) * mix(.055,.11,broken) * mix(.55,1.,shade) * openHere;
++  float vein = 1.-abs(2.*rough(rest*vec3(.62,.5,.62)+seed)-.92);
++  float seam = smoothstep(.86,1.,vein);
++  float heat = broken * smoothstep(.50,1.12,vPart + .5*(r-.5)) * tornHere;
++  vec3 ember = mix(vec3(.80,.006,.055), vec3(1.,.30,.24), smoothstep(.35,1.1,seam*heat+.2*heat));
++  colour += ember * heat * (.16 + 2.0*seam*seam) * (.7+1.1*glowUp);
++
++  #ifdef STONE
++  colour += stone*vec3(1.,.27,.27)*(pow(max(.5-.5*n.y,0.),1.5)*4.6+.2)*charge*(1.-here);
++  #else
++  colour += vec3(.85,.022,.075)*broken*charge*(1.-here)*.4*smoothstep(.34,.60,noiseSolar(rest.xz*.11+3.));
++  #endif
++  if (slab > .5 && vPart < .02) {
++    // Veins follow the lines the ground will break along.
++    float w = max(.05+.10*charge, .9*fwidth(rim));
++    float pick = smoothstep(.34,.60,noiseSolar(rest.xz*.11+3.));
++    float line = ((1.-smoothstep(0.,w*1.6,rim))*(.05/w) + .16*exp(-rim*3.))*trace;
++    colour += mix(vec3(.72,.007,.055)*(.03+1.1*pick*pick), vec3(1.,.07,.10)*.9*pick*pick, tornHere) * line * exp(-depth*.012) * (1.+1.2*charge*smoothstep(6.,26.,depth)) + vec3(1.,.10,.11)*(.25+pick)*line*run*exp(-depth*.007)*1.5;
++  }
++  if (slab < .5) {
++    // The openHere ground: a crust of dark plates over glowing rock.
++    float deep = (1.-smoothstep(-10.,-3.,vWorld.y))*smoothstep(.9,1.,vPit);
++    // Glow under the cracks as the pieces start to work loose.
++    colour += vec3(.85,.022,.075)*vPit*charge*(1.-here)*smoothstep(.34,.60,noiseSolar(rest.xz*.11+3.));
++    if (deep > 0.) {
++      vec2 q = vWorld.xz*.23; q += 1.3*(vec2(field(q),field(q+7.))-.5);
++      float flow = 1.-abs(2.*field(q*1.7)-1.), hot = smoothstep(.72,.98,flow);
++      vec3 melt = mix(vec3(.30,.004,.016), vec3(1.,.27,.19)*1.9, hot*hot) + vec3(.9,.05,.04)*.5*flow;
++      colour = mix(colour, melt*pitGlow, deep);
++    }
++  }
++  float fog = airAmount(depth, vWorld.y);
++  colour = mix(colour, airColour(ray), fog);
++  // Heat haze rising from the breaks.
++  colour += vec3(.55,.035,.04)*tornHere*.022*exp(-max(vWorld.y+1.,0.)*.35)*smoothstep(10.,60.,depth);
++  if (debugBad > .5 && !(colour.r+colour.g+colour.b < 50. && colour.r > -1.)) colour = vec3(0.,40.,0.);
++  if (!(colour.r+colour.g+colour.b < 1e4)) colour = vec3(0.);
++  gl_FragColor = vec4(max(colour,0.),1.);
++}`
++export const depthFragment = `void main() { gl_FragColor = vec4(gl_FragCoord.z,0.,0.,1.); }`
++export const depthVertex = place + `
++#ifdef GROUND
++attribute float pit;
++#endif
++#ifdef USE_INSTANCING
++attribute vec3 origin;
++#endif
++uniform vec3 home;
++void main() {
++  #ifdef USE_INSTANCING
++  vec4 w = modelMatrix * instanceMatrix * vec4(position,1.);
++  #else
++  vec4 w = modelMatrix * vec4(position,1.);
++  #endif
++  #ifdef GROUND
++  w.y = mix(w.y, -11.+w.y*1.6, pit * pitLevel * smoothstep(front-1., front+3., -position.z));
++  #endif
++  gl_Position = projectionMatrix * viewMatrix * w; }`
++// Grit is fixed to the ground it leaves. a is side, place along the valley, turn and size.
++export const gritVertex = place + `attribute vec4 a; uniform float pixels, clock, dust, high, tall; varying float heat, power;
++float h1(float v) { return fract(sin(v*91.17)*4371.3); }
++void main() { float ahead = mod(a.y*115.-eyeZ, 115.), z = eyeZ+ahead, seed = h1(a.y*37.+a.x), life = fract(a.z+clock*(.10+.12*seed));
++  float up = pow(life,1.35)*tall*(.25+.75*h1(seed*7.));
++  vec4 e = viewMatrix * vec4(a.x+.7*sin(clock*1.3+seed*40.)*life, up, -z, 1.); gl_Position = projectionMatrix*e; heat = h1(seed+2.);
++  float on = smoothstep(seed-.04,seed,dust)*smoothstep(0.,.06,life)*(1.-smoothstep(.65,1.,life))*(1.-smoothstep(85.,112.,ahead))*smoothstep(2.,7.,ahead);
++  power = on*(.35+.55*h1(seed*3.))*(1.+2.2*high*step(.72,h1(seed*11.)));
++  gl_PointSize = clamp(pixels*a.w/-e.z, 2., 22.); power *= min(1.,pixels*a.w/-e.z/1.6); }`
++export const gritFragment = `varying float heat, power;
++void main() { vec2 d = gl_PointCoord-.5; float r = dot(d,d); if (r>.25) discard;
++  gl_FragColor = vec4(mix(vec3(1.,.04,.09),vec3(1.,.34,.22),heat*heat)*power*(exp(-r*70.)*3.2+exp(-r*18.)*.3),1.); }`
++export const screenVertex = `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy,0.,1.); }`
++export const shaftFragment = solarNoise + `
++uniform sampler2D picture, depthMap; uniform vec2 at; uniform float aspect; varying vec2 vUv;
++void main() {
++  vec2 step1 = (at-vUv)/72.; vec2 p = vUv + step1*hashSolar(gl_FragCoord.xy); vec3 sum = vec3(0.); float w = 1.;
++  for (int i=0;i<72;i++) {
++    float far = step(.9991, texture2D(depthMap,p).r);
++    vec2 d = (p-at)*vec2(aspect,1.);
++    sum += min(texture2D(picture,p).rgb,vec3(2.5))*far*w*(1.-smoothstep(.12,.42,length(d)));
++    p += step1; w *= .972;
++  }
++  gl_FragColor = vec4(sum/72.,1.);
++}`
++export const finishFragment = solarNoise + `
++uniform sampler2D picture, shafts, bloom; uniform float shaftLevel, bloomLevel; varying vec2 vUv;
++void main() {
++  vec3 c = texture2D(picture,vUv).rgb + texture2D(shafts,vUv).rgb*shaftLevel*vec3(1.,.50,.46) + texture2D(bloom,vUv).rgb*bloomLevel;
++  vec2 d = vUv-.5; c *= 1.-.55*smoothstep(.12,.55,dot(d,d));
++  // Straight through the darks and mid tones, with a soft shoulder for the hot parts.
++  vec3 k = max(c-.55,0.); c = min(c,.55) + .45*(1.-exp(-k/.45));
++  c = mix(c*12.92, 1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055, step(.0031308,c));
++  gl_FragColor = vec4(c + (hashSolar(gl_FragCoord.xy+.5)-.5)/255.,1.);
++}`
+diff --git c/src/scenes/crimson-horizon/skyParts.ts i/src/scenes/crimson-horizon/skyParts.ts
+new file mode 100644
+index 0000000..d409467
+--- /dev/null
++++ i/src/scenes/crimson-horizon/skyParts.ts
+@@ -0,0 +1,136 @@
++import { solarNoise } from './solarShaders'
++import { nightshade } from './material'
++import { CONSTELLATIONS, LINES_PER_FIGURE, STARS_PER_FIGURE, packConstellations } from './constellations'
++export const sunVertex = `varying vec3 vLocal;
++varying vec3 vWorld;
++void main() { vLocal = position; vec4 world = modelMatrix * vec4(position, 1.0); vWorld = world.xyz;
++  gl_Position = projectionMatrix * viewMatrix * world; }`
++// The sky dithers its output (three.js's built-in dithering), so the dark gradient doesn't band.
++// A single figure draws over four bass hits, then dissolves into the cloud layer.
++export const figures = packConstellations()
++export const skyFragment = solarNoise + `uniform float ignition;
++uniform float phase;
++uniform float atmosphereDensity;
++uniform float atmosphereWarmth;
++uniform float airAccent;
++uniform float songPeak;
++uniform int figureIndex;
++uniform float figureAspect;
++uniform vec4 constellationStars[${figures.starCount}];
++uniform vec4 constellationLines[${figures.lineCount}];
++uniform float constellationDrawn;
++uniform float constellationLeaving;
++uniform float constellationLevel;
++uniform float constellationPulse;
++uniform float detailDensity;
++varying vec3 vLocal;
++#include <common>
++${nightshade}
++#include <dithering_pars_fragment>
++// Project each figure as a unit so a narrow screen keeps its proportions.
++vec3 drawFigure(vec2 q, float px, int index, float reach, float fade, float pulse) {
++  int first = index * ${STARS_PER_FIGURE};
++  vec2 centre = constellationStars[first + 2].xy;
++  // Reserve horizontal room for camera sway at the edges of the 42° view.
++  float limit = max(0., .32*figureAspect-.145);
++  // Fit figures over the floating corona into the upper sky. Leave the
++  // silhouettes of the outer groups alone while they have room at the sides.
++  float pivot = clamp(centre.x,-limit,limit);
++  float aboveSun = 1. - smoothstep(.14,.24,abs(pivot));
++  q.y = .31 + (q.y - mix(.31,.335,aboveSun)) / mix(1.,.54,aboveSun);
++  q.x -= pivot;
++  q.x = centre.x + q.x/min(1.,max(.45,figureAspect*1.95));
++  if (abs(q.x-centre.x) > .17 || abs(q.y-centre.y) > .145) return vec3(0.);
++
++  float light = 0., haze = 0., dust = 0., thread = 0.;
++  for (int i = 0; i < ${STARS_PER_FIGURE}; i++) {
++    vec4 star = constellationStars[first+i];
++    float arrival = smoothstep(star.w-.3, star.w+.12, reach);
++    vec2 d = q-star.xy;
++    float r2 = dot(d,d);
++    float radius = max(.65*px, .0011+.00145*star.z);
++    float power = star.z * arrival * (.75+.45*pulse+.35*songPeak);
++    light += power * exp(-r2/(radius*radius));
++    haze += power * (.20*exp(-r2/.000026)+.035*exp(-r2/.00022));
++    if (star.z > .9) {
++      vec2 crossRay = abs(d)/max(px,.001);
++      light += power*.24*exp(-min(crossRay.x,crossRay.y)*2.-length(crossRay)*.19);
++    }
++  }
++  for (int i = 0; i < ${LINES_PER_FIGURE}; i++) {
++    float progress = clamp(reach-float(i),0.,1.);
++    if (progress <= 0.) break;
++    vec4 ends = constellationLines[index * ${LINES_PER_FIGURE} + i];
++    vec2 ab = ends.zw - ends.xy;
++    float span = length(ab);
++    vec2 axis = ab/span;
++    vec2 d = q-ends.xy;
++    float t = clamp(dot(d,axis)/span,0.,1.);
++    float arch = 4.*t*(1.-t);
++    float side = dot(d,vec2(-axis.y,axis.x)) - .055*span*arch;
++    float edge = smoothstep(0.,.12,t) * (1.-smoothstep(progress-.12,progress,t));
++    float ink = exp(-abs(side)/max(.00052,.45*px));
++    thread = max(thread,edge*ink*(.52+.48*arch));
++    // Grain positions stay anchored to the arc as the thread breaks apart.
++    float lane = t*span*425.;
++    float seed = hashSolar(vec2(floor(lane),float(first+i)));
++    float drift = (seed-.5)*(.005+.033*fade);
++    vec2 grain = vec2((fract(lane)-.5)/425.,side-drift);
++    float pin = exp(-dot(grain,grain)/max(.00000055,.31*px*px));
++    dust += edge * pin * seed * (.09+.42*fade);
++  }
++  vec3 rose = vec3(1.,.29,.43);
++  return (1.-fade)*(vec3(1.,.72,.66)*light + rose*haze
++    + vec3(1.,.42,.61)*(dust + thread*(.083+.035*pulse)*(1.-smoothstep(0.,.6,fade))));
++}
++
++void main() {
++  vec3 ray = normalize(vLocal);
++  vec2 coordinate = ray.xy * 95.0;
++  vec2 cell = floor(coordinate);
++  float pick = hashSolar(cell);
++  vec2 jitter = vec2(hashSolar(cell+3.),hashSolar(cell-6.));
++  vec2 offset = fract(coordinate) - .5 - .52*(jitter-.5);
++  // Measure from the star in screen space. Sky rays bunch up towards the edges of the view, which
++  // used to draw round stars there as ovals.
++  vec2 across = dFdx(coordinate), down = dFdy(coordinate);
++  vec2 pixels = vec2(offset.x*down.y-offset.y*down.x, offset.y*across.x-offset.x*across.y)
++    / max(1e-6, across.x*down.y-across.y*down.x);
++  float pitch = max(1e-6, abs(dFdy(ray.y/max(.05,-ray.z))));
++  float radius = max(.8, mix(.0015,.00092,jitter.x)/pitch);
++  float speck = exp(-dot(pixels,pixels)/(radius*radius));
++  float band = smoothstep(-.02, .04, ray.y) * (1.0 - smoothstep(.29, .4, ray.y));
++  float starLevel = .026 + airAccent * 2.5 + songPeak * .6;
++  vec3 stars = vec3(.82,.41,.59)*speck*step(1.-detailDensity,pick)*starLevel*band;
++  float pixel = length(fwidth(ray.xy))*.7071;
++  vec3 figures = vec3(0.);
++  if (constellationLevel > 0. && ray.y > .14) {
++    figures = drawFigure(ray.xy,pixel,figureIndex,constellationDrawn,0.,constellationPulse);
++    if (constellationLeaving > 0.) {
++      int previous = figureIndex == 0 ? ${CONSTELLATIONS.length - 1} : figureIndex-1;
++      figures += drawFigure(ray.xy,pixel,previous,${LINES_PER_FIGURE}.0,1.-constellationLeaving,0.);
++    }
++  }
++  // Soft wind-swept vapour along the horizon leaves the upper sky clear.
++  vec2 wind = vec2(cos(phase),sin(phase));
++  vec2 uv = vec2(ray.x*3.6, ray.y*17.-1.3*abs(ray.x));
++  float veil = field(uv+.42*wind);
++  float wisp = field(uv*vec2(1.6,2.3)+1.7*veil+.36*wind.yx);
++  float horizon = 1.-smoothstep(.035,.37,ray.y);
++  float spill = exp(-4.*abs(ray.x)) * horizon;
++  // Backlit edges move across a slower bank of cloud.
++  float cloud = smoothstep(.32,.72,.55*veil+.45*wisp);
++  float streak = noiseSolar(uv*vec2(2.7,5.2)+vec2(.9*wind.x,3.1*veil+.55*wind.y));
++  float fringe = smoothstep(.4,.78,wisp+.19*(streak-.5))*(1.-smoothstep(.48,.68,veil));
++  vec3 night = atmosphericNight(ray, atmosphereDensity, atmosphereWarmth);
++  night *= mix(vec3(.63,.45,.84),vec3(1.,.62,.95),ignition);
++  night += vec3(.042,.001,.009)*horizon*(.18+.82*cloud);
++  night += vec3(.35,.008,.038)*spill*(.15+.85*ignition)*(.23+cloud);
++  night += vec3(.09,.002,.02)*ignition*horizon*cloud;
++  night += vec3(.21,.009,.038)*fringe*horizon*(.14+.86*ignition);
++  float visibility = 1.-.78*smoothstep(.35,.94,cloud);
++  gl_FragColor = vec4(night + visibility*(stars + figures*constellationLevel), 1.0);
++  #include <colorspace_fragment>
++  #include <dithering_fragment>
++}`
++
+diff --git c/src/song.ts i/src/song.ts
+new file mode 100644
+index 0000000..ef65c1c
+--- /dev/null
++++ i/src/song.ts
+@@ -0,0 +1,10 @@
++// The generated test song, with its quiet middle followed by the opening groove instead of a second
++// drop: calm, build-up, drop, loud stretch, quiet, calm.
++import { songSamples, SONG_RATE } from './dev/neonCity/testSong.ts'
++export const RATE = SONG_RATE, FROM = 3, TO = 31, FPS = 30
++export function cut() {
++  const all = songSamples(), out = new Float32Array(32 * RATE), join = 26 * RATE, fade = Math.round(.012 * RATE)
++  out.set(all.subarray(0, join)); out.set(all.subarray(2 * RATE, 8 * RATE), join)
++  for (let i = 0; i < fade; i++) { out[join - 1 - i] *= i / fade; out[join + i] *= i / fade }
++  return out
++}

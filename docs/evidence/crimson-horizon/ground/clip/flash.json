@@ -1,0 +1,30 @@
+{
+ "general": {
+  "frames": 840,
+  "meanLuminance": 0.04258159937382158,
+  "mostFlashes": 8.5,
+  "worstShare": 0.2109721661960468,
+  "worstShareOfPage": 0.030401785714285715,
+  "everOver": 0.24075892857142858,
+  "worstAt": 19.2,
+  "worstPlace": [
+   0.8325,
+   0.6651785714285714
+  ],
+  "wcagPixelsShare": 0.32921511627906974
+ },
+ "red": {
+  "frames": 840,
+  "meanLuminance": 0.04258159937382158,
+  "mostFlashes": 9,
+  "worstShare": 0.1690197660346914,
+  "worstShareOfPage": 0.030223214285714287,
+  "everOver": 0.3098214285714286,
+  "worstAt": 11.366666666666667,
+  "worstPlace": [
+   0.1675,
+   0.16517857142857142
+  ],
+  "wcagPixelsShare": 0.23546511627906977
+ }
+}
