@@ -6,6 +6,8 @@ On 2026-12-24 the 39 unpushed commits were regrouped into 13 with identical fina
 
 On 2026-12-27 the 21 unpushed commits were regrouped into 5 the same way, with the same files and updated hashes. Later that day the next 16 became 6.
 
+Unused files were also removed on 2026-12-27 with the owner's approval: the 20 raw `trace.json` recordings in `docs/evidence/nocturne/nt13-refinement` (592 MB; its pictures, videos and results stay), an unused Delirium picture (`neon-shores.webp`) and an unlinked Lavender Peaks concept picture. All can be recovered from commit `f68263b`.
+
 ## Crimson Horizon · The ground breaks apart, live in the app — AWAITING OWNER REVIEW — 2026-12-27
 
 [Video, 17 s with sound](evidence/crimson-horizon/ground/live/valley.mp4) · [Through the song](evidence/crimson-horizon/ground/live/song.jpg) · [In the app, playing a file](evidence/crimson-horizon/ground/live/app.jpg) · [Sizes and quality settings](evidence/crimson-horizon/ground/live/sizes.jpg)
