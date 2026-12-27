@@ -38,6 +38,20 @@ The owner approved the clip with "yes, build the live version straight into the 
 
 Next action is the owner's review.
 
+## Delirium · Blue gas giant — THIRD CONCEPT FOR REVIEW — 2026-12-27
+
+Added [the blue gas giant still and prompt](evidence/delirium/planet/cloud-study/README.md#blue-gas-giant). Compared the rim, cloud colors and wave with the live frame at 8.5 seconds. The app is unchanged. This still leaves the timing of the reveal untested. Next step is owner review of the colors.
+
+## Delirium · Gas giant — SECOND CONCEPT FOR REVIEW — 2026-12-27
+
+Added [a gas giant still and prompt](evidence/delirium/planet/cloud-study/README.md#gas-giant--second-concept) at the owner's request. Compared the storm, belts and rim with the first concept and current frame. The live scene remains unchanged. Next step is owner review before any shader work or browser checks.
+
+## Delirium · Planet cloud study — CONCEPT FOR REVIEW — 2026-12-27
+
+[Current frame and concept](evidence/delirium/planet/cloud-study/README.md) compare the live video at 8.5 seconds with an AI-generated still. The planet keeps its shallow arc and gains finer cloud bands and violet shadows. The generator also redrew small details outside the planet.
+
+Visually compared both stills. Only the comparison, images and this entry were added. The app is unchanged. Motion, performance and browser checks await a shader prototype. Next step is owner review of the planet before any implementation.
+
 ## Crimson Horizon · CH02 clip, the ground opens and closes — APPROVED BY OWNER — 2026-12-27
 
 [Clip, 28 s with sound](evidence/crimson-horizon/ground/clip/clip.mp4) · [Six moments](evidence/crimson-horizon/ground/clip/moments.jpg)
