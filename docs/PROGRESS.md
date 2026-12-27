@@ -4,6 +4,166 @@ Owner workflow from 2026-12-17 onward — commit each completed task locally. Pu
 
 On 2026-12-24 the 39 unpushed commits were regrouped into 13 with identical final files, and the hashes in these docs were updated to match. For checks made before that, a hash names the commit that now holds the version that was tested. Several smaller commits may be folded into it, so its test count can differ from the one recorded.
 
+## Nocturne · NC02 live billboards — BUILT, AWAITING OWNER REVIEW — 2026-12-27
+
+[Test song with sound](evidence/nocturne/neon-city/music/test-song.mp4) · [Every ad after a drop, demo left and live right](evidence/nocturne/neon-city/ads/demo-and-live.jpg) · [The city](evidence/nocturne/neon-city/ads/city.jpg)
+
+The owner asked why the billboards didn't move as in the demo. They were saved pictures. All eight ads are now drawn live at about 30 frames a second, on the development page only. The app still shows today's Nocturne.
+
+- **BIDU Cola:** the can rocks, its rays turn and a spark circles the ring.
+- **Bloom:** the aurora drifts and the monolith floats.
+- **Starsector:** stars drift. A drop makes the leap to the other planet, Vesper or Aurelia.
+- **Dead Air:** the cat's tail swings, snares change the channel, and a drop sends out beams.
+- **Crimson Horizon:** the sun and lava pulse on kicks. A drop pushes the eclipse aside and shows a spiral. Without music this ad is still, as in the demo.
+- **Redline:** the road runs and the car bounces. It goes faster after a drop.
+- **Lavender Peaks:** the ridges slide and rise with the melody.
+- **Delirium:** a spark runs along the arc and windows light with the melody.
+
+The owner also asked for the person with the umbrella to stand nearer the edge, because the menu hid them. They now stand at the railing against the city lights, 22.3 m away instead of 12.4 m. The open menu no longer covers them at 1600 × 900, 1280 × 720 or 390 × 844.
+
+Files: new `adArt.ts` (the drawings) and `billboards.ts` in `src/scenes/neon-city/`, new `scripts/compare-neon-ads.ts`. Removed `ads.webp`, `ads-wide.webp`, `ads.ts` and the picture export in `scripts/nocturne-city.py`.
+
+GPU median in headless Brave without music, city against today's Nocturne ([timings](evidence/nocturne/neon-city/ads/speed.json)):
+
+| Size and quality | City | Today |
+|---|---|---|
+| 1600 × 900 Low | 2.4 ms | 3.2 ms |
+| 1600 × 900 Standard | 2.8 ms | 3.6 ms |
+| 1600 × 900 High | 3.1 ms | 4.0 ms |
+| 1920 × 1080 Standard | 3.7 ms | 4.7 ms |
+
+All runs held 60 fps. The models download is 1.3 MB.
+
+Passed: typecheck, lint, build, `npm test` (607 passed, plus the two known VC01 and VC01b misses), `compare-neon-ads.ts`, and every mode of `verify-neon-city.ts`. Hits: 33 of 33 kicks, 17 of 17 snares, 34 of 34 hats. Two earlier runs showed 16 of 17 snares. Estimated flashing is unchanged, at most 9.2% of a 10° view against the 25% limit.
+
+Star, mountain and ridge shapes differ from the demo because they are random. Letters use the viewer's own Arial-like and monospace fonts, so they can look slightly different on other systems.
+
+Not run: the owner's own music, tab sharing, a normal browser window, phones, speed while music plays.
+
+Next action is the owner's review with their own music. NC03, the switch-over in the app, is not approved.
+
+## Nocturne · NC02 city follows the music — BUILT, REVISED ABOVE — 2026-12-27
+
+[Test song with sound](evidence/nocturne/neon-city/music/test-song.mp4) · [Groove](evidence/nocturne/neon-city/music/groove.jpg) · [Build](evidence/nocturne/neon-city/music/build.jpg) · [Drop](evidence/nocturne/neon-city/music/drop.jpg) · [Measurements](evidence/nocturne/neon-city/music/music.json)
+
+The owner approved NC02 and asked for several agents to speed it up. `/neon-city.html` now has buttons for a generated test song, a file and tab sharing, with volume and Reactivity. The app still shows today's Nocturne.
+
+What each sound does:
+
+- Kicks light LAIN letter by letter and run up the tower edges. Every other kick sends a glint along the sleeping dragon.
+- Snares hand one billboard to the next of eight ads. Boards change at most every 0.42 s, or 0.24 s in a build.
+- Hats turn the rooftop rings and light single rooms and antenna lamps.
+- The melody moves the lit floors, one frequency band per column.
+- A build climbs every tower. A drop rolls a ring of light from the roof to the horizon.
+- Silence, Stop and Reactivity 0 return the city to its resting look. Reduced motion shows the still city and takes no hits.
+
+The owner saw aircraft lights over the dragon tower. Two of them flew in front of it. All four now fly behind the last tower, so buildings hide them.
+
+Checked with generated audio in headless Brave: 33 of 33 kicks, 17 of 17 snares and 34 of 34 offbeat hats showed, typically about 95 ms after the sound. Both drops landed 0.3 to 0.6 s after they were written, each with one roll. Opening a file played it and moved the lights. Estimated flashing covers at most 9.2% of a 10° view against the WCAG limit of 25%, and almost no saturated red, including a harsh 174 bpm case. The passing train windows flicker faster than three times a second in a small area, as in NC01.
+
+Speed is as in NC01: GPU median 3.2 ms at 1600 × 900 Standard and 4.0 ms at 1920 × 1080, against 4.8 and 4.9 ms for today's Nocturne, all at 60 fps ([timings](evidence/nocturne/neon-city/music/speed.json)). This was measured without music playing. The download is 1.5 MB.
+
+Passed: typecheck, lint, build, `npm test` (605 passed, plus the two known VC01 and VC01b misses), and the `music`, `life` and `speed` modes of `verify-neon-city.ts`. The page's code is not in the production build.
+
+Not run: the owner's own music, tab sharing (needs a real permission prompt), a normal browser window, phones. Mid-range hits are treated as snares when they are at least half as strong as the strongest recent one, which is tuned only on the test song. The ads were still pictures. See above.
+
+## Nocturne · NC01 still city — APPROVED BY CONTINUING TO NC02 — 2026-12-27
+
+[Concept and live side by side](evidence/nocturne/neon-city/side-by-side.jpg) · [Portrait](evidence/nocturne/neon-city/portrait.jpg) · [Ultrawide](evidence/nocturne/neon-city/wide.jpg) · [Low quality](evidence/nocturne/neon-city/low.jpg) · [Timings](evidence/nocturne/neon-city/speed.json)
+
+The owner approved NC01. The city runs live at `/neon-city.html` on the dev server. The app still shows today's Nocturne, and its files are unchanged. The page has no music yet. On their own, the dragon breathes, trains and aircraft pass, BIDU's ring turns and rain falls. Reduced motion shows one still frame without rain.
+
+Files: `src/scenes/neon-city/`, `src/dev/neonCity/`, `neon-city.html`, `public/models/nocturne-city/`, `scripts/nocturne-city.py` (rebuilds the model and billboard pictures from the concept's source), `scripts/verify-neon-city.ts`, `tests/neonCity.test.ts`.
+
+GPU median on the GTX 1660 SUPER in headless Brave, city against today's Nocturne:
+
+| Size and quality | City | Today |
+|---|---|---|
+| 1600 × 900 Low | 1.9 ms | 4.3 ms |
+| 1600 × 900 Standard | 3.1 ms | 4.9 ms |
+| 1600 × 900 High | 3.6 ms | 5.3 ms |
+| 1920 × 1080 Standard | 4.0 ms | 5.0 ms |
+
+The city's slowest 5% of frames took up to 7.2 ms, longer than today's 5.8 ms, at 1600 × 900 High, and its medians varied by up to 1.4 ms between runs. All runs held 60 fps. It makes 40 draw calls instead of 266 and downloads 1.4 MB of models and pictures instead of 3.2 MB.
+
+Passed: typecheck, lint, build, `npm test` (594 passed, plus the two known VC01 and VC01b misses), `verify-neon-city.ts` in all three modes (five sizes and settings, motion, reduced motion, five resizes, a lost and restored graphics context, speed). The page's code is not in the production build, but `public/models/nocturne-city/` is copied into `dist/`, where nothing loads it.
+
+Differences from the concept: which rooms are lit, softer and less orange reflections on the roof, a woman on the Dead Air screen instead of colour bars, and slightly noisier dragon scales at 1600 × 900. The billboards are still pictures. The model leaves out surfaces that can't be seen from the roof, so moving the camera more than 2.5 m needs a new export, and the dragon needs a denser one for NC04.
+
+Not run: a normal browser window, other graphics cards, phones. Appearance is the owner's call.
+
+The owner then approved NC02. See above.
+
+## Nocturne · City with the dragon chosen — NC01 APPROVED — 2026-12-27
+
+After seeing the city, the alley and the mix, the owner chose the [city with the dragon](evidence/nocturne/dragon/city-ads.mp4). The staged build plan is in [ROADMAP](ROADMAP.md#nocturne--neon-city). The owner then approved NC01 only. See above.
+
+## Nocturne · City and alley mix — NOT CHOSEN — 2026-12-27
+
+[Ten-second silent video](evidence/nocturne/mix/street-mix.mp4) · [Frame after the drop](evidence/nocturne/mix/street-mix.jpg) · [Blender source](evidence/nocturne/mix/source/street.py) · [Animation source](evidence/nocturne/mix/source/comp.py)
+
+The owner really likes the city version and found the alley too focused on a nightclub, which they plan as its own future landscape. They asked for a mix, and the city version is the choice if they don't like it. The mix keeps the city and its music reactions and views it from a raised alley with no club in it. HOTEL lights on snares, wall tubes on kicks and string lights on hats. The umbrella figure, a cat and a neighbour in headphones watch. The alley loses power just before the drop.
+
+The Lavender Peaks ad now shows its sun and misty ridges instead of the scrapped cloud whale. Concept video only, 1600 × 960 at 30 fps on the same invented beat. All 300 frames decoded and selected frames were inspected. About 23% of the picture changes sharply at the drop and at most 5% during the groove. The saved source ran from a clean copy at 480 px. Real music and live speed are untested. The app and the two earlier concepts are unchanged.
+
+The owner chose the city version.
+
+## Nocturne · Alley music preview — SET ASIDE FOR A FUTURE LANDSCAPE — 2026-12-27
+
+[Ten-second silent video](evidence/nocturne/alley/alley-music.mp4) · [Frame after the drop](evidence/nocturne/alley/alley-music.jpg) · [Light layers](evidence/nocturne/alley/source/layers.py) · [Animation source](evidence/nocturne/alley/source/comp.py)
+
+The owner asked for the alley in motion, to compare with the skyscraper version. It uses the same invented beat. Kicks run light down the sign and nudge the club door, hats chase the violet tubes, snares light the footbridge, and dancers move in the windows. The build lowers the door and dims the alley. On the drop the door flies open on a jumping crowd and beams sweep out.
+
+Concept video only, 1600 × 960 at 30 fps including a caption strip. 26 light layers were rendered once in Blender 5.3.0 and animated afterwards. All 300 frames decoded and selected frames were inspected. About 21% of the picture changes sharply at the drop, and at most 5% during the groove. The saved source ran from a clean copy at 480 px. Real music and live speed are untested. The app and the skyscraper files are unchanged.
+
+The owner has since set the club idea aside for a future landscape. See the mix above.
+
+## Nocturne · Alley rework concept stills — SET ASIDE FOR A FUTURE LANDSCAPE — 2026-12-27
+
+[Quiet](evidence/nocturne/alley/quiet.png) · [Groove](evidence/nocturne/alley/groove.png) · [Drop](evidence/nocturne/alley/drop.png) · [Blender source](evidence/nocturne/alley/source/alley.py)
+
+While brainstorming, the owner asked for a second rework closer to the original alley. The skyscraper version stays as it is and may still become the final one. This one follows the Industrial Crossing board and adds a reason for the lights: the alley is behind a club called Nocturne, and the music comes from inside. Dancers show in the windows and the gate is the club's back door, which opens on the drop.
+
+Three 1920 × 1080 Cycles stills from Blender 5.3.0, inspected at full size. Rain and glow were added afterwards. The fog is a true volume, so a live version needs a cheaper method. Motion, music response and live speed are untested. The app is unchanged.
+
+The owner has since set the club idea aside for a future landscape. See the mix above.
+
+## Nocturne · Billboards advertise ECHO's landscapes — OWNER REVIEW PENDING — 2026-12-27
+
+[Ten-second silent video](evidence/nocturne/dragon/city-ads.mp4) · [Frame after the drop](evidence/nocturne/dragon/city-ads.jpg) · [Seven landscape ads and BIDU Cola](evidence/nocturne/dragon/ads.jpg) · [Ad source](evidence/nocturne/dragon/source/ads.py)
+
+The owner liked the city music preview but found the billboard pictures random, and asked for references to other parts of the project. The boards now advertise the seven other landscapes, plus BIDU Cola from Dead Air. Each ad reacts like its landscape. The Lavender Peaks ad shows the cloud whale, a concept that has since been scrapped, so that ad needs a new picture if this version is built.
+
+Only the boards changed, apart from a fix for speckled windows. `comp.py` now draws this version, so the earlier video can no longer be remade from the saved source. All 300 frames decoded and twelve were inspected. Still a concept on an invented beat, with live speed and real music untested. The app is unchanged.
+
+Next action is the owner's review. A live version needs its own approved plan.
+
+## Nocturne · City music preview — OWNER REVIEW PENDING — 2026-12-27
+
+[Ten-second silent video](evidence/nocturne/dragon/city-music.mp4) · [Frame after the drop](evidence/nocturne/dragon/city-music.jpg) · [Blender source](evidence/nocturne/dragon/source/city_music.py) · [Animation source](evidence/nocturne/dragon/source/comp.py)
+
+The owner found the dragon stills too focused on the dragon and asked how the panels and lights react. Here the city carries the music and the dragon stays asleep as one small sign. Kicks light LAIN and climb the tower edges, snares swap a billboard, hats run the rooftop rings and single windows, and the melody draws window bars. The build climbs floor by floor and the drop rolls outward tower by tower.
+
+Concept video only, 1600 × 960 at 30 fps including a caption strip. It follows a fixed, invented beat. The light groups were rendered once in Blender 5.3.0 and animated afterwards, so it says nothing about live speed. Selected frames were inspected and the file decoded to 300 frames. No real music was used. The app and the current Nocturne are unchanged.
+
+Next action is the owner's review of the reactions. A live version needs its own approved plan.
+
+## Nocturne · Neon dragon concept stills — OWNER REVIEW PENDING — 2026-12-27
+
+[Asleep in its sign](evidence/nocturne/dragon/asleep.png) · [Loose on the drop](evidence/nocturne/dragon/flight.png) · [Blender source](evidence/nocturne/dragon/source/city.py)
+
+The owner asked how Nocturne could be remade, kept the neon skyscraper theme and asked for a visualization. A neon dragon sleeps in a sign on the tallest tower. On the drop it tears loose and flies through the city.
+
+Stills only. The app and the current Nocturne are unchanged. Both are 1920 × 1080 Cycles renders from Blender 5.3.0, inspected at full size. Fog, glow and rain were added afterwards in `finish.py`. Motion, music response and live performance are untested.
+
+Next action is the owner's review of the two stills. Building it live needs its own approved plan.
+
+## Lavender Peaks · Cloud whale rework — SCRAPPED BY THE OWNER — 2026-12-27
+
+The owner tried the live preview, didn't like it and scrapped the whole rework. The concept stills, the cloud test page and the preview are removed from the project. The full version, with its video, stills and timings, stays on the local branch `cloud-whale` at `e416271`. The night scene in the app was never changed.
+
+Next action is to agree on a new direction with the owner before making anything.
+
 ## Dead Air · No Sleep TV music response — 2026-12-25
 
 Channel 02 only. The crowd jumps in a wave from the stage, mid hits steer the laser fans, and paired lights and glow sticks follow the high hits. The level bars hold their peaks, diamonds ripple and the smiley winks. The existing booth, three crowd layers, confetti and laser spill remain. Timing and tests are in `raveMotion.ts` and `tests/noSleep.test.ts` (`89fb0ed`). Drawing changes are in `musicShows.ts` and the crowd helper in `people.ts`. Motion and decision notes updated (`1632d5e`).

@@ -1,0 +1,42 @@
+{
+ "mode": "shots",
+ "source": "Vite dev server, fresh headless Brave profile. No audio is used.",
+ "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2)",
+ "shots": {
+  "desktop": {
+   "size": "1600 × 900",
+   "spread": 42.74
+  },
+  "desktop-low": {
+   "size": "1600 × 900",
+   "spread": 41.21
+  },
+  "portrait": {
+   "size": "780 × 1688",
+   "spread": 36.45
+  },
+  "wide": {
+   "size": "2560 × 1080",
+   "spread": 42.48
+  },
+  "reduced-motion": {
+   "size": "1600 × 900",
+   "spread": 42.75
+  }
+ },
+ "changedInOneSecond": {
+  "motion": 0.13900555555555555,
+  "reducedMotion": 0
+ },
+ "notes": [
+  "pass  drawn by the NVIDIA card (ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2))",
+  "pass  desktop has a picture (1600 × 900, brightness spread 42.74)",
+  "pass  desktop-low has a picture (1600 × 900, brightness spread 41.21)",
+  "pass  portrait has a picture (780 × 1688, brightness spread 36.45)",
+  "pass  wide has a picture (2560 × 1080, brightness spread 42.48)",
+  "pass  reduced-motion has a picture (1600 × 900, brightness spread 42.75)",
+  "pass  the scene moves (13.90% of pixels)",
+  "pass  reduced motion holds still (0.00% of pixels)"
+ ],
+ "problems": []
+}

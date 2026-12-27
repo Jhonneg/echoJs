@@ -1,0 +1,56 @@
+{
+ "mode": "life",
+ "source": "Vite dev server, fresh headless Brave profile. No audio is used.",
+ "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2)",
+ "resizing": {
+  "objects": {
+   "Texture": 25,
+   "Framebuffer": 22,
+   "Renderbuffer": 8,
+   "Buffer": 54,
+   "Program": 14,
+   "VertexArray": 17
+  },
+  "after": {
+   "Texture": 25,
+   "Framebuffer": 22,
+   "Renderbuffer": 8,
+   "Buffer": 54,
+   "Program": 14,
+   "VertexArray": 17
+  },
+  "heapMB": [
+   8,
+   8.4
+  ],
+  "changed": 0
+ },
+ "contextLoss": {
+  "drawCallsAfter": 5160,
+  "changed": 0,
+  "objects": {
+   "Texture": 25,
+   "Framebuffer": 22,
+   "Renderbuffer": 8,
+   "Buffer": 54,
+   "Program": 14,
+   "VertexArray": 17
+  }
+ },
+ "reloadHeapMB": [
+  7.8,
+  13.3,
+  7.8,
+  13.3
+ ],
+ "notes": [
+  "pass  drawn by the NVIDIA card (ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2))",
+  "pass  five turns to portrait and back keep the same graphics objects ({\"Texture\":25,\"Framebuffer\":22,\"Renderbuffer\":8,\"Buffer\":54,\"Program\":14,\"VertexArray\":17})",
+  "pass  five turns do not grow memory (8.0 → 8.4 MB)",
+  "pass  the still frame looks the same after them (0.00% of pixels)",
+  "pass  it draws again after a lost context (5160 draw calls in 1.5 s)",
+  "pass  the still frame looks the same after it (0.00% of pixels)",
+  "pass  it opens again after other pages (heap 7.8, 13.3, 7.8, 13.3 MB)"
+ ],
+ "problems": []
+}

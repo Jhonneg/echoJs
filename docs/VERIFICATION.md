@@ -424,3 +424,9 @@ Run typecheck, lint, `npm test` (tests/voiceDetector.test.ts uses a reference Bl
 ## Single-frame dropouts
 
 Run `node --test tests/multisample.test.ts`, then after a build `node scripts/verify-dropouts.ts [standard|low|high] [landscape ...]`. It reads back about 300 frames per landscape at rest in headless Brave and fails if tiles vanish for one frame. Run it after changing `LandscapeCanvas`, `multisample.ts` or a scene's render passes. `ECHO_ANGLE=vulkan` switches the graphics backend and `ECHO_DIST` points at another build. The fault depends on the GPU, driver and timing, so a pass on other hardware proves little, and one short clean run doesn't rule it out. Redline ignores changes of up to three tiles, because its roadside details really do cross that much in one frame.
+
+## Neon City
+
+Run typecheck, lint, `npm test` and build, then `node scripts/verify-neon-city.ts <shots|life|music|speed> <output-dir>` with installed Brave (or ECHO_BROWSER). `shots` saves five sizes and settings and checks motion and reduced motion. `life` resizes, loses and restores the graphics context, and compares memory. `music` plays the generated song through the page and the real analysis, checks that hits, build and drops show, and estimates flashing against WCAG 2.3.1 frame by frame (about 50 seconds; `music-live` and `music-flash` run one half). `speed` alternates the city with today's Nocturne and takes about 70 seconds; run it with nothing else using the graphics card.
+
+After changing a billboard ad, run `node scripts/compare-neon-ads.ts <output-dir>` (about 5 seconds; needs python3 with Pillow and numpy). It draws every ad beside the approved demo's at rest, on a kick and after a drop, and fails if one moves less at rest than in the demo. Look at the sheets, because random stars and mountains make the numbers only a guide.

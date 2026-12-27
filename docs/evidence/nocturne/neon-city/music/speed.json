@@ -1,0 +1,164 @@
+{
+ "mode": "speed",
+ "source": "Vite dev server, fresh headless Brave profile. No audio is used.",
+ "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2)",
+ "note": "Headless and capped at the display rate, so the card may run below its full clock. Compare the two scenes with each other. High equals Standard at one device pixel per CSS pixel unless a scene does more for it.",
+ "speed": [
+  {
+   "scene": "city",
+   "quality": "standard",
+   "size": "1600 × 900",
+   "frames": 202,
+   "gpuMedianMs": 3.15,
+   "gpuP95Ms": 6.05,
+   "eachRunMedianMs": [
+    3.41,
+    2.52
+   ],
+   "intervalP50Ms": 16.7,
+   "intervalP95Ms": 16.7,
+   "scriptMedianMs": 0.7,
+   "drawCalls": 40,
+   "modelKB": 1515,
+   "disjointSkipped": 0
+  },
+  {
+   "scene": "nocturne",
+   "quality": "standard",
+   "size": "1600 × 900",
+   "frames": 202,
+   "gpuMedianMs": 4.82,
+   "gpuP95Ms": 5.16,
+   "eachRunMedianMs": [
+    4.84,
+    4.79
+   ],
+   "intervalP50Ms": 16.7,
+   "intervalP95Ms": 16.7,
+   "scriptMedianMs": 4.9,
+   "drawCalls": 266,
+   "modelKB": 3237,
+   "disjointSkipped": 0
+  },
+  {
+   "scene": "city",
+   "quality": "low",
+   "size": "1600 × 900",
+   "frames": 202,
+   "gpuMedianMs": 1.96,
+   "gpuP95Ms": 4.74,
+   "eachRunMedianMs": [
+    1.95,
+    2.66
+   ],
+   "intervalP50Ms": 16.7,
+   "intervalP95Ms": 16.8,
+   "scriptMedianMs": 0.8,
+   "drawCalls": 40,
+   "modelKB": 1515,
+   "disjointSkipped": 0
+  },
+  {
+   "scene": "nocturne",
+   "quality": "low",
+   "size": "1600 × 900",
+   "frames": 203,
+   "gpuMedianMs": 4.35,
+   "gpuP95Ms": 4.75,
+   "eachRunMedianMs": [
+    4.41,
+    4.26
+   ],
+   "intervalP50Ms": 16.7,
+   "intervalP95Ms": 16.7,
+   "scriptMedianMs": 4.8,
+   "drawCalls": 266,
+   "modelKB": 3237,
+   "disjointSkipped": 0
+  },
+  {
+   "scene": "city",
+   "quality": "high",
+   "size": "1600 × 900",
+   "frames": 202,
+   "gpuMedianMs": 3.84,
+   "gpuP95Ms": 6.75,
+   "eachRunMedianMs": [
+    3.83,
+    3.84
+   ],
+   "intervalP50Ms": 16.7,
+   "intervalP95Ms": 16.7,
+   "scriptMedianMs": 0.7,
+   "drawCalls": 40,
+   "modelKB": 1515,
+   "disjointSkipped": 0
+  },
+  {
+   "scene": "nocturne",
+   "quality": "high",
+   "size": "1600 × 900",
+   "frames": 202,
+   "gpuMedianMs": 4.87,
+   "gpuP95Ms": 6.22,
+   "eachRunMedianMs": [
+    4.88,
+    4.72
+   ],
+   "intervalP50Ms": 16.7,
+   "intervalP95Ms": 16.8,
+   "scriptMedianMs": 6.1,
+   "drawCalls": 266,
+   "modelKB": 3237,
+   "disjointSkipped": 0
+  },
+  {
+   "scene": "city",
+   "quality": "standard",
+   "size": "1920 × 1080",
+   "frames": 202,
+   "gpuMedianMs": 4,
+   "gpuP95Ms": 6.04,
+   "eachRunMedianMs": [
+    3.93,
+    4.08
+   ],
+   "intervalP50Ms": 16.7,
+   "intervalP95Ms": 16.7,
+   "scriptMedianMs": 0.6,
+   "drawCalls": 40,
+   "modelKB": 1515,
+   "disjointSkipped": 0
+  },
+  {
+   "scene": "nocturne",
+   "quality": "standard",
+   "size": "1920 × 1080",
+   "frames": 202,
+   "gpuMedianMs": 4.91,
+   "gpuP95Ms": 6.05,
+   "eachRunMedianMs": [
+    4.93,
+    4.58
+   ],
+   "intervalP50Ms": 16.7,
+   "intervalP95Ms": 16.7,
+   "scriptMedianMs": 4.4,
+   "drawCalls": 266,
+   "modelKB": 3237,
+   "disjointSkipped": 0
+  }
+ ],
+ "notes": [
+  "pass  drawn by the NVIDIA card (ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2))",
+  "1600 × 900 standard city     GPU 3.15 ms (p95 6.05; runs 3.41, 2.52), frame 16.7/16.7 ms, script 0.7 ms, 40 draws, models 1515 KB",
+  "1600 × 900 standard nocturne GPU 4.82 ms (p95 5.16; runs 4.84, 4.79), frame 16.7/16.7 ms, script 4.9 ms, 266 draws, models 3237 KB",
+  "1600 × 900 low      city     GPU 1.96 ms (p95 4.74; runs 1.95, 2.66), frame 16.7/16.8 ms, script 0.8 ms, 40 draws, models 1515 KB",
+  "1600 × 900 low      nocturne GPU 4.35 ms (p95 4.75; runs 4.41, 4.26), frame 16.7/16.7 ms, script 4.8 ms, 266 draws, models 3237 KB",
+  "1600 × 900 high     city     GPU 3.84 ms (p95 6.75; runs 3.83, 3.84), frame 16.7/16.7 ms, script 0.7 ms, 40 draws, models 1515 KB",
+  "1600 × 900 high     nocturne GPU 4.87 ms (p95 6.22; runs 4.88, 4.72), frame 16.7/16.8 ms, script 6.1 ms, 266 draws, models 3237 KB",
+  "1920 × 1080 standard city     GPU 4 ms (p95 6.04; runs 3.93, 4.08), frame 16.7/16.7 ms, script 0.6 ms, 40 draws, models 1515 KB",
+  "1920 × 1080 standard nocturne GPU 4.91 ms (p95 6.05; runs 4.93, 4.58), frame 16.7/16.7 ms, script 4.4 ms, 266 draws, models 3237 KB"
+ ],
+ "problems": []
+}

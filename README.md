@@ -110,7 +110,7 @@ Open the address Vite prints (normally <http://127.0.0.1:5173/>), choose a lands
 | `npm test` | Run the unit tests |
 | `npm run fixture` | Generate a synthetic test WAV (add `-- --long` for 45 seconds) |
 
-While the dev server runs, a development-only audio lab is at `/audio-lab.html`. It plays generated test signals through the analysis and shows its values, including an experimental estimate of whether a voice is singing. The lab is not part of the production build.
+While the dev server runs, a development-only audio lab is at `/audio-lab.html`. It plays generated test signals through the analysis and shows its values, including an experimental estimate of whether a voice is singing. The lab is not part of the production build. `/neon-city.html` shows the city planned to replace Nocturne's alley, with a generated test song and buttons for your own file or a shared tab.
 
 ## Project layout
 

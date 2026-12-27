@@ -1531,3 +1531,29 @@ Keep the silhouettes and music cues that distinguish each programme. On channel 
 ## 2026-12-25 — No Sleep TV gives each rhythm a visible place
 
 Channel 02 keeps the warehouse, DJ silhouette, crowd, speaker stacks and 16-beat rotation of level bars, diamonds and smiley. Loudness alone made the lights move together. The existing low, mid and high hit signals now drive separate gestures at the speakers and crowd, laser fans and truss respectively. Each crowd pose stores its hand positions so the glow sticks follow the dancers. Beams pass behind the DJ to keep the outline clear on the small screen. No change to the shared analyser, programme schedule or room lighting.
+
+## 2026-12-27 — Cloud whale uses volumetric clouds
+
+The owner compared two live cloud seas on their own machine and chose A, the raymarched volume, over the layered one. Both met the GPU limits on the GTX 1660 SUPER, so the choice rests on appearance. The cloud whale is still a trial. Lavender Peaks keeps its night scene in the picker until the owner decides otherwise.
+
+## 2026-12-27 — Scrap the cloud whale rework
+
+The owner tried the live cloud whale and didn't like it. Remove the stills, the cloud test and the preview, and keep the night scene in Lavender Peaks. This also ends the choice of volumetric clouds above. The full version remains on the local branch `cloud-whale` at `e416271`.
+
+## 2026-12-27 — Neon City computes its windows and lighting instead of baking them
+
+The Blender city is exported as plain geometry, and the windows, haze, sky, glow and wet roof are calculated in the browser from the concept's own formulas. Every window and sign can then follow the music on its own in NC02, edges stay sharp at any size, and the download is 1.4 MB. Baked light would match the concept's reflections more closely, but it would need a picture for each light group and couldn't react as freely.
+
+The scene draws its own final picture, because the glow needs light values brighter than the screen can show. Bright values are compressed before antialiasing, otherwise neon edges look jagged.
+
+## 2026-12-27 — Neon City gives each sound one job
+
+One small state (`src/scenes/neon-city/music.ts`) reads the shared analysis and the shaders draw from it, with no change to the analysis itself. Kicks, snares, hats and melody each own separate lights, so the city shows the arrangement and doesn't just get brighter. While music plays, LAIN and the tower edges wait darker than at rest, because their glow is otherwise too close to full brightness for a hit to show.
+
+The mid band also reports melody notes and kick clicks. Only hits at least half as strong as the strongest recent one change a billboard. On the test song that kept all 17 checked snares and ignored the rest.
+
+## 2026-12-27 — Neon City draws its billboards live
+
+The first version showed the ads as saved pictures, which lost the demo's animation. Each board now has its own small canvas, drawn about 30 times a second with the demo's own shapes, and keeps its old picture only while the next one slides over it. Video files would add downloads and couldn't follow the music.
+
+The canvases are uploaded without a colour space, and the shader converts the colours. Marked as sRGB, the same uploads raised the city's GPU median from about 1.8 ms to 8 ms. Without the mark it is about 2.8 ms.

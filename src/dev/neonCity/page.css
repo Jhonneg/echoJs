@@ -1,0 +1,12 @@
+html, body, #root { margin: 0; height: 100%; overflow: hidden; background: #0b0a1c; }
+.neon-controls { position: fixed; left: 12px; bottom: 12px; max-width: calc(100vw - 24px); box-sizing: border-box; padding: 6px 12px; border-radius: 10px; background: rgb(8 8 24 / .72); color: #dfe3f4; font: 13px/1.4 system-ui, sans-serif; }
+.neon-controls summary { cursor: pointer; }
+.neon-controls div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 6px; }
+.neon-controls p { margin: 6px 0 2px; color: #aeb5d4; }
+.neon-controls button, .neon-file { padding: 4px 10px; border: 1px solid #4b5080; border-radius: 6px; background: #1a1b3a; color: inherit; font: inherit; cursor: pointer; }
+.neon-controls button:disabled { opacity: .45; cursor: default; }
+.neon-controls label:not(.neon-file) { display: flex; align-items: center; gap: 6px; }
+.neon-controls input[type=range] { width: 90px; }
+.neon-file { display: inline-flex; align-items: center; min-height: 44px; box-sizing: border-box; }
+.neon-file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.neon-controls :focus-visible, .neon-file:focus-within { outline: 2px solid #7fe7ff; outline-offset: 2px; }

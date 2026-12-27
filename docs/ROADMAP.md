@@ -231,6 +231,15 @@ Owner explicitly approved forward travel during music, a sun driven by the numbe
 - Retain mouse movement while silent; reduced motion freezes camera travel/pointer. Reactivity scales travel and sun. Preserve other scenes and audio processing.
 - Implemented with test/build/browser evidence in PROGRESS. Owner visual/musical review remains pending; no subsequent milestone approved.
 
+## Nocturne — Neon City
+
+Proposed 2026-12-27. NC01 is built and accepted. NC02 is approved and built, awaiting owner review with their own music. NC03 and NC04 are not approved. The owner chose the [city with the dragon](evidence/nocturne/dragon/city-ads.mp4) to replace the alley. Stop for owner review after each step. No new dependencies or spending.
+
+- **NC01 Still city.** Build the skyline, billboards, sleeping dragon, wet roof, rain and umbrella figure live on a development page, with the current Nocturne untouched. Acceptance: side by side with the concept frame at 1600 × 900, a portrait view, download size, and GPU time compared with today's Nocturne on the same machine.
+- **NC02 Music.** Connect the lights to the existing analysis: kicks to LAIN and the tower edges, snares to the billboards, hats to rooftop rings and single windows, melody to window bars, build and drop to the climb and the outward roll. Acceptance: unit tests, a flash check, generated test music, then the owner's own music.
+- **NC03 Switch over.** Replace the alley in the app. Update the help text, landscape card and controls. Remove the manual lighting sliders, which name alley lights, and retire the alley's code, models and tests. Check Low, Standard and High, portrait, reduced motion and landscape switching.
+- **NC04 Dragon flight.** On a song's drop the dragon leaves its sign, flies through the city and returns. Show a short preview for approval before building it live.
+
 ## Nocturne — Industrial Crossing
 
 2026-11-27 asset-detail follow-up: owner approved one bounded pass for doors, vents, pipework/utility boxes, bridge construction, surface wear, curb drains and pavement seams. Implemented for owner review; current status and evidence are in PROGRESS. Preserve existing composition, lighting and music response. This is separate from NT16–NT22 and owner-skipped NT23 checks; no next phase is authorized.
