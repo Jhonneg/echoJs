@@ -6,6 +6,47 @@ On 2026-12-24 the 39 unpushed commits were regrouped into 13 with identical fina
 
 On 2026-12-27 the 21 unpushed commits were regrouped into 5 the same way, with the same files and updated hashes.
 
+## Delirium · Planet in the water, live build-up and drop — APPROVED BY OWNER — 2026-12-27
+
+[Video, 17 s with sound](evidence/delirium/planet/live/planet.mp4) · [Through the song](evidence/delirium/planet/live/song.jpg) · [In the app, playing a file](evidence/delirium/planet/live/app.jpg) · [Sizes and quality settings](evidence/delirium/planet/live/sizes.jpg)
+
+The owner approved building this straight into Delirium, without a storm or a separate page. As a song builds, the tide goes out and the wet sand shows the planet. On the drop a glowing wave rolls in, the planet fills the sky and meteors shower down. It stays while the song is loud ([details and timings](MOTION.md#delirium--the-planet-in-the-water-2026-12-27)).
+
+New files: `planet.ts` (when things happen) and `Spray.tsx` in `src/scenes/delirium/`, `tests/deliriumPlanet.test.ts` and `scripts/verify-delirium-planet.ts`. Changed: Delirium's scene, shaders, tide and environment, its water test, Options help, README and the picker picture.
+
+**The flash fix:** the first wave's foam flashed over 55% of a 10° view, against a limit of 25%. The fine foam now changes colour instead of brightness, and the test song reaches 14.3% ([figures](evidence/delirium/planet/live/flash.json)).
+
+**GPU time on the GTX 1660 SUPER:** within 0.06 ms of the version before, except while the wave rolls in ([all sizes](evidence/delirium/planet/live/speed.json)). No late frames.
+
+| During the wave | Before | Now |
+| --- | --- | --- |
+| 1600 × 900 Low | 0.60 ms | 0.72 ms |
+| 1600 × 900 Standard | 1.11 ms | 1.35 ms |
+| 1600 × 900 High | 1.13 ms | 1.98 ms |
+| 1920 × 1080 Standard | 1.98 ms | 2.29 ms |
+
+Passed: typecheck, lint, build, `npm test` (493 passed, plus the two known VC01 and VC01b misses), every mode of the new script, `verify-dropouts.ts` on Standard and Low, `verify-landscape-cards.ts`, and a production build playing the generated song without page errors or a frame over 25 ms.
+
+Not run by our checks: the owner's own music, tab sharing, a normal browser window and real phones.
+
+The owner tried it on 2026-12-27 and approved it. Nothing further is planned for Delirium. Giving single instruments their own response in the planet and bay was suggested, but is not approved.
+
+## Delirium · Planet in the water, second set of stills — REVIEWED BY OWNER — 2026-12-27
+
+[Calm](evidence/delirium/planet/round-2/calm.jpg) · [Build](evidence/delirium/planet/round-2/build.jpg) · [Drop](evidence/delirium/planet/round-2/drop.jpg) · [Drop, first set above and second below](evidence/delirium/planet/round-2/drop-before-after.jpg)
+
+The owner asked for a flatter arc, for a sense of immense scale, and a bolder drop.
+
+- **Arc:** close to the original's sweep, in the sky and in the wet sand. The planet now runs off both sides of the screen.
+- **Drop:** sharp bright bands, a large storm above the bay and thinner clouds in front of the planet.
+- **Wave (our own note):** foam down its face, spray off the crest, an uneven top, and it fades out at the headland.
+
+These are posed stills at 1600 × 900, rendered by Delirium's own scene with changed shaders. The app still shows today's Delirium. The changes are in [source.patch](evidence/delirium/planet/round-2/source.patch), made against `e7f0d50`. It is concept code: it fixes the scene to one of three poses.
+
+Not checked: motion, music, GPU time, portrait, Low quality, reduced motion.
+
+Next action is the owner's review. After that, a short clip of the build and drop with generated music. Neither the clip nor a live version is approved.
+
 ## Nocturne · NC04 the neon dragon flies in the app — BUILT, AWAITING OWNER REVIEW — 2026-12-27
 
 [Video of the live scene, 15 s with sound](evidence/nocturne/dragon-flight/live/dragon-flight.mp4) · [The close pass](evidence/nocturne/dragon-flight/live/close-pass.jpg) · [Portrait](evidence/nocturne/dragon-flight/live/portrait.jpg) · [Flight measurements](evidence/nocturne/dragon-flight/live/dragon.json)
@@ -85,7 +126,7 @@ Not run: the owner's own music, tab sharing, a normal browser window, real phone
 
 The dragon's flight came next; see NC04 above.
 
-## Delirium · Planet in the water, three stills — REVIEWED, PAUSED BY OWNER — 2026-12-27
+## Delirium · Planet in the water, three stills — REVIEWED BY OWNER — 2026-12-27
 
 [Calm](evidence/delirium/planet/calm.jpg) · [Build](evidence/delirium/planet/build.jpg) · [Drop](evidence/delirium/planet/drop.jpg)
 

@@ -2,14 +2,16 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type
 import { useFrame, useLoader, useThree } from '@react-three/fiber'
 import { BackSide, DoubleSide, LinearMipmapLinearFilter, Matrix4, Mesh, PerspectiveCamera, ShaderMaterial, WebGLRenderTarget } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import type { MusicFeatureReader } from '../../audio/musicFeatures'
+import { musicFeaturesFresh, type MusicFeatureReader } from '../../audio/musicFeatures'
 import { createBayLights, updateBayLights } from './lighting'
 import { LandscapeCanvas } from '../../engine/LandscapeCanvas'
 import type { GraphicsQuality } from '../../engine/quality'
 import { cloudNoise, eyeHeight, framing, horizon, seaBed, writeCloudDrift } from './environment'
 import { createBayView, updateBayView, type Aim } from './cameraMotion'
+import { createBayStory, resetBayStory, updateBayStory } from './planet'
 import { palmVertex } from './palmWind'
 import { cityVertex, cityFragment, solidVertex, skyFragment, stoneFragment } from './shaders'
+import { Spray } from './Spray'
 import { tideVertex, tideFragment } from './tide'
 import './delirium.css'
 
@@ -27,6 +29,7 @@ type Props = { quality: GraphicsQuality, musicFeatures: MusicFeatureReader, reac
 function Bay({ reduced, quality, aim, musicFeatures, reactivity }: Props & { reduced: boolean, aim: RefObject<Aim> }) {
   const low = quality === 'low'
   const lights = useMemo(() => createBayLights(), [])
+  const story = useMemo(() => createBayStory(), [])
   const [harbour, coast] = useLoader(GLTFLoader, [modelPath+'harbour.glb', modelPath+'coast.glb'])
   const { width, height } = useThree(state => state.size)
   const aspect = width / height
@@ -71,7 +74,11 @@ function Bay({ reduced, quality, aim, musicFeatures, reactivity }: Props & { red
     const { x, y } = view.current
     if (!reduced) elapsed.current += Math.min(delta, .05)
     const time = reduced ? 0 : elapsed.current
-    updateBayLights(lights, musicFeatures.read(), performance.now() / 1000, delta, reactivity, reduced)
+    const features = musicFeatures.read(), now = performance.now() / 1000
+    updateBayLights(lights, features, now, delta, reactivity, reduced)
+    // Reduced motion draws on demand, so a fade would stop half way.
+    if (reduced) resetBayStory(story)
+    else updateBayStory(story, lights.sky.structure, musicFeaturesFresh(features, now), now, delta, reactivity)
     writeCloudDrift(cloudDrift, time)
     if (water.current) water.current.uniforms.time.value = time
     if (sand.current) sand.current.uniforms.time.value = time
@@ -115,7 +122,7 @@ function Bay({ reduced, quality, aim, musicFeatures, reactivity }: Props & { red
       <shaderMaterial side={BackSide} vertexShader={solidVertex} fragmentShader={skyFragment}
         uniforms={{ volume: { value: volume }, cloudDrift: { value: cloudDrift }, arcLight: { value: lights.arc },
           atmosphere: { value: lights.atmosphere }, skyScale: { value: skyScale },
-          streaks: { value: lights.sky.points } }} />
+          streaks: { value: lights.sky.points }, bay: { value: story.bay } }} />
     </mesh>
     <mesh geometry={(harbour.nodes.Harbour as Mesh).geometry} position={[cityX, 0, -265]} scale={cityScale}>
       <shaderMaterial vertexShader={cityVertex} fragmentShader={cityFragment}
@@ -128,13 +135,14 @@ function Bay({ reduced, quality, aim, musicFeatures, reactivity }: Props & { red
         scale={onCape ? coastScale : 1} position={onCape ? [coastX, 0, -40*(1-coastScale)] : [0,0,0]}>
         <shaderMaterial ref={isPalm ? palms : undefined} side={DoubleSide}
           vertexShader={isPalm ? palmVertex : solidVertex} fragmentShader={stoneFragment}
-          uniforms={{ distanceBand: { value: band }, ...(isPalm && { windTime: { value: -1 } }) }} />
+          uniforms={{ distanceBand: { value: band }, bay: { value: story.bay }, ...(isPalm && { windTime: { value: -1 } }) }} />
       </mesh>
     })}
+    <Spray wave={story.wave} bay={story.bay} clock={elapsed} low={low} />
     {[false,true].map(beach =>
       <mesh key={String(beach)} name={beach ? 'Sand' : 'Water'} geometry={bed} layers-mask={2}>
         <shaderMaterial ref={beach ? sand : water} vertexShader={tideVertex} fragmentShader={tideFragment}
-          uniforms={{ time: { value: 0 }, beach: { value: beach }, volume: { value: volume },
+          uniforms={{ bay: { value: story.bay }, wave: { value: story.wave }, time: { value: 0 }, beach: { value: beach }, volume: { value: volume },
             bands: { value: lights.levels }, skyScale: { value: skyScale }, streaks: { value: lights.sky.points },
             reflection: { value: mirror.target.texture }, mirrorView: { value: mirror.transform } }} />
       </mesh>)}

@@ -269,6 +269,44 @@ Stop for owner review after each step:
 - **SI04 The other places,** one at a time: The Abyss, Glacialis, then Vesper. Vesper is the likeliest to be too slow, because it flies through clouds.
 - **SI05 Switch over** in the app, with help text, landscape card, Low quality, portrait and reduced motion.
 
+## Crimson Horizon — The Sun Pulls the Ground Apart
+
+Proposed and saved for later at the owner's request on 2026-12-27. Nothing is built and no step is approved.
+
+**Idea:** the eclipse stays and the valley becomes the event. On a drop the moon slides off the sun, and huge slabs of the valley floor tear loose along the glowing veins and rise towards it.
+
+**Why:** nothing in today's valley shows how big it is. The drop changes the light but not the picture, and the soft mountains look like satin.
+
+| Music | What happens |
+|---|---|
+| Calm | Total eclipse over a dark, unbroken valley, with only the crests and veins faintly lit |
+| Kicks | Light runs along the veins towards the sun |
+| Treble | Grit and sparks jump off the ground and drift upwards, replacing today's embers |
+| Build-up | Pebbles lift, then boulders. The veins widen into glowing cracks while the sky darkens |
+| Drop | The moon slides aside, rose-gold light races down the valley, and the slabs break free with molten undersides and long shadows |
+| Loud section | The sun stays a thick crescent and the view flies between the floating slabs. They dip on each kick, and the mids light their undersides in groups |
+| Settling down | The slabs sink back into place, the cracks cool and the eclipse returns |
+
+**Change:** a sun about twice as wide and lower, with real terrain peaks crossing its edge. Darker, sharper mountains, lit only on the crests until the drop. Remove the extra floor lines.
+
+**Keep:** the plasma surface, veins, constellations, crimson palette, mouse movement and constant flight speed.
+
+**Turned down by the owner:** a line of small travellers with lanterns walking towards the sun. No travellers.
+
+**Watch for:**
+
+- The owner had earlier terrain movement removed. That was the surface rippling; here the ground stays rigid and only breaks at big moments, but check this first.
+- The slabs must not look like asteroids, which Starsector already has. Give them flat tops and visible gaps below.
+- Bright edges rushing past can break the flash limit, as Nocturne's dragon did. Keep the slabs to the sides and fade their glow as they pass close.
+- The ridge removed on 2026-11-27 looked stuck to the sun, so nothing in front of the sun may travel with the camera.
+
+Stop for owner review after each step:
+
+- **CH01 Stills.** The calm valley and the moment after the drop, from the same viewpoint.
+- **CH02 Clip.** One build-up, drop and settling, with generated music.
+- **CH03 Live.** On a development page, with today's Crimson Horizon untouched. Compare GPU time with today's on the same machine and measure flashing.
+- **CH04 Switch over** in the app, with help text, landscape card, Low quality, portrait and reduced motion.
+
 ## Nocturne — Industrial Crossing
 
 2026-11-27 asset-detail follow-up: owner approved one bounded pass for doors, vents, pipework/utility boxes, bridge construction, surface wear, curb drains and pavement seams. Implemented for owner review; current status and evidence are in PROGRESS. Preserve existing composition, lighting and music response. This is separate from NT16–NT22 and owner-skipped NT23 checks; no next phase is authorized.

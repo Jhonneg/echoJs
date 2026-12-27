@@ -69,6 +69,7 @@ void main() {
   float crown = smoothstep(.66, 1., wall.y);
   // Roll off overlapping highlights above the existing window colour.
   // Adding any band can only brighten the skyline.
+  colour *= .5 + .3*step(.55,hash(vec2(seed,7.))) + .35*cityLights.y;
   vec3 knee = max(colour, .70);
   colour += cityLights.x * vec3(.83,.14,.29) * quay;
   colour += tint * (.78 * windows + .07 * rooms);
@@ -92,6 +93,7 @@ export const stoneFragment = /* glsl */ `
 varying vec3 world;
 varying vec3 face;
 uniform float distanceBand;
+uniform vec3 bay;
 void main() {
   if (cameraPosition.y < 0. && world.y < 0.) discard;
   vec3 n = normalize(face);
@@ -103,7 +105,9 @@ void main() {
   rock += vec3(.18,.04,.085)*warmth*range;
   rock += (.032+.067*range)*vec3(.72,.41,1.)*(light+.36*rim);
   vec3 haze = mix(vec3(.41,.32,.9),vec3(1.,.54,.84),warmth);
-  rock = mix(rock,haze,exp(-max(0.,world.y)/9.)*(.44+.43*range));
+  rock *= mix(.42,.6,range);
+  haze = mix(haze, vec3(.36,.3,1.), .6*bay.x);
+  rock = mix(rock,haze,exp(-max(0.,world.y)/6.)*(.2+.5*range));
   if (distanceBand < 0.) {
     rock = vec3(.038,.031,.115) + vec3(.12,.051,.155)*(light*.74+rim*.34);
     rock += vec3(.32,.15,.27)*light*rim;
@@ -125,15 +129,49 @@ varying vec3 world;
 uniform highp sampler3D volume;
 uniform vec3 cloudDrift[4];
 uniform vec2 arcLight;
+uniform vec3 bay;
 uniform vec3 atmosphere;
 ${streakProjection}
 ${noise}
-float field(vec3 p) {
+// Where the bank is too thin to show, stop before the finer detail that
+// could not lift it above the threshold.
+float field(vec3 p, float least) {
   vec3 q = p/64.;
-  return texture(volume,q      + cloudDrift[0]).r*.49
-       + texture(volume,q*2.13 + cloudDrift[1]).r*.27
-       + texture(volume,q*4.39 + cloudDrift[2]).r*.155
-       + texture(volume,q*9.14 + cloudDrift[3]).r*.085;
+  float f = texture(volume,q      + cloudDrift[0]).r*.49
+          + texture(volume,q*2.13 + cloudDrift[1]).r*.27;
+  if (f + .24 < least) return 0.;
+  f += texture(volume,q*4.39 + cloudDrift[2]).r*.155;
+  if (f + .085 < least) return 0.;
+  return f + texture(volume,q*9.14 + cloudDrift[3]).r*.085;
+}
+// A huge world, seen from close by. Only its upper cap clears the horizon.
+// Its weather borrows slow components of the cloud drift, matched to each
+// layer's scale so they travel together. They wrap where the volume repeats.
+vec3 surface(vec2 p, bool mirror) {
+  vec3 n = vec3(p, sqrt(max(0.,1.-dot(p,p))));
+  vec3 axis = normalize(vec3(-.10,.94,-.33));
+  vec3 side = normalize(cross(axis,vec3(0.,0.,1.)));
+  float lon = dot(n,side), lat = dot(n,axis);
+  // Seen this close, the bands need fine detail to look far away.
+  vec3 q = vec3(lon*26.,lat*120.,3.1);
+  vec3 w = q/64.;
+  float warp = texture(volume,w - vec3(cloudDrift[0].y,0.,0.)).r*.6
+             + texture(volume,w*2.13 - vec3(cloudDrift[1].y,0.,0.)).r*.4 - .5;
+  w = (q*vec3(3.1,3.4,1.) + warp*5.)/64.;
+  float curl = texture(volume,w + vec3(cloudDrift[0].x,0.,0.)).r - .5;
+  // The water blurs anything finer.
+  if (!mirror) {
+    curl = curl*.56 + (texture(volume,w*2.13 + vec3(cloudDrift[1].x,0.,0.)).r-.5)*.29
+         + (texture(volume,w*5.1 + vec3(cloudDrift[2].x,0.,0.)).r-.5)*.20;
+  } else curl *= .7;
+  float y = lat*190. + warp*3.4 + curl*1.8;
+  float bands = .5+.34*sin(y)+.24*sin(y*.43+1.7);
+  float thin = sin(y*4.3+curl*5.);
+  float t = clamp(bands+.10*thin+.42*curl,0.,1.);
+  vec3 c = mix(vec3(.05,.03,.27),vec3(.30,.10,.70),smoothstep(.05,.45,t));
+  c = mix(c,vec3(.96,.22,.70),smoothstep(.45,.75,t));
+  c = mix(c,vec3(1.,.70,.90),smoothstep(.76,1.,t));
+  return c;
 }
 void main() {
   vec3 ray = normalize(world-cameraPosition);
@@ -152,19 +190,39 @@ void main() {
   float key = hash(floor(stars));
   float spark = length(fract(stars)-.5);
   colour += vec3(.54,.64,1.)*exp(-spark*spark*73.)*smoothstep(.957,1.,key)*.43;
-  float arc = abs(dot(normalize(world),normalize(vec3(-.135,1.,.59)))+.185);
+  bool mirror = cameraPosition.y < 0.;
+  // The water holds its own, nearer planet. Its rim fits inside the bay.
+  vec2 centre = mirror ? vec2(.10,-2.19) : vec2(.62,-4.79);
+  float radius = mirror ? 2.4 : 5.2;
+  vec2 disc = (ray.xy/-ray.z-centre)/radius;
+  float edge = (length(disc)-1.)*radius;
+  float shown = mirror ? bay.y : bay.x;
+  // Light spreads down from the rim until the whole world shows.
+  float spread = smoothstep(0.,1.,2.4*shown + min(edge,0.)*(mirror ? 6. : 3.4)*(1.-shown));
+  float body = shown*(2.-shown)*spread*smoothstep(.002,-.002,edge);
+  if (body > .002) {
+    vec3 land = surface(disc,mirror);
+    float limb = exp(edge*(mirror ? 9. : 7.));
+    land *= .82+.38*limb;
+    land = mix(land,vec3(.30,.42,1.),.6*exp(edge*34.));
+    land = mix(land,vec3(1.,.42,.76),exp(-max(0.,h)*(mirror?30.:19.))*.7);
+    colour = mix(colour,land,body*.94);
+  }
+  float arc = abs(edge)*.85;
+  // Ease the line off over the lit planet so the rim keeps its colour.
+  float arcGain = (mirror ? .25+.9*shown : 1.) * (1. - .3*body);
   // Widen the luminous line around its fixed centre. The slower violet
   // halo stays behind the clouds, even when both responses peak.
   // Exponential width is the reciprocal of falloff. Boost only the
   // bass-driven change in width by 50%, preserving the resting line.
-  vec2 rest = vec2(77., 155.);
-  vec2 change = vec2(27., 76.) * arcLight.x;
+  vec2 rest = vec2(58., 112.);
+  vec2 change = vec2(12., 24.) * arcLight.x;
   vec2 falloff = (rest - change) / (1. + .5 * change / rest);
   float glow = arcLight.y;
   vec3 halo = vec3(.095,.054,.75) + glow * vec3(.15,.085,.19);
-  colour += halo * exp(-arc * (19. - 4. * glow));
-  colour += vec3(.13,.28,1.) * exp(-arc * falloff.x);
-  colour += vec3(.59,.63,.91) * exp(-arc * falloff.y);
+  colour += arcGain * halo * exp(-arc * (edge > 0. ? 14. - 4. * glow : 21.));
+  colour += arcGain * vec3(.13,.28,1.) * exp(-arc * falloff.x);
+  colour += arcGain * vec3(.59,.63,.91) * exp(-arc * falloff.y);
   for (int i=0;i<5;i++) {
     float k = float(i);
     vec2 d = ray.xy-vec2(-.47+.255*k+.053*sin(k*4.),.398+.062*sin(2.13*k));
@@ -193,7 +251,9 @@ void main() {
                          + vec3(.45,.26,1.) * glow);
     }
   }
-  if (h < .44 && h > 0.) {
+  // The planet shines through a thinner bank, clear above the lower sky.
+  float veil = mix(.72, mirror ? .05 : .46*(1.-smoothstep(.12,.27,h)), shown);
+  if (h < .44 && h > 0. && veil > .004) {
     float through = 1.;
     vec3 cloud = vec3(0.);
     for (int i=0;i<16;i++) {
@@ -203,10 +263,13 @@ void main() {
       if (shape < -.55) continue;
       vec3 q = p*vec3(.017,.034,.019);
       q.y -= q.x*.28;
-      float density = field(q) + shape*.165 - .602;
-      float opacity = smoothstep(0.,.22,density)*.64;
+      float least = .602 - shape*.165;
+      float density = field(q,least) - least;
+      if (density <= 0.) continue;
+      float opacity = smoothstep(0.,.17,density)*veil;
       float lit = smoothstep(-.68,.77,band + .28 - density*3.2);
-      vec3 tint = mix(vec3(.19,.081,.57),vec3(1.,.28,.67),lit);
+      vec3 tint = mix(vec3(.10,.035,.36),vec3(1.,.24,.62),smoothstep(.08,.95,lit));
+      tint = mix(tint,mix(vec3(.16,.05,.42),vec3(1.,.34,.74),lit),shown);
       tint += vec3(.22,.19,.19)*smoothstep(.65,1.,lit);
       tint = mix(tint,vec3(1.,.59,.8),1.-smoothstep(.04,.155,h));
       // Warm light reaches the underside. Pick out the sunlit folds and
@@ -217,6 +280,7 @@ void main() {
       tint += atmosphere.z * wisp * vec3(-.24,.06,.36);
       cloud += tint*opacity*through;
       through *= 1.-opacity;
+      if (through < .015) break;
     }
     colour = colour*through+cloud;
   }

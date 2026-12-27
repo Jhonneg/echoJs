@@ -242,6 +242,25 @@ Fresh low hit (not reduced, Reactivity > 0): kick = max(kick, min(1, 2·strength
 
 One sine wave. Agitation = Reactivity × (0.2·sound + 0.8·energy + 0.6·charge + 0.8·storm), limited to 0–1 and eased twice (0.6 s each up; 1.2 s then 0.6 s down). Height = the calm ±0.06 units × (1 + 6·agitation), up to ±0.42. Speed = 1 + 2.4·agitation on the hover's own clock, so a full cycle goes from 9 s down to 2.6 s. The yaw sway and the 3% playback lift are unchanged. Silence, a paused float and Reactivity 0 keep the calm hover; reduced motion holds still.
 
+## Delirium — the planet in the water (2026-12-27)
+
+The arc is the rim of a huge planet.
+
+| Music | Response |
+| --- | --- |
+| Playing | The water shows a faint planet that the sky doesn't |
+| Build-up, or 2.5 s without bass once the song has had some | The tide goes out and the wet sand shows the planet clearly |
+| Drop | A glowing wave rolls in for 3.2 s while the planet appears in the sky and meteors shower down |
+| Loud section | The planet stays |
+| Quieter for 1.2 s | The planet fades back into the reflection, at the earliest 8 s after the drop |
+| No drop | After 20 s of a loud section, and 45 s into the song, the planet rises slowly without a wave. It stays up to 45 s, then rests at least 45 s |
+
+Waves come at most every 30 s, or every 60 s while a drop still holds the planet up. A drop in between still raises the planet or keeps it there. Pausing, silence and Reactivity 0 return the bay to rest. Reduced motion always shows the resting bay.
+
+To keep flashing under the limit, the wave's fine foam varies between cyan and lilac of equal brightness, not between light and dark.
+
+The arc, city, clouds, foam and meteors keep their earlier responses.
+
 ## Dead Air (2026-12-24)
 
 | Music | On screen | In the room |

@@ -1,0 +1,80 @@
+{
+ "mode": "life",
+ "source": "Production build of a throwaway copy, fresh headless Brave profiles. Generated audio only, analysed by the app and stepped frame by frame.",
+ "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2)",
+ "rounds": [
+  {
+   "live": {
+    "Texture": 6,
+    "Framebuffer": 5,
+    "Renderbuffer": 3,
+    "Buffer": 27,
+    "Program": 9,
+    "VertexArray": 17
+   },
+   "contexts": 1,
+   "heapMB": 14.2
+  },
+  {
+   "live": {
+    "Texture": 6,
+    "Framebuffer": 5,
+    "Renderbuffer": 3,
+    "Buffer": 23,
+    "Program": 9,
+    "VertexArray": 17
+   },
+   "contexts": 1,
+   "heapMB": 14.5
+  },
+  {
+   "live": {
+    "Texture": 6,
+    "Framebuffer": 5,
+    "Renderbuffer": 3,
+    "Buffer": 23,
+    "Program": 9,
+    "VertexArray": 17
+   },
+   "contexts": 1,
+   "heapMB": 14.8
+  },
+  {
+   "live": {
+    "Texture": 6,
+    "Framebuffer": 5,
+    "Renderbuffer": 3,
+    "Buffer": 23,
+    "Program": 9,
+    "VertexArray": 17
+   },
+   "contexts": 1,
+   "heapMB": 14.9
+  },
+  {
+   "live": {
+    "Texture": 6,
+    "Framebuffer": 5,
+    "Renderbuffer": 3,
+    "Buffer": 23,
+    "Program": 9,
+    "VertexArray": 17
+   },
+   "contexts": 1,
+   "heapMB": 15.2
+  }
+ ],
+ "tookSeconds": 9,
+ "checks": [
+  "pass  drawn by the graphics card (ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2, OpenGL ES 3.2))",
+  "pass  draws at 844 × 390 (brightness spread 56.8)",
+  "pass  draws at 390 × 844 (brightness spread 58.5)",
+  "pass  draws at 2560 × 1080 (brightness spread 56.73)",
+  "pass  draws at 1600 × 900 (brightness spread 57.09)",
+  "pass  the picture returns after resizing (0.00% of pixels differ)",
+  "pass  the picture returns after a lost graphics context (0.00% of pixels differ)",
+  "pass  opening it five times leaves nothing behind (contexts 1, 1, 1, 1, 1; objects 67, 63, 63, 63, 63)",
+  "pass  memory settles (14.2 MB, 14.5 MB, 14.8 MB, 14.9 MB, 15.2 MB)"
+ ],
+ "problems": []
+}

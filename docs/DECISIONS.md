@@ -1575,3 +1575,9 @@ The owner then approved deleting the alley's code, models, tests and scripts (14
 The preview's solid scales flashed too much as they rushed past. Softer shading brought a solid dragon to about 20%. The owner then asked for neon, which is brighter and needed its own fix: only details that cross the body flicker, so those fade with speed and closeness, and the tubes along the body stay lit. Removing the crest also passed, but the dragon then looked like a cable, so the crest cools to crimson instead.
 
 The flying dragon is a separate file from the city, so the city appears first and still works if the dragon fails to load.
+
+## 2026-12-27 — Delirium's planet goes live without a storm
+
+The owner skipped the clip and chose to build the planet, tide and wave directly in Delirium, without the large storm from the second stills and without a separate page.
+
+Many songs cut the bass before a drop and show no build-up in the analysis, as Nocturne's dragon found. So a stretch without bass also draws the tide out, and a song without drops still gets a slow visit from the planet. Waves are kept rare so they stay special.

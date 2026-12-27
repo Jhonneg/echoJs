@@ -3,6 +3,8 @@ import { BufferAttribute, BufferGeometry, Data3DTexture, LinearFilter, RedFormat
 export const eyeHeight = 2.6
 export const horizon = .655
 export const beachSlope = .068
+// Distance from the eye to the undisturbed waterline, straight ahead.
+export const waterline = 11.6
 
 // The Blender harbour and palm crowns are framed around the two outer thirds.
 // Move the two groups closer to the centre of a narrow view, keeping their
