@@ -8,6 +8,14 @@ On 2026-12-27 the 21 unpushed commits were regrouped into 5 the same way, with t
 
 Unused files were also removed on 2026-12-27 with the owner's approval: the 20 raw `trace.json` recordings in `docs/evidence/nocturne/nt13-refinement` (592 MB; its pictures, videos and results stay), an unused Delirium picture (`neon-shores.webp`) and an unlinked Lavender Peaks concept picture. All can be recovered from commit `f68263b`.
 
+## README · Brought up to date, with a moving preview of every landscape — 2026-12-28
+
+The owner asked for the README to show the project as it is now, videos included. Every landscape now has a six-second preview in `docs/videos/`, linked to its full clip. [Lavender Peaks](videos/lavender-peaks.mp4) and [Redline](videos/redline.mp4) had no current clip, so both were recorded from the production build in headless Brave with a generated song, at a steady 60 fps. The other six previews are cut from existing clips.
+
+- The two videos embedded before showed Nocturne's deleted alley and Crimson Horizon's old valley, so they were removed. They remain in the README's history.
+- GitHub does not play MP4 files stored in a repository, only ones uploaded through its website. The previews are therefore animated WebP pictures.
+- Checked: the previews play in Brave and all local documentation links work. Not checked: the page on GitHub, which needs a push.
+
 ## Lavender Peaks · Pale daytime remake, live in the app — AWAITING OWNER REVIEW — 2026-12-28
 
 [Six moments in the app](evidence/lavender-peaks/sunlit-pass/live/moments.jpg) · [An ordinary stretch, livelier](evidence/lavender-peaks/sunlit-pass/live/between.jpg) · [What responds to what](MOTION.md#lavender-peaks--the-petals-become-a-curtain-2026-12-28) · [Stills it follows](evidence/lavender-peaks/sunlit-pass/README.md)

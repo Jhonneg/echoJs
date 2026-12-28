@@ -3,48 +3,33 @@
 
 # ECHO
 
-ECHO is a music visualizer that runs entirely in your browser. You play a song, and the whole window becomes a hand-crafted world that moves with it. Bass swells the sun, melodies light up the mountains, a build-up gathers tension, and the drop releases it across the whole scene.
+ECHO is a music visualizer that runs entirely in your browser. You play a song, and the whole window becomes a hand-crafted world that moves with it. A kick runs light up a city's towers, a melody glows inside the clouds, a build-up gathers tension, and the drop releases it across the whole scene.
 
 There is nothing to sign up for and no server. Your audio is analysed on your own machine and is never recorded, uploaded or stored.
 
-![Bloom: a monolith over a still lake, under aurora curtains](docs/images/bloom.jpg)
-
 ## Landscapes
 
-Pick a landscape from the toolbar at the bottom of the screen. You can switch while music plays without interrupting it. All eight landscapes respond to music.
+There are eight landscapes, and all of them respond to music. The previews below show the real scenes reacting to generated music. They play without sound. Click one to get the full clip as an MP4 file (Bloom's and Dead Air's clips are silent).
 
-In [Delirium](docs/evidence/delirium/shore/bay.mp4), clouds drift past a neon arc, palms sway and waves leave a sheen on the sand. The [arc pulses with the bass](docs/evidence/delirium/arc/bass.mp4) and its violet glow builds through louder passages. Bass lights the waterfront, mids brighten groups of windows and treble traces the towers in cool light. The [bay reflects all three](docs/evidence/delirium/lights/harbour.mp4). Bass brightens the [blue-violet foam](docs/evidence/delirium/bioluminescence/foam.mp4) and treble scatters tiny sparks through the wash. The arc is the rim of a huge planet. As a song builds, the tide goes out and the planet shows in the wet sand. On the drop a glowing wave rolls in and the planet appears in the sky.
-
-Over longer notes, [light spreads through the clouds](docs/evidence/delirium/atmosphere/sky.mp4). Bass warms the horizon, mids pick out rose-gold edges and treble turns the high wisps violet. Treble hits send thin streaks across the sky. They brighten and fall more often during a build-up, then [shower over the bay on a drop](docs/evidence/delirium/streaks/shower.mp4). [Meteor reflections](docs/evidence/delirium/bioluminescence/bay.mp4) break into streaks of light on the moving water. Move the mouse to [shift the view across the beach](docs/evidence/delirium/camera/parallax.mp4).
-
-[Dead Air](docs/evidence/dead-air/shows/shows.mp4) is one old television in a dark room, with a cat watching. It shows static until a song starts, then tunes in to [thirteen programmes](docs/evidence/dead-air/shows/shows.jpg) that play along. There is a rave, a DJ, a news reporter live from the street, two arcade games, a cola commercial, the deep sea, a weather forecast, a late-night cartoon and more. A header names each channel. Bass moves the biggest thing on screen, mids move people, shapes and colours, and treble adds sparks, rain and bubbles. The channel changes with the song and a build-up breaks up the reception. On a drop the programme [leaves the screen in its own way](docs/evidence/dead-air/shows/drops.jpg): lasers sweep the walls, the room fills with water, headlines circle the room. Whatever is on lights the room and shines in the floorboards. Click the television to change the channel yourself.
-
-| | |
+| [![Nocturne, a short moving preview](docs/videos/nocturne.webp)](docs/evidence/nocturne/dragon-flight/live/dragon-flight.mp4) | [![Bloom, a short moving preview](docs/videos/bloom.webp)](docs/evidence/bloom/hover/hover.mp4) |
 |---|---|
-| ![Bloom](docs/images/bloom.jpg) | ![Nocturne](docs/images/nocturne.jpg) |
-| **Bloom.** A cracked monolith with a glowing seam floats over a mirror-still lake. Snow-capped ranges rise behind it under green and pink aurora, with glowing rivers in the valleys. Bass fills the sky with aurora light and low hits ripple the lake. A build-up quickens the aurora, darkens the sky and lifts the mist, and the drop breaks into an aurora storm over the land and the lake. The bigger the song gets, the higher, lower and faster the monolith hovers. | **Nocturne.** A neon city in the rain, seen from a rooftop where someone waits under an umbrella. Kicks run light up the towers and down the pink Lain sign. Snares change the Japanese billboards, which advertise ECHO's other landscapes and a cola. Hats turn the rooftop rings and light single rooms, and the melody moves whole floors of windows. A build-up climbs every tower. On a drop a ring of light rolls out to the horizon and the billboards burst into life. Once or twice in a song, a drop wakes the neon dragon on the tallest tower, and it flies through the city and back into its sign. |
-| ![Lavender Peaks](docs/images/lavender-day.jpg) | ![Crimson Horizon](docs/images/crimson-horizon.jpg) |
-| **Lavender Peaks.** A pale morning above a sea of clouds, with a snowy mountain on one side and the sun on the other. Petals ride the wind all song long, more of them the louder it gets. Kicks send waves through the lavender and the clouds, and melody notes glow inside the clouds. In a build-up warm light climbs the mountain and the first petals lift. On a big drop a gust tears thousands loose. They stream over the clouds, climb the mountain and open into a curtain of silk above the sun, then drift down when the song settles. Smaller drops bring a gust and a burst of petals. | **Crimson Horizon.** A straight flight through a dark mountain valley towards an eclipsed sun that beats with the bass. Kicks send light along the cracks in the ground, and every few beats the stars trace another constellation. A build-up darkens the sky, widens the cracks and lifts stones off the floor. On a drop the sun catches fire from its rim inward, light races down the valley and the ground breaks into huge slabs with molten undersides. You fly between them while the song stays loud. When it calms down they sink back into place and the sun goes dark. |
-| **Starsector.** The view from an interceptor's cockpit, flying between four destinations: Aurelia, Vesper, Glacialis and The Abyss. Fast rhythms send debris and star trails rushing past, and the dashboard meters follow the music. A build-up charges the hyperdrive, and a big enough drop launches a jump through a tunnel in the colours of the places at each end. Bass hits set off lightning on Aurelia, flashes in Vesper’s nebula, arcs between Glacialis’s crystals and flares around the black hole. In calm music you may catch a rare sight: a passing freighter, a newborn star, a comet breaking apart or a wreck falling into the black hole. | **Redline.** A chase view behind a wedge-shaped sports car on an endless drive at sunset, through golden plains, sandstone mesas, a lake causeway and a pine pass. The car speeds up with the intensity of the music. Bass lights the horizon and expands the sun, kicks dip the car and fire the exhausts, and a drop kicks in turbo, a rear wing and taillight trails. Over a long song the sun sinks into dusk and the headlights come on. You can choose the car's paint. |
+| **1. Nocturne.** A neon city in the rain, seen from a rooftop where someone waits under an umbrella. Kicks run light up the towers, snares change the billboards, and the melody moves whole floors of windows. On a drop a ring of light rolls out to the horizon. Once or twice in a song, the neon dragon on the tallest tower wakes, flies through the city and returns to its sign. | **2. Bloom.** A cracked monolith floats over a mirror-still lake, with snowy ranges and glowing rivers behind it. Bass fills the sky with green and pink aurora, and low hits ripple the lake. A build-up darkens the sky and lifts the mist, and the drop breaks into an aurora storm. The bigger the song gets, the higher, lower and faster the monolith hovers. |
+| [![Lavender Peaks, a short moving preview](docs/videos/lavender-peaks.webp)](docs/videos/lavender-peaks.mp4) | [![Crimson Horizon, a short moving preview](docs/videos/crimson-horizon.webp)](docs/evidence/crimson-horizon/ground/live/valley.mp4) |
+| **3. Lavender Peaks.** A pale morning above a sea of clouds. Petals ride the wind all song long, kicks send waves through the lavender and the clouds, and notes glow inside the clouds. In a build-up warm light climbs the mountain. On a big drop thousands of petals tear loose, stream up past the summit and open into a silk curtain above the sun. | **4. Crimson Horizon.** A flight through a dark valley towards an eclipsed sun that beats with the bass. Kicks send light along the cracks in the ground, and the stars trace constellations. On a big drop the sun catches fire and the ground breaks into huge slabs with molten undersides. You fly between them until the song calms down and they sink back. |
+| [![Starsector, a short moving preview](docs/videos/starsector.webp)](docs/evidence/starsector/bass-drop/drop.mp4) | [![Redline, a short moving preview](docs/videos/redline.webp)](docs/videos/redline.mp4) |
+| **5. Starsector.** The view from an interceptor's cockpit, flying between a ringed giant, a nebula, a field of crystals and a black hole. Fast rhythms send star trails rushing past, and bass hits set off lightning and flares. A build-up charges the hyperdrive, and a big enough drop launches the jump. In calm music you may catch a rare sight, such as a comet or a passing freighter. | **6. Redline.** An endless sunset drive behind a wedge-shaped sports car, through golden plains, sandstone mesas, a lake causeway and a pine pass. The car speeds up with the music, bass expands the sun and kicks fire the exhausts. A drop brings turbo, a rear wing and taillight trails. Over a long song the sun sinks and the headlights come on. You can choose the paint. |
+| [![Delirium, a short moving preview](docs/videos/delirium.webp)](docs/evidence/delirium/planet/live/planet.mp4) | [![Dead Air, a short moving preview](docs/videos/dead-air.webp)](docs/evidence/dead-air/shows/shows.mp4) |
+| **7. Delirium.** A beach at dusk, across the bay from a glowing city. Bass pulses the neon arc in the sky and lights the foam, mids brighten the windows and treble hits drop meteors. The arc is the rim of a huge planet. In a build-up the tide goes out and the planet shows in the wet sand. On the drop a glowing wave rolls in and the planet fills the sky. | **8. Dead Air.** An old television in a dark room, with a cat watching. It shows static until a song starts, then tunes in to thirteen programmes that play along: a rave, a DJ, the news, arcade games, the deep sea and more. The channel changes with the song, and on a drop the programme spills out of the screen into the room. Click the television to change channel yourself. |
 
-## Videos 
+Pick a landscape from the toolbar, or press its number. You can switch while music plays without interrupting it. In the app, *Options* lists what each part of the music does in the current landscape.
 
-https://github.com/user-attachments/assets/03625f8e-48e8-4406-8363-0666c1adacd8
-
-
-
-https://github.com/user-attachments/assets/5ad2cbf9-6c7c-4cfa-acf2-f77a67a16bd1
-
-
-
-
-
+Some drops are bright and fast, so take care if you are sensitive to flashing light.
 
 ## How it works
 
 1. **Choose a source.** Either *Share a tab* (a browser tab that is playing music) or *Open audio file* (a file from your computer).
 2. **ECHO listens.** The audio is split into frequency bands. ECHO also tracks overall energy, onsets (the moments a note or beat starts) and slower context such as how dense or bright the music is. Nothing leaves your browser.
-3. **The landscape responds.** The seven reactive scenes map those signals to light, motion, fog, colour and camera, so a quiet passage and a drop look clearly different.
+3. **The landscape responds.** Each landscape maps those signals to light, motion, fog, colour and camera, so a quiet passage and a drop look clearly different.
 
 ECHO is a companion to your music, not a player or a streaming service. It does not connect to Spotify, YouTube or any other service. It only sees audio you choose to share.
 
@@ -67,7 +52,7 @@ ECHO is a companion to your music, not a player or a streaming service. It does 
 
 ### Browser support
 
-Built and tested on **desktop Chrome on Linux**. Tab-audio sharing needs a Chromium-based desktop browser; other browsers may only support local files. A GPU with WebGL is required.
+Built and tested on Linux in **desktop Chrome and Brave**. Tab-audio sharing needs a Chromium-based desktop browser; other browsers may only support local files. A GPU with WebGL is required.
 
 ## Tech stack
 
@@ -77,7 +62,7 @@ Built and tested on **desktop Chrome on Linux**. Tab-audio sharing needs a Chrom
 | UI | [React](https://react.dev/) 19 |
 | Graphics | [three.js](https://threejs.org/) with [React Three Fiber](https://r3f.docs.pmnd.rs/), plus custom GLSL shaders |
 | Audio | Web Audio API for analysis, with local analysis code for bands, onsets, music context and song structure (build-ups and drops) |
-| 3D models | [Blender](https://www.blender.org/) 5.3 for Nocturne's city, Starsector's cockpit hull, Redline's car body and wing, Delirium's [coast and skyline](references/delirium/Coast.blend), and Dead Air's room and its light |
+| 3D models | [Blender](https://www.blender.org/) 5.3 for Nocturne's city and dragon, Lavender Peaks' sky, mountain, clouds and flowers, Crimson Horizon's broken ground, Starsector's cockpit hull, Redline's car body and wing, Delirium's [coast and skyline](references/delirium/Coast.blend), and Dead Air's room and its light |
 | Billboard lettering | A small cut of [Noto Sans CJK JP](https://github.com/notofonts/noto-cjk), © Adobe, under the [SIL Open Font License 1.1](https://openfontlicense.org) |
 | Build | [Vite](https://vite.dev/) 8 |
 | Lint / tests | [oxlint](https://oxc.rs/docs/guide/usage/linter), Node's built-in test runner |
@@ -95,8 +80,9 @@ npm ci
 npm run dev -- --host 127.0.0.1
 ```
 
-Open the address Vite prints (normally <http://127.0.0.1:5173/>), choose a landscape, then use **Open audio file** or **Share a tab**.
+The download is large, because the repository keeps about 2 GB of review pictures and clips in `docs/evidence/`. Add `--depth 1` to `git clone` to skip the history.
 
+Open the address Vite prints (normally <http://127.0.0.1:5173/>), choose a landscape, then use **Open audio file** or **Share a tab**.
 
 ### Scripts
 
@@ -126,7 +112,7 @@ src/
 public/models/     3D models exported from Blender
 tests/             unit tests for audio maths and scene logic
 scripts/           browser verification and evidence scripts, Blender model scripts (*.py)
-docs/              vision, architecture, art direction, decisions, progress
+docs/              vision, architecture, art direction, decisions, progress; videos/ holds the previews above
 references/        art references for each landscape
 ```
 
@@ -145,5 +131,6 @@ The `docs/` folder holds the project's working record:
 ## Status
 
 ECHO is a work in progress and a proof of concept. It has been checked with automated tests and in a headless browser, but not on a range of real hardware, so frame rate on your machine may vary. Try *Low* graphics quality if it runs slowly.
+
 I may add more landscapes in the future, who knows.
 
