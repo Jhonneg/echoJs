@@ -25,3 +25,19 @@ dist-ssr
 
 # Playwright MCP artifacts
 .playwright-mcp/
+
+# Personal Claude Code settings
+.claude/settings.local.json
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python and Blender leftovers
+__pycache__/
+*.pyc
+*.blend[0-9]*
+
+# TypeScript build cache
+*.tsbuildinfo
