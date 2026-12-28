@@ -5,7 +5,7 @@ import { paints } from './scenes/redline/paint'
 // Bloom is the first landscape, so it stays in the main bundle; the others load on demand.
 import BloomScene from './scenes/bloom/BloomScene'
 import type NeonCitySceneType from './scenes/neon-city/NeonCityScene'
-import type LavenderPeaksSceneType from './scenes/lavender-peaks/LavenderPeaksScene'
+import type LavenderPeaksSceneType from './scenes/lavender-day/LavenderDayScene'
 import type CrimsonHorizonSceneType from './scenes/crimson-horizon/CrimsonHorizonScene'
 import type StarsectorSceneType from './scenes/starsector/StarsectorScene'
 import { sceneNames, sceneOrder, stepScene, supportsHighQuality, type SceneId } from './scenes/scene'
@@ -32,7 +32,7 @@ type LoadedScenes = {
 type DeferredScene = Exclude<SceneId, 'bloom'>
 const sceneLoaders: { [K in DeferredScene]: () => Promise<{ default: NonNullable<LoadedScenes[K]> }> } = {
   nocturne: () => import('./scenes/neon-city/NeonCityScene'),
-  'lavender-peaks': () => import('./scenes/lavender-peaks/LavenderPeaksScene'),
+  'lavender-peaks': () => import('./scenes/lavender-day/LavenderDayScene'),
   'crimson-horizon': () => import('./scenes/crimson-horizon/CrimsonHorizonScene'),
   delirium: () => import('./scenes/delirium/DeliriumScene'),
   'dead-air': () => import('./scenes/dead-air/DeadAirScene'),

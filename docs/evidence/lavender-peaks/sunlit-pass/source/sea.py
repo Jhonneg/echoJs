@@ -1,6 +1,6 @@
 # Sunlit Pass, the valley: far snowy ranges and a sea of cloud, painted bank by bank from the horizon to the edge of the field.
 from layout import *
-from sky import canvas, field, read, layer, children, heap, drag, blur, facing, PAD
+from sky import canvas, field, read, layer, children, heap, drag, blur, facing, live, PAD
 def ranges(sc, paint):
     """Real little mountains far away: sharp cones cut by gullies, lit from the sun's side."""
     for name, y0, seed, foot, top, count in (('far', 178, 71, .455, .522, 30), ('near', 166, 74, .440, .494, 22)):
@@ -43,12 +43,21 @@ def bank(sc, i, n, rng):
     c = blend(blend(full(199, 182, 234), srgb(218, 190, 231), .60*path), blend(full(250, 226, 240), srgb(255, 231, 217), clamp(side*.35+path*.55)), light)
     c = blend(c, srgb(194, 177, 231), .30*crease*(1-.5*path)); c = blend(c, srgb(255, 244, 228), clamp(light-.62)*2.2*(.20*side+.34*path))
     c = blend(c, srgb(230, 212, 243), .40*ease((under-1.3)/2.0)); c = blend(c, srgb(249, 224, 234), .34*(1-q)**1.6)
-    layer(sc, f'Pass | cloud bank {i:02d}', y, box, c, clamp(C), .0003+.0007*q)
+    # The gust runs out over the clouds, from the field towards the sun: each bank swells and leans away as it passes, then sinks back.
+    near = .62*(1-q); wave = lambda u: vexp(vpow(vabs((vabs(u-.62)*.55+near-(state('t')-8.05)*.62)*(1/.17)), 2.)*-1.)*vstep(8., 8.35, state('t'))*(1-vstep(9.7, 10.9, state('t')))*vstep(0., .3, live('gust'))
+    # They also climb the slope as they drift to the right, so that the feet of the wooded ridges stay covered.
+    speed = .0006+.0016*q
+    def move(u, v): w = wave(u); return w*(-.50*size/ASPECT), w*(.74*size)+(V.op('SINE', state('t')*.42+i*1.9)-math.sin(i*1.9))*(.055*size)+state('t')*vstep(.26, .42, u)*(speed*.55+.00022)
+    def tint(c, u, v):
+        # The curtain lies faintly in the lit tops; the gathering light warms the path under the sun.
+        top_ = vstep(.55, .95, c[1]); under_sun = vexp(vpow(vabs((u-SUN[0]-.03*q)*(1/(.075+.085*q))), 2.)*-1.); c = mix3(c, srgb(255, 236, 208), live('glow')*(under_sun*.26+.05))
+        c = mix3(c, mix3(srgb(238, 176, 232), srgb(255, 190, 214), vexp(vabs(u-SUN[0]-.05)*-5.)), live('bloom')*(top_*.20+.09)*(1-vstep(.62, .92, u))); return mix3(c, srgb(255, 246, 240), wave(u)*.26)
+    layer(sc, f'Pass | cloud bank {i:02d}', y, box, c, clamp(C), speed, roll=(size*1.25, 1.3*i, .06+.03*q), move=move, tint=tint, grow=size*1.1)
 def wisps(sc, y, box, rise, seed, strength):
     """Thin torn mist that climbs the foot of a ridge."""
     u, v = canvas(*box, 1500); r = field(1.75, 31); s = field(2.3, 32); t = v-rise(u)
     n = .6*read(s, u*.75+seed, t*2.0+.3*seed)+.55*read(r, u*.55+.4+seed+.25*t, t*1.7+seed); a = ease((n-.15)/1.7)*np.exp(-((t)/.035)**2)*ease((u-box[0])/.08)
-    layer(sc, f'Pass | wisps {y}', y, box, blend(np.broadcast_to(srgb(238, 220, 245), u.shape+(3,)), srgb(255, 234, 230), ease((t+.02)/.05)), strength*a, .0009)
+    layer(sc, f'Pass | wisps {y}', y, box, blend(np.broadcast_to(srgb(238, 220, 245), u.shape+(3,)), srgb(255, 234, 230), ease((t+.02)/.05)), strength*a, .0016, roll=(.030, seed*9, .08))
 def add(sc, paint, s, shared):
     rng = np.random.default_rng(63); ranges(sc, paint); n = 9
     for i in range(n): bank(sc, i, n, rng)

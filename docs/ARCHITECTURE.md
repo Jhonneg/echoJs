@@ -263,7 +263,7 @@ App no longer mounts FullscreenControls or owns adjustable Reactivity state: sce
 
 ## Lavender Peaks LP01 audit — 2026-11-23
 
-> Removed 2026-12-21: Windflower Ridge replaced the scrolling-ridge renderer that LP01–LP07 describe. Its modules (atmosphere, corona, grain, illumination, motion, sunPulse, terrain, terrainProfiles, traces, treeline) are no longer in the tree. They remain in Git at `9a4b371`. `response.ts`, `shading.ts` and `moonlight.ts` still feed the current scene.
+> Removed 2026-12-21: Windflower Ridge replaced the scrolling-ridge renderer that LP01–LP07 describe. Its modules (atmosphere, corona, grain, illumination, motion, sunPulse, terrain, terrainProfiles, traces, treeline) are no longer in the tree. They remain in Git at `9a4b371`. The night scene that followed, including `response.ts`, `shading.ts` and `moonlight.ts`, was removed 2026-12-28 and remains in Git at `f68263b`. The current scene is `src/scenes/lavender-day/`.
 
 The current runtime remains legacy: App passes `analysis.signal`; all six ridge offsets consume the same overall-intensity × six-band spectral-balance drive, with depth speed limits .15/.25/.45/.65/.9/1.2. Sun pulse alone consumes broad bass fast/transient/flux. The current shared-response refinements supersede historical L02/L03 independent mappings above. Ridge geometry and gradients are static; the level orthographic R3F scene uses seven opaque shader meshes, not physical lighting. Shared camera tilt is disabled.
 

@@ -6,7 +6,7 @@ import type { Structure } from '../src/audio/music/structure.ts'
 import { createBloomMusic, updateBloomMusic } from '../src/scenes/bloom/music.ts'
 import * as crimson from '../src/scenes/crimson-horizon/songShape.ts'
 import { createCityMusic, updateCityMusic } from '../src/scenes/neon-city/music.ts'
-import { createLavenderResponse, updateLavenderResponse } from '../src/scenes/lavender-peaks/response.ts'
+import { createDayStory, updateDayStory } from '../src/scenes/lavender-day/story.ts'
 import { createFlight, updateFlight } from '../src/scenes/starsector/flight.ts'
 import { createLighting, updateLighting } from '../src/scenes/redline/music.ts'
 import { createSignal, updateSignal } from '../src/scenes/dead-air/signal.ts'
@@ -27,8 +27,8 @@ const landscapes: Record<string, () => Landscape> = {
     return { song: s.song, update: (r, now, dt, gain = 1) => { updateCityMusic(s, r.read(), now, dt, gain, false) } }
   },
   lavender() {
-    const s = createLavenderResponse()
-    return { song: s.light.song, update: (r, now, dt, gain = 1) => { updateLavenderResponse(s, r, dt, now, gain, false) } }
+    const s = createDayStory()
+    return { song: s.song, update: (r, now, dt, gain = 1) => updateDayStory(s, r, dt, now, gain, false) }
   },
   starsector() {
     const s = createFlight()

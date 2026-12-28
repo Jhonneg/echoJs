@@ -239,6 +239,8 @@ Run `node --test tests/audioFeedback.test.ts`, then after build `node scripts/ve
 
 ## LP-M1 steady Lavender moon — 2026-12-17
 
+> Removed 2026-12-28 with the night scene. The tests and script below remain in Git at `f68263b`. For the current daytime scene, run `node --test tests/lavenderDay*.test.ts`.
+
 Run `node --test tests/windflower.test.ts tests/windflowerResponse.test.ts`, then `node scripts/verify-lavender-steady-moon.ts`. It builds an isolated temporary copy of the working tree, or of `ECHO_LP_REF`, with a probe that holds every scene input, and renders at 960 × 540 Standard in headless Brave over CDP with no audio. It compares rest twice, rest against full bass, and with `ECHO_LP_BEFORE=<dir>` rest against an earlier run, counting pixels above a noise threshold of 4 levels. Evidence is in `docs/evidence/lavender-peaks/steady-moon/`: `before` is `HEAD` before LP-M1. How the scene feels with real music remains an owner check.
 
 ## UI06 Options panel — 2026-12-17
@@ -260,7 +262,7 @@ After build, run `node scripts/verify-quick-actions.ts`. The production/fresh-pr
 
 ## Lavender Peaks LP02 migration checkpoint
 
-> Removed 2026-12-21: the LP01–LP07, corona, start-sun and sun-pulse scripts below, and the old renderer they checked, are no longer in the tree. They remain in Git at `9a4b371`. The retained evidence describes the previous renderer. For the current Windflower scene, use the steady-moon check.
+> Removed 2026-12-21: the LP01–LP07, corona, start-sun and sun-pulse scripts below, and the old renderer they checked, are no longer in the tree. They remain in Git at `9a4b371`. The retained evidence describes the previous renderer.
 
 Run `node --test tests/*.test.ts`, typecheck/lint/build, then `node scripts/verify-lavender-lp02.ts` for the current reader-only scene. Browser helper needs local socket/browser permission and existing Brave/ffmpeg; it builds an isolated temporary copy, adds scalar-only probes/explicit gain/stale overrides there, uses the generated65s matrix WAV, and saves evidence under `docs/evidence/lavender-peaks/lp02`. No captured owner media. It asserts fixed camera, constant drift through silence/gain0, numeric six-band isolation/quiet-loud ordering/qualified attacks, actual sun uniform delivery, stale fade, reduced freeze, quality/re-entry/source continuity, pixel-identical matched rest and whole-period render tolerance. Histories are validated by focused response tests, periodicity/cadence through1000s by motion tests.
 

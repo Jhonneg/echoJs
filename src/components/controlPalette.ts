@@ -23,10 +23,10 @@ export const controlPalettes: Record<SceneId, ControlPalette> = {
     text: '#f6d5ec', body: '#eee5f0', label: '#d2c5da', soft: '#cfc0d6', faint: '#a99db6', accent: '#c69ab7',
     onAccent: '#171421', border: '#83718f', surface: '#29283c', line: '#65546f', divider: '#454056', panel: '#12131f',
   },
-  // Silver lavender title, periwinkle meadow light, deep indigo night.
+  // Pale lavender text and orchid petals on the plum of the flowers' shade.
   'lavender-peaks': {
-    text: '#e3dcff', body: '#efeaff', label: '#d4cdf0', soft: '#cbc4ea', faint: '#aaa2d0', accent: '#a99cf0',
-    onAccent: '#14122b', border: '#7f78b0', surface: '#262647', line: '#575085', divider: '#3d3a66', panel: '#121330',
+    text: '#f1e6ff', body: '#f6efff', label: '#ddd0f2', soft: '#d5c8ee', faint: '#b8a9d8', accent: '#d9a2ea',
+    onAccent: '#24163a', border: '#9486c2', surface: '#3b2f60', line: '#6a5a99', divider: '#4c3f78', panel: '#271e45',
   },
   // Rose title, crimson ridge light, burgundy shadow.
   'crimson-horizon': {

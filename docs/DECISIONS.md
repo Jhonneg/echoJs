@@ -1599,3 +1599,15 @@ The owner then approved deleting the old valley's code, tests and scripts, as wi
 The owner is remaking Lavender Peaks around the petals that become an aurora, and chose to keep it pale the whole time: "it's its theme now, the mountains, the sun, all will stay". Dusk falling on the drop was offered and refused. The aurora is therefore a curtain of coloured petals and cloth instead of light. The night scene stays in the app until a live version is approved to replace it.
 
 The owner rejected the rounded hills of the first daytime stills and chose a mix of the three concept pictures, led by Sunlit Pass. A rocky snow mountain stands on the right, opposite the sun, and a sea of clouds replaces the hills. The mountain gives the petals something to climb, so their path to the curtain reads as one line.
+
+## 2026-12-28 — Lavender Peaks by day goes straight into the app
+
+The owner stopped the 20-second clip because it took too long and asked to build the landscape in the live app. It replaces the night scene there without a separate preview.
+
+- **Painted and real:** sky, mountain and clouds are painted layers exported from the Blender scene. The lavender near the viewer is real geometry over a painted slope. The Blender version had about 6.5 million vertices, far too many for a browser.
+- **Petals on the graphics card:** every petal's place is calculated from a few numbers per frame, so 16,000 of them cost no work in JavaScript.
+- **Fading instead of raining:** only a quarter of the petals come down with the curtain. With all of them, about half of the measured view flickered more than three times a second.
+- **Old scene deleted:** the owner asked to delete the night scene later the same day. Its code, models, tests and scripts remain in Git at `f68263b`; its evidence stays in `docs/evidence/lavender-peaks/`.
+- **Always something in the air:** the owner found it too still with a real song. The curtain stays rare, so the ordinary parts of a song got their own movement, which grows with loudness. It has its own values (`air` in `frame.ts`), so reduced motion can keep all of it still.
+- **Petals never stand still:** the owner found the flight to the curtain weird. A single stream that stopped on arrival looked like a hose filling a shelf. Loose strands, and petals that keep rising in the silk, replace it.
+- **Glow on the mountain and in the clouds:** the owner could barely see it on the lavender, which is already pale and busy. The snow is the largest quiet surface, and light climbing it shows that a drop is coming, along the way the petals then take.

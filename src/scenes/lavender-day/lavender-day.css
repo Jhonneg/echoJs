@@ -1,0 +1,10 @@
+.lavender-day { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; background: #e6d3f1; }
+.lavender-day canvas { display: block; width: 100%; height: 100%; }
+.lavender-day-brand { position: absolute; top: max(var(--scene-gutter), env(safe-area-inset-top)); left: max(var(--scene-gutter), env(safe-area-inset-left)); color: #5b4687; text-shadow: 0 1px 6px #fff3f8; font-size: 1.05rem; letter-spacing: 0.4em; pointer-events: none; }
+.lavender-day-fallback { position: absolute; top: 40%; left: var(--scene-gutter); right: var(--scene-gutter); max-width: 28rem; margin: 0 auto; padding: 1rem; background: #fff4f8; color: #483c67; border-radius: 0.5rem; }
+.lavender-day ~ .experience-controls .chooser-trigger {
+  padding-inline: .75rem;
+  border-radius: .4rem;
+  background: color-mix(in srgb, var(--ui-surface, #3b2f60) 88%, transparent);
+  color: var(--ui-text, #f1e6ff);
+}

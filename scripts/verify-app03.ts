@@ -54,7 +54,7 @@ try{
  report.checks.push(`Cold load: Bloom drawing at ${Math.round(firstFrame)}ms; other landscape chunks requested afterwards (${row.chunks.map(c=>c.name+'@'+c.start+'ms').join(', ')}).`)
 
  // 2. Hold the Nocturne chunk: loading message, Bloom stays, select shows the choice.
- await send('Fetch.enable',{patterns:[{urlPattern:'*NocturneScene-*.js'},{urlPattern:'*LavenderPeaksScene-*.js'},{urlPattern:'*CrimsonHorizonScene-*.js'}]})
+ await send('Fetch.enable',{patterns:[{urlPattern:'*NocturneScene-*.js'},{urlPattern:'*LavenderDayScene-*.js'},{urlPattern:'*CrimsonHorizonScene-*.js'}]})
  await send('Page.navigate',{url:`http://127.0.0.1:${http}/?held`});await wait(`__state().stage==='bloom-stage'&&__state().live===1`);await play()
  for(let i=0;i<50&&held.length<3;i++)await pause(100);assert.equal(held.length,3,'preload requests not seen')
  const take=name=>{const i=held.findIndex(h=>h.request.url.includes(name));assert.ok(i>=0,name+' not held');return held.splice(i,1)[0]}
@@ -71,7 +71,7 @@ try{
 
  // 4. Fail Lavender and dismiss: stays on Nocturne, select reverts.
  await pick('lavender-peaks');await wait(`__state().status==='Loading Lavender Peaks…'`)
- await send('Fetch.failRequest',{requestId:take('LavenderPeaksScene').requestId,errorReason:'ConnectionFailed'});await wait(`__state().tone==='error'`)
+ await send('Fetch.failRequest',{requestId:take('LavenderDayScene').requestId,errorReason:'ConnectionFailed'});await wait(`__state().tone==='error'`)
  await click('Stay on Nocturne');await wait(`__state().status===null`);row=await state();assert.equal(row.select,'nocturne');assert.equal(row.stage,'nocturne-stage')
  report.checks.push('Failed chunk then "Stay on Nocturne": message clears, select returns to Nocturne.')
 

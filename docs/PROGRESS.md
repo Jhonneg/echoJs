@@ -4,17 +4,74 @@ Owner workflow from 2026-12-17 onward — commit each completed task locally. Pu
 
 On 2026-12-24 the 39 unpushed commits were regrouped into 13 with identical final files, and the hashes in these docs were updated to match. For checks made before that, a hash names the commit that now holds the version that was tested. Several smaller commits may be folded into it, so its test count can differ from the one recorded.
 
-On 2026-12-27 the 21 unpushed commits were regrouped into 5 the same way, with the same files and updated hashes. Later that day the next 16 became 6.
+On 2026-12-27 the 21 unpushed commits were regrouped into 5 the same way, with the same files and updated hashes. Later that day the next 16 became 6. On 2026-12-28 the next 9 became 3.
 
 Unused files were also removed on 2026-12-27 with the owner's approval: the 20 raw `trace.json` recordings in `docs/evidence/nocturne/nt13-refinement` (592 MB; its pictures, videos and results stay), an unused Delirium picture (`neon-shores.webp`) and an unlinked Lavender Peaks concept picture. All can be recovered from commit `f68263b`.
 
-## Lavender Peaks · Pale daytime remake, Sunlit Pass mix — FOR REVIEW — 2026-12-27
+## Lavender Peaks · Pale daytime remake, live in the app — AWAITING OWNER REVIEW — 2026-12-28
+
+[Six moments in the app](evidence/lavender-peaks/sunlit-pass/live/moments.jpg) · [An ordinary stretch, livelier](evidence/lavender-peaks/sunlit-pass/live/between.jpg) · [What responds to what](MOTION.md#lavender-peaks--the-petals-become-a-curtain-2026-12-28) · [Stills it follows](evidence/lavender-peaks/sunlit-pass/README.md)
+
+The owner said "build it in the live app". Lavender Peaks (key 3) now is the daytime landscape in `src/scenes/lavender-day/`. The controls' colours, help text, landscape card and README follow it. The owner stopped the fixed 20-second Blender clip before it finished. They had called its first version good, but that version failed the flash check.
+
+**First review: "too still for most of it"** (owner, with a real song, 2026-12-28)
+
+Little moved between the big moments. Petals now ride the wind all song long, bands of wind roll over the lavender, the sea of clouds flows and heaves with the kicks, and cloud shadows cross the mountain. Clouds now drift with the wind instead of against it. Kick waves, note lights and smaller drops are stronger. How often the curtain comes is unchanged.
+
+- Generated 46-second song at 1280 × 720, compared with the first version: in an ordinary stretch the part of the picture that visibly changes within a quarter second went from 19% to 31%. In calm music it went from 17% to 21%.
+- Flash estimate: 15.6% at Standard and 9.7% at Low, against a limit of 25%. The first version measured 4.4% on this song. The peak is the drop itself.
+- 60 fps at 1920 × 1080 with no slow frame. Typecheck, lint, build and all tests pass (511). Reduced motion stays still.
+
+**Then: "the aurora petals look weird, change how they move"** (owner, 2026-12-28)
+
+All petals raced through one narrow hose with a hard hairpin turn, drawn out into lines, then stopped dead and clumped along the curtain's edge. Now three loose strands wind around each other on a wider, rounder path. They fly about a quarter slower, and each petal flutters on its own. In the curtain they keep rising through the silk like the rays of an aurora.
+
+- Flash estimate on the same song: 14.8% at Standard and 14.4% at Low, against a limit of 25%. Still 60 fps at 1920 × 1080. Typecheck, lint, build and all tests pass (511).
+- After those runs the clouds' swell on the right was reduced, because it could cover the trees. That was checked in still pictures only.
+
+**Then: "looks much better", and move the glow off the ground, where it was barely visible** (owner, 2026-12-28)
+
+[A build-up on the mountain](evidence/lavender-peaks/sunlit-pass/live/glow.jpg). In a build-up warm light now climbs the snowy mountain from foot to summit. Notes glow inside the sea of clouds. The lavender itself no longer lights up.
+
+- Part of the cause was the music, not the place: the shared build-up reading stays near zero when a build-up cuts the bass while the highs climb. The light and the first petals now follow the highs too. When the big moment may come is unchanged, and so is the shared reading other landscapes use.
+- Same generated song: flash estimate 14.8% at Standard and 15.3% at Low, against a limit of 25%. 60 fps at 1280 × 720. Typecheck, lint, build and all tests pass (512).
+- Not checked with real songs, nor frame rate at 1920 × 1080 after this change.
+
+**Fixed while putting it together**
+
+- The curtain came down like heavy rain and flickered. Three in four petals now fade with the silk, and the rest drift down more slowly.
+- The drop stalled for 83 ms the first time petals and silk were drawn. They are now prepared when the scene opens.
+
+**Checks**
+
+- Passed: typecheck, lint, build and the full test suite (510 pass, 0 fail). One known miss in the voice tests is recorded there and not required.
+- Generated 46-second song in headless Brave on the GTX 1660 SUPER: petals left on the drop at 20 s, the curtain hung until the song settled, then came down. 60 fps at 1920 × 1080 at Standard and Low, with no slow frame at Standard after the stall fix.
+- Flash estimate on that song at 1280 × 720: 5.5% at Standard and 7.6% at Low, against a limit of 25%. It is the project's own estimate, not a certified test.
+- Viewed: Standard, Low, 390 × 844, 2560 × 1080 and reduced motion, which stays still apart from slow light.
+- Not checked: real songs, tab capture, long sessions, weaker graphics cards, a smaller drop on screen, mouse movement, and the browser scripts written for the night scene.
+
+**Known limits**
+
+- On a phone held upright the sun is outside the picture; the mountain and the curtain are in it.
+- Triangles: about 475,000 at Standard and 240,000 at Low. Downloads: about 1.7 MB.
+
+**Night scene deleted** (owner: "delete the old night scene", 2026-12-28)
+
+Removed `src/scenes/lavender-peaks/`, `public/models/windflower/`, five test files and six scripts that only served the night scene. They remain in Git at `f68263b`. The pictures, videos and Blender scenes in `docs/evidence/lavender-peaks/` stay.
+
+- The song memory test now covers the daytime scene. The check that App passes the shared music data to Lavender Peaks, Bloom and Crimson Horizon moved to `tests/lavenderDayStory.test.ts`.
+- The old petal-aurora concept clip can only be rendered again after restoring its files from Git.
+- Checks: typecheck, lint, build and all tests pass (472; the night scene's own tests are gone). The known miss in the voice tests is unchanged. Documentation links all work. The production build was opened in headless Brave and Lavender Peaks looks as before. The day scene's Blender exports were not run again.
+
+Next action is the owner's look at the moved glow with their own music.
+
+## Lavender Peaks · Pale daytime remake, Sunlit Pass mix, two stills — NOW LIVE, SEE ABOVE — 2026-12-27
 
 [Calm](evidence/lavender-peaks/sunlit-pass/calm.jpg) · [The petals as an aurora](evidence/lavender-peaks/sunlit-pass/aurora.jpg) · [Notes and source](evidence/lavender-peaks/sunlit-pass/README.md)
 
 The owner approved redoing the two stills as a mix of the three concept pictures: the rocky snow mountain and sunbeams of Sunlit Pass, a sea of clouds in the valley, and the pink streaks and detailed lavender of Windflower Ridge. The petals now climb the mountain before they open into the curtain. The app is unchanged. Motion, music response and live performance are untested.
 
-Next action is the owner's review. Agreed order after that: a clip of about 20 seconds with sound, then the live version. Each needs its own approval.
+The owner then approved the clip and the live version above.
 
 ## Lavender Peaks · Pale daytime remake, two stills — HILLS REJECTED, REPLACED ABOVE — 2026-12-27
 
@@ -1435,14 +1492,14 @@ The owner approved the music review of the combined Lavender Peaks scene. This c
 
 ## Lavender Peaks · Enchanted Lavender live in ECHO — OWNER REVIEW PENDING — 2026-12-16
 
-- [Live moonlit view](images/enchanted-lavender.jpg) · [Blender source](evidence/lavender-peaks/windflower-ridge/enchanted/enchanted-lavender.blend) · [Exporter](../scripts/lavender-export.py). Updated the Windflower textures and plant data, Lavender Peaks renderer, geometry, shaders, response names, tests, chooser help and README. The sky and mist drift, the lavender bends in waves and 12 amber fireflies rise on treble in moonlight. The Blender study and its render retained their checksums.
+- [Live moonlit view](images/enchanted-lavender.jpg) · [Blender source](evidence/lavender-peaks/windflower-ridge/enchanted/enchanted-lavender.blend) · Exporter (`scripts/lavender-export.py`, in Git at `f68263b`). Updated the Windflower textures and plant data, Lavender Peaks renderer, geometry, shaders, response names, tests, chooser help and README. The sky and mist drift, the lavender bends in waves and 12 amber fireflies rise on treble in moonlight. The Blender study and its render retained their checksums.
 - Played the [generated night track](evidence/lavender-peaks/windflower-ridge/live/night/night.mjs) extended to 16 bars and 42 seconds in muted headless Brave on Linux using Playwright and the production build. At 1280 × 720 on Standard the opening crossed 1% at 16.24 s, reached 99% at 18.37 s and closed by 36.27 s. Across 2,297 samples, all 1,114 with the moon covered had zero valley light, meadow light, bass accents and treble lift.
 - Checked fullscreen and Low at 390 × 844, 1920 × 540 and 1280 × 720. The moon fits all three crops. The widest crop shows less foreground. Reduced motion zeroed the response. Two frames 750 ms apart differed by one color step at three pixels. Switching to Bloom and back retained playback. No browser errors.
 - Passed all 87 test files, typecheck, lint, build, local links and whitespace. Existing bundle size and THREE.Clock warnings remain. The local preview has the generated track loaded for owner review. Real music, physical devices, native sharing and performance remain unverified. No commit or push.
 
 ## Lavender Peaks · Enchanted Lavender Blender still — OWNER REVIEW PENDING — 2026-12-16
 
-- [1920 × 1080 render](evidence/lavender-peaks/windflower-ridge/enchanted/enchanted-lavender.png) · [Editable Blender scene](evidence/lavender-peaks/windflower-ridge/enchanted/enchanted-lavender.blend) · [Generator](../scripts/lavender-enchanted.py) · [Concept B](../references/lavender-peaks/night/concepts/b-enchanted-lavender.png).
+- [1920 × 1080 render](evidence/lavender-peaks/windflower-ridge/enchanted/enchanted-lavender.png) · [Editable Blender scene](evidence/lavender-peaks/windflower-ridge/enchanted/enchanted-lavender.blend) · Generator (`scripts/lavender-enchanted.py`, in Git at `f68263b`) · [Concept B](../references/lavender-peaks/night/concepts/b-enchanted-lavender.png).
 - Built the fully revealed moonlit view from the Windflower Ridge dawn study. Added lavender crowns, distant flower clusters, amber fireflies, stars and a smaller textured moon. The sky, aurora, mist and hillside light are painted into mesh colors. Compared the render with B and refined the cloud edges, snow, flower shapes and foreground highlights. The mountain silhouettes follow Windflower Ridge.
 - Blender 5.3.0 reopened the separate file with auto-run disabled and no external assets. All 26 meshes validated. The 36 mm camera and coordinates of 21 reused meshes matched the dawn source. Cycles CPU produced a pixel-identical second render. Background Vulkan and shader cache warnings did not prevent rendering. Checksums of all three original Blender files matched. Local link and whitespace checks passed.
 - Next is owner review of this static composition. No animation, music integration, app edits or browser checks in this task. The prior worktree changes remain in place. No commit or push.
@@ -1573,20 +1630,20 @@ The owner approved the music review of the combined Lavender Peaks scene. This c
 
 ## Lavender Peaks · Morning breeze — PROCEED TO LIVE STUDY — 2026-12-15
 
-- Committed the approved dawn study as `a533c67`. The [motion script](../scripts/lavender-wind.py) reads that file and saves a separate [animated Blender scene](evidence/lavender-peaks/windflower-ridge/windflower-wind.blend). The [silent preview](evidence/lavender-peaks/windflower-ridge/windflower-wind.mp4) shows wind crossing the meadow, pollen lifting, high clouds moving and mist drifting between ridges. The camera, sun and terrain stay fixed.
+- Committed the approved dawn study as `a533c67`. The motion script (`scripts/lavender-wind.py`, in Git at `f68263b`) reads that file and saves a separate [animated Blender scene](evidence/lavender-peaks/windflower-ridge/windflower-wind.blend). The [silent preview](evidence/lavender-peaks/windflower-ridge/windflower-wind.mp4) shows wind crossing the meadow, pollen lifting, high clouds moving and mist drifting between ridges. The camera, sun and terrain stay fixed.
 - Blender 5.3.0 reopened the scene with auto-run disabled. All 33 drivers passed. Sampled every 12 frames through frame 193 and checked that the roots of all 15,372 plants stayed fixed. The simplified mist drivers matched the original preview values on all 193 frames. Rendered frames 1 and 193 were pixel-identical.
 - FFmpeg decoded all 192 frames of the 1280 × 720 H.264 preview at 24 fps. Increased encoding quality after the initial export showed excess change at the join. The final average absolute luma change across the join was 1.55, within the ordinary frame range of 1.25–1.59. Inspected sample frames. File links and whitespace passed.
 - Owner requested proceeding to a live ECHO version. Motion in this Blender study is independent of audio. No app changes or real-time browser, performance or music checks in this step.
 
 ## Lavender Peaks · Windflower Ridge at dawn — OWNER APPROVED — 2026-12-15
 
-- The [Blender script](../scripts/lavender-blockout.py) now creates a separate [dawn study](evidence/lavender-peaks/windflower-ridge/windflower-dawn.blend) and [1920 × 1080 still](evidence/lavender-peaks/windflower-ridge/windflower-dawn.png). Refined the snowy mountain faces, sunlit fog, cirrus, fir branches and meadow. Added yarrow, pollen and subtle surface grain. The original blockout files are unchanged. Its generator is available at `9f81f8f`.
+- The Blender script (`scripts/lavender-blockout.py`, in Git at `f68263b`) now creates a separate [dawn study](evidence/lavender-peaks/windflower-ridge/windflower-dawn.blend) and [1920 × 1080 still](evidence/lavender-peaks/windflower-ridge/windflower-dawn.png). Refined the snowy mountain faces, sunlit fog, cirrus, fir branches and meadow. Added yarrow, pollen and subtle surface grain. The original blockout files are unchanged. Its generator is available at `9f81f8f`.
 - Blender 5.3.0 passed mesh validation for all 23 meshes. Reopened the file without external assets and rendered identical pixels. Compared camera settings, sun and meadow geometry and the three fir trunks against the approved blockout. All matched. Reviewed the still against concept C and the blockout. Whitespace and file links checked.
 - This is a static Blender study with painted lighting. No application changes or browser, motion, audio or runtime performance checks. The owner approved proceeding to the separate ambient motion study.
 
 ## Lavender Peaks · Windflower Ridge blockout — OWNER APPROVED — 2026-12-15
 
-- Built the approved standalone study with [the Blender script](../scripts/lavender-blockout.py). The [editable scene](evidence/lavender-peaks/windflower-ridge/windflower.blend) and [1920 × 1080 render](evidence/lavender-peaks/windflower-ridge/windflower.png) use a level camera, seven ridges, a low sun, meadow and three foreground firs. Light and mist are painted into the mesh colors for this static composition.
+- Built the approved standalone study with the Blender script (`scripts/lavender-blockout.py`, in Git at `f68263b`). The [editable scene](evidence/lavender-peaks/windflower-ridge/windflower.blend) and [1920 × 1080 render](evidence/lavender-peaks/windflower-ridge/windflower.png) use a level camera, seven ridges, a low sun, meadow and three foreground firs. Light and mist are painted into the mesh colors for this static composition.
 - Passed in Blender 5.3.0. All 21 meshes validated. The saved file reopened without external assets and rendered identical pixels. Reviewed the framing against C. Foreground plants and alpine shading are simplified. No application or audio changes. Browser, motion and performance checks were outside this study.
 - Owner reviewed the composition and said “looks really good”. Preserve the framing for the proposed static art pass. That next task awaits approval.
 

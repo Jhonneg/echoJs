@@ -18,3 +18,5 @@ The mountains, firs, moon, stars and fireflies come from [Enchanted Lavender](..
 All 336 frames rendered. In a flash estimate, at most 6.8% of a 10° view changed brightness more than three times in a second, against a limit of 25%. Saturated red, live performance and real music are untested.
 
 Source: [scene.py](source/scene.py) builds and poses the scene, [stills.py](source/stills.py) and [clip.py](source/clip.py) render it, and [music.py](source/music.py) makes the track.
+
+Rendering this clip again needs two things deleted with the night scene on 2026-12-28: `scripts/lavender-enchanted.py` and `public/models/windflower/`. Both are in Git at `f68263b`.

@@ -2,6 +2,7 @@
 # The massif is a network of ridgelines: a crest that follows SKYLINE, spurs that run down towards us, and spurs on those spurs.
 # Every point takes the highest ridge flank above it, which gives knife edges and gullies. Snow then fills the hollows.
 from layout import *
+from sky import live
 LIGHT = np.array([-.86, -.06, .46]); LIGHT = LIGHT/np.linalg.norm(LIGHT)
 lift = lambda v, y: (v-.5)*y/ASPECT                          # height in metres of a point seen at v
 seen = lambda h, y: .5+h/y*ASPECT
@@ -134,13 +135,16 @@ def mist(sc, name, y, line, wide, strong, color, seed):       # wisps that hug t
     n, m = 90, 60; u, v = np.meshgrid(np.linspace(.22, 1.07, n), np.linspace(.22, .72, m), indexing='ij'); d = v-skyline(line, u); env = np.exp(-(d/np.where(d > 0, wide, wide*2.4))**2)*ease((u-.24)/.16)*strong
     p = world(u, v, np.full_like(u, float(y))).reshape(-1, 3)
     def alpha():
-        a, b, _ = A.screen(); t = state('t'); c = b-a*.36; w = noise(a*4.2-t*.012, c*13+seed, t*.025+seed, 5, .58); w2 = noise(a*11-t*.02, c*34+seed*2, t*.03+seed, 4, .6); return attribute('Glow')[0]*vstep(.34, .68, w*.72+w2*.28)
+        a, b, _ = A.screen(); t = state('t'); c = b-a*.36; w = noise(a*4.2-t*.018, c*13+seed, t*.040+seed, 5, .58); w2 = noise(a*11-t*.060, c*34+seed*2, t*.055+seed, 4, .6); return attribute('Glow')[0]*vstep(.34, .68, w*.72+w2*.28)
     ob = mesh_object(sc, name, p, grid_tris(n, m), material(name, lambda: list(srgb(*color)), alpha=alpha), color=True); A.pose(ob, p, np.repeat(env.reshape(-1, 1), 3, 1))
 
 FAR = dict(grass=[(186, 164, 212), (253, 222, 194)], heath=(172, 146, 196), rock=[(146, 129, 192), (232, 184, 192)], deep=(118, 102, 176), air=[(224, 200, 234), (250, 217, 222)], pine=[(126, 112, 182), (142, 124, 190), (232, 184, 192)], haze=.14)
 NEAR = dict(grass=[(176, 152, 206), (253, 219, 186)], heath=(160, 132, 186), rock=[(134, 116, 184), (230, 180, 188)], deep=(108, 92, 168), air=[(220, 194, 230), (247, 210, 220)], pine=[(112, 98, 172), (130, 111, 180), (236, 178, 184)], haze=.04)
 def add(sc, paint, s, shared):
-    massif(sc, paint)
+    # While the curtain hangs, the snow takes a little of its orchid, more towards the summit and on the side that faces it.
+    def snow():
+        c = attribute('Glow'); u, v, _ = A.screen(); return mix3(c, srgb(246, 178, 226), live('bloom')*vstep(.50, .85, c[1])*vstep(.48, .86, v)*(1-vstep(.80, .98, u)*.6)*.24)
+    massif(sc, material('Pass massif', snow))
     mist(sc, 'Mist under the massif', 95, [(.25, .42), (.45, .425), (.65, .475), (.85, .555), (1.07, .635)], .045, .80, (249, 228, 236), 3)
     wooded(sc, paint, 'Far ridge', [(.12, .20), (.22, .285), (.32, .360)]+RIDGE_1, DEPTH['ridge1'], 15, 1.60, 11000, FAR, 31, .375, 7)
     mist(sc, 'Mist between the ridges', 67, [(.25, .37), (.50, .375), (.65, .395), (.85, .465), (1.07, .54)], .040, .85, (246, 222, 236), 7)

@@ -267,6 +267,25 @@ Slabs on the flight path either stay low or hang at least 16 m up. The high ones
 
 With reduced motion the flight stops, the ground stays whole and the mouse does nothing. Only the sun and its light follow the loudness, over several seconds.
 
+## Lavender Peaks — the petals become a curtain (2026-12-28)
+
+Replaces the night scene's responses. The rules live in `src/scenes/lavender-day/story.ts` and the petals' path in `petalsPath.ts`.
+
+| Music | Landscape |
+|---|---|
+| Loudness | Up to 1,000 petals (480 at Low) ride the wind in loose ribbons, some past the sun. The clouds flow up to three times faster, and bands of wind roll over the lavender. Cloud shadows cross the mountain. In quiet music all of this goes on gently. |
+| Kicks | A wave of wind crosses the lavender, at most every 0.42 s, and runs on through the clouds. The flying petals hop. The sun's halo, its beams and the curtain breathe. |
+| Notes | A soft pink and gold glow inside the sea of clouds, at most every 0.15 s. Brighter sounds glow farther away. |
+| Build-up | Warm light climbs the mountain from its foot to the summit, the sunbeams strengthen and the first petals lift. Stems lean back just before the drop. It also answers build-ups that cut the bass while the highs rise. |
+| Big drop | A gust tears the petals loose. Three loose strands of them wind around each other over the clouds, reach the summit after about 3 s and open into a curtain over the sun by about 6 s. There they keep rising slowly through the silk, fade out and start again at its hem. |
+| Song settles | The curtain hangs for 8 to 28 s, then fades and drifts down over 6 s. |
+| Smaller drop | A gust and about 300 petals, at most every 6 s. |
+
+- **Rare on purpose:** the big moment rests 60 s, or 30 s after a clear build-up. In the first 20 s of a song it needs a build-up.
+- **Songs without a drop:** a long loud section brings a gentler version, after at least 35 s.
+- **Always pale:** nothing turns to dusk. The curtain only tints the cloud tops and the snow.
+- **Reduced motion:** the picture stays still. Only the light follows the song, over several seconds.
+
 ## Delirium — the planet in the water (2026-12-27)
 
 The arc is the rim of a huge planet.

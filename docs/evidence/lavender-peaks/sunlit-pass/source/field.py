@@ -1,10 +1,13 @@
 # The lavender slope: a hillside climbing to the right, loose drifts of lavender with paths of pale golden grass between them,
 # and large, detailed flowers close to the viewer at the lower right.
+from concurrent.futures import ThreadPoolExecutor
 from layout import *
+import timeline as TL
 rng = np.random.default_rng(47)
 FAR = 38.
 F = lambda *c: srgb(*c).astype('f')
 MIST = F(238, 218, 242)
+GLOW, NOTE, HALO, SHEEN = F(255, 208, 206), F(255, 241, 223), F(255, 190, 212), F(246, 216, 240)    # the gathered light, a flower lit by a note and its neighbours, and the pale side of plants turned by the wind
 
 # ------------------------------------------------------------ the hillside
 def ground(x, y):
@@ -160,15 +163,67 @@ class Field:
         d = np.vstack(parts); m.tris = np.concatenate(tris); m.p, val, m.kind = d[:, :3], d[:, 3], d[:, 4].astype(int); m.val = val; m.lum = np.where(m.kind == HEAD, val, -m.kind); m.root, m.h, m.lean, m.clump, m.seed, m.q, m.away = d[:, 5:8], d[:, 8], d[:, 9], d[:, 10], d[:, 11], d[:, 12], d[:, 13]
         m.own = d[:, 14].astype(int); m.X, m.Y = np.concatenate(m.X), np.concatenate(m.Y); m.head = np.flatnonzero(m.kind == HEAD)
         thin = np.interp(m.Y, [1.8, 3, 5, 17, 40], [.0040, .0030, .0030, .0062, .0125]).astype('f')[m.own]; g = m.kind == GRASS; f = clamp(m.p[:, 2]); m.thin = np.isin(m.kind, (STEM, GRASS, LEAF)); m.width = thin*np.where(g, (1.05-f**1.5)*np.where(m.q > .3, 1.9, 1.), np.where(m.kind == LEAF, 1.9*(1.04-f**2), 1-.35*f))
-    def pose(m, t, s):
-        # The same breeze and gusts as in the first daytime study.
-        x, y, z = m.root.T; f = clamp(m.p[:, 2]); X, Y = m.X, m.Y; wave = (.10*np.sin(1.15*X+.55*Y-1.9*t+1.2*np.sin(.35*Y))-.50*s['gust']*(.75+.25*np.sin(2.2*X+.8*Y-7*t))).astype('f')[m.own]
-        b = f*(.62+.38*f); ang = (wave+.05*np.sin(3.1*x-2.*y-4.*t+6*m.seed)+m.lean)*b; back = m.away*b
-        r = m.p[:, 2]*m.h; w = m.p[:, 0]*np.where(m.thin, m.width, m.h); ca, sa = np.cos(ang), np.sin(ang); up = r*np.cos(back)
-        P = np.stack([x+w*ca+up*sa, y+m.p[:, 1]*m.h+r*np.sin(back), z-w*sa+up*ca], -1); return P, m.paint(x, y, f, s)
+    # ------------------------------------------------------------ movement: everything that never changes is worked out once
+    def prepare(m):
+        f = clamp(m.p[:, 2]).astype('f'); r = m.p[:, 2]*m.h; back = m.away*(f*(.62+.38*f)); tip = ease((f-.35)/.65).astype('f'); X, Y = m.X, m.Y
+        w = (m.p[:, 0]*np.where(m.thin, m.width, m.h)).astype('f'); up = (r*np.cos(back)).astype('f'); x, y, z = [np.ascontiguousarray(c, 'f') for c in m.root.T]
+        P = np.empty((len(f), 3), 'f'); P[:, 1] = y+m.p[:, 1]*m.h+r*np.sin(back); m.points = P; m.color = np.ones((len(f), 4), 'f')
+        m.still = dict(x=x, z=z, w=w, up=up, b=(f*(.62+.38*f)).astype('f')); first = np.flatnonzero(np.r_[True, m.own[1:] != m.own[:-1]]); m.sway = m.lean[first].astype(float); m.r1 = m.seed[first].astype(float); m.r2 = (m.r1*97.3) % 1
+        # Where each plant's top stands on screen, how far that is below the edge of the clouds, and how long the wind takes to reach it.
+        u = .5+X/Y; top = .5+(z[first]+m.h[first]*.9)/Y*ASPECT; m.u = u; m.below = skyline(FIELD_EDGE, u)+.030-top; far = clamp(np.log(Y/3)/math.log(FAR/3)); m.reach = clamp(.62*(1-u)+.55*far+.07*brush(X*.35+1, Y*.22+8)+.04)
+        m.climb = clamp(1-m.below/.36)+.09*brush(X*.55+5, Y*.30+2)                      # 0 at the viewer's feet, 1 at the far edge: the way the light spreads
+        # How much of the light each vertex takes: the flower heads most, and there the parts that already face the sun.
+        l = clamp(m.val/1.2); haze = 1-.45*ease((Y-14)/22); k = m.kind; m.takes = (np.where(k == HEAD, .04+.96*ease(l*1.25-.12)*(.45+.55*tip), np.where(k == YARROW, .25*(m.val > 0), np.where(k == OAT, .45*l, .22*tip)))*haze[m.own]).astype('f'); m.rings = (np.where(k == HEAD, .62+.38*ease(l*1.3), np.where(k == YARROW, .3*(m.val > 0), .10*tip))*(1-.25*ease((Y-14)/22))[m.own]).astype('f'); m.shine = (tip*np.where(k == HEAD, .55+.45*l, .85)*haze[m.own]).astype('f'); m.base = {}
+        # The clip's clock as tables, so that a plant can be a moment behind the music.
+        q = m.clock = np.arange(-2, TL.END+1, 1/96); v = [TL.at(a) for a in q]; m.table = {k: np.array([e[k] for e in v]) for k in ('gust', 'charge', 'glow')}; m.table['most'] = np.maximum.accumulate(m.table['glow'])
+        # Each note is a short crooked stroke across the heads. Higher notes lie farther up the slope; the phrase wanders from side to side.
+        m.notes = []
+        for i, (at, pitch, loud) in enumerate(TL.NOTES):
+            p = clamp((pitch-64)/28); g = np.random.default_rng(900+i); m.notes.append((at, loud, .39+.32*math.sin(1.27*i+3.6)*(.72+.28*math.cos(.31*i))+g.uniform(-.04, .04), lerp(.215, .048, p)+g.uniform(-.010, .010), g.uniform(.14, .22), g.uniform(-.16, .16), g.uniform(0, 9)))
+    def wind(m, t):
+        # Every kick sends one bend across the slope, from the near right to the far left. A tight pulse when the kicks come quickly.
+        bend, crest = np.zeros(len(m.X)), np.zeros(len(m.X)); m.steady = .45+.55*ease((m.Y-3.)/5)     # tall flowers close by sway less, since they sweep over so much of the picture
+        for at, gain in zip(TL.KICKS, TL.KICK_GAIN):
+            if not -.1 < t-at < 3.6: continue
+            calm = at < TL.BUILD or at >= TL.SETTLE; off = .55 if at >= TL.DROP and at % 1 else 1.; tight = 1. if calm else .72
+            q = (t-at-1.45*m.reach-.24)/tight; hump = np.exp(-(q/np.where(q < 0, .15, .30))**2); amp = (.26 if calm else .21 if at < TL.DROP else .105*(.25+.75*float(ease((at-9.)/3.5))))*gain*off*(1. if calm or at < TL.DROP else m.steady)
+            bend += amp*(hump-.24*np.exp(-((q-.78)/.26)**2)); crest += hump*gain*off*(.75 if calm else .55 if at < TL.DROP else .38)
+        return bend, crest
+    def lines(m, t):
+        light, halo = np.zeros(len(m.X)), np.zeros(len(m.X)); catch = .22+.78*ease((m.Y-3.1)/.8)           # the large flowers by the viewer only catch a little of it
+        for at, loud, u0, low, half, slope, k in m.notes:
+            if not 0 < t-at < 1.9: continue
+            e = (m.u-u0)/half; i = np.flatnonzero((np.abs(e) < 1.25) & (np.abs(m.below-low) < .075)); e = e[i]; d = m.below[i]-low-slope*half*e-.012*np.sin(3.1*e+k)-.006*np.sin(7.3*e+2*k)
+            q = t-at-.07*(e+1.25)-.05*m.r2[i]; g = loud*(1-ease((np.abs(e)-.55)/.70))*ease(q/.10)*np.exp(-np.maximum(q-.10, 0)/.46); light[i] += g*np.exp(-(d/.021)**2)*(.30+.70*ease((m.r1[i]-.10)/.4)); halo[i] += g*np.exp(-(d/.046)**2)
+        return (1-np.exp(-8.*light))*catch, .85*(1-np.exp(-4.*halo))*catch
+    def pose(m, t, s, music=False):
+        # The same breeze and gusts as in the first daytime study; in the clip the field also plays the music.
+        if not hasattr(m, 'still'): m.prepare()
+        X, Y = m.X, m.Y; breeze = .10*np.sin(1.15*X+.55*Y-1.9*t+1.2*np.sin(.35*Y))+.05*np.sin(3.1*X-2.*Y-4.*t+6*m.r1); ripple = .75+.25*np.sin(2.2*X+.8*Y-7*t)
+        if music:
+            ripple = .82+.18*np.sin(1.3*X+.5*Y-3.*t)             # one long push with slow swells in it: quick ones made the nearest flowers flicker
+            read = lambda k, late=0.: np.interp(t-late, m.clock, m.table[k]); front = .55*m.reach; hold = read('charge', front); gust = read('gust', front); bend, crest = m.wind(t)
+            ang = breeze*(1-.85*hold)-.52*gust*ripple-bend*(1-.7*hold)+.17*hold*(.8+.4*m.r2)
+            most = float(read('most')); lit = ease((most*1.34-m.climb)/.30)*float(read('glow'))/max(most, 1e-6); edge = np.exp(-((most*1.34-m.climb-.10)/.085)**2)*float(read('glow')); glow = np.minimum(lit*(.66+.14*np.sin(2.3*t+math.tau*m.r2))+.42*edge, 1)
+            less = 1 if t < TL.DROP else 1-.22*float(ease((t-TL.DROP)/1.)); notes, halo = [v*less for v in m.lines(t)]; light = glow; sheen = np.minimum(.20*crest+.10*gust*ripple, .30)
+        else: ang = breeze-.50*s['gust']*ripple; light = sheen = notes = halo = None
+        ang = ang+m.sway; ang = 1.05*np.tanh(ang/1.05); ang = ang.astype('f'); bloom = float(s['bloom'])
+        for k in (0, 1):
+            if k not in m.base and (bloom < 1 if k == 0 else bloom > 0): x, y, _ = m.root.T; m.base[k] = m.paint(x, y, clamp(m.p[:, 2]), dict(bloom=float(k))).astype('f')
+        if light is not None: light, sheen, notes, halo = [v.astype('f') for v in (light, sheen, notes, halo)]
+        q = m.still; P, C = m.points, m.color; N = len(P); step = 90000
+        def work(i):
+            c = slice(i, min(i+step, N)); own = m.own[c]; a = ang[own]*q['b'][c]; ca, sa = np.cos(a), np.sin(a); w, up = q['w'][c], q['up'][c]; P[c, 0] = q['x'][c]+w*ca+up*sa; P[c, 2] = q['z'][c]-w*sa+up*ca
+            if bloom <= 0: col = m.base[0][c].copy()
+            elif bloom >= 1: col = m.base[1][c].copy()
+            else: col = m.base[0][c]; col = col+(m.base[1][c]-col)*np.float32(bloom)
+            if light is not None: col += (SHEEN-col)*(sheen[own]*m.shine[c])[:, None]; col += (GLOW-col)*(light[own]*m.takes[c])[:, None]; ring = m.rings[c]; col += (HALO-col)*(halo[own]*ring)[:, None]; col += (NOTE-col)*(notes[own]*ring)[:, None]
+            C[c, :3] = col
+        with ThreadPoolExecutor(4) as pool: list(pool.map(work, range(0, N, step)))
+        return P, C[:, :3]
     def paint(m, x, y, f, s):
         flat = lambda c: np.broadcast_to(c, x.shape+(3,)); each = lambda v: np.asarray(v).astype('f')[m.own]; bloom = s['bloom']; l = m.val; X, Y = m.X, m.Y; tip = ease((f-.35)/.65)
-        dark, mid, light = (F(92, 54, 158), F(156, 100, 206), F(230, 170, 234)) if bloom else (F(94, 64, 172), F(158, 110, 222), F(226, 180, 246))
+        dark, mid, light = [a+(b-a)*np.float32(bloom) for a, b in ((F(94, 64, 172), F(92, 54, 158)), (F(158, 110, 222), F(156, 100, 206)), (F(226, 180, 246), F(230, 170, 234)))]
         c = blend(blend(flat(dark), mid, ease(l*1.8)), light, ease(l*1.8-.80)*(.80+.20*m.seed)); c = blend(c, F(255, 212, 218), .72*ease((l-.50)/.42)*(l <= 1))     # the sunny side turns warm, the other keeps its lilac shade
         open_ = blend(blend(flat(F(132, 92, 190)), F(206, 170, 240), ease((l-1.02)/.34)), F(253, 232, 249), ease((l-1.42)/.46)); c = np.where((l > 1)[:, None], open_, c)
         tint = brush(X*.20+7, Y*.13); c = blend(c, F(214, 140, 212), .24*each(clamp(tint))+.10*m.seed); c = blend(c, F(130, 124, 222), .30*each(clamp(-tint))+.10*(1-m.clump)); c = c*((1.08-.26*m.q**2-.16*clamp(-m.away*1.5)*(1-.3*tip))*(.82+.30*m.seed)*each(.80+.32*mound(X, Y))*(.70+.30*ease((f-.52)/.34)))[:, None]
@@ -196,3 +251,7 @@ def add(sc, paint, s, shared):
             u, v, _ = A.screen(); w = noise(u*6-state('t')*.015, v*11+k, 3., 3, .5); d = v-(u*.093+u*u*.060+.2405)-.016*(w-.5); return vexp(vpow(vabs(d*(1/width)), 2.)*-1.)*(.34+.62*w)
         return alpha
     A.plate(sc, 'Field | far mist', 30, material('Field far mist', lambda: list(srgb(243, 224, 243)), alpha=edge(.022, 0.))); A.plate(sc, 'Field | near mist', 17, material('Field near mist', lambda: list(srgb(246, 226, 240)), alpha=lambda: edge(.030, 5.)()*.42))
+
+def animate(shared, s):
+    field = shared['field']; P, _ = field.pose(s['t'], s, music=True); me = shared['field_object'].data
+    me.vertices.foreach_set('co', P.ravel()); me.color_attributes['Glow'].data.foreach_set('color', field.color.ravel()); me.update(); shared['field_points'] = P
