@@ -1621,3 +1621,7 @@ The owner found much of the docs folder irrelevant and approved shrinking it. Ev
 - **This log stays whole:** it is the only record of why things are the way they are.
 - **Blender sources stay in the evidence folder:** Nocturne's city and dragon and the daytime Lavender Peaks are exported from scripts there.
 - **The alley concept pictures stay:** the owner set them aside for a future landscape.
+
+## 2026-12-28 — Starsector stays simple, with the blue drive
+
+The owner saw stills and a clip of flying inside the places and scrapped the idea, to keep the landscape simpler. The owner also asked for the drive's original blue, which replaces the destination colours of 2026-12-24. The exact earlier colours are back, including the magenta side of the tunnel. The faster opening and the clean arrival from that day stay, because the request was about colour only.

@@ -145,8 +145,6 @@ Scripts named `verify-bloom-bl*`, `assess-bloom-*`, `calibrate-bloom-*`, `genera
 Unit tests start with `starsector`.
 
 - `node scripts/verify-starsector-cockpit.ts <scratch-dir> <before|after>` captures the cockpit at a frozen moment: `before` forces the version built in code, `after` is the working tree. Portrait must match in both.
-- `node scripts/shot-starsector-inside.ts <scratch-dir> 'view=aurelia-inside&time=1'` captures the "Inside the Places" test page and reports GPU time. Views: `aurelia-outside`, `aurelia-inside`, `abyss-inside`.
-- `node scripts/film-starsector-jump.ts OUT.mp4 [FROM TO]` films the jump on that page with its generated song (about 45 s). It stops if the page reports an error or frames are missing.
 - `node scripts/verify-starsector-structure.ts <scratch-dir>` checks builds, drops and jumps with a generated song.
 
 ### Lavender Peaks

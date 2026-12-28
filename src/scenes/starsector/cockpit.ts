@@ -430,7 +430,6 @@ varying vec2 local;
 varying float metal;
 varying vec3 viewPoint, illumination;
 uniform float aspect, vesper, glacialis, abyss, iceLight, warp, sub, beat, mids, melody, glint, charge, alternate, dropFlash;
-uniform vec3 tunnelGlow;
 uniform float meters[6];
 void main(){
   float lamp=finish.a;
@@ -440,7 +439,7 @@ void main(){
   vec3 spill=vec3(.92,.45,.18)*(1.-vesper-glacialis-abyss)+vec3(.76,.25,.99)*vesper;
   spill+=vec3(.14,.83,1.)*(1.+iceLight*.45)*glacialis;
   spill+=vec3(1.45,.24,.12)*abyss;
-  spill=mix(spill,tunnelGlow,warp);
+  spill=mix(spill,vec3(.21,.59,1.),warp);
   illumination=spill;
   tint=finish.rgb;
   if(lamp<.5) {
@@ -477,7 +476,6 @@ varying vec2 local;
 varying float metal;
 varying vec3 viewPoint, illumination;
 uniform float sub, beat, mids, melody, charge, warp, dropFlash;
-uniform vec3 tunnelGlow;
 float strip(vec2 p,vec2 a,vec2 b) {
   vec2 v=b-a;
   return exp(-length(p-a-v*clamp(dot(p-a,v)/dot(v,v),0.,1.))*58.);
@@ -520,7 +518,7 @@ void main(){
     c+=screen*(local.x>0.?vec3(.02,.52,.87)*melody:vec3(.51,.13,.99)*mids)*.34;
     // Light pours in over the dashboard on a drop.
     c+=dropFlash*(illumination*.5+vec3(.25,.3,.36))*(.12+.7*max(normal.y,0.))*smoothstep(-1.,-.2,p.y);
-    c+=mix(tunnelGlow,vec3(.5),.2)*.48*warp*smoothstep(.4,.94,p.x)*.28;
+    c+=vec3(.18,.26,.48)*warp*smoothstep(.4,.94,p.x)*.28;
   }
   gl_FragColor=vec4(c,1.);
 }`

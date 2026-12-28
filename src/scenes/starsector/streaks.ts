@@ -79,11 +79,8 @@ void main() {
   light=max(.08,coverage)*(.32+.16*trailLevel+.42*rush+.4*air+.46*glint+.21*charge+warp*(.58*thrust-.13))*smoothstep(0.,.12,z)*(1.-smoothstep(.76,1.,z));
 }`
 export const dustFragment = `
-uniform float warp;
-uniform vec3 tunnelGlow;
 varying float light;
 varying vec2 coord;
 void main() {
-  vec3 tint=mix(vec3(.65,.85,1.),mix(vec3(1.),tunnelGlow,.5),warp);
-  gl_FragColor=vec4(tint,light*(1.-abs(coord.x))*(.25+.75*coord.y));
+  gl_FragColor=vec4(.65,.85,1.,light*(1.-abs(coord.x))*(.25+.75*coord.y));
 }`

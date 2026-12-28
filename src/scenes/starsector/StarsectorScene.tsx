@@ -56,9 +56,6 @@ function uniforms() {
     tailLight: { value: 0 },
     warp: { value: 0 },
     arrival: { value: 0 },
-    shift: { value: 0 },
-    tunnelColours: { value: new Float32Array(12) },
-    tunnelGlow: { value: new Float32Array(3) },
     charge: { value: 0 },
     speed: { value: 0 },
     activity: { value: 0 },
@@ -100,9 +97,6 @@ function applyFlight(u: ReturnType<typeof uniforms>, s: Flight, tunnel: ReturnTy
   u.tailLight.value = s.tailLight
   u.warp.value = tunnel.warp
   u.arrival.value = tunnel.arrival
-  u.shift.value = s.shift
-  u.tunnelColours.value = tunnel.colours
-  u.tunnelGlow.value = tunnel.glow
   u.charge.value = s.charge
   u.speed.value = s.speed
   u.activity.value = s.rhythm

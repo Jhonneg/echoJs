@@ -86,18 +86,18 @@ The slabs must not look like asteroids, which Starsector already has.
 
 ## Starsector
 
-See the [flight](evidence/starsector/cockpit/flight.jpg), the [jumps](evidence/starsector/jump/jumps.jpg) and the rare sights: [freighter](evidence/starsector/sightings/freighter.jpg), [new star](evidence/starsector/sightings/star.jpg), [comet](evidence/starsector/sightings/comet.jpg) and [wreck](evidence/starsector/sightings/wreck.jpg).
+See the [flight](evidence/starsector/cockpit/flight.jpg), the [jump](evidence/starsector/bass-drop/drop.mp4) and the rare sights: [freighter](evidence/starsector/sightings/freighter.jpg), [new star](evidence/starsector/sightings/star.jpg), [comet](evidence/starsector/sightings/comet.jpg) and [wreck](evidence/starsector/sightings/wreck.jpg).
 
 - **View:** first person, from the cockpit of an interceptor. The canopy frames space, with a glass display on it and a console below.
 - **Places:** Aurelia, a ringed planet. Vesper, a nebula. Glacialis, ice crystals and comets. The Abyss, a black hole with a burning disc.
 - **Instruments:** Subspace Resonance sits at the upper left of the glass. The [route map](evidence/starsector/route-map/before-after.jpg) on the console shows the places around a tilted ring.
-- **Jump tunnel:** uneven streaks in the colours of the place left behind and the place ahead, without a bright rim.
+- **Jump tunnel:** uneven streaks in blue with some magenta, the same on every leg.
 
 **Owner asked for:** the first-person interceptor, the display on the glass, a steady viewpoint, jumps only at 80% of the hype, the name and place of Subspace Resonance, and the rare sights.
 
-**Owner turned down:** star bursts on drops, automatic banking, expanding rings, and the blue wave across the console.
+**Owner turned down:** star bursts on drops, automatic banking, expanding rings, the blue wave across the console, jump tunnels in the colours of the places, an astronaut bobblehead, and flying inside the places.
 
-A rework that flies inside the places is saved in the [ROADMAP](ROADMAP.md). The live version is not approved.
+Keep it simple: the owner finds that too many elements already react to music.
 
 ## Redline
 

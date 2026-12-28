@@ -25,24 +25,17 @@ This file describes what is live today. Requirements are in the other docs: [MOT
 - Audio lab: the voice estimate, VC01 and VC01b.
 - Manual checks on real browsers, phones and a screen reader (APP04, listed below).
 
-**Next action:** the owner's reviews above. Starsector's "Inside the Places" has a jump clip ready for the owner to judge ([ROADMAP](ROADMAP.md)). **The live version is not approved.**
+**Next action:** the owner's reviews above. No new task is proposed.
 
 **Not checked for any landscape unless an entry says so:** the owner's own songs, real tab sharing, a normal browser window, real phones and graphics cards other than the GTX 1660 SUPER. Most checks use headless Brave or Chromium with generated music. Flash figures are the project's own estimates, not certified tests.
 
-## Starsector, inside the places: CLIP AWAITING OWNER REVIEW (2026-12-28)
+## Starsector: blue drive back, rework scrapped (2026-12-28)
 
-[Jump clip](evidence/starsector/inside/jump.mp4) · stills: [Aurelia from outside](evidence/starsector/inside/aurelia-outside.jpg), [Aurelia inside](evidence/starsector/inside/aurelia-inside.jpg), [The Abyss inside](evidence/starsector/inside/abyss-inside.jpg)
+- **Scrapped:** the owner turned down flying inside the places and wants the landscape kept simpler. The test page, scripts, stills and clip are deleted, and remain in Git at `7b07fce`.
+- **Drive colour:** the jump tunnel, star trails and cockpit light use the original blue and magenta again on every leg. The code for destination colours is gone. The 0.85 s opening and the clean arrival stay.
+- **Flashing in the tunnel (project's own estimate, limit 25%):** red flashes fell from 94% to 4%. General flashes are still far over at about 100%, against 98% before, so the tunnel does not meet the limit. Not fixed, needs the owner's decision.
 
-- **Where:** the development page `starsector-inside.html` with `src/dev/starsectorInside/`. It isn't in the app or its build, and today's Starsector is unchanged.
-- **Clip:** calm flight outside The Abyss, a build, a drop, today's tunnel, then 10 s inside Aurelia's rings. The app's own analysis and flight decide when to jump. The way back out when the music settles is not shown.
-- **Music:** inside the rings only the ship's speed and Aurelia's lightning follow it. The owner rejected the bobblehead because too many elements already react to music.
-- **Cockpit:** the dashboard sits lower, and the reticle, ladder, speed and heading are gone. Subspace Resonance and the route map stay.
-- **GPU time:** at 1920×1080 on the GTX 1660 SUPER, 7 to 9 ms a picture for Aurelia inside and about 9 ms for The Abyss inside. Today's Starsector was not timed for comparison.
-- **Flashing (project's own estimate, limit 25%):** 21% inside the rings, from fine moving detail. The lightning alone gave 0%.
-- **Today's tunnel is over the flash limit:** 98% in this clip, and 86% in the older [jump recording](evidence/starsector/jump/jumps.mp4) of the live app. The tunnel code is unchanged. Not fixed, needs the owner's decision.
-- **Missing meshes:** the browser's antialiasing dropped whole meshes, so the page uses `src/engine/multisample.ts`. No missing or repeated frames were found inside the rings.
-
-Checked: typecheck, lint, build, tests and documentation links. Not checked: real songs, live playback, phones and Low quality.
+Checked: typecheck, lint, build, 471 tests and documentation links. The real app also played a generated song through a build, a drop and a jump to Vesper ([tunnel](evidence/starsector/jump/blue.jpg)). Flashing was measured on the scrapped test page, which used the live tunnel code. Not checked: real songs.
 
 ## Docs folder shrunk (2026-12-28)
 
@@ -276,7 +269,7 @@ The owner approved Starsector in full on 2026-12-13, including the real-song res
   - The star and comet were measured while other programs kept the graphics card 64 to 77% busy. 11 of 12 runs held 60 fps. One star run on Low had 4 late frames, up to 50 ms, and its two repeats had none. This was not repeated on an idle card.
 - **Tilted route map:** the four places are small models on a ring on the centre screen ([through a jump](evidence/starsector/route-map/jump-close-up.mp4), [phone](evidence/starsector/route-map/phone.jpg)). The owner approved the mock-up, not yet the result. 551 tests passed plus the known misses, and it held 60 fps on Standard with music and Low without. `verify-starsector-cockpit.ts` was not run.
 - **No star bursts on drops:** drops no longer change the stars, debris or speed, because the owner found the bursts annoying. The owner has not yet confirmed it with the song that showed them.
-- **Jump colours and sharp arrival:** the tunnel starts in the colours of the place left behind, and the destination shows after about 0.3 s ([four jumps](evidence/starsector/jump/jumps.mp4)). One of three Low runs had two single 33 ms frames while other work used the graphics card.
+- **Sharp arrival:** the destination shows after about 0.3 s ([four jumps](evidence/starsector/jump/jumps.mp4), filmed with the destination colours that were removed on 2026-12-28). One of three Low runs had two single 33 ms frames while other work used the graphics card.
 - **Drop light and bass strikes:** any drop flashes light through the canopy. Bass hits bring lightning at Aurelia, flashes in Vesper's clouds, arcs between Glacialis's crystals and flares around The Abyss ([drop](evidence/starsector/bass-drop/drop.mp4), [bass](evidence/starsector/bass-drop/bass.mp4)). It held 60 fps in all four places on Standard and Low.
 - **"by jonee" removed** from the route map at the owner's request. Done.
 - **All of them:** typecheck, lint and build passed, and the structure check passed all five rules where it was run. Not checked: real songs, a normal browser window, real phones and other graphics cards.

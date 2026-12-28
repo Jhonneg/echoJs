@@ -206,14 +206,14 @@ void main(){
     if(abyss>0.) c+=abyss*abyssSky(skyPoint);
   }
   if(inside>0.) c=mix(c,tunnel(p),inside);
-  if(arrival==0.) c+=mix(tunnelColours[0],vec3(.6),.25)*.8*exp(-abs(distanceToFront)*32.)*smoothstep(.04,.4,warp);
-  c+=mix(tunnelColours[2],vec3(.5),.3)*.24*charge*exp(-length(p)*5.);
+  if(arrival==0.) c+=vec3(.21,.54,.78)*exp(-abs(distanceToFront)*32.)*smoothstep(.04,.4,warp);
+  c+=vec3(.07,.17,.24)*charge*exp(-length(p)*5.);
   if(dropFlash>0.) {
     // The drop lands as light through the canopy, in the destination's own colour.
     vec3 tint=vec3(1.,.8,.52)*max(0.,1.-vesper-glacialis-abyss)+vec3(1.,.6,1.)*vesper;
     tint+=vec3(.52,.95,1.)*glacialis+vec3(1.,.58,.3)*abyss;
     tint=mix(tint*tint,vec3(.5,.8,1.),.12);
-    tint=mix(tint,mix(tunnelColours[0],vec3(1.),.3),.8*inside);
+    tint=mix(tint,vec3(.45,.71,1.),.8*inside);
     vec2 dir=p/max(r,.001);
     float rays=pow(noise(dir*7.+3.),2.)+.7*pow(noise(dir*19.+9.),3.);
     vec3 burst=dropFlash*(tint*(.62*exp(-r*4.6)+1.25*rays*exp(-r*1.7)+.05)+.75*exp(-r*24.));

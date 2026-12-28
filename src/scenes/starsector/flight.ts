@@ -17,8 +17,6 @@ export const FLIGHT = {
   minimumTunnel: 2,
   maximumTunnel: 4,
   release: 1.5,
-  // The destination's colours pass over the ship in this time, before the earliest exit.
-  shift: 1.7,
   exit: 0.85,
   recovery: 20,
   // Song structure: only a build this strong starts a charge, and the charge lets go once the
@@ -84,7 +82,6 @@ export function createFlight() {
     tailLight: 0,
     charge: 0,
     warp: 0,
-    shift: 0, // how far the tunnel has taken on the next destination's colours
     thrust: 0,
     build: 0,
     sub: 0,
@@ -128,9 +125,7 @@ function launch(s: Flight) {
   enter(s, 'ignition')
 }
 function arrive(s: Flight) {
-  // The colours ahead are now the colours here, so the tunnel does not change on this frame.
   s.region = (s.region + 1) % ROUTE.length
-  s.shift = 0
   s.sighting.visit++
   s.routeTime = 0
   s.regionDistance = 0
@@ -309,7 +304,6 @@ function advance(s: Flight, dt: number, audible: boolean, reduced: boolean, drop
     s.warp = 1 - ease(s.elapsed / FLIGHT.exit)
     s.charge = s.warp
   }
-  s.shift = s.phase === 'tunnel' ? ease(s.elapsed / FLIGHT.shift) : approach(s.shift, 0, dt, 0.28)
   // Skip the tunnel shader entirely once an interrupted transition settles.
   if (s.warp < 0.0001) s.warp = 0
   s.armed = s.phase === 'ignition' ? 0 : Math.max(0, s.armed - dt)
@@ -373,7 +367,7 @@ export function updateFlight(
     if (s.phase === 'exit') {
       if (reduced) enter(s, 'recovery')
     } else if (s.phase !== 'cruise' && s.phase !== 'recovery') enter(s, 'cruise')
-    if (reduced) s.warp = s.charge = s.shift = 0
+    if (reduced) s.warp = s.charge = 0
   }
   if (newSource || reduced) {
     clearStrikes(s.strikes)

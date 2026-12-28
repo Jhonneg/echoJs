@@ -2,39 +2,7 @@
 
 One task at a time. Present a short plan and wait for the owner's approval before starting. Status and evidence live in [PROGRESS.md](PROGRESS.md), and reasons in [DECISIONS.md](DECISIONS.md). If a required check cannot run, say so and do not call the task done.
 
-**No task is approved right now.** The next proposal is Starsector, below.
-
-## Starsector — Inside the Places
-
-**The jump clip is ready and awaits owner review (2026-12-28).** The owner started this on 2026-12-28, saw the stills, rejected the bobblehead and asked for the clip. Everything is on a development page made with the app's own graphics. Today's Starsector is unchanged.
-
-- Clip: [out of The Abyss and into Aurelia's rings](evidence/starsector/inside/jump.mp4), 26 s with generated music.
-- Stills: [Aurelia from outside](evidence/starsector/inside/aurelia-outside.jpg), [Aurelia inside](evidence/starsector/inside/aurelia-inside.jpg), [The Abyss inside](evidence/starsector/inside/abyss-inside.jpg).
-
-The live version (SI03) is not approved.
-
-**Idea:** calm music keeps today's views from outside. A jump comes out inside the next place, and the ship stays there while the song is loud. When it settles, the ship drifts back out. A long loud section without a drop also enters the current place, so songs that never jump get there too.
-
-**Why:** the four places look good but stay outside the window, so a chorus plays over the same view as a verse. Songs without a sharp drop in a very loud section never jump. The dashboard fills nearly a third of the screen.
-
-| Place | Inside |
-|---|---|
-| Aurelia | Skimming just above the rings, ice and rock streaming below, the planet filling half the sky |
-| Vesper | A canyon of glowing clouds, new stars lighting up in its walls |
-| Glacialis | In a comet's tail, between crystals the size of buildings |
-| The Abyss | Low over the burning disc, the starry sky bent into a ring around the ship |
-
-**Music:** the owner finds that too many elements already react to music, so only a couple of things follow it inside each place. In Aurelia's rings these are the ship's speed and today's lightning on bass hits. A build charges the drive, and a drop jumps under today's rules (FIELD at 80%).
-
-**Keep:** all four places, the cockpit, the route map, the jump and the earlier owner choices: steady forward flight without banking, no star bursts, no expanding rings. Lower the dashboard a little and cut the floating readouts.
-
-Stop for owner review after each step:
-
-- **SI01 Stills.** Aurelia from outside and inside, and The Abyss inside.
-- **SI02 Clip.** One jump that comes out inside Aurelia's rings, with generated music.
-- **SI03 Aurelia live.** On a development page, with today's Starsector untouched. Compare GPU time with today's on the same machine.
-- **SI04 The other places,** one at a time: The Abyss, Glacialis, then Vesper. Vesper is the likeliest to be too slow, because it flies through clouds.
-- **SI05 Switch over** in the app, with help text, landscape card, Low quality, portrait and reduced motion.
+**No task is approved right now.** There is no next proposal: Starsector's "Inside the Places" rework was scrapped on 2026-12-28.
 
 ## Crimson Horizon — The Sun Pulls the Ground Apart
 
