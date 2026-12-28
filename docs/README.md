@@ -1,29 +1,32 @@
 # ECHO documentation
 
-Start with [current progress](PROGRESS.md) and [the project roadmap](ROADMAP.md). They identify the actual checkpoint and next authorized work. Milestone reports and historical logs preserve earlier states; they do not override the current checkpoint.
+Start with [PROGRESS.md](PROGRESS.md) for the current status, then [ROADMAP.md](ROADMAP.md) for the next proposal and unfinished work.
 
-## Guides and authoritative roadmaps
+These documents describe the project as it is now. Finished plans, reports and earlier logs were removed on 2026-12-28. They are in Git at `4319ecb`. To read one, run `git show 4319ecb:docs/<file>`.
 
-- Product: [vision](VISION.md), [art direction](ART_DIRECTION.md), [motion](MOTION.md).
-- Bloom (current): [rebuild roadmap](BLOOM_REBUILD_ROADMAP.md). Application: [experience roadmap](APPLICATION_EXPERIENCE_ROADMAP.md).
-- Engineering: [architecture](ARCHITECTURE.md), [decisions](DECISIONS.md), [verification](VERIFICATION.md), [evaluation](EVALUATION.md).
-- Process: [workflow](WORKFLOW.md), [release checklist](RELEASE_CHECKLIST.md).
-- Application audio: [Music Intelligence roadmap](ECHO_Music_Intelligence_Roadmap.md), [animation refinement](ANIMATION_REFINEMENT.md).
-- Crimson: [visual mapping roadmap](CRIMSON_VISUAL_MAPPING_ROADMAP.md), [visual polish roadmap](CRIMSON_VISUAL_POLISH_ROADMAP.md).
+| Document | What it holds |
+|---|---|
+| [PROGRESS.md](PROGRESS.md) | Current status, checks and next action |
+| [ROADMAP.md](ROADMAP.md) | The next proposal, unfinished work and a short list of finished work |
+| [DECISIONS.md](DECISIONS.md) | Why things are the way they are |
+| [VISION.md](VISION.md) | What ECHO is and is not |
+| [LANDSCAPE_IDEAS.md](LANDSCAPE_IDEAS.md) | The owner's ideas for landscapes |
+| [ART_DIRECTION.md](ART_DIRECTION.md) | How each landscape should look |
+| [MOTION.md](MOTION.md) | What responds to what in the music |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Audio and rendering contracts |
+| [VERIFICATION.md](VERIFICATION.md) | Checks to run and how |
+| [EVALUATION.md](EVALUATION.md) | Result of the first proof of concept and known limits |
+| [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) | What to check before publishing |
+| [WORKFLOW.md](WORKFLOW.md) | How work is planned, approved and reported |
 
-- Noctune 2.0: [master roadmap](NOCTUNE_MASTER_ROADMAP.md), [visual mapping](NOCTUNE_VISUAL_MAPPING.md), [migration tracker](MUSIC_INTELLIGENCE_MIGRATION.md).
+Pictures and clips:
 
-## Reports, evidence and history
+- [evidence/](evidence/README.md): checks and previews of the current landscapes, plus Blender sources that must not be deleted.
+- `videos/`: the moving previews in the main README.
+- `images/`: still pictures of the landscapes.
 
-| Folder | Contents |
-| --- | --- |
-| [Crimson reports](reports/crimson/README.md) | Mapping, polish and requested refinements |
-| [Music Intelligence reports](reports/music-intelligence/README.md) | Audio interpretation plans and diagnostic results |
-| [Nocturne reports](reports/nocturne/README.md) | Nocturne verification |
-| [Release reports](reports/release/README.md) | Integration and owner-review gates |
-| [Evidence](evidence/README.md) | Original artifacts grouped by topic and milestone |
-| [Progress history](history/PROGRESS_THROUGH_2026-11-22.md) | Earlier chronological checkpoints with original statuses |
+## Keeping it short
 
-Keep core guides and authoritative roadmaps here so existing session instructions remain valid. Put milestone reports in their topic folder and artifacts in the matching evidence topic/milestone. Link evidence rather than copying it. Keep PROGRESS.md focused on current status and move older entries to history without rewriting their outcomes. Record a short archive link when doing so.
-
-After moving documentation, run `node scripts/check-doc-links.ts` from the repository root. This checks local Markdown targets; external URLs and heading fragments need separate review. Archived source artifacts under evidence/ are preserved as evidence and excluded from lint; active source and scripts remain checked. Preserve historical JSON payloads and filenames inside recordings/manifests: paths recorded at capture time are provenance, not current navigation links.
+- Keep PROGRESS about current work. When a version is replaced, remove its entry and evidence, and name the Git commit that still holds them.
+- Link to evidence instead of copying it.
+- After moving or deleting documents, run `node scripts/check-doc-links.ts` from the project root. It checks local links, but not web addresses or links to headings.

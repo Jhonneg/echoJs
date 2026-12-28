@@ -80,7 +80,7 @@ npm ci
 npm run dev -- --host 127.0.0.1
 ```
 
-The download is large, because the repository keeps about 2 GB of review pictures and clips in `docs/evidence/`. Add `--depth 1` to `git clone` to skip the history.
+The full download is about 2 GB, because the history still holds old review pictures and clips. Add `--depth 1` to `git clone` to get only the current files, about 300 MB.
 
 Open the address Vite prints (normally <http://127.0.0.1:5173/>), choose a landscape, then use **Open audio file** or **Share a tab**.
 

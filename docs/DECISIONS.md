@@ -1,5 +1,7 @@
 # Decision log
 
+Older entries name documents and evidence that were deleted on 2026-12-28. They remain in Git at `4319ecb`.
+
 | ID | Decision | Why / status |
 |---|---|---|
 | D01 | Universal visualizer, not music streaming/player replacement | Owner approved pivot; supported consent-based inputs only. |
@@ -1611,3 +1613,11 @@ The owner stopped the 20-second clip because it took too long and asked to build
 - **Always something in the air:** the owner found it too still with a real song. The curtain stays rare, so the ordinary parts of a song got their own movement, which grows with loudness. It has its own values (`air` in `frame.ts`), so reduced motion can keep all of it still.
 - **Petals never stand still:** the owner found the flight to the curtain weird. A single stream that stopped on arrival looked like a hose filling a shelf. Loose strands, and petals that keep rising in the silk, replace it.
 - **Glow on the mountain and in the clouds:** the owner could barely see it on the lavender, which is already pale and busy. The snow is the largest quiet surface, and light climbing it shows that a drop is coming, along the way the petals then take.
+
+## 2026-12-28 — Docs describe only what exists now
+
+The owner found much of the docs folder irrelevant and approved shrinking it. Evidence of removed landscape versions, old checks of the controls and audio, step-by-step versions of today's landscapes, finished roadmaps and old reports are deleted. They remain in Git at `4319ecb`. Earlier entries here that say evidence "stays" describe the rule before this date.
+
+- **This log stays whole:** it is the only record of why things are the way they are.
+- **Blender sources stay in the evidence folder:** Nocturne's city and dragon and the daytime Lavender Peaks are exported from scripts there.
+- **The alley concept pictures stay:** the owner set them aside for a future landscape.

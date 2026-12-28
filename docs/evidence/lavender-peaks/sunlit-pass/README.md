@@ -4,7 +4,7 @@ Concept made in Blender 5.3.0 on 2026-12-27. The owner approved it, and it has b
 
 [Calm](calm.jpg) · [The petals as an aurora](aurora.jpg) · [Six moments of the live version](live/moments.jpg)
 
-These replace the [first daytime stills](../pale-peaks/README.md), whose rounded hills the owner rejected. They mix the three concept pictures in `references/lavender-peaks`:
+These replace the first daytime stills, whose rounded hills the owner rejected. They mix the three concept pictures in `references/lavender-peaks`:
 
 - **Sunlit Pass:** the rocky snow mountain on the right, its wooded ridges and the sunbeams.
 - **Sea of Clouds:** cloud fills the valley where the hills were.
