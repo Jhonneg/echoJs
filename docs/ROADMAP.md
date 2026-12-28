@@ -6,15 +6,13 @@ One task at a time. Present a short plan and wait for the owner's approval befor
 
 ## Starsector — Inside the Places
 
-Proposed and saved for later at the owner's request on 2026-12-27. Nothing is built and no step is approved.
+**The three stills are ready and await owner review (2026-12-28).** The plan was saved on 2026-12-27, and the owner started it on 2026-12-28. The stills use the app's own graphics on a development page. Today's Starsector is unchanged.
 
-**Proposed again on 2026-12-28, with one change:** skip the SI02 Blender clip, and make the stills with the app's own graphics on a separate test page. There would be three stills:
+1. [Aurelia from outside](evidence/starsector/inside/aurelia-outside.jpg), with a lower dashboard, no floating flight readouts and the bobblehead.
+2. [Aurelia from inside the rings](evidence/starsector/inside/aurelia-inside.jpg).
+3. [The Abyss from inside](evidence/starsector/inside/abyss-inside.jpg).
 
-1. Aurelia from outside, with a lower dashboard and the bobblehead.
-2. Aurelia from inside the rings.
-3. The Abyss from inside.
-
-The owner has not approved this yet. The steps below are the plan as first saved.
+No later step is approved. The owner also has to decide whether to keep the bobblehead.
 
 **Idea:** calm music keeps today's views from outside. A jump comes out inside the next place, and the ship stays there while the song is loud. When it settles, the ship drifts back out. A long loud section without a drop also enters the current place, so songs that never jump get there too.
 

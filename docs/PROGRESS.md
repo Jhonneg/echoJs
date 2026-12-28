@@ -25,9 +25,21 @@ This file describes what is live today. Requirements are in the other docs: [MOT
 - Audio lab: the voice estimate, VC01 and VC01b.
 - Manual checks on real browsers, phones and a screen reader (APP04, listed below).
 
-**Next action:** the owner's reviews above. The next proposed task is Starsector's "Inside the Places" in [ROADMAP](ROADMAP.md). It starts with three stills: Aurelia from outside and inside, and The Abyss inside. **The owner has not approved it yet.** Nothing is built.
+**Next action:** the owner's reviews above. Starsector's "Inside the Places" has three stills ready for the owner to judge, along with the bobblehead ([ROADMAP](ROADMAP.md)). **No later step is approved.**
 
 **Not checked for any landscape unless an entry says so:** the owner's own songs, real tab sharing, a normal browser window, real phones and graphics cards other than the GTX 1660 SUPER. Most checks use headless Brave or Chromium with generated music. Flash figures are the project's own estimates, not certified tests.
+
+## Starsector stills, inside the places: AWAITING OWNER REVIEW (2026-12-28)
+
+[Aurelia from outside](evidence/starsector/inside/aurelia-outside.jpg) · [Aurelia inside](evidence/starsector/inside/aurelia-inside.jpg) · [The Abyss inside](evidence/starsector/inside/abyss-inside.jpg)
+
+- **Where:** the development page `starsector-inside.html` with `src/dev/starsectorInside/`. It isn't in the app or its build, and today's Starsector is unchanged.
+- **Cockpit:** the dashboard sits lower, and the reticle, ladder, speed and heading are gone. Subspace Resonance and the route map stay. The bobblehead is only in the first still.
+- **Views:** Aurelia's rings are painted lanes with about 5,000 solid rocks over them. The Abyss follows each ray of light around the black hole.
+- **GPU time:** at 1920×1080 on the GTX 1660 SUPER, about 4 ms a picture for Aurelia inside and 9 ms for The Abyss inside, without the bobblehead. Today's Starsector was not timed for comparison.
+- **Missing meshes:** the first pictures lost the sky or most rocks, from the browser antialiasing fault recorded below. The page now uses `src/engine/multisample.ts`. Six pictures of each view then matched, apart from differences too small to see.
+
+Checked: typecheck, lint, build, tests and documentation links. Not checked: motion, music, phones and Low quality, because these are still pictures.
 
 ## Docs folder shrunk (2026-12-28)
 
