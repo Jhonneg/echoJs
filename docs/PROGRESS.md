@@ -8,6 +8,32 @@ On 2026-12-27 the 21 unpushed commits were regrouped into 5 the same way, with t
 
 Unused files were also removed on 2026-12-27 with the owner's approval: the 20 raw `trace.json` recordings in `docs/evidence/nocturne/nt13-refinement` (592 MB; its pictures, videos and results stay), an unused Delirium picture (`neon-shores.webp`) and an unlinked Lavender Peaks concept picture. All can be recovered from commit `f68263b`.
 
+## Lavender Peaks · Pale daytime remake, Sunlit Pass mix — FOR REVIEW — 2026-12-27
+
+[Calm](evidence/lavender-peaks/sunlit-pass/calm.jpg) · [The petals as an aurora](evidence/lavender-peaks/sunlit-pass/aurora.jpg) · [Notes and source](evidence/lavender-peaks/sunlit-pass/README.md)
+
+The owner approved redoing the two stills as a mix of the three concept pictures: the rocky snow mountain and sunbeams of Sunlit Pass, a sea of clouds in the valley, and the pink streaks and detailed lavender of Windflower Ridge. The petals now climb the mountain before they open into the curtain. The app is unchanged. Motion, music response and live performance are untested.
+
+Next action is the owner's review. Agreed order after that: a clip of about 20 seconds with sound, then the live version. Each needs its own approval.
+
+## Lavender Peaks · Pale daytime remake, two stills — HILLS REJECTED, REPLACED ABOVE — 2026-12-27
+
+[Calm](evidence/lavender-peaks/pale-peaks/calm.jpg) · [The petals as an aurora](evidence/lavender-peaks/pale-peaks/aurora.jpg) · [Notes and source](evidence/lavender-peaks/pale-peaks/README.md)
+
+The owner liked the petals becoming the aurora and decided the landscape stays pale the whole time, with the layered peaks and the sun of the original art. They approved these two stills, with a lavender field in front. The app is unchanged. Motion, music response and live performance are untested.
+
+The owner rejected the rounded hills and pointed to the other concept pictures in the project.
+
+## Lavender Peaks · The field becomes the aurora — IDEA LIKED, NOW SET BY DAY — 2026-12-27
+
+[Clip, 14 s with sound](evidence/lavender-peaks/petal-aurora/clip.mp4) · [Six moments](evidence/lavender-peaks/petal-aurora/moments.jpg) · [Notes and source](evidence/lavender-peaks/petal-aurora/README.md)
+
+The owner picked Lavender Peaks as the next rework and offered Blender. Light gathers in the lavender during the build-up. On the drop a gust tears the petals loose, and they cross the valley, circle the moon and become the aurora. The mountains, moon, field and fireflies stay.
+
+This is a Blender clip with its timing set by hand. The app is unchanged. Live performance and real music are untested.
+
+The owner liked the idea. The pale daytime version above replaces this night look.
+
 ## Crimson Horizon · The ground breaks apart, live in the app — AWAITING OWNER REVIEW — 2026-12-27
 
 [Video, 17 s with sound](evidence/crimson-horizon/ground/live/valley.mp4) · [Through the song](evidence/crimson-horizon/ground/live/song.jpg) · [In the app, playing a file](evidence/crimson-horizon/ground/live/app.jpg) · [Sizes and quality settings](evidence/crimson-horizon/ground/live/sizes.jpg)

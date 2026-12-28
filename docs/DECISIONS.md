@@ -1593,3 +1593,9 @@ The owner approved the clip and skipped the separate development page. The lands
 - **Reduced motion** keeps the ground whole and the flight still. Only the sun warms, over several seconds.
 
 The owner then approved deleting the old valley's code, tests and scripts, as with Nocturne's alley. They remain in Git at `53ec472`. The music code in `musicPilot.ts` stays because Lavender Peaks and Redline use it.
+
+## 2026-12-27 — Lavender Peaks becomes a pale daytime landscape
+
+The owner is remaking Lavender Peaks around the petals that become an aurora, and chose to keep it pale the whole time: "it's its theme now, the mountains, the sun, all will stay". Dusk falling on the drop was offered and refused. The aurora is therefore a curtain of coloured petals and cloth instead of light. The night scene stays in the app until a live version is approved to replace it.
+
+The owner rejected the rounded hills of the first daytime stills and chose a mix of the three concept pictures, led by Sunlit Pass. A rocky snow mountain stands on the right, opposite the sun, and a sea of clouds replaces the hills. The mountain gives the petals something to climb, so their path to the curtain reads as one line.
