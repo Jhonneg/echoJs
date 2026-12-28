@@ -1,8 +1,8 @@
 import { musicFeaturesFresh, type MusicFeaturesV1 } from '../../audio/musicFeatures.ts'
 import { createStructure, resetStructure, updateStructure } from '../../audio/music/structure.ts'
-import { advanceRocks, ROCK_COUNT } from './asteroids.ts'
+import { advanceRocks, ROCK_COUNT, rockSpeed } from './asteroids.ts'
 import { clearSighting, createSighting, updateSighting } from './sightings.ts'
-import { createTrails, updateTrails } from './streaks.ts'
+import { createHype, updateHype } from './streaks.ts'
 import { advanceStrikes, bassAttack, clearStrikes, createStrikes, launchStrike } from './strikes.ts'
 
 type Phase = 'cruise' | 'charge' | 'ignition' | 'tunnel' | 'exit' | 'recovery'
@@ -65,7 +65,7 @@ export function createFlight() {
     sequence: 0,
     detector: createDetector(),
     structure: createStructure(),
-    trails: createTrails(),
+    hype: createHype(),
     strikes: createStrikes(),
     sighting: createSighting(),
     dropFlash: 0,
@@ -311,19 +311,13 @@ function advance(s: Flight, dt: number, audible: boolean, reduced: boolean, drop
 
 export const rockInView = (depth: number) => depth > 0
 
-// Music changes forward travel only. The pilot controls the view.
-function updateRush(s: Flight, now: number, dt: number, gain: number) {
-  const hits = s.detector.hits
-  const window = now - hits[hits.length - 1]
-  const density = ease((2.45 - window) / 1.15)
-  const recent = 1 - ease((now - hits[0] - 0.48) / 0.44)
-  const { build, section } = s.structure
-  // Loud choruses can mask subdivisions. Keep moving on a steady stream of
-  // strong accents, but let a sustained chord or a quiet breakdown coast.
-  const chorus = section * s.rhythm * ease((3.6 - window) / 0.64)
-  const pace = recent * Math.max(density * (0.5 + 0.29 * s.rhythm + 0.25 * section), chorus)
-  const target = gain * clamp(pace + 0.65 * build) * (1 - ease(s.warp / 0.65))
-  s.rush = approach(s.rush, target, dt, target > s.rush ? 0.32 : 0.78)
+// How fast the asteroids pass. It follows how loud the section is, with a little from a build,
+// and never single beats: a few rocks at a middling FIELD, many fast ones once it is held high.
+function updateRush(s: Flight, dt: number, gain: number) {
+  const { section, build } = s.structure
+  const loud = 0.45 * ease((section - 0.2) / 0.4) + 0.55 * s.hype.level + 0.2 * build
+  const target = gain * clamp(loud) * (1 - ease(s.warp / 0.65))
+  s.rush = approach(s.rush, target, dt, 1)
   if (s.rush < 0.001) s.rush = 0
   if (s.warp >= 0.62) {
     s.rockDepths.fill(0)
@@ -331,8 +325,8 @@ function updateRush(s: Flight, now: number, dt: number, gain: number) {
   }
   const spawning = s.rush > 0.16 && s.warp < 0.2
   if (!spawning && !s.rockDepths.some(rockInView)) return
-  const distance = dt * Math.max(1.1, 0.25 + 2.4 * s.rush)
-  advanceRocks(s.rockDepths, s.run, distance, spawning)
+  const distance = dt * rockSpeed(s.rush)
+  advanceRocks(s.rockDepths, s.run, distance, spawning ? 0.15 + 0.5 * s.rush : 0)
   s.run += distance
 }
 
@@ -393,11 +387,11 @@ export function updateFlight(
   const hit = gain * s.structure.drop
   s.dropFlash = dropped ? hit : s.dropFlash * Math.exp(-dt / FLIGHT.flash)
   if (s.dropFlash < 0.002) s.dropFlash = 0
-  updateTrails(s.trails, s.structure, dt, reduced || newSource ? 0 : gain)
+  updateHype(s.hype, s.structure.section, dt, reduced || newSource ? 0 : gain)
   const demand = clamp(0.42 * s.intensity + 0.35 * s.rhythm + 0.54 * s.bassPulse + 0.24 * s.meters[3])
   s.thrust = approach(s.thrust, demand, dt, reduced ? 1 : demand > s.thrust ? 0.055 : 0.21)
   advance(s, dt, audible, reduced, dropped)
-  if (!reduced && gain) updateRush(s, now, dt, gain)
+  if (!reduced && gain) updateRush(s, dt, gain)
   if (reduced) clearSighting(s.sighting)
   else {
     const steady = audible && s.armed === 0 && (s.phase === 'cruise' || s.phase === 'recovery')

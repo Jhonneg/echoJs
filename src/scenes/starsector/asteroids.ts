@@ -7,15 +7,19 @@ const sides = 8
 export const ROCK_VERTICES = sides * 8 * 3
 type Point = [number, number, number]
 
-// A new surge can admit rocks only at the back of the field. Each slot is
-// reused once per field length, staggered across both quality presets.
-export function advanceRocks(depths: Float32Array, start: number, distance: number, spawning: boolean) {
+/** How far the rocks travel in a second, in units of depth. */
+export const rockSpeed = (rush: number) => 0.9 + 3.2 * rush * rush
+
+// Rocks are only ever admitted at the back of the field. Each slot is reused once per field
+// length, staggered across both quality presets, and `density` is the share of slots filled.
+export function advanceRocks(depths: Float32Array, start: number, distance: number, density: number) {
   const spacing = fieldDepth / ROCK_COUNT
   for (let i = 0; i < ROCK_COUNT; i++) {
     depths[i] = Math.max(0, depths[i] - distance)
   }
-  if (!spawning) return
+  if (density <= 0) return
   for (let slot = Math.floor(start / spacing) + 1; slot <= Math.floor((start + distance) / spacing); slot++) {
+    if ((slot * 0.618034) % 1 >= density) continue
     // 37 is coprime to 84 and distributes early arrivals across the buffer.
     depths[(slot * 37) % ROCK_COUNT] = fieldDepth - (start + distance - slot * spacing)
   }
@@ -30,9 +34,11 @@ export function asteroidField() {
   }
   for (let i = 0; i < ROCK_COUNT; i++) {
     const angle = random() * Math.PI * 2
-    const radius = 0.46 + 1.35 * random()
-    const x = Math.cos(angle) * radius
-    const y = Math.sin(angle) * radius
+    // An oval about the shape of the window, wide enough to leave the course and the place ahead clear.
+    const reach = 0.8 + 1.2 * random()
+    const x = Math.cos(angle) * reach
+    const y = Math.sin(angle) * reach * 0.72
+    const radius = Math.hypot(x, y)
     const offset = random() * fieldDepth
     const size = radius * (0.012 + 0.08 * random() ** 2)
     const rings: Point[][] = []
@@ -72,6 +78,14 @@ export function asteroidField() {
   return { positions: new Float32Array(positions), placements: new Float32Array(placements) }
 }
 
+// Shared with the motion blur, which has to follow the rocks exactly.
+export const rockLane = `
+vec2 rockLane(vec2 at, float span, float z) {
+  vec2 lane=at*vec2(span,1.);
+  return lane+normalize(lane)*span*.13*max(z-1.,0.);
+}`
+export const rockLift = '.004*min(1.,depth/.16)'
+
 export const rockVertex = `
 attribute vec4 placement;
 uniform float aspect, clockTime, warp;
@@ -79,6 +93,7 @@ uniform float rockDepths[${ROCK_COUNT}];
 uniform vec2 look;
 varying vec3 facePoint, stone;
 varying float haze;
+${rockLane}
 mat2 spin(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
 void main(){
   float seed=placement.z;
@@ -90,8 +105,7 @@ void main(){
   float span=clamp(aspect/1.55,.38,1.);
   float live=1.-smoothstep(.2,.62,warp);
   float size=placement.w*span*live*smoothstep(.035,.18,z)*(1.-smoothstep(4.4,6.,z));
-  vec2 lane=placement.xy*vec2(span,1.);
-  lane+=normalize(lane)*span*.09*max(z-1.,0.);
+  vec2 lane=rockLane(placement.xy,span,z);
   vec3 v=position;
   v.xz=spin(13.*seed+clockTime*(.45+.17*seed))*v.xz;
   v.yz=spin(5.*seed-clockTime*.62)*v.yz;
@@ -101,7 +115,7 @@ void main(){
   float depth=max(.04,z-size*v.z);
   vec2 p=(lane+size*v.xy)/depth-look+vec2(0.,.048);
   // Reserve the depth interval behind the hull and ahead of distant ice.
-  gl_Position=vec4(p*2./vec2(aspect,1.)*depth,.989*depth-.004*min(1.,depth/.16),depth);
+  gl_Position=vec4(p*2./vec2(aspect,1.)*depth,.989*depth-${rockLift},depth);
   haze=smoothstep(.45,5.8,z);
 }`
 

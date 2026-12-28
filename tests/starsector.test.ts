@@ -4,8 +4,8 @@ import { createMusicAnalysis } from '../src/audio/music/analysis.ts'
 import { createMusicFeatureStore, type MusicFeaturesV1 } from '../src/audio/musicFeatures.ts'
 import { createFlight, FLIGHT, routeProgress, updateFlight } from '../src/scenes/starsector/flight.ts'
 import { airframe, cockpitView } from '../src/scenes/starsector/cockpit.ts'
-import { asteroidField, ROCK_COUNT, ROCK_VERTICES } from '../src/scenes/starsector/asteroids.ts'
-import { createTrails, flightDust, MAX_TRAILS, TRAIL_SURGE, trailCount, updateTrails } from '../src/scenes/starsector/streaks.ts'
+import { advanceRocks, asteroidField, ROCK_COUNT, ROCK_VERTICES, rockSpeed } from '../src/scenes/starsector/asteroids.ts'
+import { createHype, HYPE, speedQuads, STREAK_COUNT, updateHype } from '../src/scenes/starsector/streaks.ts'
 import { iceField, ICE_COUNT, VERTICES_PER_SHARD } from '../src/scenes/starsector/glacialis.ts'
 import { createResonance, recordResonance, RESONANCE } from '../src/scenes/starsector/resonance.ts'
 
@@ -297,13 +297,22 @@ test('fresh accents hit once, with no history replay on mount or session change'
   assert.equal(mounted.kick, 0)
 })
 
-test('the airframe and streak quads have finite matching vertex attributes', () => {
+test('the airframe and speed quads have finite matching vertex attributes', () => {
   const { positions, finishes } = airframe()
   assert.equal(positions.length / 3, finishes.length / 4)
   assert.equal(positions.length % 9, 0)
-  const dust = flightDust()
-  assert.equal(dust.length % 18, 0)
-  for (const data of [positions, finishes, dust]) assert.ok(data.every(Number.isFinite))
+  const quads = speedQuads()
+  assert.equal(quads.length, (STREAK_COUNT + ROCK_COUNT) * 6 * 4)
+  for (const data of [positions, finishes, quads]) assert.ok(data.every(Number.isFinite))
+  // Every blur follows its own rock.
+  const { placements } = asteroidField()
+  for (let i = 0; i < ROCK_COUNT; i++) {
+    const rock = placements.subarray(4 * ROCK_VERTICES * i)
+    for (let k = 0; k < 6; k++) {
+      const quad = quads.subarray(((STREAK_COUNT + i) * 6 + k) * 4)
+      assert.deepEqual([quad[0], quad[1], quad[2]], [rock[0], rock[1], rock[3]])
+    }
+  }
 })
 
 test('each instrument band attacks immediately and clears before another 155 BPM hit', () => {
@@ -573,41 +582,82 @@ test('the resonance panel appears with sound, stays through short gaps and fades
   }
 })
 
-test('fast rhythm accelerates debris with a steady view during recovery and coasts out on the breakdown', () => {
+// Held band levels: FIELD reads the first as a full section and the second as calm.
+const loud = { bass: 0.7, mids: 0.6, highs: 0.5 }
+const calm = { bass: 0.06, mids: 0.05, highs: 0.04 }
+const flying = (depths: Float32Array) => depths.filter(z => z > 0).length
+
+test('a loud section sends rocks rushing past with a steady view, and calm music clears them again', () => {
   for (const hz of [30, 60, 120]) {
     const { s, play } = passage(hz)
     s.phase = 'recovery'
-    play(3, 0.4)
-    assert.equal(s.rush, 0, 'sustained volume alone should leave the view clear')
-    play(3, 0.4, { busy: true })
+    play(12, 0.4, { six: loud })
+    assert.ok(s.rush > 0.95 && s.hype.level > 0.95 && s.speed > 1)
     const start = s.run
-    for (let i = 0; i < hz * 6; i++) {
-      play(1 / hz, 0.4, { busy: true })
+    for (let i = 0; i < hz * 4; i++) {
+      play(1 / hz, 0.4, { six: loud })
       assert.equal(s.lookX, 0)
       assert.equal(s.lookY, 0)
-      assert.ok(s.rush > 0.7 && s.speed > 1)
-      assert.equal(s.phase, 'recovery')
       assert.equal(s.warp, 0)
     }
-    assert.ok(s.run - start > 12 && s.run - start < 14, 'two field lengths in six seconds')
-    play(4, 0.03)
-    assert.ok(s.rush < 0.02)
+    assert.ok(Math.abs((s.run - start) / 4 - rockSpeed(1)) < 0.2)
+    const count = flying(s.rockDepths)
+    assert.ok(count > ROCK_COUNT * 0.4 && count < ROCK_COUNT * 0.9, `${count} rocks`)
+    play(35, 0.03, { six: calm })
+    assert.ok(s.rush < 0.02 && s.hype.level < 0.02)
+    assert.equal(flying(s.rockDepths), 0)
   }
 })
 
-test('interruptions clear forward rush and kick response', () => {
+test('the same FIELD with and without fast beats gives the same rush', () => {
+  for (const hz of [30, 60, 120]) {
+    const [steady, busy] = [false, true].map(beats => {
+      const { s, play } = passage(hz)
+      s.phase = 'recovery'
+      const rush: number[] = []
+      for (let i = 0; i < 10; i++) {
+        play(1, 0.4, { six: loud, busy: beats })
+        rush.push(s.rush)
+      }
+      return { rush, run: s.run, rocks: flying(s.rockDepths) }
+    })
+    assert.ok(steady.rush[9] > 0.9)
+    assert.deepEqual(busy, steady)
+  }
+})
+
+test('calm music has no rocks and no streaks', () => {
+  for (const hz of [30, 60, 120]) {
+    const { s, play } = passage(hz)
+    for (let i = 0; i < 30; i++) {
+      play(1, 0.05, { six: calm, busy: true })
+      assert.ok(s.rush <= 0.16)
+      assert.equal(s.hype.level, 0)
+      assert.equal(s.hype.offset, 0)
+      assert.equal(flying(s.rockDepths), 0)
+    }
+  }
+})
+
+test('interruptions clear the rush, rocks, streaks and kick response', () => {
   for (const option of [{ reduced: true }, { session: 2 }, { stale: true }, { gain: 0 }]) {
     const { s, play } = passage()
-    play(2.2, 0.35, { busy: true })
-    assert.ok(s.kick > 0 && s.rush > 0)
-    play(1 / 60, 0.35, option)
+    s.phase = 'recovery'
+    play(6, 0.35, { busy: true, six: loud })
+    assert.ok(s.kick > 0 && s.rush > 0 && s.hype.level > 0 && flying(s.rockDepths) > 0)
+    play(1 / 60, 0.35, { ...option, six: loud })
     assert.equal(s.kick, 0)
     assert.equal(s.waveStrength, 0)
-    assert.equal(s.rush, 0)
+    // A new source is read from its first frame; nothing carries over from the old one.
+    assert.ok(s.rush < 0.02)
+    if (!('session' in option)) assert.equal(s.rush, 0)
+    assert.equal(s.hype.level, 0)
+    assert.equal(s.hype.on, false)
+    assert.equal(flying(s.rockDepths), 0)
   }
 })
 
-test('debris has complete faces and stays small relative to its distance from the flight axis', () => {
+test('rocks have complete faces, stay small and leave the middle of the window clear', () => {
   const { positions, placements } = asteroidField()
   assert.equal(positions.length, ROCK_COUNT * ROCK_VERTICES * 3)
   assert.equal(placements.length, ROCK_COUNT * ROCK_VERTICES * 4)
@@ -616,7 +666,7 @@ test('debris has complete faces and stays small relative to its distance from th
     const start = 4 * ROCK_VERTICES * i
     const x = placements[start], size = placements[start + 3]
     const radius = Math.hypot(x, placements[start + 1])
-    assert.ok(radius >= 0.45 && size < radius * 0.1)
+    assert.ok(radius >= 0.55 && size < radius * 0.1, `rock ${i}: ${radius}, ${size}`)
     for (let j = 1; j < ROCK_VERTICES; j++) {
       assert.equal(placements[start + 4 * j], x)
       assert.equal(placements[start + 4 * j + 3], size)
@@ -624,132 +674,102 @@ test('debris has complete faces and stays small relative to its distance from th
   }
 })
 
-test('strong sections sustain forward speed on quarter notes without qualifying another launch', () => {
-  // Quiet subdivisions may not register as distinct hits. Give both passages
-  // the same 120 BPM kick stream and let the structure engine measure the level.
-  for (const loud of [false, true]) {
-    const s = createFlight()
-    s.phase = 'recovery'
-    const level = loud ? 0.22 : 0.006
-    let sequence = 0
-    for (let i = 0; i < 26 * 60; i++) {
-      const now = i / 60
-      const v: MusicFeaturesV1 = {
-        ...base,
-        status: 'active',
-        updatedAtSeconds: now,
-        session: 1,
-        frame: i,
-        events: i % 30 === 0
-          ? [{ session: 1, sequence: ++sequence, band: 'low', timeSeconds: now, emittedAtSeconds: now, strength: 0.27 }]
-          : [],
-        sequence,
-        energy: { ...base.energy, overall: level, six: { ...base.energy.six, bass: level, lowMids: level } },
-        context: { ...base.context, activity: 0.75, intensity: level },
-      }
-      updateFlight(s, v, now, 1 / 60, 1, false, center)
-      assert.equal(s.warp, 0)
-      if (i > 6 * 60) assert.equal(s.rush > 0.6, loud)
+test('more density admits more rocks, and none at zero', () => {
+  const admitted = [0, 0.2, 0.65, 1].map(density => {
+    const depths = new Float32Array(ROCK_COUNT)
+    // One field length, short of any rock reaching the ship.
+    for (let run = 0; run < 5.9; run += 0.05) advanceRocks(depths, run, 0.05, density)
+    return flying(depths)
+  })
+  assert.equal(admitted[0], 0)
+  assert.ok(admitted[1] > 0 && admitted[2] > admitted[1] && admitted[3] > admitted[2], String(admitted))
+  assert.ok(admitted[3] > ROCK_COUNT * 0.95)
+})
+
+test('streaks come on after FIELD holds at 60% and stay until it falls below 50%', () => {
+  for (const hz of [30, 60, 120]) {
+    const h = createHype()
+    const play = (seconds: number, section: number, gain = 1) => {
+      for (let i = 0; i < Math.round(seconds * hz); i++) updateHype(h, section, 1 / hz, gain)
     }
-    assert.equal(s.phase, 'cruise')
-    assert.equal(s.region, 0)
+    play(5, 0.59)
+    assert.deepEqual(h, createHype())
+    play(HYPE.hold - 0.1, HYPE.on)
+    assert.equal(h.on, false, 'not before the hold')
+    assert.equal(h.level, 0)
+    play(0.2, HYPE.on)
+    assert.equal(h.on, true)
+    play(0.5, 0.55)
+    assert.ok(h.on && h.level > 0.2 && h.level < 0.5, 'they fade in')
+    play(8, 0.55)
+    assert.ok(h.level > 0.99 && h.level <= 1)
+    const { offset } = h
+    updateHype(h, 0.55, 1 / hz, 1)
+    assert.ok(h.offset !== offset && h.offset >= 0 && h.offset < 1)
+    play(1.5, 0.45)
+    assert.equal(h.on, false)
+    assert.ok(h.level > 0.3 && h.level < 0.45, 'and fade out')
+    play(20, 0.45)
+    assert.ok(h.level < 0.001)
+    play(5, 1, 0.5)
+    assert.ok(h.level > 0.4 && h.level <= 0.5, 'reactivity scales them')
+    const stopped = h.offset
+    updateHype(h, 1, 1 / hz, 0)
+    assert.deepEqual(h, { held: 0, on: false, level: 0, offset: stopped })
   }
 })
 
-test('FIELD raises speed and count, surges at 60% and holds until below 50%', () => {
+test('brief spikes never bring the streaks', () => {
   for (const hz of [30, 60, 120]) {
-    const trails = createTrails()
-    const structure = createFlight().structure
-    const hold = (section: number) => {
-      structure.section = section
-      for (let frame = 0; frame < 5 * hz; frame++) updateTrails(trails, structure, 1 / hz, 1)
-      const before = trails.offset
-      updateTrails(trails, structure, 1 / hz, 1)
-      return { speed: ((trails.offset - before + 1) % 1) * hz, count: trailCount(trails, false) }
-    }
-    const intro = hold(0.1)
-    const rising = hold(0.59)
-    assert.ok(rising.speed > intro.speed && rising.count > intro.count)
-    assert.equal(trails.surging, false)
-    const surge = hold(0.6)
-    assert.equal(surge.count, 2388)
-    assert.ok(surge.speed > rising.speed * 2)
-    assert.equal(hold(0.5).count, 2190)
-    assert.ok(hold(0.49).count < 730)
-    const peak = hold(1)
-    assert.equal(peak.count, 3180)
-    assert.ok(Math.abs(peak.speed - 0.39) < 0.0001)
-    assert.equal(trailCount(trails, true), MAX_TRAILS / 2)
-    const offset = trails.offset
-    updateTrails(trails, structure, 1 / hz, 0)
-    assert.equal(trails.offset, offset)
-    assert.equal(trails.surging, false)
-    assert.equal(trailCount(trails, false), 400)
-  }
-  assert.equal(flightDust().length, MAX_TRAILS * 18)
-})
-
-test('only a maintained FIELD peak fires the trail surge; brief spikes never do', () => {
-  for (const hz of [30, 60, 120]) {
-    const trails = createTrails()
-    const structure = createFlight().structure
-    const play = (seconds: number, section: (t: number) => number) => {
-      let surged = false
-      for (let frame = 0; frame < seconds * hz; frame++) {
-        structure.section = section(frame / hz)
-        updateTrails(trails, structure, 1 / hz, 1)
-        surged ||= trails.surging
-      }
-      return surged
-    }
+    const h = createHype()
     // The owner's capture: FIELD jumping to full for under a second at a time, eight times.
-    assert.equal(play(10, t => (t % 1.2 < 0.9 ? 1 : 0.1)), false, `spikes never surge (${hz} Hz)`)
-    assert.equal(trails.surge, 0)
-    play(0.5, () => 0.1)
-    assert.equal(play(TRAIL_SURGE.hold - 0.1, () => 0.7), false, 'not before the hold')
-    assert.equal(play(0.2, () => 0.7), true, 'surges once held')
-    play(1, () => 0.55)
-    assert.equal(trails.surging, true, 'and holds above the release level')
-    play(0.1, () => 0.45)
-    assert.equal(trails.surging, false, 'releases below it')
+    for (let i = 0; i < 10 * hz; i++) {
+      updateHype(h, (i / hz) % 1.2 < 0.9 ? 1 : 0.1, 1 / hz, 1)
+      assert.equal(h.on, false)
+      assert.equal(h.level, 0)
+    }
   }
 })
 
-test('a build can increase trail flow without triggering the FIELD surge, and a drop never moves the stars', () => {
-  const after = (build: number, drop: number) => {
-    const s = createFlight()
-    Object.assign(s.structure, { build, drop })
-    updateTrails(s.trails, s.structure, 0.1, 1)
-    return s.trails
+test('a drop alone moves nothing', () => {
+  for (const hz of [30, 60, 120]) {
+    const [plain, dropped] = [false, true].map(drop => {
+      const { s, play } = passage(hz)
+      s.phase = 'recovery'
+      play(5, 0.05, { six: calm })
+      for (let i = 0; i < 3 * hz; i++) {
+        if (drop) s.structure.drop = 1
+        play(1 / hz, 0.05, { six: calm })
+      }
+      return s
+    })
+    assert.ok(dropped.structure.drop > 0.9)
+    assert.equal(dropped.rush, plain.rush)
+    assert.equal(dropped.run, plain.run)
+    assert.deepEqual(dropped.hype, plain.hype)
+    assert.equal(flying(dropped.rockDepths), 0)
   }
-  const built = after(1, 0)
-  assert.ok(built.offset > 0 && built.level > 0)
-  assert.equal(built.surging, false)
-  assert.deepEqual(after(0, 1), after(0, 0))
-  assert.deepEqual(after(1, 1), built)
 })
 
-test('rocks enter at the far plane even on repeated surges and finish their passes in quiet music', () => {
+test('rocks enter only at the far plane and finish their passes after the music calms', () => {
   for (const hz of [30, 60, 120]) {
     const { s, play } = passage(hz)
     s.phase = 'recovery'
+    const step = rockSpeed(1) / hz + 1e-5
     let arrivals = 0
-    for (let i = 0; i < hz * 16; i++) {
+    for (let i = 0; i < hz * 45; i++) {
       const before = s.rockDepths.slice()
-      const time = i / hz
-      const busy = time < 3 || (time >= 5 && time < 8)
-      play(1 / hz, 0.35, { busy })
+      const music = i < hz * 10 ? { six: loud } : { six: calm }
+      play(1 / hz, 0.35, music)
       for (const [j, depth] of s.rockDepths.entries()) {
         if (depth > before[j]) {
-          assert.ok(depth >= 6 - 2.66 / hz && depth <= 6)
+          assert.ok(depth >= 6 - step && depth <= 6)
           arrivals++
-        } else if (before[j] > 0) {
-          assert.ok(depth < before[j] && before[j] - depth <= 2.66 / hz)
-        }
+        } else if (before[j] > 0) assert.ok(depth < before[j] && before[j] - depth <= step)
       }
     }
-    assert.ok(arrivals > 84)
-    assert.ok(s.rockDepths.every(z => z === 0))
+    assert.ok(arrivals > ROCK_COUNT, `${arrivals} arrivals`)
+    assert.equal(flying(s.rockDepths), 0)
   }
 })
 
@@ -765,7 +785,7 @@ test('approach distance starts over at each arrival and stays fixed in reduced m
   play(6, 0.5, { busy: true, reduced: true })
   assert.equal(s.regionDistance, position)
   assert.ok(s.rockDepths.every(z => z === 0))
-  play(5, 0.4, { busy: true })
+  play(5, 0.4, { six: loud })
   assert.ok(s.regionDistance > position && s.rockDepths.some(z => z > 0))
   play(0.1, 0.4, { reduced: true })
   assert.ok(s.rockDepths.every(z => z === 0))

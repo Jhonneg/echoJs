@@ -90,6 +90,7 @@ See the [flight](evidence/starsector/cockpit/flight.jpg), the [jump](evidence/st
 
 - **View:** first person, from the cockpit of an interceptor. The canopy frames space, with a glass display on it and a console below.
 - **Places:** Aurelia, a ringed planet. Vesper, a nebula. Glacialis, ice crystals and comets. The Abyss, a black hole with a burning disc.
+- **Speed:** asteroids and a few faint streaks near the window's edges show it. The planet and the centre of the view stay clear. No star trails: the owner found that they polluted the screen.
 - **Instruments:** Subspace Resonance sits at the upper left of the glass. The [route map](evidence/starsector/route-map/before-after.jpg) on the console shows the places around a tilted ring.
 - **Jump tunnel:** uneven streaks in blue with some magenta, the same on every leg.
 

@@ -1,86 +1,119 @@
-import type { Structure } from '../../audio/music/structure.ts'
+import { asteroidField, rockLane, rockLift, ROCK_COUNT, ROCK_VERTICES } from './asteroids.ts'
 
-const BASE_TRAILS = 400
-const EXTRA_TRAILS = 660
-export const MAX_TRAILS = (BASE_TRAILS + EXTRA_TRAILS) * 3
+// The edge streaks need FIELD held at or above `on` for `hold` seconds, so a brief spike (a chopped
+// intro restarting the structure, a single loud bar) never brings them; they go below `off`.
+export const HYPE = { on: 0.6, off: 0.5, hold: 2 }
+export const STREAK_COUNT = 40
+const approach = (x: number, target: number, dt: number, tau: number) => x + (target - x) * -Math.expm1(-dt / tau)
 
-// The surge needs FIELD held at or above `on` for `hold` seconds, so brief spikes (a chopped
-// intro restarting the structure, a single loud bar) never fire it; it releases below `off`.
-export const TRAIL_SURGE = { on: 0.6, off: 0.5, hold: 2 }
-
-export function createTrails() {
-  return { level: 0, surging: false, surge: 0, offset: 0, held: 0 }
+export function createHype() {
+  return { held: 0, on: false, level: 0, offset: 0 }
 }
-type Trails = ReturnType<typeof createTrails>
 
-// FIELD controls the density step. PRESSURE can accelerate the approach but cannot switch the
-// extra layers on by itself. Drops leave the stars alone.
-export function updateTrails(t: Trails, structure: Structure, dt: number, gain: number) {
-  const { section, build } = structure
+export function updateHype(h: ReturnType<typeof createHype>, section: number, dt: number, gain: number) {
   if (gain === 0) {
-    t.level = t.surge = t.held = 0
-    t.surging = false
+    h.held = h.level = 0
+    h.on = false
     return
   }
-  t.held = section >= TRAIL_SURGE.on ? t.held + dt : 0
-  t.surging = t.surging ? section >= TRAIL_SURGE.off : t.held >= TRAIL_SURGE.hold
-  const target = Math.min(1, section + 0.35 * build) * gain
-  t.level += (target - t.level) * -Math.expm1(-dt / 0.35)
-  t.surge += ((t.surging ? gain : 0) - t.surge) * -Math.expm1(-dt / (t.surging ? 0.24 : 0.65))
-  // Integrate velocity so changing the speed never teleports existing trails.
-  t.offset = (t.offset + dt * (0.19 * t.level + 0.2 * t.surge)) % 1
+  h.held = section >= HYPE.on ? h.held + dt : 0
+  h.on = h.on ? section >= HYPE.off : h.held >= HYPE.hold
+  h.level = approach(h.level, h.on ? gain : 0, dt, h.on ? 1.2 : 1.5)
+  if (h.level < 0.001) h.level = 0
+  // Integrate the speed so a change of level never makes a streak jump.
+  else h.offset = (h.offset + dt * (0.25 + 0.3 * h.level)) % 1
 }
 
-export function trailCount(t: Trails, low: boolean) {
-  const count = (BASE_TRAILS + EXTRA_TRAILS * t.level) * (1 + 2 * t.surge)
-  return Math.round(count * (low ? 0.5 : 1))
-}
-
-// Each quad travels down a fixed ray from the flight axis. Its two ends
-// project at different depths, becoming radial streaks as the drive engages.
-export function flightDust() {
-  const positions: number[] = []
+// Soft quads that show speed: the streaks at the window's edges first, then one motion blur for
+// each asteroid. Each vertex holds x, y (its lane), a size and a seed.
+export function speedQuads() {
+  const quads: number[] = []
   let seed = 412
   function random() {
-    seed = (1664525 * seed + 1013904223) >>> 0
+    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0
     return seed / 4294967296
   }
-  for (let i = 0; i < MAX_TRAILS; i++) {
-    const a = random() * Math.PI * 2,
-      radius = 0.025 + random() * 0.49,
-      z = random()
-    for (let k = 0; k < 6; k++) positions.push(radius * Math.cos(a), radius * Math.sin(a), z)
+  function quad(...values: [number, number, number, number]) {
+    for (let k = 0; k < 6; k++) quads.push(...values)
   }
-  return new Float32Array(positions)
+  for (let i = 0; i < STREAK_COUNT; i++) {
+    // Spread evenly round the window, so chance never bunches them into a visible cluster.
+    const angle = ((i + 0.8 * random()) / STREAK_COUNT) * Math.PI * 2
+    const radius = 0.9 + 0.75 * random()
+    quad(Math.cos(angle) * radius, Math.sin(angle) * radius, 0.0014 + 0.0014 * random(), random())
+  }
+  const { placements } = asteroidField()
+  for (let i = 0; i < ROCK_COUNT; i++) {
+    const at = 4 * ROCK_VERTICES * i
+    quad(placements[at], placements[at + 1], placements[at + 3], 0)
+  }
+  return new Float32Array(quads)
 }
 
-export const dustVertex = `
-uniform float rush, travel, aspect, charge, warp, activity, air, glint, speed, thrust, beat;
-uniform float trailOffset, trailLevel, trailSurge;
+export const speedVertex = `
+attribute vec4 placement;
+uniform float aspect, warp, hype, streakOffset, rockSpeed;
+uniform float rockDepths[${ROCK_COUNT}];
 uniform vec2 look;
-varying float light;
-varying vec2 coord;
+varying vec2 coord, screen;
+varying float light, streak;
+${rockLane}
 void main() {
   int corners[6]=int[6](0,1,2,1,2,3);
-  int corner=corners[gl_VertexID%6];
-  float front=float(corner/2);
-  float across=float(corner%2)*2.-1.;
-  float z=1.-fract(position.z+travel*.16+trailOffset);
-  vec2 dir=normalize(position.xy);
-  float extent=.0008+activity*.008+rush*.155+trailLevel*.072+trailSurge*.058+charge*charge*.19+warp*(.12+speed*.16+beat*.17);
-  vec2 p=position.xy/(.18+2.1*z+(1.-front)*extent);
-  p+=dir*(front-.5)*.0016;
-  p+=vec2(-dir.y,dir.x)*across*(.00049+.00064*position.z+warp*.00042);
-  p=p-look+vec2(0.,.048);
-  gl_Position=vec4(p*2./vec2(aspect,1.),.996,1.);
+  int corner=corners[gl_VertexID%6], index=gl_VertexID/6;
+  float front=float(corner/2), across=float(corner%2)*2.-1.;
   coord=vec2(across,front);
-  // Keep the luminous tunnel and the center of the course legible at high density.
-  float coverage=1.-trailSurge*(.18+.57*warp+.34*(1.-smoothstep(.04,.19,length(p))));
-  light=max(.08,coverage)*(.32+.16*trailLevel+.42*rush+.4*air+.46*glint+.21*charge+warp*(.58*thrust-.13))*smoothstep(0.,.12,z)*(1.-smoothstep(.76,1.,z));
+  streak=index<${STREAK_COUNT}?1.:0.;
+  float span=clamp(aspect/1.55,.38,1.);
+  vec2 lane;
+  float z, reach, wide, depth;
+  if(streak>.5) {
+    float t=fract(placement.w+streakOffset*(1.+floor(placement.w*2.)));
+    z=mix(3.4,.8,t);
+    lane=placement.xy*vec2(span,1.);
+    reach=.75;
+    light=.75*hype*(1.-smoothstep(0.,.3,warp))*smoothstep(0.,.25,t)*(1.-smoothstep(.75,1.,t));
+    wide=placement.z;
+    depth=6.;
+  } else {
+    z=rockDepths[index-${STREAK_COUNT}];
+    lane=rockLane(placement.xy,span,z);
+    // The distance the rock covers while a slow shutter is open.
+    reach=.17*rockSpeed;
+    light=.8*smoothstep(1.2,3.4,rockSpeed)*(1.-smoothstep(.2,.62,warp))*smoothstep(.05,.2,z)*(1.-smoothstep(3.4,5.2,z));
+    wide=placement.z*span*.9/max(z,.04);
+    // In front of its rock, so the trailing side softens too.
+    depth=max(.04,z-1.2*placement.z*span);
+  }
+  if(z<=0.||light<=.002) {
+    gl_Position=vec4(2.,2.,2.,1.);
+    return;
+  }
+  // Both ends lie on the flight path, the front one nearer to the window.
+  vec2 p=lane/max(.04,z+reach*(streak>.5?1.-front:.93-front));
+  vec2 dir=normalize(lane);
+  p+=vec2(-dir.y,dir.x)*across*wide*(streak>.5?.5+front:1.);
+  p=p-look+vec2(0.,.048);
+  screen=p*2./vec2(aspect,1.);
+  gl_Position=vec4(screen*depth,.989*depth-${rockLift},depth);
 }`
-export const dustFragment = `
-varying float light;
-varying vec2 coord;
+
+export const speedFragment = `
+varying vec2 coord, screen;
+varying float light, streak;
+uniform float vesper, glacialis, abyss;
 void main() {
-  gl_FragColor=vec4(.65,.85,1.,light*(1.-abs(coord.x))*(.25+.75*coord.y));
+  float side=1.-coord.x*coord.x;
+  if(streak>.5) {
+    // Only the outer edge of the window: the course and the place ahead stay clear.
+    float edge=smoothstep(.42,.86,max(abs(screen.x),abs(screen.y)));
+    float a=light*edge*side*coord.y*(1.-smoothstep(.86,1.,coord.y));
+    gl_FragColor=vec4(vec3(.65,.85,1.)*a,0.);
+    return;
+  }
+  vec3 key=mix(vec3(1.,.59,.28),vec3(.83,.36,1.),vesper);
+  key=mix(key,vec3(.25,.84,1.),glacialis);
+  key=mix(key,vec3(1.,.26,.065),abyss);
+  float a=light*side*side*smoothstep(0.,.8,coord.y)*(1.-smoothstep(.84,1.,coord.y));
+  gl_FragColor=vec4((vec3(.12,.12,.2)+key*.3)*a,a);
 }`

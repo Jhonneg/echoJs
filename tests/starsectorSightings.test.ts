@@ -60,7 +60,7 @@ test('only calm music starts one, and it then plays on through whatever follows'
   }
   assert.ok(starts({}))
   assert.ok(!starts({ steady: false }), 'silence, a charge or a jump')
-  assert.ok(!starts({ rush: 0.4 }), 'a fast rhythm')
+  assert.ok(!starts({ rush: 0.4 }), 'rocks rushing past')
   assert.ok(!starts({}, { section: 0.8 }), 'a loud section')
   assert.ok(!starts({}, { build: 0.5 }), 'a build-up')
   assert.ok(!starts({}, { drop: 0.5 }), 'a drop')

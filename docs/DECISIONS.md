@@ -1625,3 +1625,12 @@ The owner found much of the docs folder irrelevant and approved shrinking it. Ev
 ## 2026-12-28 — Starsector stays simple, with the blue drive
 
 The owner saw stills and a clip of flying inside the places and scrapped the idea, to keep the landscape simpler. The owner also asked for the drive's original blue, which replaces the destination colours of 2026-12-24. The exact earlier colours are back, including the magenta side of the tunnel. The faster opening and the clean arrival from that day stay, because the request was about colour only.
+
+## 2026-12-28 — Asteroids show Starsector's speed, not star trails
+
+The owner found that the star trails polluted the screen. They had asked for them to simulate speed in high-hype moments, and chose asteroids plus a few long streaks at the window's edges instead. This replaces the trail surge of 2026-12-13 and its later density changes.
+
+- **Loudness, not beats:** both follow how loud the section is, plus a little from a build-up. Fast rhythms no longer drive the asteroids, because the owner finds that too many elements already react to the music.
+- **The 2 s hold stays:** the full rush and the streaks keep the old surge's rule (above 60% for 2 s, until below 50%), so brief FIELD spikes don't set them off.
+- **Clear centre:** asteroids and streaks keep toward the edges, so the place ahead stays visible.
+- **Nothing added to the place ahead:** it already approaches faster at loud moments.

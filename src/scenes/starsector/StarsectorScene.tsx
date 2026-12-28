@@ -1,16 +1,16 @@
 import { Component, Suspense, useEffect, useMemo, useRef, useSyncExternalStore, type ReactNode, type RefObject } from 'react'
 import { useFrame, useLoader, useThree } from '@react-three/fiber'
-import { AdditiveBlending, DoubleSide, Vector2, Vector3, type BufferGeometry, type Mesh, type ShaderMaterial } from 'three'
+import { AdditiveBlending, CustomBlending, DoubleSide, OneFactor, OneMinusSrcAlphaFactor, Vector2, Vector3, type Mesh, type ShaderMaterial } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import type { MusicFeatureReader } from '../../audio/musicFeatures'
 import type { GraphicsQuality } from '../../engine/quality'
 import { LandscapeCanvas } from '../../engine/LandscapeCanvas'
 import { createFlight, rockInView, updateFlight, type Flight } from './flight'
-import { asteroidField, LOW_ROCK_COUNT, ROCK_COUNT, ROCK_VERTICES, rockVertex, rockFragment } from './asteroids'
+import { asteroidField, LOW_ROCK_COUNT, ROCK_COUNT, ROCK_VERTICES, rockSpeed, rockVertex, rockFragment } from './asteroids'
 import { airframe, airframeLights, cockpitView, hullFragment, hullVertex, modelAirframe, type Airframe } from './cockpit'
 import { iceField, iceFragment, iceVertex, VERTICES_PER_SHARD, ICE_COUNT } from './glacialis'
 import { screenVertex, spaceFragment } from './space'
-import { dustFragment, dustVertex, flightDust, trailCount } from './streaks'
+import { speedFragment, speedQuads, speedVertex, STREAK_COUNT } from './streaks'
 import { createTunnel, updateTunnel } from './hyperdrive'
 import { projectHud } from './hud'
 import { createResonance, recordResonance } from './resonance'
@@ -41,11 +41,10 @@ function uniforms() {
     aspect: { value: 1 },
     clockTime: { value: 0 },
     travel: { value: 0 },
-    trailOffset: { value: 0 },
-    trailLevel: { value: 0 },
-    trailSurge: { value: 0 },
     rockDepths: { value: new Float32Array(ROCK_COUNT) },
-    rush: { value: 0 },
+    rockSpeed: { value: 0 },
+    hype: { value: 0 },
+    streakOffset: { value: 0 },
     passage: { value: 0 },
     region: { value: 0 },
     vesper: { value: 0 },
@@ -85,7 +84,9 @@ function applyFlight(u: ReturnType<typeof uniforms>, s: Flight, tunnel: ReturnTy
   u.clockTime.value = s.clock
   u.travel.value = s.distance
   u.rockDepths.value = s.rockDepths
-  u.rush.value = s.rush
+  u.rockSpeed.value = rockSpeed(s.rush)
+  u.hype.value = s.hype.level
+  u.streakOffset.value = s.hype.offset
   // The incoming region starts at its far position during a crossfade.
   u.region.value = s.region
   u.passage.value = -Math.expm1(-s.regionDistance / 24)
@@ -127,7 +128,7 @@ function Interceptor({ hud, musicFeatures, quality, reactivity, pointer, reduced
   const tunnel = useMemo(() => createTunnel(), [])
   const initial = useMemo(() => uniforms(), [])
   const hull = useMemo(() => airframe(), [])
-  const dust = useMemo(() => flightDust(), [])
+  const quads = useMemo(() => speedQuads(), [])
   const rocks = useMemo(() => asteroidField(), [])
   const rockMaterial = useRef<ShaderMaterial>(null)
   const ice = useMemo(() => iceField(), [])
@@ -139,8 +140,7 @@ function Interceptor({ hud, musicFeatures, quality, reactivity, pointer, reduced
   const iceMaterial = useRef<ShaderMaterial>(null)
   const skyMaterial = useRef<ShaderMaterial>(null)
   const hullMaterial = useRef<ShaderMaterial>(null)
-  const dustGeometry = useRef<BufferGeometry>(null)
-  const dustMaterial = useRef<ShaderMaterial>(null)
+  const speedMaterial = useRef<ShaderMaterial>(null)
   useFrame(({ size, camera, gl }, delta) => {
     updateFlight(flight, musicFeatures.read(), performance.now() / 1000, delta, reactivity, reduced, pointer.current)
     updateTunnel(tunnel, flight)
@@ -157,19 +157,14 @@ function Interceptor({ hud, musicFeatures, quality, reactivity, pointer, reduced
       updateIceLinks(links, flight.strikes, { aspect, travel, clock, lookX: flight.lookX * 0.017, lookY: flight.lookY * 0.013 })
     }
     if (arcMaterial.current) arcMaterial.current.visible = !!field?.visible && flight.strikes.data.some(x => x > 0)
-    if (rockMaterial.current) rockMaterial.current.visible = flight.rockDepths.some(rockInView)
-    for (const ref of [skyMaterial, hullMaterial, dustMaterial, iceMaterial, arcMaterial, rockMaterial]) {
+    const rocky = flight.rockDepths.some(rockInView)
+    if (rockMaterial.current) rockMaterial.current.visible = rocky
+    if (speedMaterial.current) speedMaterial.current.visible = rocky || flight.hype.level > 0
+    for (const ref of [skyMaterial, hullMaterial, speedMaterial, iceMaterial, arcMaterial, rockMaterial]) {
       if (!ref.current) continue
       const u = ref.current.uniforms as ReturnType<typeof uniforms>
       applyFlight(u, flight, tunnel, aspect)
       u.links.value = links.data
-    }
-    dustGeometry.current?.setDrawRange(0, 6 * trailCount(flight.trails, quality === 'low'))
-    if (dustMaterial.current) {
-      const u = dustMaterial.current.uniforms
-      u.trailOffset.value = flight.trails.offset
-      u.trailLevel.value = flight.trails.level
-      u.trailSurge.value = flight.trails.surge
     }
     if (skyMaterial.current) skyMaterial.current.uniforms.resolution.value = gl.domElement.height
     recordResonance(resonance, flight, delta)
@@ -189,15 +184,17 @@ function Interceptor({ hud, musicFeatures, quality, reactivity, pointer, reduced
         />
       </mesh>
       <mesh frustumCulled={false}>
-        <bufferGeometry ref={dustGeometry}>
-          <bufferAttribute attach="attributes-position" args={[dust, 3]} />
+        <bufferGeometry drawRange={{ start: 0, count: (STREAK_COUNT + (quality === 'low' ? LOW_ROCK_COUNT : ROCK_COUNT)) * 6 }}>
+          <bufferAttribute attach="attributes-placement" args={[quads, 4]} />
         </bufferGeometry>
         <shaderMaterial
-          ref={dustMaterial}
+          ref={speedMaterial}
           uniforms={initial}
-          vertexShader={dustVertex}
-          fragmentShader={dustFragment}
-          blending={AdditiveBlending}
+          vertexShader={speedVertex}
+          fragmentShader={speedFragment}
+          blending={CustomBlending}
+          blendSrc={OneFactor}
+          blendDst={OneMinusSrcAlphaFactor}
           side={DoubleSide}
           forceSinglePass
           transparent

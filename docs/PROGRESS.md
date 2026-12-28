@@ -29,6 +29,18 @@ This file describes what is live today. Requirements are in the other docs: [MOT
 
 **Not checked for any landscape unless an entry says so:** the owner's own songs, real tab sharing, a normal browser window, real phones and graphics cards other than the GTX 1660 SUPER. Most checks use headless Brave or Chromium with generated music. Flash figures are the project's own estimates, not certified tests.
 
+## Starsector: asteroids instead of star trails (2026-12-28)
+
+**Built, awaiting owner's review.** The owner found that the star trails polluted the screen, and chose asteroids and a few long streaks to show speed in high-hype moments. [MOTION](MOTION.md) has the exact behaviour.
+
+- **Removed:** the star trails, also during the jump. The tunnel keeps its own painted streaks.
+- **Added:** asteroids that follow how loud the section is, and 40 faint streaks at the window's edges while FIELD stays high. Neither follows single beats.
+- **Unchanged:** the place ahead already approaches faster at loud moments.
+- **Flashing (project's own estimate, limit 25% of a 10° view):** 3.5% in a loud section outside the tunnel, 5.1% before. The tunnel still reaches about 99%, as before, so it does not meet the limit. Not fixed, needs the owner's decision. No red flashes.
+- **Still to do:** the README preview shows the old trails. Film it again once the owner approves the look.
+
+Checked: typecheck, lint, build, 473 tests (2 more are marked to do) and documentation links. The real app played a generated song through a build, a drop and a jump to Vesper, in wide and phone shapes. The [before and after clip](evidence/starsector/speed/before-after.mp4) shows the same generated song, with the old version on top. Not checked: the owner's own songs, and Low quality by eye.
+
 ## Starsector: blue drive back, rework scrapped (2026-12-28)
 
 - **Scrapped:** the owner turned down flying inside the places and wants the landscape kept simpler. The test page, scripts, stills and clip are deleted, and remain in Git at `7b07fce`.

@@ -36,8 +36,8 @@ export const sceneHelp: Record<SceneId, readonly (readonly [trigger: string, eff
     ['Mouse', 'Look around'],
   ],
   starsector: [
-    ['Fast rhythms', 'Debris and star trails rush past between jumps'],
-    ['FIELD rising', 'Trails speed up and multiply, surging after 2 s above 60% and easing below 50%'],
+    ['Louder sections (FIELD)', 'More asteroids fly past, and faster. Calm music has none'],
+    ['FIELD above 60% for 2 s', 'Asteroids rush past and long streaks appear at the window’s edges, until it falls below 50%'],
     ['Build-up', 'Charges the drive'],
     ['Any drop', 'Light flashes through the canopy'],
     ['Drop with FIELD at 80% or more', 'Also jumps between Aurelia, Vesper, Glacialis and The Abyss'],

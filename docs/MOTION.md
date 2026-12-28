@@ -126,21 +126,21 @@ The ship always flies forward at a steady angle, without banking. Only the mouse
 
 | Music | Response |
 | --- | --- |
-| Louder sections (FIELD) | Star trails get faster, longer and more numerous. After 2 s above 60% they surge, until FIELD falls below 50% |
-| Fast rhythms | More debris rushes past |
+| Louder sections (FIELD) | Asteroids fly past near the window's edges: none in calm music, a few at a medium level. A build-up adds a little |
+| FIELD above 60% for 2 s | The asteroids multiply and rush past with a short, soft blur, and 40 faint long streaks appear at the window's edges, until FIELD falls below 50% |
 | Build-up (PRESSURE) | The drive charges, up to 90%. It lets go if the build-up fades |
-| Any drop (RUPTURE) | Light flashes through the canopy. Trails and debris do not react |
+| Any drop (RUPTURE) | Light flashes through the canopy. Asteroids and streaks do not react |
 | Drop with FIELD at 80% or more, then or within 3 s | The ship jumps to the next place |
 | Bass hits | One strike of light, at most every 0.34 s: lightning on Aurelia, flashes in Vesper's nebula, arcs between Glacialis's crystals, flares around The Abyss |
 | Bass | The black hole's disc heats up |
 | Highs | Comet tails light up |
 | Six bands | Meters on the console |
 
-- **The jump** opens in 0.85 s, holds for 2 to 4 s and closes in 0.85 s. The tunnel is blue and magenta on every leg. The drive then rests for 20 s.
+- **The jump** opens in 0.85 s, holds for 2 to 4 s and closes in 0.85 s. Asteroids and edge streaks are gone while it lasts. The tunnel is blue and magenta on every leg. The drive then rests for 20 s.
 - **The route** is Aurelia, Vesper, Glacialis, The Abyss, then round again. Songs that never jump move on after 90 s of music with a 6 s dissolve.
 - **Subspace Resonance** draws FIELD, PRESSURE and RUPTURE for the last 60 s. It leaves after 2 s of silence.
 - **Rare sights:** a freighter at Aurelia, a new star in Vesper, a comet breaking up in Glacialis and a wreck falling into The Abyss. There is at most one per visit, in about 60% of visits, at least 90 s apart. Each starts only after 4 s of calm music and then ignores the beat.
-- **Reduced motion:** no jumps, strikes, trails, debris or rare sights. Only slow light remains.
+- **Reduced motion:** no jumps, strikes, asteroids, streaks or rare sights. Only slow light remains.
 
 ## Redline
 
