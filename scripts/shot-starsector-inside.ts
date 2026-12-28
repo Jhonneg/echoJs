@@ -31,12 +31,12 @@ try {
   await send('Runtime.enable'); await send('Page.enable'); await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
   for (const ask of asks) {
     await send('Page.navigate', { url: `http://127.0.0.1:${site}/starsector-inside.html?${ask}` })
-    let state: { spent?: number, triangles: number } | undefined
-    for (let i = 0; i < 250 && !state; i++) { await pause(100); state = await evaluate('window.__inside?.ready&&location.search==="?' + ask + '"?({spent:__inside.spent,triangles:__inside.triangles}):undefined') }
+    let state: { spent?: number, phase?: string } | undefined
+    for (let i = 0; i < 250 && !state; i++) { await pause(100); state = await evaluate('window.__inside?.ready&&location.search==="?' + ask + '"?({spent:__inside.spent,phase:__inside.phase}):undefined') }
     if (!state) { console.log('NOT READY', ask); continue }
     await pause(300)
-    const { data } = await send('Page.captureScreenshot', { format: 'png' }), query = new URLSearchParams(ask), name = (query.get('view') ?? 'view') + (query.has('n') ? '-' + query.get('n') : '')
-    await writeFile(join(output, name + '.png'), Buffer.from(data, 'base64')); console.log(name, createHash('sha1').update(data).digest('hex').slice(0, 8), state.triangles, state.spent ? state.spent.toFixed(1) + ' ms a picture' : '')
+    const { data } = await send('Page.captureScreenshot', { format: 'png' }), query = new URLSearchParams(ask), name = (query.get('view') ?? 'view') + (query.has('at') ? '-' + query.get('at') : '') + (query.has('n') ? '-' + query.get('n') : '')
+    await writeFile(join(output, name + '.png'), Buffer.from(data, 'base64')); console.log(name, createHash('sha1').update(data).digest('hex').slice(0, 8), state.phase ?? '', state.spent ? state.spent.toFixed(1) + ' ms a picture' : '')
   }
   socket.close()
 } finally { browser.kill(); await server.close(); await pause(400); await rm(profile, { recursive: true, force: true }) }

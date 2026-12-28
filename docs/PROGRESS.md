@@ -25,21 +25,24 @@ This file describes what is live today. Requirements are in the other docs: [MOT
 - Audio lab: the voice estimate, VC01 and VC01b.
 - Manual checks on real browsers, phones and a screen reader (APP04, listed below).
 
-**Next action:** the owner's reviews above. Starsector's "Inside the Places" has three stills ready for the owner to judge, along with the bobblehead ([ROADMAP](ROADMAP.md)). **No later step is approved.**
+**Next action:** the owner's reviews above. Starsector's "Inside the Places" has a jump clip ready for the owner to judge ([ROADMAP](ROADMAP.md)). **The live version is not approved.**
 
 **Not checked for any landscape unless an entry says so:** the owner's own songs, real tab sharing, a normal browser window, real phones and graphics cards other than the GTX 1660 SUPER. Most checks use headless Brave or Chromium with generated music. Flash figures are the project's own estimates, not certified tests.
 
-## Starsector stills, inside the places: AWAITING OWNER REVIEW (2026-12-28)
+## Starsector, inside the places: CLIP AWAITING OWNER REVIEW (2026-12-28)
 
-[Aurelia from outside](evidence/starsector/inside/aurelia-outside.jpg) · [Aurelia inside](evidence/starsector/inside/aurelia-inside.jpg) · [The Abyss inside](evidence/starsector/inside/abyss-inside.jpg)
+[Jump clip](evidence/starsector/inside/jump.mp4) · stills: [Aurelia from outside](evidence/starsector/inside/aurelia-outside.jpg), [Aurelia inside](evidence/starsector/inside/aurelia-inside.jpg), [The Abyss inside](evidence/starsector/inside/abyss-inside.jpg)
 
 - **Where:** the development page `starsector-inside.html` with `src/dev/starsectorInside/`. It isn't in the app or its build, and today's Starsector is unchanged.
-- **Cockpit:** the dashboard sits lower, and the reticle, ladder, speed and heading are gone. Subspace Resonance and the route map stay. The bobblehead is only in the first still.
-- **Views:** Aurelia's rings are painted lanes with about 5,000 solid rocks over them. The Abyss follows each ray of light around the black hole.
-- **GPU time:** at 1920×1080 on the GTX 1660 SUPER, about 4 ms a picture for Aurelia inside and 9 ms for The Abyss inside, without the bobblehead. Today's Starsector was not timed for comparison.
-- **Missing meshes:** the first pictures lost the sky or most rocks, from the browser antialiasing fault recorded below. The page now uses `src/engine/multisample.ts`. Six pictures of each view then matched, apart from differences too small to see.
+- **Clip:** calm flight outside The Abyss, a build, a drop, today's tunnel, then 10 s inside Aurelia's rings. The app's own analysis and flight decide when to jump. The way back out when the music settles is not shown.
+- **Music:** inside the rings only the ship's speed and Aurelia's lightning follow it. The owner rejected the bobblehead because too many elements already react to music.
+- **Cockpit:** the dashboard sits lower, and the reticle, ladder, speed and heading are gone. Subspace Resonance and the route map stay.
+- **GPU time:** at 1920×1080 on the GTX 1660 SUPER, 7 to 9 ms a picture for Aurelia inside and about 9 ms for The Abyss inside. Today's Starsector was not timed for comparison.
+- **Flashing (project's own estimate, limit 25%):** 21% inside the rings, from fine moving detail. The lightning alone gave 0%.
+- **Today's tunnel is over the flash limit:** 98% in this clip, and 86% in the older [jump recording](evidence/starsector/jump/jumps.mp4) of the live app. The tunnel code is unchanged. Not fixed, needs the owner's decision.
+- **Missing meshes:** the browser's antialiasing dropped whole meshes, so the page uses `src/engine/multisample.ts`. No missing or repeated frames were found inside the rings.
 
-Checked: typecheck, lint, build, tests and documentation links. Not checked: motion, music, phones and Low quality, because these are still pictures.
+Checked: typecheck, lint, build, tests and documentation links. Not checked: real songs, live playback, phones and Low quality.
 
 ## Docs folder shrunk (2026-12-28)
 

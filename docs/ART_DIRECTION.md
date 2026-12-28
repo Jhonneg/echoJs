@@ -97,7 +97,7 @@ See the [flight](evidence/starsector/cockpit/flight.jpg), the [jumps](evidence/s
 
 **Owner turned down:** star bursts on drops, automatic banking, expanding rings, and the blue wave across the console.
 
-A rework that flies inside the places is saved in the [ROADMAP](ROADMAP.md). It is not approved, and the bobblehead on the dashboard is undecided.
+A rework that flies inside the places is saved in the [ROADMAP](ROADMAP.md). The live version is not approved.
 
 ## Redline
 

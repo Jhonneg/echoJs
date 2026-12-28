@@ -6,13 +6,12 @@ One task at a time. Present a short plan and wait for the owner's approval befor
 
 ## Starsector — Inside the Places
 
-**The three stills are ready and await owner review (2026-12-28).** The plan was saved on 2026-12-27, and the owner started it on 2026-12-28. The stills use the app's own graphics on a development page. Today's Starsector is unchanged.
+**The jump clip is ready and awaits owner review (2026-12-28).** The owner started this on 2026-12-28, saw the stills, rejected the bobblehead and asked for the clip. Everything is on a development page made with the app's own graphics. Today's Starsector is unchanged.
 
-1. [Aurelia from outside](evidence/starsector/inside/aurelia-outside.jpg), with a lower dashboard, no floating flight readouts and the bobblehead.
-2. [Aurelia from inside the rings](evidence/starsector/inside/aurelia-inside.jpg).
-3. [The Abyss from inside](evidence/starsector/inside/abyss-inside.jpg).
+- Clip: [out of The Abyss and into Aurelia's rings](evidence/starsector/inside/jump.mp4), 26 s with generated music.
+- Stills: [Aurelia from outside](evidence/starsector/inside/aurelia-outside.jpg), [Aurelia inside](evidence/starsector/inside/aurelia-inside.jpg), [The Abyss inside](evidence/starsector/inside/abyss-inside.jpg).
 
-No later step is approved. The owner also has to decide whether to keep the bobblehead.
+The live version (SI03) is not approved.
 
 **Idea:** calm music keeps today's views from outside. A jump comes out inside the next place, and the ship stays there while the song is loud. When it settles, the ship drifts back out. A long loud section without a drop also enters the current place, so songs that never jump get there too.
 
@@ -25,11 +24,9 @@ No later step is approved. The owner also has to decide whether to keep the bobb
 | Glacialis | In a comet's tail, between crystals the size of buildings |
 | The Abyss | Low over the burning disc, the starry sky bent into a ring around the ship |
 
-**Music:** kicks keep today's lightning, flashes, arcs and flares, but all around the ship. Snares and hats light single stars, crystals and ring fragments. A build charges the drive and closes in on the place. A drop jumps under today's rules (FIELD at 80%).
+**Music:** the owner finds that too many elements already react to music, so only a couple of things follow it inside each place. In Aurelia's rings these are the ship's speed and today's lightning on bass hits. A build charges the drive, and a drop jumps under today's rules (FIELD at 80%).
 
 **Keep:** all four places, the cockpit, the route map, the jump and the earlier owner choices: steady forward flight without banking, no star bursts, no expanding rings. Lower the dashboard a little and cut the floating readouts.
-
-**Open question for the owner:** an astronaut bobblehead on the dashboard that nods to the beat and is pinned back during jumps. Not decided.
 
 Stop for owner review after each step:
 

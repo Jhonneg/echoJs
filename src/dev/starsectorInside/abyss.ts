@@ -106,7 +106,7 @@ void main(){
 export function abyssInside() {
   const world = new Group(), eye = new Vector3(0, .62, 6.6)
   const sky = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({ vertexShader: screenVertex, fragmentShader: fragment, depthWrite: false, depthTest: false,
-    uniforms: { eye: { value: eye }, clock: { value: 0 }, bass: { value: .5 }, aspect: { value: 1 }, tanHalf: { value: 1 }, view: { value: null } } }))
+    uniforms: { eye: { value: eye }, clock: { value: 14 }, bass: { value: .5 }, aspect: { value: 1 }, tanHalf: { value: 1 }, view: { value: null } } }))
   sky.frustumCulled = false
   world.add(sky)
   return { world, sky: sky.material, eye, pitch: 3 * Math.PI / 180, yaw: 13 * Math.PI / 180 }
