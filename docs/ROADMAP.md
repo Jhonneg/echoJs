@@ -2,9 +2,7 @@
 
 One task at a time. Present a short plan and wait for the owner's approval before starting. Status and evidence live in [PROGRESS.md](PROGRESS.md), and reasons in [DECISIONS.md](DECISIONS.md). If a required check cannot run, say so and do not call the task done.
 
-**Current task:** a fifth place in Starsector, asked for on 2027-01-01. Built and live in the app, awaiting owner review. See [the jump into the Shell](videos/starsector.mp4) and [PROGRESS](PROGRESS.md).
-
-No next task is approved.
+**Current task:** none. The last one, the Shell as Starsector's fifth place, was approved on 2027-01-01. See [the jump into it](videos/starsector.mp4) and [PROGRESS](PROGRESS.md).
 
 ## Crimson Horizon — The Sun Pulls the Ground Apart
 

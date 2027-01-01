@@ -14,7 +14,7 @@ This file describes what is live today. Requirements are in the other docs: [MOT
 | 2 | Bloom (rebuilt) | **Approved 2027-01-01**, with every change since the rebuild |
 | 3 | Lavender Peaks (daytime) | **Approved 2027-01-01** |
 | 4 | Crimson Horizon (breaking ground) | **Approved 2027-01-01** |
-| 5 | Starsector | **Approved 2027-01-01**, with the asteroids and the other later changes. The Shell, its fifth place, is live and **awaits review** |
+| 5 | Starsector | **Approved 2027-01-01**, with the asteroids and the other later changes. The Shell, its fifth place, **approved the same day** |
 | 6 | Redline | Approved 2026-12-15, later changes **approved 2027-01-01** |
 | 7 | Delirium (planet in the water) | **Approved 2026-12-27** |
 | 8 | Dead Air | **Approved 2027-01-01**, with No Sleep TV and Wax Museum |
@@ -27,13 +27,13 @@ On 2027-01-01 the owner wrote "all approved" in answer to the list of open revie
 - Three stills of other planet surfaces for Delirium.
 - Manual checks on real browsers, phones and a screen reader (APP04, listed below).
 
-**Next action:** the owner's review of the Shell in the app, with their own songs. No next task is approved.
+**Next action:** the owner chooses the next task. None is approved.
 
 **Not checked for any landscape unless an entry says so:** the owner's own songs, real tab sharing, a normal browser window, real phones and graphics cards other than the GTX 1660 SUPER. Most checks use headless Brave or Chromium with generated music. Flash figures are the project's own estimates, not certified tests.
 
 ## Starsector: the Shell is the fifth place (2027-01-01)
 
-**Live in the app, awaiting owner review.** The route is now Aurelia, Vesper, Glacialis, The Abyss, The Shell. [Jump into it, with sound](videos/starsector.mp4) · [Flight](evidence/starsector/shell/flight.jpg) · [Phone](evidence/starsector/shell/phone.jpg) · [Arriving and leaving](evidence/starsector/shell/jumps.jpg). [MOTION](MOTION.md) has what responds to what, [DECISIONS](DECISIONS.md) the reasons.
+**Live in the app. Approved by the owner on 2027-01-01**, after the crack corners were fixed. The route is now Aurelia, Vesper, Glacialis, The Abyss, The Shell. [Jump into it, with sound](videos/starsector.mp4) · [Flight](evidence/starsector/shell/flight.jpg) · [Phone](evidence/starsector/shell/phone.jpg) · [Arriving and leaving](evidence/starsector/shell/jumps.jpg). [MOTION](MOTION.md) has what responds to what, [DECISIONS](DECISIONS.md) the reasons.
 
 - **Lighter than the clip:** about 18,000 triangles and 4.4 MB instead of 237,000 and 40 MB, and about 7,500 triangles on Low. It takes roughly 0.15 s to build when Starsector opens.
 - **Crack corners, same day:** the owner saw that the cracks did not meet where plates join. They now join exactly, and fade out softly at the broken edge.
