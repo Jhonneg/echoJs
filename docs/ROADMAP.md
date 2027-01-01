@@ -4,8 +4,8 @@ One task at a time. Present a short plan and wait for the owner's approval befor
 
 **Current task:** a fifth place in Starsector, asked for on 2027-01-01.
 
-1. Three stills: [made](evidence/starsector/fifth-place/shell.jpg), waiting for the owner to pick one or none.
-2. A short clip of the chosen place with music, including the jump into it. Not approved.
+1. Three stills: done. The owner chose [the Shell](evidence/starsector/fifth-place/shell.jpg).
+2. A short clip with music and the jump into it: [made](evidence/starsector/fifth-place/jump.mp4), awaiting owner review.
 3. Building it into the app: route, map with five places, phones, Low quality, reduced motion, frame rate and flashing. Not approved.
 
 ## Crimson Horizon — The Sun Pulls the Ground Apart

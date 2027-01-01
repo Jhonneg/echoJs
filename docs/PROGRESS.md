@@ -28,13 +28,26 @@ On 2027-01-01 the owner wrote "all approved" in answer to the list of open revie
 - Manual checks on real browsers, phones and a screen reader (APP04, listed below).
 - The README preview of Starsector still shows the old star trails.
 
-**Next action:** the owner picks one of three stills for a fifth Starsector place, or none. The clip and the build in the app are not approved.
+**Next action:** the owner's review of the clip of the Shell, Starsector's possible fifth place. Building it into the app is not approved.
 
 **Not checked for any landscape unless an entry says so:** the owner's own songs, real tab sharing, a normal browser window, real phones and graphics cards other than the GTX 1660 SUPER. Most checks use headless Brave or Chromium with generated music. Flash figures are the project's own estimates, not certified tests.
 
+## Starsector: clip of the Shell (2027-01-01)
+
+**Made, awaiting owner review.** The owner chose the Shell from the three stills below. [Clip with the jump into it](evidence/starsector/fifth-place/jump.mp4) · [Picture from it](evidence/starsector/fifth-place/shell-live.jpg). The app has not changed.
+
+- **Drawn live:** real panels with their own shader, on the test page. The app's own flight code decides the jump and the strikes, from a generated song.
+- **Two reactions:** each bass hit runs along the seams of one plate, and the star slowly brightens in loud sections. A drop also lights the canopy, as everywhere else.
+- **Flashing (project's own estimate, limit 25%):** 3.4% at the Shell, with no red flashes. The jump tunnel was not measured again and is still over the limit.
+- **Graphics time:** about 1.5 to 3.6 ms a picture at 1920x1080 on the GTX 1660 SUPER. This is a rough reading, not a frame rate test.
+- **Stand-ins:** the Shell takes Aurelia's turn on the route, and the map screen is blank, because the app knows four places.
+- **Not checked:** the owner's songs, phones, Low quality, reduced motion, a long visit, leaving the Shell, and the 6 s dissolve between places.
+
+Checks: typecheck, lint, build, 473 tests (2 more are marked to do) and documentation links.
+
 ## Starsector: three stills for a fifth place (2027-01-01)
 
-**Made, waiting for the owner's choice.** The app has not changed. The owner asked for a new travel stage, and for the first idea's star not to be green, because green stars do not exist.
+**The owner chose the Shell.** The app has not changed. The owner asked for a new travel stage, and for the first idea's star not to be green, because green stars do not exist.
 
 - [The Shell](evidence/starsector/fifth-place/shell.jpg): an unfinished dark shell of panels around a white star, with light along the seams.
 - [Ocean world](evidence/starsector/fifth-place/ocean.jpg): the night side of a green water planet at dawn, with lightning in its storms.
