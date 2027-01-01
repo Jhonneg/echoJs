@@ -10,34 +10,37 @@ This file describes what is live today. Requirements are in the other docs: [MOT
 
 | Key | Landscape | Status |
 | --- | --- | --- |
-| 1 | Nocturne (neon city) | **Awaiting owner review** of the city, dragon and Japanese signs with their own music |
-| 2 | Bloom (rebuilt) | Rebuild steps BR1 to BR5 approved. No separate approval of BR6 to BR9 is recorded. **Later changes await owner review**, the hover-only monolith last |
-| 3 | Lavender Peaks (daytime) | **Awaiting owner review** of the moved glow. The owner said "looks much better" about the petals |
-| 4 | Crimson Horizon (breaking ground) | **Awaiting owner review**. The clip it follows is approved |
-| 5 | Starsector | Approved 2026-12-13, cockpit hull approved 2026-12-14. **Later changes await owner review** |
-| 6 | Redline | Approved 2026-12-15. **The four changes of 2026-12-24 await owner review** |
+| 1 | Nocturne (neon city) | **Approved 2027-01-01** |
+| 2 | Bloom (rebuilt) | **Approved 2027-01-01**, with every change since the rebuild |
+| 3 | Lavender Peaks (daytime) | **Approved 2027-01-01** |
+| 4 | Crimson Horizon (breaking ground) | **Approved 2027-01-01** |
+| 5 | Starsector | **Approved 2027-01-01**, with the asteroids and the other later changes |
+| 6 | Redline | Approved 2026-12-15, later changes **approved 2027-01-01** |
 | 7 | Delirium (planet in the water) | **Approved 2026-12-27** |
-| 8 | Dead Air | Merged. It looked good to the owner with real music on 2026-12-25. **The later No Sleep TV and Wax Museum changes await owner review** |
+| 8 | Dead Air | **Approved 2027-01-01**, with No Sleep TV and Wax Museum |
 
-**Also waiting for the owner**
+On 2027-01-01 the owner wrote "all approved" in answer to the list of open reviews. That covers the landscapes above, the app changes (UI01 to UI12, volume, shared song, bass hits, dropouts) and the voice estimate (VC01 and VC01b). It approves the results. It does not turn a check recorded below as not run into a passed one.
 
-- App: the control changes UI01 to UI12, volume no longer dimming the visuals, landscapes sharing the song, the bass hit fix, and a look at the dropout fix in a normal browser.
-- Audio lab: the voice estimate, VC01 and VC01b.
+**Still open**
+
+- Starsector's jump tunnel is far over the project's flash limit. Whether to tone it down was asked and not clearly answered.
+- Three stills of other planet surfaces for Delirium.
 - Manual checks on real browsers, phones and a screen reader (APP04, listed below).
+- The README preview of Starsector still shows the old star trails.
 
-**Next action:** the owner's reviews above. No new task is proposed.
+**Next action:** the owner asked for a new travel stage in Starsector. Its plan is not approved yet.
 
 **Not checked for any landscape unless an entry says so:** the owner's own songs, real tab sharing, a normal browser window, real phones and graphics cards other than the GTX 1660 SUPER. Most checks use headless Brave or Chromium with generated music. Flash figures are the project's own estimates, not certified tests.
 
 ## Starsector: asteroids instead of star trails (2026-12-28)
 
-**Built, awaiting owner's review.** The owner found that the star trails polluted the screen, and chose asteroids and a few long streaks to show speed in high-hype moments. [MOTION](MOTION.md) has the exact behaviour.
+**Approved by the owner on 2027-01-01.** The owner found that the star trails polluted the screen, and chose asteroids and a few long streaks to show speed in high-hype moments. [MOTION](MOTION.md) has the exact behaviour.
 
 - **Removed:** the star trails, also during the jump. The tunnel keeps its own painted streaks.
 - **Added:** asteroids that follow how loud the section is, and 40 faint streaks at the window's edges while FIELD stays high. Neither follows single beats.
 - **Unchanged:** the place ahead already approaches faster at loud moments.
 - **Flashing (project's own estimate, limit 25% of a 10° view):** 3.5% in a loud section outside the tunnel, 5.1% before. The tunnel still reaches about 99%, as before, so it does not meet the limit. Not fixed, needs the owner's decision. No red flashes.
-- **Still to do:** the README preview shows the old trails. Film it again once the owner approves the look.
+- **Still to do:** the README preview shows the old trails. The look is approved, so it can be filmed again.
 
 Checked: typecheck, lint, build, 473 tests (2 more are marked to do) and documentation links. The real app played a generated song through a build, a drop and a jump to Vesper, in wide and phone shapes. The [before and after clip](evidence/starsector/speed/before-after.mp4) shows the same generated song, with the old version on top. Not checked: the owner's own songs, and Low quality by eye.
 
@@ -67,7 +70,7 @@ The owner asked for the README to show the project as it is now, videos included
 
 ## Lavender Peaks
 
-### Pale daytime landscape, live in the app: AWAITING OWNER REVIEW (2026-12-28)
+### Pale daytime landscape, live in the app: APPROVED BY OWNER 2027-01-01 (2026-12-28)
 
 [Six moments in the app](evidence/lavender-peaks/sunlit-pass/live/moments.jpg) · [An ordinary stretch](evidence/lavender-peaks/sunlit-pass/live/between.jpg) · [A build-up on the mountain](evidence/lavender-peaks/sunlit-pass/live/glow.jpg) · [Stills it follows](evidence/lavender-peaks/sunlit-pass/README.md)
 
@@ -93,11 +96,9 @@ The owner reviewed it three times on 2026-12-28:
 - On a phone held upright the sun is outside the picture. The mountain and the curtain are in it.
 - About 475,000 triangles at Standard and 240,000 at Low. Downloads are about 1.7 MB.
 
-**Next:** the owner's look at the moved glow with their own music.
-
 ## Crimson Horizon
 
-### The ground breaks apart, live in the app: AWAITING OWNER REVIEW (2026-12-27)
+### The ground breaks apart, live in the app: APPROVED BY OWNER 2027-01-01 (2026-12-27)
 
 [Video, 17 s with sound](evidence/crimson-horizon/ground/live/valley.mp4) · [Through the song](evidence/crimson-horizon/ground/live/song.jpg) · [In the app](evidence/crimson-horizon/ground/live/app.jpg) · [Sizes and quality settings](evidence/crimson-horizon/ground/live/sizes.jpg)
 
@@ -122,13 +123,11 @@ GPU time on the GTX 1660 SUPER is about twice the old valley's, with no late fra
 
 **Not run:** the owner's own music, tab sharing, a normal browser window, real phones and a weaker graphics card.
 
-**Constellations** (carried over): each low hit draws one line, at most once every 0.36 s. The owner approved drawing them on the beat on 2026-12-14. The slower pace of 2026-12-24 was recorded as awaiting review. On generated beats a new figure starts about every 4.0 s at 124 bpm house and 4.8 s at 110 bpm rock.
-
-**Next:** the owner's review.
+**Constellations** (carried over): each low hit draws one line, at most once every 0.36 s. The owner approved drawing them on the beat on 2026-12-14. The slower pace of 2026-12-24 was approved on 2027-01-01. On generated beats a new figure starts about every 4.0 s at 124 bpm house and 4.8 s at 110 bpm rock.
 
 ## Nocturne
 
-### The neon city and its dragon: BUILT, AWAITING OWNER REVIEW (2026-12-27)
+### The neon city and its dragon: APPROVED BY OWNER 2027-01-01 (2026-12-27)
 
 [City, desktop](evidence/nocturne/neon-city/app/desktop.jpg) · [Test song with sound](evidence/nocturne/neon-city/music/test-song.mp4) · [Dragon flight, 15 s with sound](evidence/nocturne/dragon-flight/live/dragon-flight.mp4) · [Close pass](evidence/nocturne/dragon-flight/live/close-pass.jpg) · [Japanese ads](evidence/nocturne/japanese-ads/ads.jpg)
 
@@ -170,7 +169,7 @@ The owner chose the city with the dragon over the old alley and a mix of the two
 
 **Set aside:** the [club alley](evidence/nocturne/alley/alley-music.mp4) concept is kept for a possible future nightclub landscape.
 
-**Next:** the owner's review with their own music. No further Nocturne step is approved.
+No further Nocturne step is approved.
 
 ## Delirium
 
@@ -207,7 +206,7 @@ These steps are part of the scene the owner approved. Each was marked as awaitin
 
 ## Dead Air
 
-### No Sleep TV music response: AWAITING OWNER REVIEW (2026-12-25)
+### No Sleep TV music response: APPROVED BY OWNER 2027-01-01 (2026-12-25)
 
 [TV close-up, 16.5 s](evidence/dead-air/no-sleep-tv/rave.mp4) · [The room](evidence/dead-air/no-sleep-tv/room.jpg)
 
@@ -215,7 +214,7 @@ Channel 02 only. The crowd jumps in a wave from the stage, mid hits steer the la
 
 Lint, typecheck, build, all 101 test files and 17 focused tests passed. Jump timing was checked at 30, 60 and 120 fps. All three wall graphics were viewed in headless Brave at 1280 × 720 with no page errors. With reduced motion at 390 × 844, pictures one second apart matched. Not checked: real songs, native capture and phone performance.
 
-### Wax Museum animation trial: AWAITING OWNER REVIEW (2026-12-25)
+### Wax Museum animation trial: APPROVED BY OWNER 2027-01-01 (2026-12-25)
 
 [TV close-up](evidence/dead-air/wax-museum/dj.mp4) · [The room](evidence/dead-air/wax-museum/room.jpg)
 
@@ -242,7 +241,7 @@ One television lights a dark 3D room with a cat watching. It shows static in sil
 
 ## Bloom
 
-### Monolith only hovers, water effect removed: OWNER REVIEW PENDING (2026-12-24)
+### Monolith only hovers, water effect removed: APPROVED BY OWNER 2027-01-01 (2026-12-24)
 
 [Quiet part, build, drop and loud section](evidence/bloom/hover/hover.mp4) · [The hover's path over 20 s](evidence/bloom/hover/path.jpg) · [Frames](evidence/bloom/hover/frames.jpg). The clip is silent and scripted.
 
@@ -250,9 +249,9 @@ The rising water was removed at the owner's request. The hover goes higher, lowe
 
 - Typecheck, lint and build passed, with 569 tests passing plus the known misses. The song-shape and level-bar checks passed.
 - Median frame 16.7 ms at 1600 × 900 on both qualities. Standard had one 34.3 ms frame in 20 s. The longest on Low was 22.0 ms.
-- Not run: the dropout check after this change, real songs, a normal browser window, phones and other graphics cards. **Next:** the owner's review with a familiar song.
+- Not run: the dropout check after this change, real songs, a normal browser window, phones and other graphics cards.
 
-### Music response: OWNER REVIEW PENDING (2026-11-28 to 2026-12-13)
+### Music response: APPROVED BY OWNER 2027-01-01 (2026-11-28 to 2026-12-13)
 
 - **Song shape (2026-12-13):** a build quickens and stretches the aurora, darkens the sky, lifts the mist and speeds up the rivers. A drop sets off an aurora storm. Loud sections keep a brighter, taller aurora. All ten browser checks passed ([evidence](evidence/bloom/song-shape/README.md)). Not verified: real songs, the storm's comfort, the aurora's speed on a real display and GPU cost.
 - **Seam off at rest (2026-12-13):** the monolith's beam is dark until music plays, at the owner's request. The saved level-bar pictures still show the old lit seam at rest.
@@ -271,22 +270,20 @@ The owner asked to scrap the earlier Bloom and start over from the references. T
 
 ## Starsector
 
-The owner approved Starsector in full on 2026-12-13, including the real-song response, and reported satisfactory GPU performance on their machine. The entries below came later, except where noted. Reworking it is proposed in [ROADMAP](ROADMAP.md) as "Inside the Places" and is not approved.
+The owner approved Starsector in full on 2026-12-13, including the real-song response, and reported satisfactory GPU performance on their machine. The entries below came later, except where noted.
 
-### Changes of 2026-12-24: OWNER REVIEW PENDING
+### Changes of 2026-12-24: APPROVED BY OWNER 2027-01-01
 
 - **Smaller Subspace Resonance panel:** 192 × 58 px instead of 304 × 91 at 1600 × 900. It sits higher, between the canopy and Aurelia's planet, and fades out after 2 s of silence. Late in a visit the last label touches the planet's edge. 556 tests passed plus the known misses.
 - **Sights in calm music:** a [freighter](evidence/starsector/sightings/freighter.mp4) at Aurelia, a [new star](evidence/starsector/sightings/star.mp4) at Vesper, a [breaking comet](evidence/starsector/sightings/comet.mp4) at Glacialis and a [wreck](evidence/starsector/sightings/wreck.mp4) at The Abyss. At most one per visit, at least 90 s apart. About four visits in ten have none. Songs that stay loud and reduced motion never show one.
   - The freighter and wreck held 60 fps on Standard and Low.
   - The star and comet were measured while other programs kept the graphics card 64 to 77% busy. 11 of 12 runs held 60 fps. One star run on Low had 4 late frames, up to 50 ms, and its two repeats had none. This was not repeated on an idle card.
-- **Tilted route map:** the four places are small models on a ring on the centre screen ([through a jump](evidence/starsector/route-map/jump-close-up.mp4), [phone](evidence/starsector/route-map/phone.jpg)). The owner approved the mock-up, not yet the result. 551 tests passed plus the known misses, and it held 60 fps on Standard with music and Low without. `verify-starsector-cockpit.ts` was not run.
+- **Tilted route map:** the four places are small models on a ring on the centre screen ([through a jump](evidence/starsector/route-map/jump-close-up.mp4), [phone](evidence/starsector/route-map/phone.jpg)). The owner approved the mock-up first. 551 tests passed plus the known misses, and it held 60 fps on Standard with music and Low without. `verify-starsector-cockpit.ts` was not run.
 - **No star bursts on drops:** drops no longer change the stars, debris or speed, because the owner found the bursts annoying. The owner has not yet confirmed it with the song that showed them.
 - **Sharp arrival:** the destination shows after about 0.3 s ([four jumps](evidence/starsector/jump/jumps.mp4), filmed with the destination colours that were removed on 2026-12-28). One of three Low runs had two single 33 ms frames while other work used the graphics card.
 - **Drop light and bass strikes:** any drop flashes light through the canopy. Bass hits bring lightning at Aurelia, flashes in Vesper's clouds, arcs between Glacialis's crystals and flares around The Abyss ([drop](evidence/starsector/bass-drop/drop.mp4), [bass](evidence/starsector/bass-drop/bass.mp4)). It held 60 fps in all four places on Standard and Low.
 - **"by jonee" removed** from the route map at the owner's request. Done.
 - **All of them:** typecheck, lint and build passed, and the structure check passed all five rules where it was run. Not checked: real songs, a normal browser window, real phones and other graphics cards.
-
-**Next:** the owner's review with a familiar song, a quiet song and the song that showed the star bursts.
 
 ### Cockpit hull from Blender (SC01): OWNER APPROVED (2026-12-14)
 
@@ -296,23 +293,21 @@ The owner approved Starsector in full on 2026-12-13, including the real-song res
 
 ### Flight and jump rules still in force (2026-12-13)
 
-- **Jumps:** need a drop with FIELD at 80% or more, at the drop or within 3 s after it. Only a build-up charges the drive, to at most 90%. The owner chose both rules. Marked as awaiting review.
-- **Trails:** surge when FIELD stays above 60% for 2 s and release below 50%, so brief spikes no longer trigger them. Marked as awaiting review.
+- **Jumps:** need a drop with FIELD at 80% or more, at the drop or within 3 s after it. Only a build-up charges the drive, to at most 90%. The owner chose both rules.
+- **Trails:** surge when FIELD stays above 60% for 2 s and release below 50%, so brief spikes no longer trigger them.
 - **Tunnel and route:** the tunnel lasts 2 to 4 s, followed by 20 s of scenery. The route moves on after 90 s.
 - **3D cockpit:** beveled metal, instrument glass and meters ([before and after](evidence/starsector/cockpit/comparison.jpg)). This version was marked as awaiting review and sits above the full approval in the old log. The owner later approved the hull that replaced its unlit parts.
 - **Known limit:** a drop in roughly the first 20 s of a song, or straight out of near-silence early on, can take 4 to 5 s to bring FIELD to 80% and then does not jump.
 
 ## Redline
 
-### Changes of 2026-12-24: OWNER REVIEW PENDING
+### Changes of 2026-12-24: APPROVED BY OWNER 2027-01-01
 
 - **Dusk in long songs:** the sun starts to sink after 45 s of music and sits on the horizon at four minutes, with stars and headlights ([four regions](evidence/redline/dusk/regions.jpg), [portrait](evidence/redline/dusk/portrait.jpg)). More than 2.5 s of silence, a pause or a new source brings the sunset back over about 15 s. In a mix without gaps, dusk holds until seven minutes, then lifts over the next two. 544 tests passed plus the known misses. It held 60 fps on Standard. The test skipped the song clock ahead, so no full-length song was played.
 - **Fuller mountain pass:** mixed trees in groves, shrubs, boulders and logs ([before and after](evidence/redline/forest/before-after.jpg)). Landmarks total 113,023 triangles on Standard and 96,167 on Low. It held 60 fps on both, measured just before the shrubs were thinned.
 - **The car feels the kicks:** a kick pushes the body down about 5 cm, and strong kicks fire the exhausts, at most one burst every 0.3 s ([pictures](evidence/redline/kick/kick.jpg)). A generated 120 bpm beat gave one burst per kick at 60 fps.
 - **Black sides fixed:** the left and right sides no longer go black at speed ([before and after](evidence/redline/black-sides/before-after.jpg)). The fix is in `src/engine/multisample.ts`. It held on Standard, Low, portrait and after a resize. One Standard run had a single 33 ms frame.
 - **All four:** typecheck, lint and build passed. Dropout checks were clean for the dusk, forest and black-sides changes. None is recorded for the kicks. Not checked: real songs, phones, other graphics cards and a normal browser window.
-
-**Next:** the owner's review with familiar songs, one of them over four minutes.
 
 ### The drive (RL01 to RL07): OWNER APPROVED (2026-12-15)
 
@@ -334,17 +329,17 @@ Generated 45-second song in headless Brave at 1440 × 810 on the GTX 1660 SUPER,
 
 ## App and shared audio
 
-### Volume and shared song: OWNER REVIEW PENDING (2026-12-24)
+### Volume and shared song: APPROVED BY OWNER 2027-01-01 (2026-12-24)
 
 - **Volume:** for an audio file, the slider sets only what you hear. The visuals always get the level the old 50% setting gave. In Starsector, the strongest bass hit at 20% volume went from 0.43 to 1.00, and at 5% from 0.10 to 1.00. Shared tabs still follow the volume set on the site.
 - **Shared song:** the audio engine follows loud sections, build-ups and drops all the time, so a landscape opened during a song starts from that. After a switch from Bloom to Starsector at about 9 s, Starsector knew 9.5 s of the song, against 0.4 s before. A pause, a jump within the song or a new source still starts again.
 - Typecheck, lint and build passed, with 575 tests passing plus the known misses. `verify-file-player.ts` and the Starsector structure check passed. The audio lab's long measurement runs were not repeated, because its script stops early. Not checked: real songs, shared tabs, phones and a normal browser window. **Next:** the owner moves the volume during a song and switches landscapes in a loud section.
 
-### Bass hits no longer missed: OWNER REVIEW PENDING (2026-12-24)
+### Bass hits no longer missed: APPROVED BY OWNER 2027-01-01 (2026-12-24)
 
 The shared detector skipped 21 of 120 kicks across six generated beats. With the fix it caught all 120, and other low hits fell from 174 to 81. A bass peak now has to reach 20% of the strongest one in the last second, so very soft bass right after a loud hit is ignored. 534 tests passed plus the known misses. All landscapes of that day ran at 60 fps with a house beat. Real songs and shared tabs are untested. Landscapes may feel busier, because their strengths were tuned while some hits were missing.
 
-### Single-frame dropouts fixed: OWNER CHECK PENDING (2026-12-24)
+### Single-frame dropouts fixed: APPROVED BY OWNER 2027-01-01 (2026-12-24)
 
 Whole meshes could vanish for a frame in every landscape except Starsector. Antialiasing now happens in our own buffer (`src/engine/multisample.ts`). There were no dropouts in about 300 frames for each of the seven landscapes of that day, on Standard and Low. The previous build had 128 in Bloom and 36 in Redline. GPU time and memory were not measured. **Next:** the owner's look at the landscapes in a normal browser.
 
@@ -354,10 +349,10 @@ One shared reading of loud sections, build-ups and drops is in `src/audio/music/
 
 - **Real songs: OWNER REVIEWED, no tuning needed.** The owner played three tracks in Starsector and reported no false drops. Missed drops were not reported on.
 - **Brief silence: OWNER REVIEWED.** Silence under 1.5 s pauses the reading instead of restarting it. The owner said the brief peaks are gone. A drop after a pause was not separately reported.
-- **False build at the start of a song: fixed, owner review pending.** All levels settle quickly in the first second.
+- **False build at the start of a song: fixed.** All levels settle quickly in the first second.
 - **Known limit:** the reading needs about eight seconds of audible music to warm up. Silence of 1.5 s or more starts it again.
 
-### Controls, UI01 to UI12: OWNER REVIEW PENDING (2026-12-17)
+### Controls, UI01 to UI12: APPROVED BY OWNER 2027-01-01 (2026-12-17)
 
 What is in the app now. Checks were made with generated or mocked audio, and each step passed typecheck, lint, build and tests with the two known voice misses.
 
@@ -383,7 +378,7 @@ APP01 to APP03 are **owner approved**. They cover audio health messages, safe so
 
 APP05, a documentation and release pass, was paused by the owner before it started.
 
-### Voice estimate in the audio lab, VC01 and VC01b: AWAITING OWNER REVIEW (2026-12-14)
+### Voice estimate in the audio lab, VC01 and VC01b: APPROVED BY OWNER 2027-01-01 (2026-12-14)
 
 `src/audio/music/voice.ts` estimates whether someone is singing, plus a melody level and pitch, from the spectrum the app already computes. It is only in the audio lab (`/audio-lab.html`). No landscape uses it. Nothing is recorded or exported. VC01b followed the owner's test with a trap song, where agitated parts barely registered. It looks for the voice only between 250 Hz and 5 kHz, so 808s and bass no longer take over the pitch, and it handles fast rap better.
 
@@ -408,7 +403,7 @@ Targets were set before measuring. Tests run at 48 kHz/2048 and the browser at 9
 
 **Checks:** typecheck, lint and build passed, 494 tests passed plus the 2 `todo` misses, and `verify-voice-lab.ts` passed with 8 fixtures. On the same trap song the owner said "it captures the singing much better now".
 
-**Next:** the owner's approval of VC01 and VC01b. A singing character or scene is not approved.
+A singing character or scene is not approved.
 
 ## Checks and scripts that are known to fail
 

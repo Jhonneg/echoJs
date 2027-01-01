@@ -2,11 +2,11 @@
 
 One task at a time. Present a short plan and wait for the owner's approval before starting. Status and evidence live in [PROGRESS.md](PROGRESS.md), and reasons in [DECISIONS.md](DECISIONS.md). If a required check cannot run, say so and do not call the task done.
 
-**No task is approved right now.** There is no next proposal: Starsector's "Inside the Places" rework was scrapped on 2026-12-28.
+**No task is approved right now.** The owner asked for a new travel stage in Starsector on 2027-01-01. The plan comes next.
 
 ## Crimson Horizon — The Sun Pulls the Ground Apart
 
-**Built and live in the app since 2026-12-27. Awaiting owner review.** The owner approved the stills, the clip and building it straight into the app. See [how it responds](MOTION.md) and the [video](evidence/crimson-horizon/ground/live/valley.mp4), which shows timing from before the ground was made to open less often.
+**Built and live in the app since 2026-12-27. Approved 2027-01-01.** The owner approved the stills, the clip and building it straight into the app. See [how it responds](MOTION.md) and the [video](evidence/crimson-horizon/ground/live/valley.mp4), which shows timing from before the ground was made to open less often.
 
 These limits still apply to any further change:
 
@@ -21,24 +21,16 @@ These limits still apply to any further change:
 
 ## Nocturne — Neon City
 
-**Built and live in the app since 2026-12-27.** NC01 (still city) and NC02 (music) are accepted. NC03 (the city replaces the alley) and NC04 (the dragon's flight) are built and awaiting owner review. No further step is approved. [Video of the flight](evidence/nocturne/dragon-flight/live/dragon-flight.mp4).
+**Built and live in the app since 2026-12-27.** NC01 (still city) and NC02 (music) are accepted. NC03 (the city replaces the alley) and NC04 (the dragon's flight) were approved on 2027-01-01. No further step is approved. [Video of the flight](evidence/nocturne/dragon-flight/live/dragon-flight.mp4).
 
 A native speaker has not checked the Japanese on the signs and billboards.
 
 ## Waiting for the owner
 
-Built, with no recorded approval. The details are in PROGRESS.md, or in its older version in Git at `4319ecb`.
+Every other open review was approved on 2027-01-01.
 
-- **Lavender Peaks:** the daytime landscape, live since 2026-12-28. The next look is at the glow on the mountain and in the clouds, with the owner's own music.
-- **Crimson Horizon and Nocturne:** see above.
-- **Bloom:** the song-shape response (BR9 and later), the seam and crystals as level bars, the bass flash, and the monolith's hover.
-- **Starsector:** the 2026-12-24 passes: drop hit and bass reactions, jump colours, tilted route map, rare sights and the smaller Subspace Resonance panel.
-- **Redline:** the 2026-12-24 passes: kicks felt by the car, a fuller mountain pass, dusk in long songs and the black sides fix. The landscape itself was approved on 2026-12-15.
-- **Dead Air:** the Wax Museum and No Sleep TV animation. The landscape itself looked good to the owner with real music.
+- **Starsector:** whether to tone down the jump tunnel, which is far over the project's flash limit.
 - **Delirium:** three still pictures of other planet surfaces (finer clouds, a gas giant, a blue gas giant). The planet in the app is approved. See the [cloud study](evidence/delirium/planet/cloud-study/README.md).
-- **All landscapes:** volume no longer dims the visuals, landscapes share the song, and the fixes for missed bass hits and single-frame dropouts.
-- **Interface:** UI01 to UI12, listed under Finished work.
-- **VC01 and VC01b:** the singing-voice estimate in the audio lab. Two tests record its known misses. A scene that uses it is not approved.
 
 ## Unfinished work
 
@@ -76,7 +68,7 @@ Details of removed versions, old plans and reports are in Git at `4319ecb`.
 - Song structure: shared detection of build-ups, drops and loud sections. The owner reviewed it with real songs.
 - Tests and scripts converted to TypeScript.
 
-**Interface, built on 2026-12-17 and awaiting owner review**
+**Interface, built on 2026-12-17 and approved on 2027-01-01**
 
 - UI01: controls hide while music plays.
 - UI02: old source notices no longer come back.
