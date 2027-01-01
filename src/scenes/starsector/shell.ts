@@ -61,14 +61,16 @@ export function strikePlates(out: Float32Array, strikes: Strikes, from: readonly
 
 /**
  * The ship looks along -Z, so +Z faces it. Holds only what the ship can see: the near side, and the far wall behind
- * the opening. `panel` is how far into a missing part (below 0 is solid), the distance from the seam, and a random
- * tone for loose panels (-1 for the wall). `seam` is the two plates that meet there and the angle round each.
+ * the opening. `panel` is how far into a missing part (below 0 is solid) and a random tone for loose panels (-1 for
+ * the wall). `plate` is the four nearest plates, nearest first, `away` the distance to the middle of each and `turned`
+ * the angle round each. Seams need three of them to meet exactly in the corners, and the fourth where two
+ * corners are close.
  */
 export function shellGeometry(quality: 'high' | 'low') {
   const { sites, mouth, open } = plates(), random = randomFrom(7)
   const axes = sites.map(q => { const side = new Vector3(q.z, 0.01, -q.x).cross(q).normalize(); return { side, up: q.clone().cross(side) } })
   const round = (plate: number, n: Vector3) => Math.atan2(n.dot(axes[plate].up), n.dot(axes[plate].side)) / (2 * Math.PI) + 0.5
-  const positions: number[] = [], normals: number[] = [], panels: number[] = [], seams: number[] = []
+  const positions: number[] = [], normals: number[] = [], panels: number[] = [], near: number[] = [], away: number[] = [], turned: number[] = []
   const bent = new Vector3()
   // Above 0 past the edge of a missing plate, in radians. The shader breaks that edge up into small pieces.
   function gap(v: Vector3) {
@@ -112,18 +114,21 @@ export function shellGeometry(quality: 'high' | 'low') {
     const missing = middle.dot(mouth) < 0.5 ? [-1, -1, -1] : corners.map(gap)
     if (Math.min(...missing) > 0.16) return
     bend(middle, bent)
-    let first = 0, second = 0, a = -2, b = -2
-    for (let p = 0; p < PLATES; p++) {
-      const d = bent.dot(sites[p])
-      if (d > a) { second = first; b = a; first = p; a = d } else if (d > b) { second = p; b = d }
+    const facing = sites.map(q => q.dot(bent)), nearest: number[] = []
+    for (let k = 0; k < 4; k++) {
+      const found = facing.indexOf(Math.max(...facing))
+      nearest.push(found)
+      facing[found] = -2
     }
-    const turns = [round(first, middle), round(second, middle)]
+    const turns = nearest.map(p => round(p, middle))
     corners.forEach((c, k) => {
       bend(c, bent)
       positions.push(c.x, c.y, c.z)
       normals.push(c.x, c.y, c.z)
-      panels.push(Math.max(-1, missing[k]), arc(bent.dot(sites[second])) - arc(bent.dot(sites[first])), -1)
-      seams.push(first, second, ...turns)
+      panels.push(Math.max(-1, missing[k]), -1)
+      near.push(...nearest)
+      away.push(...nearest.map(p => arc(bent.dot(sites[p]))))
+      turned.push(...turns)
     })
   }
   const wall = positions.length / 9
@@ -136,16 +141,20 @@ export function shellGeometry(quality: 'high' | 'low') {
         const r = angle < 0 ? 0 : 0.0021
         positions.push(r * Math.cos((angle * Math.PI) / 3), r * Math.sin((angle * Math.PI) / 3), 0)
         normals.push(centre.x, centre.y, centre.z)
-        panels.push(-1, 1, tone)
-        seams.push(pace, phase, 0, 0)
+        panels.push(-1, tone)
+        near.push(pace, phase, 0, 0)
+        away.push(0, 0, 0, 0)
+        turned.push(0, 0, 0, 0)
       }
     }
   }
   const geometry = new BufferGeometry()
   geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3))
   geometry.setAttribute('normal', new BufferAttribute(new Float32Array(normals), 3))
-  geometry.setAttribute('panel', new BufferAttribute(new Float32Array(panels), 3))
-  geometry.setAttribute('seam', new BufferAttribute(new Float32Array(seams), 4))
+  geometry.setAttribute('panel', new BufferAttribute(new Float32Array(panels), 2))
+  geometry.setAttribute('plate', new BufferAttribute(new Float32Array(near), 4))
+  geometry.setAttribute('away', new BufferAttribute(new Float32Array(away), 4))
+  geometry.setAttribute('turned', new BufferAttribute(new Float32Array(turned), 4))
   return { geometry, wall }
 }
 
@@ -185,38 +194,40 @@ vec4 shellPoint(vec3 v) {
 }`
 
 const shellVertex = `
-attribute vec3 panel; // see shellGeometry
-attribute vec4 seam;
+attribute vec2 panel; // see shellGeometry
+attribute vec4 plate, away, turned;
 varying vec3 facing, place, body;
-varying vec3 kind;
-varying vec4 border;
+varying vec2 kind;
+varying vec4 plates, apart, angles;
 varying vec2 glass;
 ${placing}
 mat2 spin(float a) { float c=cos(a), s=sin(a); return mat2(c,s,-s,c); }
 void main() {
   vec3 v=position, n=normal;
-  if(panel.z>=0.) {
+  if(panel.y>=0.) {
     // Loose panels tumble slowly and drift towards the gap they will fill.
-    float t=clockTime*(.1+.16*seam.x)+40.*seam.y;
+    float t=clockTime*(.1+.16*plate.x)+40.*plate.y;
     v.xy=spin(t)*v.xy; v.yz=spin(.7*t+3.)*v.yz;
     n=vec3(0.,0.,1.);
     n.xy=spin(t)*n.xy; n.yz=spin(.7*t+3.)*n.yz;
-    v+=normal*(1.+.035*sin(.13*clockTime+30.*seam.x));
+    v+=normal*(1.+.035*sin(.13*clockTime+30.*plate.x));
   }
   mat3 turn=shellTurn();
   body=v;
   place=turn*v;
   facing=turn*n;
   kind=panel;
-  border=seam;
+  plates=plate;
+  apart=away;
+  angles=turned;
   gl_Position=shellPoint(place);
   glass=gl_Position.xy*.5*vec2(aspect,1.);
 }`
 
 const shellFragment = `
 varying vec3 facing, place, body;
-varying vec3 kind;
-varying vec4 border;
+varying vec2 kind;
+varying vec4 plates, apart, angles;
 varying vec2 glass;
 uniform float dropFlash;
 uniform vec3 strikes[${STRIKE_COUNT}];
@@ -252,9 +263,15 @@ void main() {
   vec2 fromStar=(glass-shellCentre())/shellSize();
   float d=length(fromStar);
   vec3 n=normalize(facing), eye=normalize(vec3(0.,0.,1./k)-place), c;
-  bool loose=kind.z>=0.;
+  bool loose=kind.y>=0.;
   bool inside=!loose && dot(n,eye)<0.;
-  float flash=race(border.x,border.z)+race(border.y,border.w);
+  // The seam runs where the two nearest plates are equally far. Leaving out the furthest, twice, gives those two.
+  float furthest=max(apart.x,max(apart.y,apart.z));
+  vec3 three=mix(apart.xyz,vec3(min(furthest,apart.w)),vec3(equal(apart.xyz,vec3(furthest))));
+  vec3 between=vec3(three.x-three.y,three.y-three.z,three.z-three.x), sharp=fwidth(between);
+  furthest=max(three.x,max(three.y,three.z));
+  vec2 seam=three.z==furthest?vec2(between.x,sharp.x):three.x==furthest?vec2(between.y,sharp.y):vec2(between.z,sharp.z);
+  float gap=abs(seam.x), px=seam.y;
   vec3 b=normalize(body);
   // Dust in front of everything, thickest low down and towards the far edge.
   float grazing=1.-abs(dot(n,eye));
@@ -286,7 +303,7 @@ void main() {
     c=mix(vec3(.06,.085,.14),vec3(.42,.43,.45),glow)*(.72+.5*stain)*mix(.93,1.,rows.x*rows.y);
     c*=.5+.6*starLight*(.4+glow);
     // Open seams show black space behind, softened by all that dust.
-    c*=1.-.24*exp(-abs(kind.y)*230.);
+    c*=1.-.24*exp(-gap*230.);
     c=mix(c,vec3(.93,.92,.9),clamp(exp(-d*4.6)*.8*(.5+.5*starLight),0.,.85));
     c=mix(c,vec3(.19,.25,.36)*(.5+.5*starLight),.26);
   } else {
@@ -302,12 +319,18 @@ void main() {
     if(!loose) {
       // Thin cracks of light between the plates, brighter in places and shut in others.
       float ajar=smoothstep(.34,.72,noise(b.xy*17.+b.z*9.));
-      float gap=abs(kind.y), px=fwidth(kind.y);
-      float crack=smoothstep(max(.0022,px*1.2),0.,gap);
+      // Every plate that meets here adds its own light, so the glow has no edges where three of them join.
+      float flash=0.;
+      if(gap<.08) {
+        vec4 reach=exp(-70.*max(vec4(gap),apart-min(three.x,min(three.y,three.z))));
+        flash=race(plates.x,angles.x)*reach.x+race(plates.y,angles.y)*reach.y+race(plates.z,angles.z)*reach.z+race(plates.w,angles.w)*reach.w;
+      }
+      // The light runs out just before the broken edge.
+      float crack=smoothstep(max(.0022,px*1.2),0.,gap)*(1.-smoothstep(-.03,.02,kind.x));
       float spill=exp(-gap*60.)*.5+exp(-gap*16.)*.2;
       c+=vec3(.5,.74,1.)*crack*(.22+.95*ajar)*(.5+.4*starLight);
       c+=vec3(.9,.95,1.)*crack*flash*1.3;
-      c+=vec3(.1,.17,.28)*(spill*ajar*(.35+.4*starLight)+.8*flash*exp(-gap*70.));
+      c+=vec3(.1,.17,.28)*(spill*ajar*(.35+.4*starLight)+.8*flash);
       // Towns of builders: specks far smaller than a plate, gathered along the cracks.
       vec3 cell=floor(b*330.);
       float speck=hash(cell.xy+cell.z*7.1), town=smoothstep(.52,.8,noise(b.xy*9.+b.z*14.+4.))+.5*exp(-gap*26.);
@@ -316,7 +339,7 @@ void main() {
       // The broken edge glows where the star reaches it.
       c+=vec3(.36,.42,.5)*exp(-d*3.4)*starLight*.4;
       if(kind.x>-.9) c+=vec3(.34,.42,.54)*exp(torn*34.)*exp(-d*1.6)*starLight*.55;
-    } else c=mix(c,vec3(.5,.55,.6)*starLight,.3*exp(-d*1.6)*fract(kind.z*7.3));
+    } else c=mix(c,vec3(.5,.55,.6)*starLight,.3*exp(-d*1.6)*fract(kind.y*7.3));
     c+=dropFlash*vec3(.1,.13,.17)*light;
     c=mix(c,air,clamp(.07+.66*pow(grazing,2.5),0.,.8));
   }

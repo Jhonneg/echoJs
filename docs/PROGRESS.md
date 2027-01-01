@@ -35,15 +35,16 @@ On 2027-01-01 the owner wrote "all approved" in answer to the list of open revie
 
 **Live in the app, awaiting owner review.** The route is now Aurelia, Vesper, Glacialis, The Abyss, The Shell. [Jump into it, with sound](videos/starsector.mp4) · [Flight](evidence/starsector/shell/flight.jpg) · [Phone](evidence/starsector/shell/phone.jpg) · [Arriving and leaving](evidence/starsector/shell/jumps.jpg). [MOTION](MOTION.md) has what responds to what, [DECISIONS](DECISIONS.md) the reasons.
 
-- **Lighter than the clip:** about 18,000 triangles and 3 MB instead of 237,000 and 40 MB, and about 7,500 triangles on Low. It takes roughly 0.15 s to build when Starsector opens.
+- **Lighter than the clip:** about 18,000 triangles and 4.4 MB instead of 237,000 and 40 MB, and about 7,500 triangles on Low. It takes roughly 0.15 s to build when Starsector opens.
+- **Crack corners, same day:** the owner saw that the cracks did not meet where plates join. They now join exactly, and fade out softly at the broken edge.
 - **Console map:** five places, with an icon and a name for the Shell.
 - **Fixed on the way:** bass hits that lit cracks hidden behind the console, an opening that would have turned out of sight after about an hour, a small jump at the end of the fade from The Abyss, and rare sights that bunched up on a five-place route.
 - **README preview:** filmed again. It shows the jump into the Shell, without the old star trails.
-- **Graphics time at 1920x1080 on the GTX 1660 SUPER:** 2.0 ms a picture at the Shell (1.2 ms on Low). The other places take 1.3 to 2.3 ms. The slowest moment is halfway through the fade from The Abyss, at 3.2 ms. This leaves out the instruments.
+- **Graphics time at 1920x1080 on the GTX 1660 SUPER:** 2.1 ms a picture at the Shell (1.2 ms on Low). The other places take 1.3 to 2.4 ms. The slowest moment is halfway through the fade from The Abyss, at 3.3 ms. This leaves out the instruments.
 - **Flashing (project's own estimate, limit 25%):** at most 3.7% at the Shell and 3.5% in its fades. Red flashes are 0% at the Shell and 7.8% in the fade from The Abyss, which has 9.7% itself. The jump tunnel is unchanged at about 99%, so it still does not meet the limit.
 - **Long visit:** five laps by fade and by jump, resizing, a lost graphics context and five openings left nothing behind in memory.
 
-Checked: typecheck, lint, build, 487 tests (2 more are marked to do) and documentation links. The checks ran the real scene in headless Brave with generated music, also at phone sizes, on Low and with reduced motion. Not checked: the owner's songs, real phones, other graphics cards, and the Shell in a normal browser window.
+Checked: typecheck, lint, build, 488 tests (2 more are marked to do) and documentation links. The checks ran the real scene in headless Brave with generated music, also at phone sizes, on Low and with reduced motion. Not checked: the owner's songs, real phones, other graphics cards, and the Shell in a normal browser window.
 
 ## Starsector: clip of the Shell (2027-01-01)
 
