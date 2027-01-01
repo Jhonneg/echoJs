@@ -6,7 +6,7 @@ import { createHype, updateHype } from './streaks.ts'
 import { advanceStrikes, bassAttack, clearStrikes, createStrikes, launchStrike } from './strikes.ts'
 
 type Phase = 'cruise' | 'charge' | 'ignition' | 'tunnel' | 'exit' | 'recovery'
-export const ROUTE = ['Aurelia', 'Vesper', 'Glacialis', 'The Abyss'] as const
+export const ROUTE = ['Aurelia', 'Vesper', 'Glacialis', 'The Abyss', 'The Shell'] as const
 export const FLIGHT = {
   passage: 90,
   dissolve: 6,
@@ -78,6 +78,8 @@ export function createFlight() {
     vesper: 0,
     glacialis: 0,
     abyss: 0,
+    shell: 0,
+    starLight: 0.62, // the Shell's star: brighter in loud sections, over a second or two
     iceLight: 0,
     tailLight: 0,
     charge: 0,
@@ -284,6 +286,7 @@ function advance(s: Flight, dt: number, audible: boolean, reduced: boolean, drop
   s.vesper = weight(1)
   s.glacialis = weight(2)
   s.abyss = weight(3)
+  s.shell = weight(4)
   if (s.phase === 'cruise' || s.phase === 'recovery') {
     // A rising build shows from its start.
     const pickup = 0.38 * clamp(s.structure.build / FLIGHT.buildCharge)
@@ -388,6 +391,7 @@ export function updateFlight(
   s.dropFlash = dropped ? hit : s.dropFlash * Math.exp(-dt / FLIGHT.flash)
   if (s.dropFlash < 0.002) s.dropFlash = 0
   updateHype(s.hype, s.structure.section, dt, reduced || newSource ? 0 : gain)
+  s.starLight = approach(s.starLight, 0.62 + (reduced ? 0 : 0.5 * gain * clamp(s.structure.section)), dt, 1.6)
   const demand = clamp(0.42 * s.intensity + 0.35 * s.rhythm + 0.54 * s.bassPulse + 0.24 * s.meters[3])
   s.thrust = approach(s.thrust, demand, dt, reduced ? 1 : demand > s.thrust ? 0.055 : 0.21)
   advance(s, dt, audible, reduced, dropped)

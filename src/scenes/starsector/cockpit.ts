@@ -23,7 +23,7 @@ export const cockpitView = {
 // The route map on the console screen, in CSS pixels from the screen's centre: the ring's centre
 // and radii, the front place's radius, and the size and height of the line of names.
 // Tall phones have a screen narrower than two names, so there the second name goes below.
-const longestNames = 21 // GLACIALIS → THE ABYSS
+const longestNames = 21 // GLACIALIS → THE ABYSS, THE ABYSS → THE SHELL
 export function routeLayout(width: number, height: number) {
   const half = height * 0.066
   if (width >= 620 || width > height) {
@@ -429,16 +429,16 @@ varying vec3 tint;
 varying vec2 local;
 varying float metal;
 varying vec3 viewPoint, illumination;
-uniform float aspect, vesper, glacialis, abyss, iceLight, warp, sub, beat, mids, melody, glint, charge, alternate, dropFlash;
+uniform float aspect, vesper, glacialis, abyss, shell, iceLight, warp, sub, beat, mids, melody, glint, charge, alternate, dropFlash;
 uniform float meters[6];
 void main(){
   float lamp=finish.a;
   local=position.xy/-position.z;
   metal=lamp<0. ? 2. : (lamp<.5 ? 1. : 0.);
   float side=sign(position.x);
-  vec3 spill=vec3(.92,.45,.18)*(1.-vesper-glacialis-abyss)+vec3(.76,.25,.99)*vesper;
+  vec3 spill=vec3(.92,.45,.18)*(1.-vesper-glacialis-abyss-shell)+vec3(.76,.25,.99)*vesper;
   spill+=vec3(.14,.83,1.)*(1.+iceLight*.45)*glacialis;
-  spill+=vec3(1.45,.24,.12)*abyss;
+  spill+=vec3(1.45,.24,.12)*abyss+vec3(.7,.88,1.15)*shell;
   spill=mix(spill,vec3(.21,.59,1.),warp);
   illumination=spill;
   tint=finish.rgb;

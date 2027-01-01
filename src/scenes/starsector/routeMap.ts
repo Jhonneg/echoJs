@@ -1,13 +1,13 @@
 import { FLIGHT, ROUTE, routeProgress, type Flight } from './flight.ts'
 import type { RouteLayout } from './cockpit.ts'
 
-// The console's route map: a tilted ring of the four places. The current one sits at the front
+// The console's route map: a tilted ring of the five places. The current one sits at the front
 // left and the next at the right, so the lane between them crosses the front.
 const tau = Math.PI * 2
 const LEG = tau / ROUTE.length
 const HERE = tau * 0.325
 const cyan = '#7cfcff', gold = '#ffbd66', steel = '#98bed3'
-const placeColours = ['#ffca65', '#ce94ff', '#86eaff', '#ff7845']
+const placeColours = ['#ffca65', '#ce94ff', '#86eaff', '#ff7845', '#d6e2ff']
 const clamp = (x: number) => Math.max(0, Math.min(1, x))
 const ease = (x: number) => clamp(x) ** 2 * (3 - 2 * clamp(x))
 const approach = (x: number, target: number, dt: number, time: number) => x + (target - x) * -Math.expm1(-dt / time)
@@ -166,6 +166,40 @@ const miniatures: ((c: C, r: number) => void)[] = [
     c.lineWidth = Math.max(0.7, r * 0.11)
     c.stroke()
     disc(0, Math.PI)
+  },
+  // The Shell: dark plates around a white star, seen through the torn side.
+  (c, r) => {
+    c.rotate(-0.25)
+    const x = r * 0.42, y = -r * 0.05
+    glow(c, x, y, r * 1.5, '#8fb8ff', 0.75)
+    const plates = c.createRadialGradient(x, y, r * 0.3, x, y, r * 1.5)
+    plates.addColorStop(0, '#4f6088')
+    plates.addColorStop(0.45, '#1b243b')
+    plates.addColorStop(1, '#090e1c')
+    c.fillStyle = plates
+    c.beginPath()
+    c.arc(0, 0, r, 0.75, -1.05)
+    for (const [u, v] of [[0.36, -0.62], [0.12, -0.66], [0.16, -0.36], [-0.1, -0.24], [0.02, 0.06], [-0.04, 0.3], [0.3, 0.3], [0.36, 0.56], [0.58, 0.48]]) c.lineTo(u * r, v * r)
+    c.closePath()
+    c.fill()
+    c.strokeStyle = '#6a82b0'
+    c.lineWidth = Math.max(0.6, r * 0.06)
+    c.beginPath()
+    c.arc(0, 0, r * 0.97, 0.75, -1.05)
+    c.stroke()
+    c.strokeStyle = '#cfe1ff'
+    c.lineWidth = Math.max(0.5, r * 0.045)
+    c.beginPath()
+    for (const [u, v, w, z] of [[-0.4, -0.3, -0.24, -0.96], [-0.4, -0.3, -0.98, -0.12], [-0.4, -0.3, -0.1, -0.24], [-0.4, -0.3, -0.34, 0.42], [-0.34, 0.42, -0.72, 0.68], [-0.34, 0.42, 0.3, 0.94]]) {
+      c.moveTo(u * r, v * r)
+      c.lineTo(w * r, z * r)
+    }
+    c.stroke()
+    // Plates still adrift outside the opening.
+    c.fillStyle = '#1b243b'
+    for (const [u, v, size] of [[0.86, -0.62, 0.2], [1.02, 0.12, 0.15], [0.84, 0.42, 0.17]]) c.fillRect(u * r, v * r, size * r, size * r * 0.8)
+    glow(c, x, y, r * 0.55, '#ffffff')
+    glow(c, x, y, r * 0.3, '#ffffff')
   },
 ]
 

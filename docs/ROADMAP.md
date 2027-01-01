@@ -2,11 +2,9 @@
 
 One task at a time. Present a short plan and wait for the owner's approval before starting. Status and evidence live in [PROGRESS.md](PROGRESS.md), and reasons in [DECISIONS.md](DECISIONS.md). If a required check cannot run, say so and do not call the task done.
 
-**Current task:** a fifth place in Starsector, asked for on 2027-01-01.
+**Current task:** a fifth place in Starsector, asked for on 2027-01-01. Built and live in the app, awaiting owner review. See [the jump into the Shell](videos/starsector.mp4) and [PROGRESS](PROGRESS.md).
 
-1. Three stills: done. The owner chose [the Shell](evidence/starsector/fifth-place/shell.jpg).
-2. A short clip with music and the jump into it: [made](evidence/starsector/fifth-place/jump.mp4), awaiting owner review.
-3. Building it into the app: route, map with five places, phones, Low quality, reduced motion, frame rate and flashing. Not approved.
+No next task is approved.
 
 ## Crimson Horizon — The Sun Pulls the Ground Apart
 

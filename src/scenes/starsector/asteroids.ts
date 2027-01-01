@@ -122,7 +122,7 @@ void main(){
 export const rockFragment = `
 varying vec3 facePoint, stone;
 varying float haze;
-uniform float vesper, glacialis, abyss;
+uniform float vesper, glacialis, abyss, shell;
 // Fractured mineral strata in object space. Fade fine chips at a distance.
 float chips(vec3 p) {
   vec3 cell=floor(p);
@@ -140,6 +140,7 @@ void main(){
   vec3 key=mix(vec3(1.,.59,.28),vec3(.83,.36,1.),vesper);
   key=mix(key,vec3(.25,.84,1.),glacialis);
   key=mix(key,vec3(1.,.26,.065),abyss);
+  key=mix(key,vec3(.7,.88,1.15),shell);
   vec3 rock=vec3(.046,.046,.104)+vec3(.081,.069,.106)*(.5+.5*n.y);
   vec3 strata=vec3(stone.x+.69*stone.z,stone.y-.38*stone.x,stone.z);
   float grain=sin(strata.y*31.+sin(stone.x*12.)+stone.z*7.)*.5+.5;

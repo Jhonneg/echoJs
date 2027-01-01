@@ -40,7 +40,7 @@ export const sceneHelp: Record<SceneId, readonly (readonly [trigger: string, eff
     ['FIELD above 60% for 2 s', 'Asteroids rush past and long streaks appear at the window’s edges, until it falls below 50%'],
     ['Build-up', 'Charges the drive'],
     ['Any drop', 'Light flashes through the canopy'],
-    ['Drop with FIELD at 80% or more', 'Also jumps between Aurelia, Vesper, Glacialis and The Abyss'],
+    ['Drop with FIELD at 80% or more', 'Also jumps between Aurelia, Vesper, Glacialis, The Abyss and The Shell'],
     ['Bass hits', 'Lightning on Aurelia, flashes in Vesper’s nebula, arcs between Glacialis’s crystals and flares around the black hole'],
     ['Highs', 'Comet tails light up'],
     ['Bass', 'Heats the black hole’s disc'],

@@ -14,7 +14,7 @@ export const SIGHTING = {
   apart: 90, // seconds between one ending and the next starting
   share: 0.6, // of the visits that may have one
 }
-// Seconds, by place in ROUTE order.
+// Seconds, by place in ROUTE order. The Shell has none.
 const DURATION = [14, 11, 13, 16]
 // Vesper's new star stays until the ship moves on.
 const LASTING = 1
@@ -60,9 +60,11 @@ export function updateSighting(s: Sighting, m: Moment, dt: number) {
   const calm = m.steady && section < SIGHTING.field && build < SIGHTING.build && drop < 0.1 && m.rush < SIGHTING.rush
   s.calm = calm ? s.calm + dt : 0
   const duration = DURATION[m.place]
+  if (!duration) return
   if (s.seen === s.visit || s.since < SIGHTING.apart || s.calm < SIGHTING.calm) return
-  // Spread by the golden ratio: some visits have none and the rest start at different moments.
-  const chance = (s.visit * 0.61803399 + 0.2) % 1
+  // Some visits have none and the rest start at different moments. This step keeps each place's sights evenly spread
+  // over a route of five: none waits more than one visit for the next. The golden ratio bunches them up.
+  const chance = (s.visit * 0.71828183 + 0.2) % 1
   if (chance >= SIGHTING.share) return
   if (m.routeTime < SIGHTING.earliest + (chance / SIGHTING.share) * SIGHTING.spread || m.routeTime + duration > m.leaving) return
   s.place = m.place

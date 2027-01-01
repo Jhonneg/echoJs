@@ -1,6 +1,8 @@
 import { blackHole } from './abyss'
 import { cometField } from './glacialis'
 import { tunnelShader } from './hyperdrive'
+import { noiseShader } from './noise'
+import { shellSky } from './shell'
 import { sightingShader } from './sightings'
 import { skyStrikes } from './strikes'
 
@@ -22,20 +24,11 @@ varying vec2 vUv, parallax;
 uniform float resolution, aspect, clockTime, travel, region, passage, vesper, warp, charge;
 uniform float bass, sub, mids, melody, air, glint, hue, beat, activity;
 uniform float bassPulse, thrust, waveAge, waveStrength;
-uniform float glacialis, tailLight, abyss, intensity, dropFlash;
+uniform float glacialis, tailLight, abyss, shell, intensity, dropFlash;
 uniform vec2 look;
 const float PI = 3.14159265;
 mat2 turn(float a) { float c=cos(a), s=sin(a); return mat2(c,s,-s,c); }
-float hash(vec2 p) {
-  vec3 q = fract(p.xyx * vec3(.1031,.103,.0973));
-  q += dot(q,q.yzx+33.33);
-  return fract((q.x+q.y)*q.z);
-}
-float noise(vec2 p) {
-  vec2 i = floor(p), f = fract(p);
-  f = f*f*(3.-2.*f);
-  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
-}
+${noiseShader}
 float clouds(vec2 p) {
   float sum=0., a=.54;
   for(int i=0;i<5;i++){
@@ -180,6 +173,7 @@ vec3 vesperSky(vec2 p, vec3 sky) {
   }
   return sky;
 }
+${shellSky}
 ${tunnelShader}
 void main(){
   vec2 screen=(vUv-.5)*vec2(aspect,1.);
@@ -188,20 +182,18 @@ void main(){
   // glass over several seconds while the system recedes behind the streaks.
   float r=length(p);
   float reach=length(vec2(aspect*.5,.56))+.16;
-  float frontier=reach*pow(warp,1.54);
-  float turbulence=(noise(p*6.+travel*.31)-.5)*.13*warp;
-  float distanceToFront=r-frontier+turbulence;
-  float inside=(1.-smoothstep(-.07,.07,distanceToFront))*smoothstep(.0,.21,warp);
-  if(arrival>0.) inside=tunnelRemains(p,reach);
+  float distanceToFront=tunnelFront(p,reach);
+  float inside=tunnelInside(p,reach);
   vec3 c=vec3(0.);
   if(inside<1.) {
     vec2 skyPoint=p*(1.+1.6*warp*warp)+vec2(0.,.048);
     if(abyss<1.) {
       vec3 sky=backdrop(skyPoint,vesper)+stars(p+vec2(0.,.048));
-      float gold=max(0.,1.-vesper-glacialis-abyss);
+      float gold=max(0.,1.-vesper-glacialis-abyss-shell);
       if(gold>0.) c=gold*aurelia(skyPoint,sky,smoothstep(.52,1.46,aspect));
       if(vesper>0.) c+=vesper*vesperSky(skyPoint,sky);
       if(glacialis>0.) c+=glacialis*glacialisSky(skyPoint,sky);
+      if(shell>0.) c+=shell*shellSky(skyPoint,sky);
     }
     if(abyss>0.) c+=abyss*abyssSky(skyPoint);
   }
@@ -210,8 +202,8 @@ void main(){
   c+=vec3(.07,.17,.24)*charge*exp(-length(p)*5.);
   if(dropFlash>0.) {
     // The drop lands as light through the canopy, in the destination's own colour.
-    vec3 tint=vec3(1.,.8,.52)*max(0.,1.-vesper-glacialis-abyss)+vec3(1.,.6,1.)*vesper;
-    tint+=vec3(.52,.95,1.)*glacialis+vec3(1.,.58,.3)*abyss;
+    vec3 tint=vec3(1.,.8,.52)*max(0.,1.-vesper-glacialis-abyss-shell)+vec3(1.,.6,1.)*vesper;
+    tint+=vec3(.52,.95,1.)*glacialis+vec3(1.,.58,.3)*abyss+vec3(.8,.92,1.)*shell;
     tint=mix(tint*tint,vec3(.5,.8,1.),.12);
     tint=mix(tint,vec3(.45,.71,1.),.8*inside);
     vec2 dir=p/max(r,.001);

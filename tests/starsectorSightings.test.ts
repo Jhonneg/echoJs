@@ -25,11 +25,12 @@ function player(hz = 30) {
   return { s, play }
 }
 
-test('quiet flights show a far-off sight now and then, once a visit and well clear of the next place', () => {
+// Four quiet laps of the route, and every sight on the way.
+function fourLaps() {
   const { s, play } = player()
   const seen: { place: string; visit: number; start: number; end: number }[] = []
   let last = -1, age = 0
-  play(4 * 4 * FLIGHT.passage, {}, now => {
+  play(4 * ROUTE.length * FLIGHT.passage, {}, now => {
     const { place, visit } = s.sighting
     if (place >= 0) {
       assert.equal(place, s.region)
@@ -43,11 +44,47 @@ test('quiet flights show a far-off sight now and then, once a visit and well cle
     last = place
     age = s.sighting.age
   })
-  assert.deepEqual(seen.slice(0, 4).map(x => x.place), ['Aurelia', 'Glacialis', 'The Abyss', 'Vesper'], 'each place has its own')
-  assert.ok(seen.length < 13, `some visits have none (${seen.length} of 16)`)
+  return seen
+}
+
+test('quiet flights show a far-off sight now and then, once a visit and well clear of the next place', () => {
+  const seen = fourLaps()
+  assert.deepEqual(seen.slice(0, 3).map(x => x.place), ['Aurelia', 'The Abyss', 'Vesper'])
+  assert.deepEqual(new Set(seen.map(x => x.place)), new Set(['Aurelia', 'Vesper', 'Glacialis', 'The Abyss']), 'each place but the Shell has its own')
+  assert.ok(seen.length < 13, `some visits have none (${seen.length} of 16 that may)`)
   assert.equal(new Set(seen.map(x => x.visit)).size, seen.length)
   assert.ok(seen.every(x => x.end - x.start > 10 && x.end - x.start < 17))
   assert.ok(seen.slice(1).every((x, i) => x.start - seen[i].end >= SIGHTING.apart))
+})
+
+// The golden ratio nearly repeats every five visits, which once left Vesper waiting four laps.
+test('each place shows its own sight before any place repeats', () => {
+  assert.deepEqual(new Set(fourLaps().slice(0, 4).map(x => x.place)), new Set(['Aurelia', 'Vesper', 'Glacialis', 'The Abyss']))
+})
+
+test('the Shell never has a sight however long the calm, and the next place still can', () => {
+  const shell = ROUTE.indexOf('The Shell')
+  const moment = { place: shell, routeTime: 40, leaving: 84, steady: true, rush: 0, structure: createStructure() }
+  // Every visit number, so neither the spread nor the wait is what holds it back.
+  for (let visit = 0; visit < 30; visit++) {
+    const s = createSighting()
+    s.visit = visit
+    for (let i = 0; i < 30 * 120; i++) {
+      updateSighting(s, moment, 1 / 30)
+      assert.equal(s.place, -1, `visit ${visit}`)
+    }
+    assert.equal(s.seen, -1, 'and it uses up no turn')
+    assert.ok(s.calm > 119 && s.since > SIGHTING.apart)
+  }
+  // In flight: a whole calm visit, then on to Aurelia.
+  const { s, play } = player()
+  s.region = shell
+  s.sighting.visit = 9 // visit 10 may have one
+  play(FLIGHT.passage - 1, {}, () => assert.equal(s.sighting.place, -1))
+  assert.equal(s.region, shell)
+  let next = -1
+  play(FLIGHT.passage - 5, {}, () => { if (next < 0) next = s.sighting.place })
+  assert.deepEqual([s.region, next], [0, 0], 'Aurelia has one on the next visit')
 })
 
 test('only calm music starts one, and it then plays on through whatever follows', () => {
@@ -96,7 +133,7 @@ test('the new star in Vesper stays until the ship moves on, and the others end b
     updateSighting(s, { ...moment, place }, 1 / 60)
     assert.equal(s.age, settled, 'nothing moves any more')
     assert.ok(s.since > 15, 'the wait for the next one is already running')
-    updateSighting(s, { ...moment, place: (place + 1) % 4 }, 1 / 60)
+    updateSighting(s, { ...moment, place: (place + 1) % ROUTE.length }, 1 / 60)
     assert.equal(s.place, -1, 'the next place starts without it')
   }
 })

@@ -5,7 +5,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import type { MusicFeatureReader } from '../../audio/musicFeatures'
 import type { GraphicsQuality } from '../../engine/quality'
 import { LandscapeCanvas } from '../../engine/LandscapeCanvas'
-import { createFlight, rockInView, updateFlight, type Flight } from './flight'
+import { createFlight, rockInView, ROUTE, updateFlight, type Flight } from './flight'
 import { asteroidField, LOW_ROCK_COUNT, ROCK_COUNT, ROCK_VERTICES, rockSpeed, rockVertex, rockFragment } from './asteroids'
 import { airframe, airframeLights, cockpitView, hullFragment, hullVertex, modelAirframe, type Airframe } from './cockpit'
 import { iceField, iceFragment, iceVertex, VERTICES_PER_SHARD, ICE_COUNT } from './glacialis'
@@ -15,6 +15,7 @@ import { createTunnel, updateTunnel } from './hyperdrive'
 import { projectHud } from './hud'
 import { createResonance, recordResonance } from './resonance'
 import { createRouteMap, updateRouteMap } from './routeMap'
+import { createShell, strikable, strikePlates } from './shell'
 import { arcFragment, arcQuads, arcVertex, CHAIN, createIceLinks, STRIKE_COUNT, updateIceLinks } from './strikes'
 import './starsector.css'
 
@@ -50,6 +51,9 @@ function uniforms() {
     vesper: { value: 0 },
     glacialis: { value: 0 },
     abyss: { value: 0 },
+    shell: { value: 0 },
+    starLight: { value: 0.62 },
+    struck: { value: new Float32Array(STRIKE_COUNT) },
     intensity: { value: 0 },
     iceLight: { value: 0 },
     tailLight: { value: 0 },
@@ -93,6 +97,8 @@ function applyFlight(u: ReturnType<typeof uniforms>, s: Flight, tunnel: ReturnTy
   u.vesper.value = s.vesper
   u.glacialis.value = s.glacialis
   u.abyss.value = s.abyss
+  u.shell.value = s.shell
+  u.starLight.value = s.starLight
   u.intensity.value = s.intensity
   u.iceLight.value = s.iceLight
   u.tailLight.value = s.tailLight
@@ -121,6 +127,20 @@ function applyFlight(u: ReturnType<typeof uniforms>, s: Flight, tunnel: ReturnTy
   u.look.value.set(s.lookX * 0.017, s.lookY * 0.013)
 }
 
+function shellPlace(quality: 'high' | 'low') {
+  const shared = uniforms()
+  return { shared, wide: strikable(1.6), upright: strikable(0.5), ...createShell(shared, quality) }
+}
+function updateShell({ group, shared, wide, upright }: ReturnType<typeof shellPlace>, s: Flight, tunnel: ReturnType<typeof createTunnel>, aspect: number) {
+  // Hidden once the tunnel covers the whole view.
+  group.visible = s.shell > 0 && tunnel.warp < 1
+  if (!group.visible) return
+  applyFlight(shared, s, tunnel, aspect)
+  // Until the ship gets there, the distance flown belongs to the place before.
+  if (ROUTE[s.region] !== 'The Shell') shared.passage.value = 0
+  strikePlates(shared.struck.value, s.strikes, aspect < 1 ? upright : wide)
+}
+
 const fov = 58
 const halfHeight = Math.tan((fov * Math.PI) / 360)
 function Interceptor({ hud, musicFeatures, quality, reactivity, pointer, reduced }: ViewProps) {
@@ -138,6 +158,11 @@ function Interceptor({ hud, musicFeatures, quality, reactivity, pointer, reduced
   const arcs = useMemo(() => arcQuads(), [])
   const arcMaterial = useRef<ShaderMaterial>(null)
   const iceMaterial = useRef<ShaderMaterial>(null)
+  const shell = useMemo(() => shellPlace(quality === 'low' ? 'low' : 'high'), [quality])
+  useEffect(() => shell.dispose, [shell])
+  // Build every place's shaders now, so none of them holds up the picture on arrival.
+  const { gl, scene, camera } = useThree()
+  useEffect(() => void gl.compileAsync(scene, camera), [gl, scene, camera, shell])
   const skyMaterial = useRef<ShaderMaterial>(null)
   const hullMaterial = useRef<ShaderMaterial>(null)
   const speedMaterial = useRef<ShaderMaterial>(null)
@@ -166,6 +191,7 @@ function Interceptor({ hud, musicFeatures, quality, reactivity, pointer, reduced
       applyFlight(u, flight, tunnel, aspect)
       u.links.value = links.data
     }
+    updateShell(shell, flight, tunnel, aspect)
     if (skyMaterial.current) skyMaterial.current.uniforms.resolution.value = gl.domElement.height
     recordResonance(resonance, flight, delta)
     updateRouteMap(map, flight, delta, reduced)
@@ -183,7 +209,8 @@ function Interceptor({ hud, musicFeatures, quality, reactivity, pointer, reduced
           depthWrite={false}
         />
       </mesh>
-      <mesh frustumCulled={false}>
+      <primitive object={shell.group} />
+      <mesh frustumCulled={false} renderOrder={6}>
         <bufferGeometry drawRange={{ start: 0, count: (STREAK_COUNT + (quality === 'low' ? LOW_ROCK_COUNT : ROCK_COUNT)) * 6 }}>
           <bufferAttribute attach="attributes-placement" args={[quads, 4]} />
         </bufferGeometry>

@@ -14,7 +14,7 @@ This file describes what is live today. Requirements are in the other docs: [MOT
 | 2 | Bloom (rebuilt) | **Approved 2027-01-01**, with every change since the rebuild |
 | 3 | Lavender Peaks (daytime) | **Approved 2027-01-01** |
 | 4 | Crimson Horizon (breaking ground) | **Approved 2027-01-01** |
-| 5 | Starsector | **Approved 2027-01-01**, with the asteroids and the other later changes |
+| 5 | Starsector | **Approved 2027-01-01**, with the asteroids and the other later changes. The Shell, its fifth place, is live and **awaits review** |
 | 6 | Redline | Approved 2026-12-15, later changes **approved 2027-01-01** |
 | 7 | Delirium (planet in the water) | **Approved 2026-12-27** |
 | 8 | Dead Air | **Approved 2027-01-01**, with No Sleep TV and Wax Museum |
@@ -26,15 +26,28 @@ On 2027-01-01 the owner wrote "all approved" in answer to the list of open revie
 - Starsector's jump tunnel is far over the project's flash limit. Whether to tone it down was asked and not clearly answered.
 - Three stills of other planet surfaces for Delirium.
 - Manual checks on real browsers, phones and a screen reader (APP04, listed below).
-- The README preview of Starsector still shows the old star trails.
 
-**Next action:** the owner's review of the clip of the Shell, Starsector's possible fifth place. Building it into the app is not approved.
+**Next action:** the owner's review of the Shell in the app, with their own songs. No next task is approved.
 
 **Not checked for any landscape unless an entry says so:** the owner's own songs, real tab sharing, a normal browser window, real phones and graphics cards other than the GTX 1660 SUPER. Most checks use headless Brave or Chromium with generated music. Flash figures are the project's own estimates, not certified tests.
 
+## Starsector: the Shell is the fifth place (2027-01-01)
+
+**Live in the app, awaiting owner review.** The route is now Aurelia, Vesper, Glacialis, The Abyss, The Shell. [Jump into it, with sound](videos/starsector.mp4) · [Flight](evidence/starsector/shell/flight.jpg) · [Phone](evidence/starsector/shell/phone.jpg) · [Arriving and leaving](evidence/starsector/shell/jumps.jpg). [MOTION](MOTION.md) has what responds to what, [DECISIONS](DECISIONS.md) the reasons.
+
+- **Lighter than the clip:** about 18,000 triangles and 3 MB instead of 237,000 and 40 MB, and about 7,500 triangles on Low. It takes roughly 0.15 s to build when Starsector opens.
+- **Console map:** five places, with an icon and a name for the Shell.
+- **Fixed on the way:** bass hits that lit cracks hidden behind the console, an opening that would have turned out of sight after about an hour, a small jump at the end of the fade from The Abyss, and rare sights that bunched up on a five-place route.
+- **README preview:** filmed again. It shows the jump into the Shell, without the old star trails.
+- **Graphics time at 1920x1080 on the GTX 1660 SUPER:** 2.0 ms a picture at the Shell (1.2 ms on Low). The other places take 1.3 to 2.3 ms. The slowest moment is halfway through the fade from The Abyss, at 3.2 ms. This leaves out the instruments.
+- **Flashing (project's own estimate, limit 25%):** at most 3.7% at the Shell and 3.5% in its fades. Red flashes are 0% at the Shell and 7.8% in the fade from The Abyss, which has 9.7% itself. The jump tunnel is unchanged at about 99%, so it still does not meet the limit.
+- **Long visit:** five laps by fade and by jump, resizing, a lost graphics context and five openings left nothing behind in memory.
+
+Checked: typecheck, lint, build, 487 tests (2 more are marked to do) and documentation links. The checks ran the real scene in headless Brave with generated music, also at phone sizes, on Low and with reduced motion. Not checked: the owner's songs, real phones, other graphics cards, and the Shell in a normal browser window.
+
 ## Starsector: clip of the Shell (2027-01-01)
 
-**Made, awaiting owner review.** The owner chose the Shell from the three stills below. [Clip with the jump into it](evidence/starsector/fifth-place/jump.mp4) · [Picture from it](evidence/starsector/fifth-place/shell-live.jpg). The app has not changed.
+**Approved by the owner on 2027-01-01** ("looks much better now"), and since built into the app. The owner chose the Shell from the three stills below. [Clip with the jump into it](evidence/starsector/fifth-place/jump.mp4) · [Picture from it](evidence/starsector/fifth-place/shell-live.jpg). The app had not changed at this point. The test page is deleted and remains in Git at `bfb2fed`.
 
 - **Second version, same day:** the owner said the first one (`e13f636`) looked like a 3D ball floating, not a massive structure. The Shell now runs out of the window, its panels are too small to count, haze softens what is far away, and a planet with a moon passes in front to show the size.
 - **Drawn live:** real panels with their own shader, on the test page. The app's own flight code decides the jump and the strikes, from a generated song.
@@ -64,7 +77,6 @@ Each place is a Blender render with the app's real cockpit, asteroids and instru
 - **Added:** asteroids that follow how loud the section is, and 40 faint streaks at the window's edges while FIELD stays high. Neither follows single beats.
 - **Unchanged:** the place ahead already approaches faster at loud moments.
 - **Flashing (project's own estimate, limit 25% of a 10° view):** 3.5% in a loud section outside the tunnel, 5.1% before. The tunnel still reaches about 99%, as before, so it does not meet the limit. Not fixed, needs the owner's decision. No red flashes.
-- **Still to do:** the README preview shows the old trails. The look is approved, so it can be filmed again.
 
 Checked: typecheck, lint, build, 473 tests (2 more are marked to do) and documentation links. The real app played a generated song through a build, a drop and a jump to Vesper, in wide and phone shapes. The [before and after clip](evidence/starsector/speed/before-after.mp4) shows the same generated song, with the old version on top. Not checked: the owner's own songs, and Low quality by eye.
 

@@ -146,23 +146,20 @@ Unit tests start with `starsector`.
 
 - `node scripts/verify-starsector-cockpit.ts <scratch-dir> <before|after>` captures the cockpit at a frozen moment: `before` forces the version built in code, `after` is the working tree. Portrait must match in both.
 - `node scripts/verify-starsector-structure.ts <scratch-dir>` checks builds, drops and jumps with a generated song.
+- `node scripts/check-starsector-shell.ts <job>` checks the Shell in the real scene, on a temporary copy that steps through a generated song:
+
+| Job | What it does |
+| --- | --- |
+| `stills <dir>` | pictures at four sizes, on Low, with reduced motion, and through both fades and both jumps (30 s) |
+| `flash` | flashing at the Shell and in its fades, with the jump tunnel listed apart (about a minute) |
+| `speed` | graphics time beside the other four places, in turns (20 s; run it alone) |
+| `life` | five laps of the route, resizing, lost graphics context, reopening (under a minute) |
+| `film <out.mp4>` | the jump from The Abyss with sound; needs ffmpeg (about a minute) |
+| `preview <out.webp>` | the six-second README preview |
 
 ### Lavender Peaks
 
 Run `node --test tests/lavenderDay*.test.ts`. For stills, start the development server and run `node scripts/shot-lavender-day.ts <output-dir> '<poses as JSON>'`. It reads `ECHO_SIZE`, `ECHO_QUALITY`, `ECHO_URL` and `ECHO_REDUCED`. There is no flash or GPU script for this scene.
-
-### Starsector, fifth place (test page only)
-
-`starsector-stage.html` is a development page that lays the real cockpit over a picture. Render a picture in background Blender, then capture it. Each step takes about a minute.
-
-```sh
-blender -b --factory-startup --python scripts/starsector-stage-ocean.py -- ocean.png 1920 160
-node scripts/shot-starsector-stage.ts <output-dir> ocean=ocean.png@.25,1.05,.72
-```
-
-`starsector-stage-remnant.py` (light `.3,1,.55`) and `starsector-stages.py` (the Shell, light `.7,.9,1.2`, 128 samples) work the same way. The last three numbers are the light the place throws on the cockpit.
-
-`scripts/film-starsector-stage.ts` draws the jump into the Shell live, frame by frame: `film OUT.mp4 [FROM TO]`, `stills OUT_DIR SECOND...` (with graphics time) or `flashes FROM TO`. The song lasts 30 seconds and the ship arrives at about 20. Each takes under a minute.
 
 ### Redline and Dead Air
 

@@ -101,7 +101,7 @@ void main() {
 export const speedFragment = `
 varying vec2 coord, screen;
 varying float light, streak;
-uniform float vesper, glacialis, abyss;
+uniform float vesper, glacialis, abyss, shell;
 void main() {
   float side=1.-coord.x*coord.x;
   if(streak>.5) {
@@ -114,6 +114,7 @@ void main() {
   vec3 key=mix(vec3(1.,.59,.28),vec3(.83,.36,1.),vesper);
   key=mix(key,vec3(.25,.84,1.),glacialis);
   key=mix(key,vec3(1.,.26,.065),abyss);
+  key=mix(key,vec3(.7,.88,1.15),shell);
   float a=light*side*side*smoothstep(0.,.8,coord.y)*(1.-smoothstep(.84,1.,coord.y));
   gl_FragColor=vec4((vec3(.12,.12,.2)+key*.3)*a,a);
 }`

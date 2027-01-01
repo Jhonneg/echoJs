@@ -3,12 +3,20 @@
 //
 // Only two things follow the music: each bass strike runs round the seams of one plate, and the star is brighter in
 // louder sections.
-import { BufferAttribute, BufferGeometry, IcosahedronGeometry, Vector3 } from 'three'
-import { STRIKE_COUNT } from '../../scenes/starsector/strikes'
+import { AdditiveBlending, BufferAttribute, BufferGeometry, DoubleSide, Group, IcosahedronGeometry, Mesh, PlaneGeometry, ShaderMaterial, SphereGeometry, Vector3, type IUniform } from 'three'
+import { tunnelEdge } from './hyperdrive.ts'
+import { noiseShader } from './noise.ts'
+import { STRIKE_COUNT, type Strikes } from './strikes.ts'
 
 const PLATES = 110
-const KIND = { wall: 0, loose: 3 } as const
-type Cell = { n: Vector3; ring: Vector3[] }
+// How finely the near side and the far wall are divided. The shader draws the seams and the broken edges, so this only
+// has to follow the curve.
+const DIVISIONS = { high: { near: 56, far: 22 }, low: { near: 32, far: 16 } }
+const LOOSE = { high: 90, low: 36 }
+const STAND = [0.42, 0.12, 0.66] as const
+const TURN = { start: '-.1', approach: '.12', sway: '.03', tilt: '.06' }
+// The largest turns either way, from TURN, and the closest the ship comes: what the geometry has to cover.
+const TURNS = [-0.13, -0.04, 0.05], NEAREST = STAND[2] * 1.05
 
 function randomFrom(seed: number) {
   const next = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296
@@ -19,97 +27,143 @@ function randomFrom(seed: number) {
 // Smooth noise from a few waves, about -1 to 1. Cheap, and the same on every computer.
 const wave = (v: Vector3, k: number, seed: number) =>
   (Math.sin(k * (v.x + 0.6 * v.y) + seed) + Math.sin(k * (1.1 * v.y - 0.7 * v.z) + 2.1 * seed) + Math.sin(k * (0.9 * v.z + 0.8 * v.x) + 3.7 * seed)) / 3
+const bend = (v: Vector3, out: Vector3) =>
+  out.set(v.x + 0.05 * wave(v, 4.1, 1), v.y + 0.05 * wave(v, 4.7, 2), v.z + 0.05 * wave(v, 4.3, 3)).normalize()
+const smoothstep = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
+const arc = (dot: number) => Math.acos(Math.min(1, dot))
 
-/** Six-sided cells (and twelve five-sided ones) covering a sphere: the dual of a divided icosahedron. */
-function cells(divisions: number): Cell[] {
-  const at = new IcosahedronGeometry(1, divisions - 1).getAttribute('position')
-  const found = new Map<string, Cell>()
-  const corners = [new Vector3(), new Vector3(), new Vector3()]
-  for (let i = 0; i < at.count; i += 3) {
-    corners.forEach((c, k) => c.fromBufferAttribute(at, i + k).normalize())
-    const middle = corners[0].clone().add(corners[1]).add(corners[2]).normalize()
-    for (const c of corners) {
-      // Adding 0 turns -0 into 0, which would otherwise make a second key for the same corner.
-      const key = [c.x, c.y, c.z].map(x => Math.round(x * 1e4) + 0).join()
-      const cell = found.get(key) ?? { n: c.clone(), ring: [] }
-      cell.ring.push(middle)
-      found.set(key, cell)
-    }
-  }
-  for (const { n, ring } of found.values()) {
-    const side = new Vector3(n.z, 0.01, -n.x).cross(n).normalize(), up = n.clone().cross(side)
-    ring.sort((a, b) => Math.atan2(a.dot(up), a.dot(side)) - Math.atan2(b.dot(up), b.dot(side)))
-  }
-  return [...found.values()]
-}
-
-/** `divisions` sets how fine the ragged edges are. The ship looks along -Z, so +Z faces it. */
-export function shellGeometry(divisions = 64) {
-  const random = randomFrom(20270101)
-  const mouth = new Vector3(0.3, 0.12, 0.93).normalize()
+function plates() {
+  const random = randomFrom(20270101), mouth = new Vector3(0.3, 0.12, 0.93).normalize()
   const sites = Array.from({ length: PLATES }, (_, i) => {
     const z = 1 - (2 * (i + 0.5)) / PLATES, turn = i * 2.39996, flat = Math.sqrt(1 - z * z)
     return new Vector3(flat * Math.cos(turn), flat * Math.sin(turn), z).addScaledVector(random.direction(), 0.1).normalize()
   })
-  const open = sites.map(q => q.dot(mouth) > 0.885 + 0.03 * wave(q, 6, 2))
+  return { sites, mouth, open: sites.map(q => q.dot(mouth) > 0.885 + 0.03 * wave(q, 6, 2)) }
+}
+
+/** The whole plates with seams in view through the window, for strikes to light. The console hides the lower ones. */
+export function strikable(aspect: number) {
+  const { sites, open } = plates(), size = 0.902 * STAND[2]
+  const shift = STAND[0] * smoothstep(0.54, 1.54, aspect), reach = Math.min(0.5, aspect / 2) + 0.16
+  return sites.flatMap((q, i) => {
+    const x = shift + (size * q.x) / (1 - STAND[2] * q.z), y = STAND[1] + (size * q.y) / (1 - STAND[2] * q.z)
+    return !open[i] && q.z > STAND[2] && Math.abs(x) < reach && y > -0.3 && y < 0.72 ? [i] : []
+  })
+}
+
+/** Which plate each strike slot lights. The golden ratio spreads them out without a pattern. */
+export function strikePlates(out: Float32Array, strikes: Strikes, from: readonly number[]) {
+  for (let back = 0; back < Math.min(STRIKE_COUNT, strikes.count); back++) {
+    const number = strikes.count - back
+    out[(number - 1) % STRIKE_COUNT] = from[Math.floor(((number * 0.61803399) % 1) * from.length)]
+  }
+}
+
+/**
+ * The ship looks along -Z, so +Z faces it. Holds only what the ship can see: the near side, and the far wall behind
+ * the opening. `panel` is how far into a missing part (below 0 is solid), the distance from the seam, and a random
+ * tone for loose panels (-1 for the wall). `seam` is the two plates that meet there and the angle round each.
+ */
+export function shellGeometry(quality: 'high' | 'low') {
+  const { sites, mouth, open } = plates(), random = randomFrom(7)
   const axes = sites.map(q => { const side = new Vector3(q.z, 0.01, -q.x).cross(q).normalize(); return { side, up: q.clone().cross(side) } })
   const round = (plate: number, n: Vector3) => Math.atan2(n.dot(axes[plate].up), n.dot(axes[plate].side)) / (2 * Math.PI) + 0.5
-  const positions: number[] = [], normals: number[] = [], looks: number[] = [], seams: number[] = []
-  const all = cells(divisions)
-  // One fan per cell. look: kind, how far into a missing part (below 0 is solid), a random tone, and distance from the seam.
-  function fan(centre: Vector3, normal: Vector3, ring: Vector3[], kind: number, missing: (v: Vector3) => number, tone: number, distance: (v: Vector3) => number, seam: number[]) {
-    ring.forEach((c, i) => {
-      for (const v of [centre, c, ring[(i + 1) % ring.length]]) {
-        positions.push(v.x, v.y, v.z)
-        normals.push(normal.x, normal.y, normal.z)
-        looks.push(kind, missing(v), tone, distance(v))
-        seams.push(...seam)
-      }
-    })
-  }
-  for (const { n, ring } of all) {
-    const bent = n.clone().add(new Vector3(wave(n, 4.1, 1), wave(n, 4.7, 2), wave(n, 4.3, 3)).multiplyScalar(0.05)).normalize()
-    let first = 0, second = 1, a = -2, b = -2
-    sites.forEach((q, i) => {
-      const d = bent.dot(q)
-      if (d > a) { second = first; b = a; first = i; a = d } else if (d > b) { second = i; b = d }
-    })
-    const warped = (v: Vector3) => { const u = v.clone().normalize(); return u.clone().add(new Vector3(wave(u, 4.1, 1), wave(u, 4.7, 2), wave(u, 4.3, 3)).multiplyScalar(0.05)).normalize() }
-    const apart = (v: Vector3) => { const w = warped(v); return Math.acos(Math.min(1, w.dot(sites[second]))) - Math.acos(Math.min(1, w.dot(sites[first]))) }
-    // Above 0 past the edge of a missing plate, in radians. The shader breaks that edge up into small pieces.
-    const gap = (v: Vector3) => {
-      const w = warped(v)
-      let closed = -2, missing = -2
-      sites.forEach((q, i) => { const d = w.dot(q); if (open[i]) missing = Math.max(missing, d); else closed = Math.max(closed, d) })
-      return Math.acos(Math.min(1, closed)) - Math.acos(Math.min(1, missing)) - 0.05 - 0.05 * wave(w, 31, 5)
+  const positions: number[] = [], normals: number[] = [], panels: number[] = [], seams: number[] = []
+  const bent = new Vector3()
+  // Above 0 past the edge of a missing plate, in radians. The shader breaks that edge up into small pieces.
+  function gap(v: Vector3) {
+    bend(v, bent)
+    let closed = -2, missing = -2
+    for (let i = 0; i < PLATES; i++) {
+      const d = bent.dot(sites[i])
+      if (open[i]) missing = Math.max(missing, d)
+      else closed = Math.max(closed, d)
     }
-    const here = gap(n)
-    if (here > 0.16) continue
-    const missing = here < -0.14 ? () => -1 : gap
-    fan(n.clone(), n, ring, KIND.wall, missing, random.next(), apart, [first, second, round(first, n), round(second, n)])
+    return arc(closed) - arc(missing) - 0.05 - 0.05 * wave(bent, 31, 5)
   }
-  // Panels on their way in. They keep their own centre in `normal`, and the shader turns them.
-  for (let i = 0; i < 90; i++) {
-    const { n, ring } = all[Math.floor(random.next() * all.length)], t = random.next()
+  const tilt = Number(TURN.tilt)
+  const eyes = TURNS.map(a => new Vector3(-Math.sin(a) * Math.cos(tilt), Math.sin(tilt), Math.cos(a) * Math.cos(tilt)).divideScalar(NEAREST))
+  const sight = new Vector3()
+  function seen(n: Vector3, side: 'near' | 'far') {
+    return eyes.some(eye => {
+      sight.subVectors(eye, n)
+      const facing = sight.dot(n)
+      if (side === 'near') return facing > -0.08
+      if (facing > 0) return false
+      // The far wall shows only through the opening: find where the line of sight comes in.
+      sight.multiplyScalar((-2 * facing) / sight.lengthSq()).add(n)
+      return sight.dot(mouth) > 0.7 && gap(sight) > -0.13
+    })
+  }
+  const corners = [new Vector3(), new Vector3(), new Vector3()], middle = new Vector3()
+  for (const side of ['near', 'far'] as const) {
+    const at = new IcosahedronGeometry(1, DIVISIONS[quality][side] - 1).getAttribute('position')
+    // Nearest first, so that while the Shell fades its front hides what is behind it.
+    const depth = Float32Array.from({ length: at.count / 3 }, (_, i) => at.getZ(3 * i) + at.getZ(3 * i + 1) + at.getZ(3 * i + 2))
+    // A quick first cut: the near side is never this far round.
+    const order = [...depth.keys()].filter(i => side === 'far' || depth[i] > 1.5).sort((a, b) => depth[b] - depth[a])
+    for (const i of order) addTriangle(at, 3 * i, side)
+  }
+  function addTriangle(at: ReturnType<BufferGeometry['getAttribute']>, i: number, side: 'near' | 'far') {
+    corners.forEach((c, k) => c.fromBufferAttribute(at, i + k).normalize())
+    middle.copy(corners[0]).add(corners[1]).add(corners[2]).normalize()
+    if (!seen(middle, side)) return
+    // Solid for certain this far from the opening.
+    const missing = middle.dot(mouth) < 0.5 ? [-1, -1, -1] : corners.map(gap)
+    if (Math.min(...missing) > 0.16) return
+    bend(middle, bent)
+    let first = 0, second = 0, a = -2, b = -2
+    for (let p = 0; p < PLATES; p++) {
+      const d = bent.dot(sites[p])
+      if (d > a) { second = first; b = a; first = p; a = d } else if (d > b) { second = p; b = d }
+    }
+    const turns = [round(first, middle), round(second, middle)]
+    corners.forEach((c, k) => {
+      bend(c, bent)
+      positions.push(c.x, c.y, c.z)
+      normals.push(c.x, c.y, c.z)
+      panels.push(Math.max(-1, missing[k]), arc(bent.dot(sites[second])) - arc(bent.dot(sites[first])), -1)
+      seams.push(first, second, ...turns)
+    })
+  }
+  const wall = positions.length / 9
+  // Six-sided panels on their way in. They keep their own centre in `normal`, and the shader turns them.
+  for (let i = 0; i < LOOSE[quality]; i++) {
+    const t = random.next(), tone = random.next(), pace = random.next(), phase = random.next()
     const centre = mouth.clone().addScaledVector(random.direction(), 0.2).normalize().multiplyScalar(1.01 + 0.16 * t * t)
-    fan(new Vector3(), centre, ring.map(c => c.clone().sub(n).multiplyScalar(0.2)), KIND.loose, () => -1, random.next(), () => 1, [random.next(), random.next(), 0, 0])
+    for (let k = 0; k < 6; k++) {
+      for (const angle of [-1, k, k + 1]) {
+        const r = angle < 0 ? 0 : 0.0021
+        positions.push(r * Math.cos((angle * Math.PI) / 3), r * Math.sin((angle * Math.PI) / 3), 0)
+        normals.push(centre.x, centre.y, centre.z)
+        panels.push(-1, 1, tone)
+        seams.push(pace, phase, 0, 0)
+      }
+    }
   }
   const geometry = new BufferGeometry()
   geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3))
   geometry.setAttribute('normal', new BufferAttribute(new Float32Array(normals), 3))
-  geometry.setAttribute('look4', new BufferAttribute(new Float32Array(looks), 4))
+  geometry.setAttribute('panel', new BufferAttribute(new Float32Array(panels), 3))
   geometry.setAttribute('seam', new BufferAttribute(new Float32Array(seams), 4))
-  // The plates a strike can light: whole ones that face the ship, not those at the rim.
-  const struck = sites.flatMap((q, i) => (!open[i] && q.z > 0.62 ? [i] : []))
-  return { geometry, struck }
+  return { geometry, wall }
 }
+
+// How solid the Shell is here: it fades with its place on the route and stays behind the tunnel's walls.
+const shown = `
+${noiseShader}
+${tunnelEdge}
+float shown(vec2 screen) {
+  if(warp<=0. && arrival<=0.) return shell;
+  return shell*(1.-tunnelInside(screen-vec2(0.,.048)+look,length(vec2(aspect*.5,.56))+.16));
+}`
 
 // Where the Shell hangs, in viewport heights from the middle. It grows slowly as the ship comes closer.
 const placing = `
-uniform float aspect, travel, passage, warp, clockTime, resolution;
+uniform float aspect, travel, passage, warp, arrival, clockTime, shell, starLight;
 uniform vec2 look;
 vec2 shellLens() { return (vec2(.054*min(1.,aspect),.028)*sin(travel*vec2(.21,.137))+look*.65); }
-uniform vec3 stand; // centre x and y, and the Shell's radius over its distance from the ship
+const vec3 stand=vec3(${STAND.join()}); // centre x and y, and the Shell's radius over its distance from the ship
 float recede() { return 1.+1.6*warp*warp; }
 vec2 shellCentre() {
   float wide=smoothstep(.54,1.54,aspect);
@@ -120,7 +174,8 @@ float near() { return stand.z*(1.+.05*passage); }
 // True perspective for this field of view, so the curve of the near side is right for something this close.
 float shellSize() { return .902*near()/recede(); }
 mat3 shellTurn() {
-  float a=-.1+.12*passage+.0012*clockTime, b=.06;
+  // Turns with the approach and sways a little. It must never turn far enough to hide the opening.
+  float a=${TURN.start}+${TURN.approach}*passage+${TURN.sway}*sin(clockTime*.021), b=${TURN.tilt};
   return mat3(1.,0.,0.,0.,cos(b),sin(b),0.,-sin(b),cos(b))*mat3(cos(a),0.,-sin(a),0.,1.,0.,sin(a),0.,cos(a));
 }
 vec4 shellPoint(vec3 v) {
@@ -129,16 +184,18 @@ vec4 shellPoint(vec3 v) {
   return vec4(p*2./vec2(aspect,1.),.9945-.0018*v.z,1.);
 }`
 
-export const shellVertex = `
-attribute vec4 look4, seam;
+const shellVertex = `
+attribute vec3 panel; // see shellGeometry
+attribute vec4 seam;
 varying vec3 facing, place, body;
-varying vec4 kind, border;
+varying vec3 kind;
+varying vec4 border;
 varying vec2 glass;
 ${placing}
 mat2 spin(float a) { float c=cos(a), s=sin(a); return mat2(c,s,-s,c); }
 void main() {
   vec3 v=position, n=normal;
-  if(look4.x>2.5) {
+  if(panel.z>=0.) {
     // Loose panels tumble slowly and drift towards the gap they will fill.
     float t=clockTime*(.1+.16*seam.x)+40.*seam.y;
     v.xy=spin(t)*v.xy; v.yz=spin(.7*t+3.)*v.yz;
@@ -150,22 +207,22 @@ void main() {
   body=v;
   place=turn*v;
   facing=turn*n;
-  kind=look4;
+  kind=panel;
   border=seam;
   gl_Position=shellPoint(place);
   glass=gl_Position.xy*.5*vec2(aspect,1.);
 }`
 
-// Needs the tunnel's own edge, so the Shell stays behind its walls while they tear away.
-export const shellFragment = (shared: string) => `
+const shellFragment = `
 varying vec3 facing, place, body;
-varying vec4 kind, border;
+varying vec3 kind;
+varying vec4 border;
 varying vec2 glass;
-uniform float starLight, dropFlash, arrival;
+uniform float dropFlash;
 uniform vec3 strikes[${STRIKE_COUNT}];
 uniform float struck[${STRIKE_COUNT}];
 ${placing}
-${shared}
+${shown}
 // Light from one bass strike, racing both ways round a plate's seams from one point.
 float race(float plate, float angle) {
   float light=0.;
@@ -189,13 +246,13 @@ vec2 plating(vec3 b, float rows) {
   return vec2(mix(.5,hash(vec2(col,row)+rows),seen),mix(1.,joint.x*joint.y,seen));
 }
 void main() {
-  float shown=1.-tunnelCover(glass);
-  if(shown<=.002) discard;
+  float solidity=shown(glass);
+  if(solidity<=.002) discard;
   float k=near();
   vec2 fromStar=(glass-shellCentre())/shellSize();
   float d=length(fromStar);
   vec3 n=normalize(facing), eye=normalize(vec3(0.,0.,1./k)-place), c;
-  bool loose=kind.x>2.5;
+  bool loose=kind.z>=0.;
   bool inside=!loose && dot(n,eye)<0.;
   float flash=race(border.x,border.z)+race(border.y,border.w);
   vec3 b=normalize(body);
@@ -205,11 +262,11 @@ void main() {
   vec3 air=vec3(.045,.075,.14)+vec3(.1,.13,.17)*exp(-d*1.5)*starLight;
   // The broken edge: small rectangular pieces missing, then bare girders, then nothing.
   float torn=-1.;
-  if(!loose && kind.y>-.9) {
+  if(!loose && kind.x>-.9) {
     // A square grid facing the ship, so nothing lines up in courses like bricks.
     vec2 g=mat2(.94,.34,-.34,.94)*b.xy/max(.2,b.z);
     float big=hash(floor(g*15.)), mid=hash(floor(g*46.)+7.), small=hash(floor(g*130.)+3.);
-    torn=kind.y+(big-.5)*.075+(mid-.5)*.05+(small-.5)*.02;
+    torn=kind.x+(big-.5)*.075+(mid-.5)*.05+(small-.5)*.02;
     if(torn>0.) {
       // Long thin girders reach out past the last plates, fewer the further they go.
       vec2 wide=fwidth(g), l1=abs(fract(g*23.+.5)-.5)/23., l2=abs(fract(g*69.+.5)-.5)/69.;
@@ -229,7 +286,7 @@ void main() {
     c=mix(vec3(.06,.085,.14),vec3(.42,.43,.45),glow)*(.72+.5*stain)*mix(.93,1.,rows.x*rows.y);
     c*=.5+.6*starLight*(.4+glow);
     // Open seams show black space behind, softened by all that dust.
-    c*=1.-.24*exp(-abs(kind.w)*230.);
+    c*=1.-.24*exp(-abs(kind.y)*230.);
     c=mix(c,vec3(.93,.92,.9),clamp(exp(-d*4.6)*.8*(.5+.5*starLight),0.,.85));
     c=mix(c,vec3(.19,.25,.36)*(.5+.5*starLight),.26);
   } else {
@@ -245,12 +302,12 @@ void main() {
     if(!loose) {
       // Thin cracks of light between the plates, brighter in places and shut in others.
       float ajar=smoothstep(.34,.72,noise(b.xy*17.+b.z*9.));
-      float gap=abs(kind.w), px=fwidth(kind.w);
+      float gap=abs(kind.y), px=fwidth(kind.y);
       float crack=smoothstep(max(.0022,px*1.2),0.,gap);
       float spill=exp(-gap*60.)*.5+exp(-gap*16.)*.2;
       c+=vec3(.5,.74,1.)*crack*(.22+.95*ajar)*(.5+.4*starLight);
       c+=vec3(.9,.95,1.)*crack*flash*1.3;
-      c+=vec3(.1,.17,.28)*spill*(ajar*(.35+.4*starLight)+1.5*flash);
+      c+=vec3(.1,.17,.28)*(spill*ajar*(.35+.4*starLight)+.8*flash*exp(-gap*70.));
       // Towns of builders: specks far smaller than a plate, gathered along the cracks.
       vec3 cell=floor(b*330.);
       float speck=hash(cell.xy+cell.z*7.1), town=smoothstep(.52,.8,noise(b.xy*9.+b.z*14.+4.))+.5*exp(-gap*26.);
@@ -258,18 +315,18 @@ void main() {
       c+=mix(vec3(1.,.62,.28),vec3(.7,.86,1.),step(.8,fract(speck*91.)))*step(1.-.035*town,speck)*dot1*.75;
       // The broken edge glows where the star reaches it.
       c+=vec3(.36,.42,.5)*exp(-d*3.4)*starLight*.4;
-      if(kind.y>-.9) c+=vec3(.34,.42,.54)*exp(torn*34.)*exp(-d*1.6)*starLight*.55;
+      if(kind.x>-.9) c+=vec3(.34,.42,.54)*exp(torn*34.)*exp(-d*1.6)*starLight*.55;
     } else c=mix(c,vec3(.5,.55,.6)*starLight,.3*exp(-d*1.6)*fract(kind.z*7.3));
     c+=dropFlash*vec3(.1,.13,.17)*light;
     c=mix(c,air,clamp(.07+.66*pow(grazing,2.5),0.,.8));
   }
   c=mix(c,air*(1.15+.3*drift),smoothstep(.42,.95,drift)*.42*(inside?.5:1.));
   c=mix(c,air,.5*smoothstep(-.02,-.34,glass.y));
-  gl_FragColor=vec4(c,shown);
+  gl_FragColor=vec4(c,solidity);
 }`
 
 // The star, drawn as a ball so the panels in front cover it.
-export const starVertex = `
+const starVertex = `
 varying vec3 ball;
 varying vec2 glass;
 ${placing}
@@ -278,19 +335,17 @@ void main() {
   gl_Position=shellPoint(position*.024);
   glass=gl_Position.xy*.5*vec2(aspect,1.);
 }`
-export const starFragment = (shared: string) => `
+const starFragment = `
 varying vec3 ball;
 varying vec2 glass;
-uniform float starLight, arrival;
 ${placing}
-${shared}
+${shown}
 void main() {
-  float shown=1.-tunnelCover(glass);
-  gl_FragColor=vec4(mix(vec3(.86,.93,1.),vec3(1.),smoothstep(.1,.6,ball.z)),shown);
+  gl_FragColor=vec4(mix(vec3(.86,.93,1.),vec3(1.),smoothstep(.1,.6,ball.z)),shown(glass)*shell*smoothstep(0.,.7,ball.z));
 }`
 
 // Light round the star and thin beams beyond the rim. Added over everything, like a lens would.
-export const glowVertex = `
+const glowVertex = `
 varying vec2 glass;
 ${placing}
 void main() {
@@ -298,11 +353,10 @@ void main() {
   glass=p;
   gl_Position=vec4(p*2./vec2(aspect,1.),.992,1.);
 }`
-export const glowFragment = (shared: string) => `
+const glowFragment = `
 varying vec2 glass;
-uniform float starLight, arrival;
 ${placing}
-${shared}
+${shown}
 void main() {
   vec2 q=(glass-shellCentre())/shellSize();
   float r=length(q), edge=1.-smoothstep(1.6,3.,r);
@@ -317,7 +371,7 @@ void main() {
   c+=vec3(.42,.56,.78)*beams*side*smoothstep(.1,.4,r)*exp(-r*1.5)*.75*starLight;
   float flare=exp(-abs(q.y)*120.-abs(q.x)*3.);
   c+=vec3(.6,.8,1.)*flare*.3*starLight;
-  gl_FragColor=vec4(c*edge*(1.-tunnelCover(glass)),1.);
+  gl_FragColor=vec4(c*edge*(shown(glass)),1.);
 }`
 
 // The sky behind: cold, dim dust with little colour, so the light from the Shell stands out.
@@ -331,7 +385,7 @@ vec3 shellSky(vec2 p, vec3 sky) {
 `
 
 // A whole planet with its moon, drifting past in front. Nothing else tells the eye how large the Shell is.
-export const planetVertex = `
+const planetVertex = `
 varying vec2 disc;
 varying vec2 glass;
 ${placing}
@@ -341,11 +395,10 @@ void main() {
   glass=(c-vec2(0.,.048))/recede()+vec2(0.,.048)-look+position.xy*.016*6./recede();
   gl_Position=vec4(glass*2./vec2(aspect,1.),.9905,1.);
 }`
-export const planetFragment = (shared: string) => `
+const planetFragment = `
 varying vec2 disc, glass;
-uniform float starLight, arrival;
 ${placing}
-${shared}
+${shown}
 vec4 globe(vec2 q, float r, vec3 dark, vec3 lit, float bands) {
   q/=r;
   float e=length(q), px=fwidth(e), a=1.-smoothstep(1.-px,1.+px,e);
@@ -360,5 +413,27 @@ void main() {
   vec4 a=globe(disc,1.,vec3(.012,.02,.035),vec3(.36,.62,.78),7.);
   vec4 m=globe(disc-vec2(2.6,.75),.24,vec3(.012,.015,.025),vec3(.62,.62,.6),2.);
   vec4 c=mix(a,m,m.a);
-  gl_FragColor=vec4(c.rgb/max(c.a,.001),c.a*(1.-tunnelCover(glass)));
+  gl_FragColor=vec4(c.rgb/max(c.a,.001),c.a*(shown(glass)));
 }`
+
+/** Everything at the Shell, drawn between the sky and the asteroids. All parts share the scene's uniforms. */
+export function createShell(uniforms: Record<string, IUniform>, quality: 'high' | 'low') {
+  const group = new Group()
+  const add = (geometry: BufferGeometry, vertexShader: string, fragmentShader: string, more = {}) => {
+    const mesh = new Mesh(geometry, new ShaderMaterial({ uniforms, vertexShader, fragmentShader, transparent: true, ...more }))
+    mesh.frustumCulled = false
+    mesh.renderOrder = 2 + group.children.length
+    group.add(mesh)
+  }
+  add(shellGeometry(quality).geometry, shellVertex, shellFragment, { side: DoubleSide, forceSinglePass: true })
+  add(new SphereGeometry(1, 48, 24), starVertex, starFragment)
+  add(new PlaneGeometry(2, 2), planetVertex, planetFragment, { depthWrite: false })
+  add(new PlaneGeometry(2, 2), glowVertex, glowFragment, { depthWrite: false, blending: AdditiveBlending })
+  function dispose() {
+    for (const mesh of group.children as Mesh<BufferGeometry, ShaderMaterial>[]) {
+      mesh.geometry.dispose()
+      mesh.material.dispose()
+    }
+  }
+  return { group, dispose }
+}

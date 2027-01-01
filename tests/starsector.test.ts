@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createMusicAnalysis } from '../src/audio/music/analysis.ts'
 import { createMusicFeatureStore, type MusicFeaturesV1 } from '../src/audio/musicFeatures.ts'
-import { createFlight, FLIGHT, routeProgress, updateFlight } from '../src/scenes/starsector/flight.ts'
+import { createFlight, FLIGHT, type Flight, ROUTE, routeProgress, updateFlight } from '../src/scenes/starsector/flight.ts'
 import { airframe, cockpitView } from '../src/scenes/starsector/cockpit.ts'
 import { advanceRocks, asteroidField, ROCK_COUNT, ROCK_VERTICES, rockSpeed } from '../src/scenes/starsector/asteroids.ts'
 import { createHype, HYPE, speedQuads, STREAK_COUNT, updateHype } from '../src/scenes/starsector/streaks.ts'
@@ -133,7 +133,7 @@ test('steady unison beats and fast bass alone stay in cruise even with high acti
   }
 })
 
-test('quiet playback traverses all four regions, silence coasts in place', () => {
+test('quiet playback traverses all five regions, silence coasts in place', () => {
   const { s, play } = passage()
   play(87, 0.008)
   assert.ok(Math.abs(s.vesper - 0.5) < 0.001)
@@ -156,24 +156,33 @@ test('quiet playback traverses all four regions, silence coasts in place', () =>
   assert.equal(s.region, 3)
   assert.equal(s.visibleRegion, 3)
   assert.equal(s.abyss, 1)
+  play(87 - s.routeTime, 0.008)
+  assert.ok(Math.abs(s.abyss - 0.5) < 0.01 && Math.abs(s.shell - 0.5) < 0.01)
+  play(3.1, 0.008)
+  assert.equal(s.region, 4)
+  assert.equal(s.visibleRegion, 4)
+  assert.equal(s.shell, 1)
+  assert.equal(s.abyss, 0)
   play(90, 0.008)
   assert.equal(s.region, 0)
+  assert.equal(s.shell, 0)
+  assert.equal(s.vesper, 0)
   assert.equal(s.abyss, 0)
   assert.equal(s.glacialis, 0)
 })
 
-test('successive drops at the hype reveal Vesper, Glacialis, The Abyss and Aurelia exactly once each', () => {
+test('successive drops at the hype reveal Vesper, Glacialis, The Abyss, The Shell and Aurelia exactly once each', () => {
   for (const hz of [30, 60, 120]) {
     // Near-silence, then a drop every 36 s that lasts 10 s.
-    const rows = structured(t => (t >= 30 && (t - 30) % 36 < 10 ? drop(t) : hush), 30 + 4 * 36, hz)
+    const rows = structured(t => (t >= 30 && (t - 30) % 36 < 10 ? drop(t) : hush), 30 + 5 * 36, hz)
     const entered = (phase: string) => rows.filter((r, i) => i && r.phase === phase && rows[i - 1].phase !== phase)
     const ignitions = entered('ignition')
-    assert.equal(ignitions.length, 4, `${hz} Hz: one jump per drop`)
+    assert.equal(ignitions.length, 5, `${hz} Hz: one jump per drop`)
     ignitions.forEach((r, i) => {
       const at = 30 + i * 36
       assert.ok(r.t > at && r.t < at + FLIGHT.hypeWindow + 0.5, `${hz} Hz: jump ${i} with its drop (${r.t})`)
     })
-    assert.deepEqual(entered('recovery').map(r => r.region), [1, 2, 3, 0], `${hz} Hz: route order`)
+    assert.deepEqual(entered('recovery').map(r => r.region), [1, 2, 3, 4, 0], `${hz} Hz: route order`)
   }
 })
 
@@ -789,4 +798,198 @@ test('approach distance starts over at each arrival and stays fixed in reduced m
   assert.ok(s.regionDistance > position && s.rockDepths.some(z => z > 0))
   play(0.1, 0.4, { reduced: true })
   assert.ok(s.rockDepths.every(z => z === 0))
+})
+
+// Every place's share of the view, in ROUTE order. Aurelia has no weight of its own: it is what
+// the other four leave.
+const shares = (s: Flight) => [1 - s.vesper - s.glacialis - s.abyss - s.shell, s.vesper, s.glacialis, s.abyss, s.shell]
+// Only the place the ship is at and the next one may show, and together they fill the view.
+function checkShares(s: Flight, label: string) {
+  const all = shares(s), next = (s.region + 1) % ROUTE.length
+  assert.equal(all.length, ROUTE.length)
+  assert.ok(all.every(x => x >= -1e-9 && x <= 1 + 1e-9), `${label}: ${all}`)
+  assert.ok(Math.abs(all[s.region] + all[next] - 1) < 1e-9, `${label}: ${all}`)
+  return all
+}
+
+test('the five places always share the whole view, over a full lap by fade and by jump', () => {
+  for (const hz of [30, 60]) {
+    for (const jumps of [false, true]) {
+      const { s, play, phases } = passage(hz)
+      const label = `${jumps ? 'jumps' : 'fades'} at ${hz} Hz`
+      const reached = [s.region]
+      let last = checkShares(s, label)
+      const seconds = jumps ? 30 + 5 * 36 : 5 * FLIGHT.passage + 1
+      for (let i = 0; i < seconds * hz; i++) {
+        const t = i / hz
+        const six = jumps && t >= 30 && (t - 30) % 36 < 10 ? drop(t) : hush
+        play(1 / hz, 0.05, { six })
+        const all = checkShares(s, `${label}, ${t} s`)
+        // A fade never snaps. A jump changes place out of sight, with the tunnel whole.
+        const step = Math.max(...all.map((x, k) => Math.abs(x - last[k])))
+        if (s.warp < 1) assert.ok(step <= 1.5 / (FLIGHT.dissolve * hz) + 1e-9, `${label}, ${t} s: ${step}`)
+        if (s.region !== reached.at(-1)) reached.push(s.region)
+        last = all
+      }
+      assert.deepEqual(reached, [0, 1, 2, 3, 4, 0], label)
+      assert.equal(phases.filter(phase => phase === 'ignition').length, jumps ? 5 : 0, label)
+    }
+  }
+})
+
+test('the Shell fades in from The Abyss and out to Aurelia over six seconds', () => {
+  for (const hz of [30, 60, 120]) {
+    for (const [from, to] of [[3, 4], [4, 0]]) {
+      const { s, play, phases } = passage(hz)
+      const label = `${ROUTE[from]} to ${ROUTE[to]} at ${hz} Hz`
+      s.region = from
+      play(FLIGHT.passage - FLIGHT.dissolve - 0.1, 0.05)
+      assert.equal(shares(s)[from], 1, `${label}: whole until the fade`)
+      let last = 0, fading = 0
+      for (let i = 0; i < (FLIGHT.dissolve + 0.2) * hz; i++) {
+        play(1 / hz, 0.05)
+        const share = checkShares(s, label)[to]
+        assert.ok(share >= last - 1e-9, `${label}: never turns back`)
+        if (share > 0 && share < 1) {
+          fading++
+          assert.equal(s.visibleRegion, share >= 0.5 ? to : from, label)
+        }
+        last = share
+      }
+      assert.ok(Math.abs(fading / hz - FLIGHT.dissolve) <= 3 / hz, `${label}: ${fading / hz} s`)
+      assert.deepEqual([s.region, last], [to, 1], label)
+      assert.deepEqual(phases, ['recovery'], `${label}: no jump`)
+    }
+  }
+})
+
+test('a drop at the hype jumps into the Shell and out of it', () => {
+  for (const hz of [30, 60, 120]) {
+    for (const [from, to] of [[3, 4], [4, 0]]) {
+      const { s, play, phases } = passage(hz)
+      const label = `${ROUTE[from]} to ${ROUTE[to]} at ${hz} Hz`
+      s.region = from
+      play(30, 0.05, { six: hush })
+      for (let i = 0; i < 12 * hz; i++) {
+        play(1 / hz, 0.05, { six: drop(i / hz) })
+        const arrived = s.phase === 'exit' || s.phase === 'recovery'
+        assert.equal(s.region, arrived ? to : from, `${label}: ${s.phase}`)
+        assert.equal(shares(s)[s.region], 1, `${label}: the change is a cut inside the tunnel`)
+      }
+      assert.deepEqual(phases, ['ignition', 'tunnel', 'exit', 'recovery'], label)
+    }
+  }
+})
+
+test('with reduced motion the Shell still comes and goes by fade, and drops never jump', () => {
+  const hz = 60
+  const { s, play, phases } = passage(hz)
+  s.region = 3
+  play(1 / hz, 0.05, { reduced: true, six: hush })
+  const reached: number[] = []
+  let last = shares(s)
+  for (let i = 0; i < (2 * FLIGHT.passage + 1) * hz; i++) {
+    const t = i / hz, region = s.region
+    play(1 / hz, 0.05, { reduced: true, six: t % 36 < 26 ? hush : drop(t) })
+    const all = checkShares(s, `${t} s`)
+    assert.ok(all.every((x, k) => Math.abs(x - last[k]) <= 1.5 / (FLIGHT.dissolve * hz) + 1e-9), `${t} s: no cut`)
+    assert.deepEqual([s.warp, s.charge, s.dropFlash], [0, 0, 0])
+    if (s.region !== region) reached.push(s.region)
+    last = all
+  }
+  assert.deepEqual(reached, [4, 0])
+  assert.deepEqual([...new Set(phases)].sort(), ['cruise', 'recovery'])
+})
+
+// The Shell's star: its light in quiet, and the most a loud section adds.
+const STAR = 0.62, SWELL = 0.5
+test('the star brightens and dims with the section over a second or two', () => {
+  const after: number[][] = []
+  for (const hz of [30, 60, 120]) {
+    const { s, play } = passage(hz)
+    assert.equal(s.starLight, STAR, 'starts at its quiet light')
+    const marks: number[] = []
+    const follow = (seconds: number, options: Parameters<typeof play>[2]) => {
+      const lights = [s.starLight]
+      for (let i = 0; i < seconds * hz; i++) {
+        play(1 / hz, 0.3, options)
+        lights.push(s.starLight)
+        assert.ok(s.starLight >= STAR - 1e-9 && s.starLight <= STAR + SWELL + 1e-9)
+        // The fastest a 1.6 s follow can move, so it can never flash.
+        assert.ok(Math.abs(lights[i + 1] - lights[i]) <= SWELL / (1.6 * hz) + 1e-9, `${hz} Hz: ${i / hz} s`)
+        if ((i + 1) % hz === 0) marks.push(s.starLight)
+      }
+      return lights
+    }
+    follow(10, { six: calm })
+    const quiet = s.starLight
+    assert.ok(quiet < STAR + 0.1, `${hz} Hz: calm music leaves it low (${quiet})`)
+    const rise = follow(20, { six: loud })
+    assert.ok(rise.every((x, i) => !i || x >= rise[i - 1] - 1e-9), `${hz} Hz: one steady rise`)
+    assert.ok(s.starLight > STAR + SWELL * 0.95, `${hz} Hz: ${s.starLight}`)
+    const fall = follow(40, { six: calm })
+    // FIELD holds for a moment first, so the last trace of the rise (under a millionth) may finish.
+    assert.ok(fall.every((x, i) => !i || x <= fall[i - 1] + 1e-6), `${hz} Hz: one steady fall`)
+    assert.ok(s.starLight < STAR + 0.1, `${hz} Hz: ${s.starLight}`)
+    after.push(marks)
+  }
+  for (const marks of after) marks.forEach((x, i) => assert.ok(Math.abs(x - after[1][i]) < 0.02, `second ${i}: the same at every frame rate`))
+
+  const half = passage()
+  half.play(25, 0.3, { six: loud, gain: 0.5 })
+  assert.ok(Math.abs(half.s.starLight - STAR - SWELL / 2) < 0.03, `Reactivity scales it (${half.s.starLight})`)
+  // A pause lets it sink back instead of cutting it.
+  const paused = passage()
+  paused.play(20, 0.3, { six: loud })
+  const before = paused.s.starLight
+  paused.play(1 / 60, 0.3, { six: loud, stale: true })
+  assert.ok(before - paused.s.starLight < 0.006)
+  paused.play(12, 0.3, { six: loud, stale: true })
+  assert.ok(Math.abs(paused.s.starLight - STAR) < 0.001)
+})
+
+test('single beats never show in the star', () => {
+  for (const hz of [30, 60, 120]) {
+    const lights = [false, true].map(busy => {
+      const { s, play } = passage(hz)
+      const seen: number[] = []
+      for (let i = 0; i < 12; i++) {
+        play(1, 0.4, { six: loud, busy })
+        seen.push(s.starLight)
+      }
+      return seen
+    })
+    assert.deepEqual(lights[1], lights[0], `${hz} Hz: detected hits change nothing`)
+
+    // Hard kicks at 120 BPM in the levels themselves, once the section has settled.
+    const { s, play } = passage(hz)
+    const settled: { light: number; pulse: number }[] = []
+    for (let i = 0; i < 30 * hz; i++) {
+      const beat = (i / hz) % 0.5
+      play(1 / hz, 0.3, { six: { bass: 0.1 + 0.6 * Math.exp(-beat / 0.09), mids: 0.3, highs: 0.2 } })
+      if (i >= 28 * hz) settled.push({ light: s.starLight, pulse: s.bassPulse })
+    }
+    const swing = (key: 'light' | 'pulse') => Math.max(...settled.map(x => x[key])) - Math.min(...settled.map(x => x[key]))
+    assert.ok(swing('pulse') > 0.2, `${hz} Hz: the kicks are there (${swing('pulse')})`)
+    assert.ok(swing('light') < 0.02, `${hz} Hz: and the star holds still (${swing('light')})`)
+  }
+})
+
+test('with reduced motion the star stays steady', () => {
+  const still = passage()
+  for (let i = 0; i < 20; i++) {
+    still.play(1, 0.4, { six: i % 10 < 5 ? loud : calm, busy: true, reduced: true })
+    assert.equal(still.s.starLight, STAR)
+  }
+  // Switched on in a loud section, it settles without a cut and then holds.
+  const { s, play } = passage()
+  play(20, 0.4, { six: loud })
+  let last = s.starLight
+  assert.ok(last > 1)
+  for (let i = 0; i < 15 * 60; i++) {
+    play(1 / 60, 0.4, { six: loud, busy: true, reduced: true })
+    assert.ok(s.starLight <= last && last - s.starLight < 0.006)
+    last = s.starLight
+  }
+  assert.ok(last - STAR < 0.001)
 })

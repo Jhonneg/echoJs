@@ -1634,3 +1634,14 @@ The owner found that the star trails polluted the screen. They had asked for the
 - **The 2 s hold stays:** the full rush and the streaks keep the old surge's rule (above 60% for 2 s, until below 50%), so brief FIELD spikes don't set them off.
 - **Clear centre:** asteroids and streaks keep toward the edges, so the place ahead stays visible.
 - **Nothing added to the place ahead:** it already approaches faster at loud moments.
+
+## 2027-01-01 — The Shell is Starsector's fifth place
+
+The owner asked for a new place on the route, chose the Shell from three stills, and approved building it after a clip.
+
+- **White star:** the first idea had a green star. The owner pointed out that green stars do not exist.
+- **Made to look enormous:** the first clip showed the whole Shell, and the owner saw a ball floating in space. It now runs out of the window, with detail too small to count, haze over distance and a small planet in front.
+- **Two reactions only:** bass hits and loud sections, because the owner finds that too many elements already react to music. No rare sight there for now.
+- **Strikes only where they can be seen:** in the clip, most of the plates that could light up were below the window, behind the console. Now only plates in view do, with a separate choice for upright screens.
+- **It sways instead of turning:** in the clip it turned slowly for as long as the page stayed open, so after about an hour its opening would have faced away.
+- **Rare sights spread again:** with five places, the old order of visits nearly repeated every lap. Vesper would have waited four laps for its first sight. A different step keeps them even, and no place now waits more than one visit between two.
