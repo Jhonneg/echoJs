@@ -1,7 +1,7 @@
 // One jump, frame by frame: out of The Abyss and into the Shell. The app's own flight decides when to charge, jump,
 // arrive and strike, from the app's own analysis of a generated song. The Shell stands in for Aurelia, the next place
 // on today's route.
-import { AdditiveBlending, BufferAttribute, BufferGeometry, CustomBlending, DoubleSide, Mesh, OneFactor, OneMinusSrcAlphaFactor, PerspectiveCamera, PlaneGeometry, Points, Scene, ShaderMaterial, SphereGeometry, Vector2, Vector3, type WebGLRenderer } from 'three'
+import { AdditiveBlending, BufferAttribute, BufferGeometry, CustomBlending, DoubleSide, Mesh, OneFactor, OneMinusSrcAlphaFactor, PerspectiveCamera, PlaneGeometry, Scene, ShaderMaterial, SphereGeometry, Vector2, Vector3, type WebGLRenderer } from 'three'
 import type { multisampleCanvas } from '../../engine/multisample'
 import { ROCK_COUNT, rockSpeed } from '../../scenes/starsector/asteroids'
 import { createFlight, updateFlight } from '../../scenes/starsector/flight'
@@ -13,7 +13,7 @@ import { CHAIN, STRIKE_COUNT } from '../../scenes/starsector/strikes'
 import { createFlashMeter } from '../neonCity/flashMeter'
 import { analyse } from '../neonCity/offline'
 import { fov, hull, instruments, rocks, swap } from './cockpit'
-import { glowFragment, glowVertex, lampFragment, lampGeometry, lampVertex, shellFragment, shellGeometry, shellSky, shellVertex, starFragment, starVertex } from './shell'
+import { glowFragment, glowVertex, planetFragment, planetVertex, shellFragment, shellGeometry, shellSky, shellVertex, starFragment, starVertex } from './shell'
 import { SONG_RATE, songSamples } from './song'
 
 export const FPS = 60
@@ -40,14 +40,14 @@ const zeros = ['clockTime', 'travel', 'passage', 'region', 'vesper', 'glacialis'
   'intensity', 'dropFlash', 'arrival', 'speed', 'iceLight', 'alternate', 'rockSpeed', 'hype', 'streakOffset'] as const
 const uniforms = () => ({
   ...(Object.fromEntries(zeros.map(name => [name, v(0)])) as Record<(typeof zeros)[number], { value: number }>),
-  resolution: v(1080), aspect: v(1), hue: v(0.5), waveAge: v(1), look: v(new Vector2()), sighting: v(new Vector3(-1, 0, 0)), starLight: v(0.6),
+  resolution: v(1080), aspect: v(1), hue: v(0.5), waveAge: v(1), look: v(new Vector2()), sighting: v(new Vector3(-1, 0, 0)), starLight: v(0.6), stand: v(new Vector3(...(new URLSearchParams(location.search).get('stand') ?? '.42,.12,.66').split(',').map(Number) as [number, number, number])),
   strikes: v(new Float32Array(STRIKE_COUNT * 3)), struck: v(new Float32Array(STRIKE_COUNT)), links: v(new Float32Array(STRIKE_COUNT * CHAIN * 4)),
   rockDepths: v(new Float32Array(ROCK_COUNT)), meters: v(new Float32Array(6)),
 })
 
 export async function createClip(renderer: WebGLRenderer, smooth: ReturnType<typeof multisampleCanvas>, glass: HTMLCanvasElement) {
   const frames = analyse(songSamples(), SONG_RATE, FPS), u = uniforms(), scene = new Scene(), camera = new PerspectiveCamera(fov, 1, 0.05, 100), dt = 1 / FPS
-  const add = <T extends Mesh | Points>(object: T, order = 0) => { object.frustumCulled = false; object.renderOrder = order; scene.add(object); return object }
+  const add = (object: Mesh, order = 0) => { object.frustumCulled = false; object.renderOrder = order; scene.add(object); return object }
   const shader = (vertexShader: string, fragmentShader: string, more = {}) => new ShaderMaterial({ uniforms: u, vertexShader, fragmentShader, ...more })
 
   // Aurelia's view and light make way for the Shell's.
@@ -59,7 +59,7 @@ export async function createClip(renderer: WebGLRenderer, smooth: ReturnType<typ
   const place = [
     add(new Mesh(new SphereGeometry(1, 48, 24), shader(starVertex, starFragment(cover), { transparent: true })), 2),
     add(new Mesh(geometry, shader(shellVertex, shellFragment(cover), { transparent: true, side: DoubleSide, forceSinglePass: true })), 3),
-    add(new Points(lampGeometry(), shader(lampVertex, lampFragment(cover), { transparent: true, depthWrite: false, blending: AdditiveBlending })), 4),
+    add(new Mesh(new PlaneGeometry(2, 2), shader(planetVertex, planetFragment(cover), { transparent: true, depthWrite: false })), 4),
     add(new Mesh(new PlaneGeometry(2, 2), shader(glowVertex, glowFragment(cover), { transparent: true, depthWrite: false, blending: AdditiveBlending })), 5),
   ]
   const quads = new BufferGeometry()

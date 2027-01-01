@@ -36,10 +36,11 @@ On 2027-01-01 the owner wrote "all approved" in answer to the list of open revie
 
 **Made, awaiting owner review.** The owner chose the Shell from the three stills below. [Clip with the jump into it](evidence/starsector/fifth-place/jump.mp4) · [Picture from it](evidence/starsector/fifth-place/shell-live.jpg). The app has not changed.
 
+- **Second version, same day:** the owner said the first one (`e13f636`) looked like a 3D ball floating, not a massive structure. The Shell now runs out of the window, its panels are too small to count, haze softens what is far away, and a planet with a moon passes in front to show the size.
 - **Drawn live:** real panels with their own shader, on the test page. The app's own flight code decides the jump and the strikes, from a generated song.
 - **Two reactions:** each bass hit runs along the seams of one plate, and the star slowly brightens in loud sections. A drop also lights the canopy, as everywhere else.
-- **Flashing (project's own estimate, limit 25%):** 3.4% at the Shell, with no red flashes. The jump tunnel was not measured again and is still over the limit.
-- **Graphics time:** about 1.5 to 3.6 ms a picture at 1920x1080 on the GTX 1660 SUPER. This is a rough reading, not a frame rate test.
+- **Flashing (project's own estimate, limit 25%):** 3.8% at the Shell, with no red flashes. The jump tunnel was not measured again and is still over the limit.
+- **Graphics time:** about 2.3 to 7 ms a picture at 1920x1080 on the GTX 1660 SUPER. This is a rough reading, not a frame rate test.
 - **Stand-ins:** the Shell takes Aurelia's turn on the route, and the map screen is blank, because the app knows four places.
 - **Not checked:** the owner's songs, phones, Low quality, reduced motion, a long visit, leaving the Shell, and the 6 s dissolve between places.
 

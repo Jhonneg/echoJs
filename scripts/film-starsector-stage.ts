@@ -57,7 +57,7 @@ try {
   }
   await send('Runtime.enable'); await send('Page.enable'); await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
   await send('Runtime.addBinding', { name: 'takePiece' })
-  await send('Page.navigate', { url: `http://127.0.0.1:${site}/starsector-stage.html?clip` })
+  await send('Page.navigate', { url: `http://127.0.0.1:${site}/starsector-stage.html?clip${process.env.ECHO_STAND ? '&stand=' + process.env.ECHO_STAND : ''}` })
   let frames: number | undefined
   for (let i = 0; i < 300 && !frames && !wrong; i++) { await pause(100); frames = await evaluate('window.__stage?.ready ? __stage.clip.frames : undefined') }
   if (!frames) throw Error('The page was not ready within 30 seconds')
