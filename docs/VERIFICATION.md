@@ -151,6 +151,17 @@ Unit tests start with `starsector`.
 
 Run `node --test tests/lavenderDay*.test.ts`. For stills, start the development server and run `node scripts/shot-lavender-day.ts <output-dir> '<poses as JSON>'`. It reads `ECHO_SIZE`, `ECHO_QUALITY`, `ECHO_URL` and `ECHO_REDUCED`. There is no flash or GPU script for this scene.
 
+### Starsector, fifth place (stills only)
+
+`starsector-stage.html` is a development page that lays the real cockpit over a picture. Render a picture in background Blender, then capture it. Each step takes about a minute.
+
+```sh
+blender -b --factory-startup --python scripts/starsector-stage-ocean.py -- ocean.png 1920 160
+node scripts/shot-starsector-stage.ts <output-dir> ocean=ocean.png@.25,1.05,.72
+```
+
+`starsector-stage-remnant.py` (light `.3,1,.55`) and `starsector-stages.py` (the Shell, light `.7,.9,1.2`, 128 samples) work the same way. The last three numbers are the light the place throws on the cockpit.
+
 ### Redline and Dead Air
 
 These have unit tests only: files starting with `redline`, plus `deadAir` and `noSleep`. Look at the scenes, and use the dropout check.

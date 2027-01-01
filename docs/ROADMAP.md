@@ -2,7 +2,11 @@
 
 One task at a time. Present a short plan and wait for the owner's approval before starting. Status and evidence live in [PROGRESS.md](PROGRESS.md), and reasons in [DECISIONS.md](DECISIONS.md). If a required check cannot run, say so and do not call the task done.
 
-**No task is approved right now.** The owner asked for a new travel stage in Starsector on 2027-01-01. The plan comes next.
+**Current task:** a fifth place in Starsector, asked for on 2027-01-01.
+
+1. Three stills: [made](evidence/starsector/fifth-place/shell.jpg), waiting for the owner to pick one or none.
+2. A short clip of the chosen place with music, including the jump into it. Not approved.
+3. Building it into the app: route, map with five places, phones, Low quality, reduced motion, frame rate and flashing. Not approved.
 
 ## Crimson Horizon — The Sun Pulls the Ground Apart
 

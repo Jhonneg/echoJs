@@ -28,9 +28,19 @@ On 2027-01-01 the owner wrote "all approved" in answer to the list of open revie
 - Manual checks on real browsers, phones and a screen reader (APP04, listed below).
 - The README preview of Starsector still shows the old star trails.
 
-**Next action:** the owner asked for a new travel stage in Starsector. Its plan is not approved yet.
+**Next action:** the owner picks one of three stills for a fifth Starsector place, or none. The clip and the build in the app are not approved.
 
 **Not checked for any landscape unless an entry says so:** the owner's own songs, real tab sharing, a normal browser window, real phones and graphics cards other than the GTX 1660 SUPER. Most checks use headless Brave or Chromium with generated music. Flash figures are the project's own estimates, not certified tests.
+
+## Starsector: three stills for a fifth place (2027-01-01)
+
+**Made, waiting for the owner's choice.** The app has not changed. The owner asked for a new travel stage, and for the first idea's star not to be green, because green stars do not exist.
+
+- [The Shell](evidence/starsector/fifth-place/shell.jpg): an unfinished dark shell of panels around a white star, with light along the seams.
+- [Ocean world](evidence/starsector/fifth-place/ocean.jpg): the night side of a green water planet at dawn, with lightning in its storms.
+- [Dead star](evidence/starsector/fifth-place/remnant.jpg): a tiny white star with two beams inside torn green gas.
+
+Each place is a Blender render with the app's real cockpit, asteroids and instruments on top. The route map is left blank, because it only knows four places. Not checked: movement, music, phones, frame rate and flashing. The app would draw the chosen place with a shader, so it will not match its still exactly.
 
 ## Starsector: asteroids instead of star trails (2026-12-28)
 
